@@ -423,7 +423,7 @@ th.sep, td.sep { border-left: 1px solid var(--line); }
         <div class="card">
           <h2>Zo is gerekend</h2>
           <ul class="small">
-            <li><b>Energiearmoede</b>: het percentage huishoudens met een laag inkomen en hoge energiekosten en/of een woning van lage energetische kwaliteit (indicator "LIHE en/of LILEK" van het CBS). Overgenomen, niet zelf berekend.</li>
+            <li><b>Energiearmoede</b>: het percentage huishoudens met een laag inkomen en hoge energiekosten en/of een woning van lage energetische kwaliteit (indicator "LIHE en/of LILEK" van CBS en TNO). Het percentage is overgenomen, niet zelf berekend.</li>
             <li><b>Aantallen huishoudens</b>: het CBS publiceert per gebied het aantal huishoudens (afgerond op honderdtallen) en percentages. Het aantal met een laag inkomen, in energiearmoede of in een woning van lage energetische kwaliteit is dat percentage maal de huishoudens, afgerond (vanaf 1.000 op honderdtallen, vanaf 100 op tientallen, daaronder op vijftallen). De delen tellen daardoor niet altijd precies op tot het totaal.</li>
             <li><b>Alle huishoudens en de huishoudens in de Monitor Energiearmoede</b>: de Monitor gaat uit van de particuliere huishoudens bij het begin van het verslagjaar en laat buiten beschouwing: studentenhuishoudens (inkomen van ouders wordt niet geregistreerd), huishoudens die een woning delen, en huishoudens in een woning met onbekend energieverbruik (CBS, methodedocument). Voor de hele gemeente staat het totaal ernaast: particuliere huishoudens op 1 januari van het verslagjaar (CBS, 70072ned). In gemeenten met veel studenten valt een groot deel buiten de meting.</li>
             <li><b>Laag inkomen</b>: huishoudens met een inkomen tot 120% van de armoedegrens en weinig vermogen (CBS, armoedemethode van CBS, SCP en Nibud).</li>
@@ -501,7 +501,7 @@ th.sep, td.sep { border-left: 1px solid var(--line); }
     return gj;
   }
 
-  const VERSIE = '1.5.5';
+  const VERSIE = '1.5.6';
   const PRODUCT = 'Energiearmoede per buurt';
   // Monitor Energiearmoede (CBS, tabel 3), per gemeente vooraf samengevat: recepten/energiearmoede/bouw_ea.py.
   // Labels per buurt: dezelfde bestanden als de Energielabelkalender (recepten/energielabelkalender/).
@@ -749,7 +749,7 @@ th.sep, td.sep { border-left: 1px solid var(--line); }
       alle: () => vak('CBS, Regionale kerncijfers Nederland (70072ned), particuliere huishoudens.', `1 januari ${S.cbs.j}, het begin van het verslagjaar van de Monitor. Alleen per gemeente: per buurt staat dit totaal niet in deze tabel.`, 'Overgenomen, live opgevraagd bij het CBS.', [['StatLine 70072ned', 'https://opendata.cbs.nl/statline/#/CBS/nl/dataset/70072ned/table']]),
       hh: met => vak('CBS, Monitor Energiearmoede 2019-2024, tabel 3.', eaPeil, 'Overgenomen; het CBS rondt af op honderdtallen.' + (met ? ' Het verschil met alle huishoudens is de groep die de Monitor niet meet.' : ''), eaLinks),
       li: () => vak('CBS, Monitor Energiearmoede 2019-2024, tabel 3.', eaPeil, eaPct, eaLinks),
-      ea: () => vak('CBS, Monitor Energiearmoede 2019-2024, tabel 3; indicator "LIHE en/of LILEK" van CBS en TNO.', eaPeil, eaPct, eaLinks),
+      ea: () => vak('CBS, Monitor Energiearmoede 2019-2024, tabel 3. Indicator "LIHE en/of LILEK" van CBS en TNO: een laag inkomen met hoge energiekosten en/of met een woning van lage energetische kwaliteit.', eaPeil, eaPct, eaLinks),
       lek: () => vak('CBS, Monitor Energiearmoede 2019-2024, tabel 3; schatting van het CBS voor elke woning, ook zonder label.', eaPeil, eaPct, eaLinks),
       won: () => vak('BAG (Kadaster, via PDOK), in de BAG-werkbank.', `BAG ${datum(lb.peil_bag)}.`, 'Verblijfsobjecten met woonfunctie in gebruik (ook niet ingemeten, verbouwing of buiten gebruik) in panden met alleen woningen, per buurt geteld. Woningen in een pand met ook een andere functie tellen niet mee.', lLinks),
       lab: () => vak(lBron, lPeil, 'Per pand het kleinste van het aantal labels en het aantal woningen.', lLinks),
