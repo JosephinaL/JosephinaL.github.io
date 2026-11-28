@@ -497,7 +497,7 @@ th.sep, td.sep { border-left: 1px solid var(--line); }
     return gj;
   }
 
-  const VERSIE = '1.5';
+  const VERSIE = '1.5.1';
   const PRODUCT = 'Energiearmoede per buurt';
   // Monitor Energiearmoede (CBS, tabel 3), per gemeente vooraf samengevat: recepten/energiearmoede/bouw_ea.py.
   // Labels per buurt: dezelfde bestanden als de Energielabelkalender (recepten/energielabelkalender/).
@@ -644,10 +644,11 @@ th.sep, td.sep { border-left: 1px solid var(--line); }
     const n = k => (t && t[k]) || 0;
     const o = { w_ab: n('w_ab'), w_c: n('w_c'), w_d: n('w_d'), w_efg: n('w_efg'), w_geen: n('w_geen') };
     o.w_lab = o.w_ab + o.w_c + o.w_d + o.w_efg; o.w_tot = o.w_lab + o.w_geen;
+    o.w_gemengd = n('gm_w');   // woningen in panden met ook een andere functie: niet in w_tot
     o.pefg = o.w_lab >= MIN_LAB ? pct(o.w_efg, o.w_lab) : null;
     o.plab = o.w_tot >= MIN_LAB ? pct(o.w_lab, o.w_tot) : null;
     o.heeftLab = !!t;
-    if (!t) ['w_ab', 'w_c', 'w_d', 'w_efg', 'w_geen', 'w_lab', 'w_tot'].forEach(k => { o[k] = null; });
+    if (!t) ['w_ab', 'w_c', 'w_d', 'w_efg', 'w_geen', 'w_lab', 'w_tot', 'w_gemengd'].forEach(k => { o[k] = null; });
     return o;
   }
   function som(ts) { const o = {}; ts.forEach(t => { if (t) for (const k in t) o[k] = (o[k] || 0) + t[k]; }); return o; }
@@ -793,7 +794,7 @@ th.sep, td.sep { border-left: 1px solid var(--line); }
       unit('In energiearmoede', fCa(x.n_ea), x.n_ea != null ? `${fP1(x.ea)} ${vdh}. Een deel van de lage inkomens: met hoge energiekosten of een woning van lage energetische kwaliteit (CBS).${ref('ea', fP1)}` : nietGep, BRON.ea()) +
       unit('In een woning van lage energetische kwaliteit', fCa(x.n_lek), x.n_lek != null ? `${fP1(x.lek)} ${vdh}. Schatting van het CBS voor elke woning, ook zonder label.${ref('lek', fP1)}` : nietGep, BRON.lek());
     $('#top4w').innerHTML = !x.heeftLab ? `<p class="small muted" style="margin:0">Geen labels voor dit gebied (andere buurtindeling).</p>` :
-      unit('Woningen', fmt(x.w_tot), 'In panden met alleen woningen (BAG). Woningen en huishoudens zijn twee tellingen: ze tellen niet tegen elkaar op.', BRON.won()) +
+      unit('Woningen', fmt(x.w_tot), `In panden met alleen woningen (BAG).${x.w_gemengd ? ` Niet meegeteld: ${fmt(x.w_gemengd)} ${mv(x.w_gemengd, 'woning', 'woningen')} in een pand met ook een andere functie, zoals een winkel.` : ''} Woningen en huishoudens zijn twee tellingen.`, BRON.won()) +
       unit('Met een energielabel', fmt(x.w_lab), `${fP0(x.plab)} van de woningen.${ref('plab', fP0)}`, BRON.lab()) +
       unit('Met label E, F of G', fmt(x.w_efg), x.pefg != null ? `${fP0(x.pefg)} van de woningen met een label.${ref('pefg', fP0)}` : `Minder dan ${MIN_LAB} woningen met een label: geen aandeel.`, BRON.efg()) +
       unit('Zonder label', fmt(x.w_geen), x.plab != null ? `${fP0(100 - x.plab)} van de woningen. Van deze woningen is het label onbekend.` : 'Van deze woningen is het label onbekend.', BRON.geen());
