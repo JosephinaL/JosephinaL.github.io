@@ -93,8 +93,10 @@ header.top { display: flex; flex-wrap: wrap; align-items: flex-end; justify-cont
 .unit { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 12px 14px; display: grid; gap: 4px; min-width: 0; align-content: start; }
 .unit .u-val { font-family: var(--f-display); font-stretch: 85%; font-size: 1.5rem; font-weight: 800; font-variant-numeric: tabular-nums; }
 .unit .u-sub { font-size: .8rem; color: var(--muted); font-variant-numeric: tabular-nums; }
-.unit.met-bron { display: flex; flex-direction: column; }
-.u-voet { margin-top: auto; align-self: flex-end; padding-top: 4px; }
+.unit.met-bron { position: relative; }
+.unit.met-bron.ruimte { padding-bottom: 30px; }
+.u-voet { position: absolute; right: 14px; bottom: 12px; line-height: 1.2; }
+.unit.met-bron:has(.bronvak:not([hidden])) { padding-bottom: 30px; }
 .bronknop { flex: none; background: none; border: 0; padding: 0; font: inherit; font-size: .72rem; color: var(--accent); text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
 .bronknop:hover, .bronknop[aria-expanded="true"] { color: var(--fg); }
 .bronvak { font-size: .78rem; border-top: 1px solid var(--line); padding-top: 6px; margin-top: 2px; display: grid; gap: 3px; }
@@ -498,7 +500,7 @@ th.sep, td.sep { border-left: 1px solid var(--line); }
     return gj;
   }
 
-  const VERSIE = '1.5.3';
+  const VERSIE = '1.5.4';
   const PRODUCT = 'Energiearmoede per buurt';
   // Monitor Energiearmoede (CBS, tabel 3), per gemeente vooraf samengevat: recepten/energiearmoede/bouw_ea.py.
   // Labels per buurt: dezelfde bestanden als de Energielabelkalender (recepten/energielabelkalender/).
@@ -799,6 +801,7 @@ th.sep, td.sep { border-left: 1px solid var(--line); }
       unit('Met een energielabel', fmt(x.w_lab), `${fP0(x.plab)} van de woningen.${ref('plab', fP0)}`, BRON.lab()) +
       unit('Daarvan label E, F of G', fmt(x.w_efg), x.pefg != null ? `${fP0(x.pefg)} van de woningen met een label.${ref('pefg', fP0)}` : `Minder dan ${MIN_LAB} woningen met een label: geen aandeel.`, BRON.efg()) +
       unit('Zonder label', fmt(x.w_geen), x.plab != null ? `${fP0(100 - x.plab)} van de woningen. Van deze woningen is het label onbekend.` : 'Van deze woningen is het label onbekend.', BRON.geen());
+    bronRuimte();
   }
   // bron per tegel: één vak tegelijk open; Escape of klik ernaast sluit
   const bronDicht = behalve => document.querySelectorAll('.bronknop[aria-expanded="true"]').forEach(b => { if (b !== behalve) { b.setAttribute('aria-expanded', 'false'); const v = document.getElementById(b.getAttribute('aria-controls')); if (v) v.hidden = true; } });
@@ -812,6 +815,14 @@ th.sep, td.sep { border-left: 1px solid var(--line); }
     const b = document.querySelector('.bronknop[aria-expanded="true"]');
     if (b) { bronDicht(null); b.focus(); }
   });
+  // knop "bron" staat rechtsonder; alleen waar de tekst eronder doorloopt, krijgt de tegel extra ruimte onderaan
+  const bronRuimte = () => document.querySelectorAll('.unit.met-bron').forEach(u => {
+    u.classList.remove('ruimte');
+    const k = u.querySelector('.bronknop').getBoundingClientRect(), r = document.createRange();
+    r.selectNodeContents(u.querySelector('.u-sub'));
+    if ([...r.getClientRects()].some(x => x.right > k.left - 6 && x.bottom > k.top)) u.classList.add('ruimte');
+  });
+  window.addEventListener('resize', () => { clearTimeout(bronRuimte.t); bronRuimte.t = setTimeout(bronRuimte, 150); });
   const datum = s => { const p = String(s || '').split('-'); return p.length === 3 ? new Date(+p[0], +p[1] - 1, +p[2]).toLocaleDateString('nl-NL', { day: 'numeric', month: 'long', year: 'numeric' }) : (s || '–'); };
 
   // ---------- eigendom ----------
