@@ -497,7 +497,7 @@ th.sep, td.sep { border-left: 1px solid var(--line); }
     return gj;
   }
 
-  const VERSIE = '1.5.1';
+  const VERSIE = '1.5.2';
   const PRODUCT = 'Energiearmoede per buurt';
   // Monitor Energiearmoede (CBS, tabel 3), per gemeente vooraf samengevat: recepten/energiearmoede/bouw_ea.py.
   // Labels per buurt: dezelfde bestanden als de Energielabelkalender (recepten/energielabelkalender/).
@@ -796,7 +796,7 @@ th.sep, td.sep { border-left: 1px solid var(--line); }
     $('#top4w').innerHTML = !x.heeftLab ? `<p class="small muted" style="margin:0">Geen labels voor dit gebied (andere buurtindeling).</p>` :
       unit('Woningen', fmt(x.w_tot), `In panden met alleen woningen (BAG).${x.w_gemengd ? ` Niet meegeteld: ${fmt(x.w_gemengd)} ${mv(x.w_gemengd, 'woning', 'woningen')} in een pand met ook een andere functie, zoals een winkel.` : ''} Woningen en huishoudens zijn twee tellingen.`, BRON.won()) +
       unit('Met een energielabel', fmt(x.w_lab), `${fP0(x.plab)} van de woningen.${ref('plab', fP0)}`, BRON.lab()) +
-      unit('Met label E, F of G', fmt(x.w_efg), x.pefg != null ? `${fP0(x.pefg)} van de woningen met een label.${ref('pefg', fP0)}` : `Minder dan ${MIN_LAB} woningen met een label: geen aandeel.`, BRON.efg()) +
+      unit('Daarvan label E, F of G', fmt(x.w_efg), x.pefg != null ? `${fP0(x.pefg)} van de woningen met een label.${ref('pefg', fP0)}` : `Minder dan ${MIN_LAB} woningen met een label: geen aandeel.`, BRON.efg()) +
       unit('Zonder label', fmt(x.w_geen), x.plab != null ? `${fP0(100 - x.plab)} van de woningen. Van deze woningen is het label onbekend.` : 'Van deze woningen is het label onbekend.', BRON.geen());
   }
   // bron per tegel: één vak tegelijk open; Escape of klik ernaast sluit
