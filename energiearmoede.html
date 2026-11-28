@@ -238,6 +238,7 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
 @media (min-width: 900px) { .eigen { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 .eigen .card h3 { font-size: 1rem; display: flex; align-items: center; gap: 8px; }
 .eigen .card h3 .sw { display: inline-block; width: 12px; height: 12px; border-radius: 2px; }
+.eigen .card h3 .bronknop { margin-left: auto; font-family: inherit; font-weight: 400; }
 .mb { display: grid; grid-template-columns: 9.5em minmax(0, 1fr) 4.2em; gap: 4px 8px; align-items: center; font-size: .86rem; font-variant-numeric: tabular-nums; }
 .mb .t { height: 12px; background: var(--sunk); border-radius: 2px; overflow: hidden; position: relative; }
 .mb .t i { display: block; height: 100%; border-radius: 0 2px 2px 0; }
@@ -500,7 +501,7 @@ th.sep, td.sep { border-left: 1px solid var(--line); }
     return gj;
   }
 
-  const VERSIE = '1.5.4';
+  const VERSIE = '1.5.5';
   const PRODUCT = 'Energiearmoede per buurt';
   // Monitor Energiearmoede (CBS, tabel 3), per gemeente vooraf samengevat: recepten/energiearmoede/bouw_ea.py.
   // Labels per buurt: dezelfde bestanden als de Energielabelkalender (recepten/energielabelkalender/).
@@ -736,10 +737,9 @@ th.sep, td.sep { border-left: 1px solid var(--line); }
     const waar = fo ? x.naam : S.g.n;
     // bron per tegel (1.5): vier vaste regels, woorden uit de verantwoording
     let bronN = 0;
-    const MON = ['CBS, Monitor Energiearmoede 2019-2024', 'https://www.cbs.nl/nl-nl/maatwerk/2026/30/monitor-energiearmoede-2019-2024'];
-    const vak = (bron, peil, ger, links) => `<p><b>Bron.</b> ${bron}</p><p><b>Peildatum.</b> ${peil}</p><p><b>Gerekend.</b> ${ger}</p><p><b>Bestand.</b> ${links.map(l => `<a href="${l[1]}" target="_blank" rel="noopener">${esc(l[0])} ↗</a>`).join(' · ')}</p>`;
+    const vak = bronVak;
     const eaPeil = `Verslagjaar ${S.ea.jaar}, buurtindeling ${esc(S.ea.indeling)}.`;
-    const eaLinks = [MON, ['samenvatting per gemeente (BAG-werkbank)', `/bag-werkbank/ea/${S.g.c}.json.gz`], ['uitleg bij de bestanden', 'https://github.com/JosephinaL/bag-werkbank#readme']];
+    const eaLinks = eaBestanden();
     const eaPct = 'Percentage van het CBS maal de beoordeelde huishoudens, afgerond: vanaf 1.000 op honderdtallen, vanaf 100 op tientallen, vanaf 10 op vijftallen. Daarom "ca.".';
     const lb = S.l || {};
     const lPeil = `BAG ${datum(lb.peil_bag)}; labels opgehaald ${datum(lb.opgehaald)}.`;
@@ -815,6 +815,9 @@ th.sep, td.sep { border-left: 1px solid var(--line); }
     const b = document.querySelector('.bronknop[aria-expanded="true"]');
     if (b) { bronDicht(null); b.focus(); }
   });
+  // bron-vak (1.5): vier vaste regels, gedeeld door de kerncijfers en Naar eigendom
+  const bronVak = (bron, peil, ger, links) => `<p><b>Bron.</b> ${bron}</p><p><b>Peildatum.</b> ${peil}</p><p><b>Gerekend.</b> ${ger}</p><p><b>Bestand.</b> ${links.map(l => `<a href="${l[1]}" target="_blank" rel="noopener">${esc(l[0])} ↗</a>`).join(' · ')}</p>`;
+  const eaBestanden = () => [['CBS, Monitor Energiearmoede 2019-2024', 'https://www.cbs.nl/nl-nl/maatwerk/2026/30/monitor-energiearmoede-2019-2024'], ['samenvatting per gemeente (BAG-werkbank)', `/bag-werkbank/ea/${S.g.c}.json.gz`], ['uitleg bij de bestanden', 'https://github.com/JosephinaL/bag-werkbank#readme']];
   // knop "bron" staat rechtsonder; alleen waar de tekst eronder doorloopt, krijgt de tegel extra ruimte onderaan
   const bronRuimte = () => document.querySelectorAll('.unit.met-bron').forEach(u => {
     u.classList.remove('ruimte');
@@ -836,7 +839,9 @@ th.sep, td.sep { border-left: 1px solid var(--line); }
     $('#eigKop').textContent = `Naar eigendom${fo ? ' · ' + x.naam : ''}`;
     $('#eigen').innerHTML = EIG.map(([k, t, kleur]) => {
       const e = x.eig[k], n = NL && NL.eig[k];
-      return `<div class="card"><h3><i class="sw" style="background:var(${kleur})"></i>${esc(t)}</h3>
+      const bid = 'bron-eig-' + k;
+      const bv = bronVak('CBS, Monitor Energiearmoede 2019-2024, tabel 3, naar eigendom van de woning: koop, huur van een corporatie, huur van een andere verhuurder.', `Verslagjaar ${S.ea.jaar}, buurtindeling ${esc(S.ea.indeling)}.`, 'Huishoudens per groep overgenomen; het CBS rondt af op honderdtallen, daardoor tellen de drie groepen niet altijd precies op tot het totaal. Laag inkomen, lage energetische kwaliteit en energiearmoede: percentage van het CBS maal de huishoudens in de groep, afgerond. De streep is Nederland.', eaBestanden());
+      return `<div class="card"><h3><i class="sw" style="background:var(${kleur})"></i>${esc(t)}<button type="button" class="bronknop" aria-expanded="false" aria-controls="${bid}" aria-label="Bron van: ${esc(t)}">bron</button></h3><div class="bronvak" id="${bid}" hidden>${bv}</div>
         <p class="ehh">${e ? `<b>${fmt(e.hh)}</b> huishoudens <span class="muted small">${fP0(pct(e.hh, x.hh))} van de ${fmt(x.hh)}</span>` : '<span class="muted small">Niet gepubliceerd voor dit gebied.</span>'}</p>
         <div class="mb"><span></span><span class="muted small">daarvan</span><span></span>${rij('Laag inkomen', e && e.li, e && e.n_li, mxLi, n && n.li, kleur)}${rij('Woning lage energetische kwaliteit', e && e.lek, e && e.n_lek, mxLek, n && n.lek, kleur)}${rij('Energiearmoede', e && e.ea, e && e.n_ea, mxEa, n && n.ea, kleur)}</div></div>`;
     }).join('');
