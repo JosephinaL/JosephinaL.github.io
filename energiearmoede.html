@@ -501,7 +501,10 @@ th.sep, td.sep { border-left: 1px solid var(--line); }
     return gj;
   }
 
-  const VERSIE = '1.5.6';
+  const VERSIE = '1.5.7';
+  // Sprong naar een blok vanuit een link van elders (#gm=…&deel=…), één keer bij het openen (sinds 1.5.7)
+  const DEELKOP = { eigendom: 'eigKop', regelingen: 'regKop', noodfonds: 'nfKop' };
+  let deelSprong = (location.hash.match(/[#&]deel=(\w+)/) || [])[1] || null;
   const PRODUCT = 'Energiearmoede per buurt';
   // Monitor Energiearmoede (CBS, tabel 3), per gemeente vooraf samengevat: recepten/energiearmoede/bouw_ea.py.
   // Labels per buurt: dezelfde bestanden als de Energielabelkalender (recepten/energielabelkalender/).
@@ -700,6 +703,15 @@ th.sep, td.sep { border-left: 1px solid var(--line); }
     const km = (location.hash.match(/kaart=(\w+)/) || [])[1];
     if (km && MATEN.some(x => x.k === km)) maat = km;
     renderAlles(); toonMelding();
+    if (deelSprong) {
+      const kop = DEELKOP[deelSprong] && document.getElementById(DEELKOP[deelSprong]);
+      deelSprong = null;
+      if (kop) requestAnimationFrame(() => {
+        const doel = kop.closest('.sectiekop') || kop, fb = $('#focusbar');
+        const boven = fb && !fb.hidden ? fb.offsetHeight : 0;
+        window.scrollTo({ top: doel.getBoundingClientRect().top + window.scrollY - boven - 12 });
+      });
+    }
     getJSON(CBS_HH(g.c)).then(r => {
       if (S.g !== g) return;
       // De monitor gaat uit van de huishoudens bij aanvang van het verslagjaar: dus 1 januari van dat jaar; anders het laatste jaar.
