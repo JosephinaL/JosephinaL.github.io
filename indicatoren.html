@@ -194,6 +194,9 @@ header.top { display: flex; flex-wrap: wrap; align-items: flex-end; justify-cont
 .indtegel .inzicht p { margin: 0; font-size: .9rem; color: var(--fg); }
 .indtegel .inzicht b { display: block; font-size: .72rem; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
 .indtegel .inzicht .niet { box-shadow: inset 3px 0 0 var(--warn); padding-left: 10px; }
+.indtegel .inzicht .meet, .kaart .meet { box-shadow: inset 3px 0 0 var(--accent); padding-left: 10px; }
+.kaart .meet { margin: 0; font-size: .92rem; } .kaart .meet b { font-size: .72rem; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); margin-right: 4px; }
+@media (min-width: 900px) { .kaartpaneel .meet { grid-column: 1 / -1; } }
 .indtegel.open-nu { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
 .kaartpaneel { grid-column: 1 / -1; min-width: 0; }
 .kaartpaneel .kaart { box-shadow: 0 0 0 2px var(--accent); outline: none; }
@@ -355,7 +358,7 @@ main > * { min-width: 0; }
 <script>
 (function () {
   'use strict';
-  const VERSIE = '0.35.2';
+  const VERSIE = '0.36';
   const PRODUCT = 'Indicatoren belicht';
   const $ = s => document.querySelector(s);
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -876,10 +879,10 @@ main > * { min-width: 0; }
     jeugd: {
       tv: '6', kort: 'Jeugd', naam: 'Jeugd',
       taakvelden: '6.75 jeugdhulp zonder verblijf · 6.76 jeugdhulp met verblijf · 6.792 pgb jeugd · 6.821 jeugdbescherming · 6.822 jeugdreclassering · 6.21 en 6.23 toegang',
-      scope: 'Van opgroeien in de gemeente via jeugdhulp, jeugdbescherming en jeugdreclassering. De overstap naar volwassenheid (schoolverzuim, voortijdig schoolverlaten, jongeren zonder werk en onderwijs, JIKP) staat in een eigen thema. Halt en misdrijfcijfers uit het BBV staan hier niet: die horen bij taakveld 1.2.',
+      scope: 'Van opgroeien in de gemeente via jeugdhulp, jeugdbescherming en jeugdreclassering. De overstap naar volwassenheid (voortijdig schoolverlaten, jongeren zonder werk en onderwijs, JIKP) staat in een eigen thema. Halt en misdrijfcijfers uit het BBV staan hier niet: die horen bij taakveld 1.2.',
       lees: 'Meer jeugdhulp is niet slechter en minder niet beter. Wachttijden en het effect van hulp staan nergens per gemeente open: die liggen bij aanbieders of in de eigen registratie.',
       atelier: 'jeugdzorg.html', atelierNaam: 'Jeugdzorg per wijk', tvkort: '6.2 · 6.7 · 6.8',
-      verwijs: [['jikp', 'Jongeren in een kwetsbare positie', 'schoolverzuim, voortijdig schoolverlaten, jongeren zonder werk en onderwijs, JIKP en de overstap rond de 18']],
+      verwijs: [['jikp', 'Jongeren in een kwetsbare positie', 'JIKP, de overstap rond de 18, voortijdig schoolverlaten en jongeren zonder werk en onderwijs']],
       tegel: 'Jeugd', oms: 'Jeugdhulp, jeugdbescherming en jeugdreclassering: wie hulp krijgt, hoe het start en hoe het afloopt.',
       kaarten: [
         { k: 'context', b: 'open', uit: { b: 'jm', w: r => r.KinderenInBijstandsgezinnen_5, f: 'pct', l: 'van de kinderen tot 18 jaar' }, naam: 'Kinderen in een bijstandsgezin',
@@ -906,6 +909,22 @@ main > * { min-width: 0; }
           norm: 'Nederland; eigen gemeente door de jaren.', vgl: 'Ja.',
           bron: () => `${cbs('86444NED')}; ook in ${jm('20275NED')}.`,
           herkomst: 'BBV-verplicht (in gewijzigde vorm); Centrale Monitor van het Jeugdstelsel.' },
+        { k: 'context', b: 'open', uitTekst: 'Per gemeente in het Excel-bestand van DUO. De link staat bij de bron als je de indicator opent.', naam: 'Schoolverzuim',
+          def: 'Leerlingen met absoluut verzuim (leerplichtig, niet ingeschreven), relatief verzuim (16 uur of meer ongeoorloofd in vier lesweken) en langdurig relatief verzuim.',
+          zegt: 'Hoeveel jongeren buiten het onderwijs dreigen te vallen, vaak voordat er jeugdhulp is.',
+          niet: 'Of het verzuim is opgelost: dat staat in aparte kolommen. Het aantal hangt af van hoe scholen melden.',
+          niveau: 'Gemeente, Doorstroompunt, provincie. Jaarlijks per schooljaar.',
+          norm: 'Nederland; eigen gemeente door de jaren.', vgl: 'Beperkt (meldgedrag per school en gemeente).',
+          bron: () => '<a href="https://duo.nl/open_onderwijsdata/onderwijs-algemeen/verzuim/verzuim-gemeente.jsp" target="_blank" rel="noopener">DUO, Verzuim per gemeente</a> (Excel). De aantallen komen uit de opgave van gemeenten.',
+          herkomst: 'BBV-verplicht (absoluut en relatief verzuim).' },
+        { k: 'context', b: 'open', uit: { b: 'jmuitk', w: r => { const t = r.T001410 && r.T001410.Jongeren15Tot27Jaar_1, a = r.A045274 && r.A045274.Jongeren15Tot27JaarRelatief_2; return t == null || a == null || t < 1000 ? null : a; }, f: 'pct', l: 'van de jongeren van 15 tot 27 jaar heeft een uitkering', leeg: 'minder dan 1.000 jongeren', x: (r, nl) => { const p = (row, k) => row && row[k] && row[k].Jongeren15Tot27JaarRelatief_2 != null ? row[k].Jongeren15Tot27JaarRelatief_2.toLocaleString('nl-NL', { maximumFractionDigits: 1, minimumFractionDigits: 1 }) + '%' : '–'; return `<span class="un">WW ${p(r, 'A045250')}, arbeidsongeschiktheid ${p(r, 'A048564')} (waarvan Wajong ${p(r, 'A048570')}), bijstand ${p(r, 'A048571')}. Op 31 december; aantallen afgerond op tientallen.</span>`; } }, naam: 'Jongeren met een uitkering, naar soort',
+          def: 'Aandeel jongeren van 15 tot 27 jaar met een uitkering op 31 december, naar werkloosheid, arbeidsongeschiktheid (waaronder Wajong) en bijstand.',
+          zegt: 'Hoeveel jongeren vroeg afhankelijk worden van een uitkering, en van welke.',
+          niet: 'Of ze ook geen onderwijs volgen of werk zoeken. Telt op 31 december en wijkt daardoor af van de uitkeringen in de arbeidsmarkttabel, die naar de maand oktober kijkt.',
+          niveau: 'Gemeente. Jaarlijks; laatste jaar 2025.',
+          norm: 'Nederland; eigen gemeente door de jaren.', vgl: 'Ja, bij kleine aantallen beperkt.',
+          bron: () => `${jm('20397NED')}.`,
+          herkomst: 'Landelijke monitor (Jeugdmonitor).' },
         { k: 'inspanning', b: 'open', uit: { b: 'kost', w: r => r.GerealiseerdeKostenPer1000Inwoners_4, f: 'eur', l: 'per inwoner' }, naam: 'Kosten jeugdzorg per inwoner',
           def: 'Gerealiseerde en begrote kosten van jeugdzorg per inwoner, per vorm.',
           zegt: 'Wat de gemeente uitgeeft, door de jaren heen.',
@@ -1009,15 +1028,15 @@ main > * { min-width: 0; }
       tv: '6', kort: 'Kwetsbare jongeren', naam: 'Jongeren in een kwetsbare positie',
       taakvelden: '4.3 onderwijsbeleid en leerlingzaken (leerplicht, Doorstroompunt) · 6.3 inkomensregelingen · 6.4 en 6.5 participatie · 6.7 jeugd (verlengde jeugdhulp)',
       scope: 'Jongeren van 12 tot 27 jaar op weg naar zelfstandigheid. Het begrip heeft twee betekenissen. In het onderwijs: jongeren die van het vso, het praktijkonderwijs, vmbo-basis of entree overstappen naar vervolgonderwijs, werk of dagbesteding (DUO). In het sociaal domein: jongeren tot 27 die zonder vangnet volwassen worden, met schulden, zonder vaste woonplek of na de jeugdzorg. Bij elke kaart staat wat hij meet. Jeugdhulp staat bij Jeugd, dakloosheid bij Opvang, schulden bij Schulden en armoede.',
-      lees: 'Sinds 1 januari 2026 (Wet van school naar duurzaam werk) heeft het regionaal programma twee wettelijke maten: nieuwe voortijdig schoolverlaters en jongeren zonder onderwijs en werk tot 27 jaar. Het begrip jongere in een kwetsbare positie staat niet meer in de regeling; DUO houdt het dashboard wel bij. Hoeveel van deze jongeren er in de eigen gemeente zijn, staat niet per gemeente in open data: de gemeente krijgt het via de startset in Mijn DUO.',
+      lees: 'Sinds 1 januari 2026 (Wet van school naar duurzaam werk) heeft het regionaal programma twee wettelijke maten: nieuwe voortijdig schoolverlaters en jongeren zonder onderwijs en werk tot 27 jaar. Het begrip jongere in een kwetsbare positie staat niet meer in de regeling; DUO houdt het dashboard wel bij. Hoeveel van deze jongeren er in de eigen gemeente zijn, staat niet per gemeente in open data: de gemeente krijgt het via de startset in Mijn DUO. Elke kaart zegt bij Meet wie er geteld wordt: de groep zelf, of alle jongeren van een leeftijd. De twee wettelijke maten horen bij die laatste: een signaal, geen telling van de groep.',
       atelier: 'werkeninkomen.html', atelierNaam: 'Werk en inkomen per wijk', tvkort: '4.3 · 6.3–6.5 · 6.7',
-      verwijs: [['jeugd', 'Jeugd', 'jeugdhulp, jeugdbescherming, kinderen in een bijstandsgezin en jongeren op de arbeidsmarkt'], ['werk', 'Werk en inkomen', 'bijstand, re-integratie en de banenafspraak voor alle leeftijden'], ['schulden', 'Schulden en armoede', 'problematische schulden en minimaregelingen'], ['opvang', 'Maatschappelijke opvang en beschermd wonen', 'dak- en thuisloosheid, ook van jongeren']],
+      verwijs: [['jeugd', 'Jeugd', 'jeugdhulp, jeugdbescherming, schoolverzuim, jongeren op de arbeidsmarkt en jongeren met een uitkering'], ['werk', 'Werk en inkomen', 'bijstand, re-integratie en de banenafspraak voor alle leeftijden'], ['schulden', 'Schulden en armoede', 'problematische schulden en minimaregelingen'], ['opvang', 'Maatschappelijke opvang en beschermd wonen', 'dak- en thuisloosheid, ook van jongeren']],
       tegel: 'Jongeren in een kwetsbare positie', oms: 'Van school naar werk en van 18 naar zelfstandig: verzuim, uitval, jongeren zonder werk en onderwijs, en wat de gemeente doet.',
       naast: [['werkeninkomen.html', 'Werk en inkomen per wijk', 'bijstand, uitkeringen en re-integratie per wijk'],
         ['jeugdzorg.html', 'Jeugdzorg per wijk', 'jeugdhulp tot 23 jaar per wijk'],
         ['iv3spiegel.html', 'Iv3-spiegel', 'wat de gemeente uitgeeft aan onderwijsbeleid en leerlingzaken (4.3)']],
       kaarten: [
-        { k: 'context', b: 'intern', naam: 'Jongeren in een kwetsbare positie in de eigen gemeente',
+        { k: 'context', b: 'intern', naam: 'Jongeren in een kwetsbare positie in de eigen gemeente', meet: 'Jongeren onder de 23 die uitstromen uit vso, praktijkonderwijs, vmbo-basis of entree, volgens de DUO-lijst van de eigen gemeente (onderwijs).',
           def: 'Aantal jongeren op de startset JIKP van DUO voor de eigen gemeente, naar herkomst (vso, praktijkonderwijs, vmbo-basis, entree) en daginvulling.',
           zegt: 'Hoe groot de groep is die de gemeente moet volgen. Het gemeentecijfer dat het open dashboard niet geeft.',
           niet: 'Of deze jongeren hulp nodig hebben. Wie na de jeugdzorg, met schulden of zonder vaste woonplek in de knel komt, staat niet op de lijst.',
@@ -1026,7 +1045,7 @@ main > * { min-width: 0; }
           bron: () => 'Startset JIKP in Mijn DUO: persoonsgegevens, alleen voor de eigen gemeente (grondslag Wet register onderwijsdeelnemers). Op deze pagina staat alleen de route, nooit de inhoud.',
           ggm: '<code>leerling.kwetsbarejongere</code>.',
           herkomst: 'Voorstel atelier; levering van DUO aan gemeenten.' },
-        { k: 'context', b: 'open', uitTekst: 'Geen cijfer per gemeente: tel in de DUO-bestanden de scholen in je gemeente op. Dat zijn scholen, geen inwoners. Entree (mbo niveau 1) staat wel naar woongemeente. De links staan bij de bron als je de indicator opent.', naam: 'Leerlingen in vso, praktijkonderwijs en entree',
+        { k: 'context', b: 'open', uitTekst: 'Geen cijfer per gemeente: tel in de DUO-bestanden de scholen in je gemeente op. Dat zijn scholen, geen inwoners. Entree (mbo niveau 1) staat wel naar woongemeente. De links staan bij de bron als je de indicator opent.', naam: 'Leerlingen in vso, praktijkonderwijs en entree', meet: 'De leerlingen uit wie die groep later voortkomt: vso en praktijkonderwijs per school, entree per woongemeente (onderwijs).',
           def: 'Aantal leerlingen in het voortgezet speciaal onderwijs, het praktijkonderwijs en de entreeopleidingen: de groep waaruit de JIKP-cohorten komen.',
           zegt: 'Hoe groot de instroom in de overstap is.',
           niet: 'Hoe het hen daarna vergaat (zie Wat jongeren doen na de overstap). Vso en praktijkonderwijs worden per school geteld, niet per woonplaats, en scholen hebben vaak een regiofunctie.',
@@ -1034,23 +1053,7 @@ main > * { min-width: 0; }
           norm: 'Eigen gemeente door de jaren.', vgl: 'Beperkt (regiofunctie van scholen).',
           bron: () => 'DUO Open Onderwijsdata: <a href="https://duo.nl/open_onderwijsdata/primair-onderwijs/aantal-leerlingen/leerlingen-onderwijssoort-cluster-leeftijd.jsp" target="_blank" rel="noopener">leerlingen (v)so per schoolvestiging</a> (kolom soort onderwijs, met de gemeente van de school); <a href="https://duo.nl/open_onderwijsdata/voortgezet-onderwijs/aantal-leerlingen/aantal-leerlingen.jsp" target="_blank" rel="noopener">leerlingen vo per vestiging naar onderwijstype</a> (praktijkonderwijs); <a href="https://duo.nl/open_onderwijsdata/middelbaar-beroepsonderwijs/aantal-studenten/aantal-mbo-studenten-sector-type-mbo.jsp" target="_blank" rel="noopener">mbo-studenten per type mbo, niveau en woongemeente</a> (entree is niveau 1).',
           herkomst: 'Voorstel atelier.' },
-        { k: 'context', b: 'open', uitTekst: 'Per gemeente in het Excel-bestand van DUO. De link staat bij de bron als je de indicator opent.', naam: 'Schoolverzuim',
-          def: 'Leerlingen met absoluut verzuim (leerplichtig, niet ingeschreven), relatief verzuim (16 uur of meer ongeoorloofd in vier lesweken) en langdurig relatief verzuim.',
-          zegt: 'Hoeveel jongeren buiten het onderwijs dreigen te vallen, vaak voordat er jeugdhulp is.',
-          niet: 'Of het verzuim is opgelost: dat staat in aparte kolommen. Het aantal hangt af van hoe scholen melden.',
-          niveau: 'Gemeente, Doorstroompunt, provincie. Jaarlijks per schooljaar.',
-          norm: 'Nederland; eigen gemeente door de jaren.', vgl: 'Beperkt (meldgedrag per school en gemeente).',
-          bron: () => '<a href="https://duo.nl/open_onderwijsdata/onderwijs-algemeen/verzuim/verzuim-gemeente.jsp" target="_blank" rel="noopener">DUO, Verzuim per gemeente</a> (Excel). De aantallen komen uit de opgave van gemeenten.',
-          herkomst: 'BBV-verplicht (absoluut en relatief verzuim).' },
-        { k: 'context', b: 'open', uit: { b: 'jmuitk', w: r => { const t = r.T001410 && r.T001410.Jongeren15Tot27Jaar_1, a = r.A045274 && r.A045274.Jongeren15Tot27JaarRelatief_2; return t == null || a == null || t < 1000 ? null : a; }, f: 'pct', l: 'van de jongeren van 15 tot 27 jaar heeft een uitkering', leeg: 'minder dan 1.000 jongeren', x: (r, nl) => { const p = (row, k) => row && row[k] && row[k].Jongeren15Tot27JaarRelatief_2 != null ? row[k].Jongeren15Tot27JaarRelatief_2.toLocaleString('nl-NL', { maximumFractionDigits: 1, minimumFractionDigits: 1 }) + '%' : '–'; return `<span class="un">WW ${p(r, 'A045250')}, arbeidsongeschiktheid ${p(r, 'A048564')} (waarvan Wajong ${p(r, 'A048570')}), bijstand ${p(r, 'A048571')}. Op 31 december; aantallen afgerond op tientallen.</span>`; } }, naam: 'Jongeren met een uitkering, naar soort',
-          def: 'Aandeel jongeren van 15 tot 27 jaar met een uitkering op 31 december, naar werkloosheid, arbeidsongeschiktheid (waaronder Wajong) en bijstand.',
-          zegt: 'Hoeveel jongeren vroeg afhankelijk worden van een uitkering, en van welke.',
-          niet: 'Of ze ook geen onderwijs volgen of werk zoeken. Telt op 31 december en wijkt daardoor af van de uitkeringen in de arbeidsmarkttabel, die naar de maand oktober kijkt.',
-          niveau: 'Gemeente. Jaarlijks; laatste jaar 2025.',
-          norm: 'Nederland; eigen gemeente door de jaren.', vgl: 'Ja, bij kleine aantallen beperkt.',
-          bron: () => `${jm('20397NED')}.`,
-          herkomst: 'Landelijke monitor (Jeugdmonitor).' },
-        { k: 'bereik', b: 'intern', naam: 'Van jeugdhulp naar volwassenenzorg rond de 18',
+        { k: 'bereik', b: 'intern', naam: 'Van jeugdhulp naar volwassenenzorg rond de 18', meet: 'Jongeren die op hun 18e jeugdhulp hadden (sociaal domein).',
           def: 'Van de jongeren die op hun 18e jeugdhulp hadden: het aandeel dat een half jaar later verlengde jeugdhulp, Wmo-ondersteuning of een voorziening uit de Participatiewet heeft, of niets.',
           zegt: 'Of de 18e verjaardag een gat slaat. Rond die leeftijd stopt de jeugdhulp meestal en begint de volwassenenzorg.',
           niet: 'Of geen hulp meer ook geen hulp nodig betekent.',
@@ -1059,7 +1062,7 @@ main > * { min-width: 0; }
           bron: () => `Koppeling van de eigen beschikkingen onder Jeugdwet, Wmo en Participatiewet op persoon. Per gemeente niet open: ${cbs('85098NED')} (tot 18 jaar) en ${cbs('85099NED')} (tot 23 jaar) splitsen niet naar leeftijd.`,
           ggm: '<code>beschikte_voorziening.datumstart</code>, <code>.redeneinde</code>; <code>client</code>; <code>inkomensvoorziening.ingangsdatum</code>. Een koppeling over de wetten heen: geen eigen attribuut gevonden in GGM v2.5.1.',
           herkomst: 'Voorstel atelier; Kamerbrief over jongeren in een kwetsbare positie (mei 2026).' },
-        { k: 'bereik', b: 'intern', naam: 'Ondersteuning door de gemeente na school',
+        { k: 'bereik', b: 'intern', naam: 'Ondersteuning door de gemeente na school', meet: 'Schoolverlaters tot 27 met (een risico op) afstand tot de arbeidsmarkt, overgedragen door school of Doorstroompunt (onderwijs en sociaal domein).',
           def: 'Aantal jongeren tot 27 jaar met (een risico op) een afstand tot de arbeidsmarkt dat na overdracht door school of Doorstroompunt een aanbod van de gemeente kreeg (werk, werk met opleiding, begeleiding), en hoe lang dat duurde.',
           zegt: 'Of de taak uit de Wet van school naar duurzaam werk wordt uitgevoerd.',
           niet: 'Of het aanbod duurzaam werk opleverde. Jongeren die geen toestemming geven, ontbreken.',
@@ -1068,7 +1071,7 @@ main > * { min-width: 0; }
           bron: () => 'Eigen registratie werk en inkomen.',
           ggm: '<code>reintegratievoorziening.codetype</code>, <code>.datumeinde</code>. De overdracht door school of Doorstroompunt: geen attribuut gevonden in GGM v2.5.1.',
           herkomst: 'Wettelijke taak sinds 1 januari 2026 (Wet van school naar duurzaam werk).' },
-        { k: 'bereik', b: 'keten', naam: 'Jongeren die geen Wajong krijgen',
+        { k: 'bereik', b: 'keten', naam: 'Jongeren die geen Wajong krijgen', meet: 'Jongeren van wie de Wajong-aanvraag is afgewezen (sociaal domein).',
           def: 'Jongeren van wie de aanvraag Wajong is afgewezen en die UWV vanaf 2027 aan de gemeente overdraagt, en het deel dat daarna ondersteuning van de gemeente heeft.',
           zegt: 'Of een groep die tussen twee loketten valt, aankomt.',
           niet: 'Nog niets: de overdracht begint in 2027. Landelijk gaat het om ongeveer 1.350 jongeren per jaar.',
@@ -1076,7 +1079,7 @@ main > * { min-width: 0; }
           norm: 'Nog geen.', vgl: 'Nog onbekend.',
           bron: () => 'UWV. Het ministerie van SZW richt met gemeenten een monitor in.',
           herkomst: 'Kamerbrief over jongeren in een kwetsbare positie (mei 2026).' },
-        { k: 'bereik', b: 'intern', naam: 'Kwetsbare jongeren in beeld en begeleid',
+        { k: 'bereik', b: 'intern', naam: 'Kwetsbare jongeren in beeld en begeleid', meet: 'Jongeren op de DUO-lijst die het Doorstroompunt of de leerplicht heeft bereikt (onderwijs).',
           def: 'Aandeel jongeren op de eigen JIKP-lijst (de startset) dat bereikt is door Doorstroompunt of leerplicht, en met wie iets is afgesproken.',
           zegt: 'Of de gemeente de groep uit de open cijfers ook echt kent. De noemer is de kaart Jongeren in een kwetsbare positie in de eigen gemeente.',
           niet: 'Of de begeleiding werkt.',
@@ -1085,7 +1088,7 @@ main > * { min-width: 0; }
           bron: () => 'Startset JIKP via Mijn DUO (persoonsgegevens, alleen voor de eigen gemeente) en de eigen registratie van het Doorstroompunt.',
           ggm: '<code>leerling.kwetsbarejongere</code>; <code>startkwalificatie.datumbehaald</code>; <code>inschrijving</code>; <code>uitschrijving.diplomabehaald_enum_id</code>; <code>verzuimmelding</code>. Bereik of begeleiding: geen eigen attribuut gevonden in GGM v2.5.1.',
           herkomst: 'Voorstel atelier.' },
-        { k: 'inspanning', b: 'keten', naam: 'Regionaal programma en streefcijfers',
+        { k: 'inspanning', b: 'keten', naam: 'Regionaal programma en streefcijfers', meet: 'Stuurt op de twee wettelijke maten, over alle jongeren van de leeftijd.',
           def: 'De streefcijfers (nieuwe voortijdig schoolverlaters, jongeren zonder onderwijs en werk), de maatregelen en het budget in het regionaal programma 2026–2029 van de eigen Doorstroompuntregio, met de jaarlijkse effectrapportage.',
           zegt: 'Wat de regio zich voorneemt, met welk geld, en of ze het haalt.',
           niet: 'Wat één gemeente bijdraagt: het programma is regionaal.',
@@ -1093,16 +1096,7 @@ main > * { min-width: 0; }
           norm: 'Het eigen streefcijfer.', vgl: 'Ja, tussen regio\'s.',
           bron: () => 'Contactgemeente en contactschool van de regio. Het programma staat soms in de raadsinformatie; een landelijk bestand is niet gevonden. Het Rijk geeft een subsidie aan de contactschool en een specifieke uitkering aan de contactgemeente.',
           herkomst: 'Wettelijk (Regeling regionaal programma en Doorstroompuntfunctie 2026–2029, art. 2.2, 2.3 en 5.1).' },
-        { k: 'inspanning', b: 'open', naam: 'Lasten onderwijsbeleid en leerlingzaken',
-          def: 'Lasten op taakveld 4.3 Onderwijsbeleid en leerlingzaken, per inwoner.',
-          zegt: 'Wat de gemeente uitgeeft aan onder meer leerplicht en het Doorstroompunt, door de jaren heen.',
-          niet: 'Het deel voor deze jongeren: op 4.3 staan ook het leerlingenvervoer en het onderwijsachterstandenbeleid.',
-          niveau: 'Gemeente. Begroting en jaarrekening, jaarlijks.',
-          norm: 'Eigen gemeente door de jaren.', vgl: 'Beperkt (boekingspraktijk).',
-          bron: () => 'CBS, onbewerkte Iv3-data gemeenten (<a href="https://dataderden.cbs.nl" target="_blank" rel="noopener">dataderden.cbs.nl</a>).',
-          herkomst: 'Voorstel atelier.',
-          inst: ['iv3spiegel.html', 'Iv3-spiegel'] },
-        { k: 'uitkomst', b: 'open', uit: { b: 'vsv', w: r => r.VoortijdigSchoolverlaters_2 < 30 ? null : deelU(r.VoortijdigSchoolverlaters_2, r.Leerlingen_1), f: 'pct', l: 'van de leerlingen', sj: 1 }, naam: 'Voortijdig schoolverlaten',
+        { k: 'uitkomst', b: 'open', uit: { b: 'vsv', w: r => r.VoortijdigSchoolverlaters_2 < 30 ? null : deelU(r.VoortijdigSchoolverlaters_2, r.Leerlingen_1), f: 'pct', l: 'van de leerlingen', sj: 1 }, naam: 'Voortijdig schoolverlaten', meet: 'Alle leerlingen tot 23 in vo en mbo, zonder praktijkonderwijs en vso. Wettelijke maat van het regionaal programma; een signaal, geen telling van de groep.',
           def: 'Aandeel leerlingen onder de 23 jaar dat het onderwijs verlaat zonder startkwalificatie.',
           zegt: 'Hoeveel jongeren zonder diploma stoppen.',
           niet: 'Wat ze daarna doen. Praktijkonderwijs en voortgezet speciaal onderwijs tellen niet mee: de meest kwetsbare groep zit hier dus niet in.',
@@ -1110,7 +1104,7 @@ main > * { min-width: 0; }
           norm: 'Nederland; eigen gemeente door de jaren.', vgl: 'Ja, bij kleine aantallen beperkt.',
           bron: () => `${cbs('84780NED')}; ${duoDash}.`,
           herkomst: 'BBV-verplicht; wettelijk streefcijfer van het regionaal programma 2026–2029 (nieuwe voortijdig schoolverlaters).' },
-        { k: 'uitkomst', b: 'open', uit: { b: 'neet', w: r => { const t = r['T001144|T001095'] && r['T001144|T001095'].Jongeren15Tot27Jaar_1, n = r['2020252|3000805'] && r['2020252|3000805'].Jongeren15Tot27Jaar_1; return t == null || n == null || t < 5000 ? null : 100 * n / t; }, f: 'pct', l: 'van de jongeren van 15 tot 27 jaar volgt geen onderwijs en werkt niet', vl: 1, leeg: 'minder dan 5.000 jongeren; het CBS rondt af op honderdtallen, te grof voor een aandeel', x: r => `<span class="un">Ongeveer ${r['2020252|3000805'].Jongeren15Tot27Jaar_1.toLocaleString('nl-NL')} jongeren, afgerond op honderdtallen. Een benadering van het streefcijfer: het CBS telt vanaf 15 jaar, en wie als zelfstandige werkt, werkt.</span>` }, naam: 'Jongeren zonder werk en onderwijs',
+        { k: 'uitkomst', b: 'open', uit: { b: 'neet', w: r => { const t = r['T001144|T001095'] && r['T001144|T001095'].Jongeren15Tot27Jaar_1, n = r['2020252|3000805'] && r['2020252|3000805'].Jongeren15Tot27Jaar_1; return t == null || n == null || t < 5000 ? null : 100 * n / t; }, f: 'pct', l: 'van de jongeren van 15 tot 27 jaar volgt geen onderwijs en werkt niet', vl: 1, leeg: 'minder dan 5.000 jongeren; het CBS rondt af op honderdtallen, te grof voor een aandeel', x: r => `<span class="un">Ongeveer ${r['2020252|3000805'].Jongeren15Tot27Jaar_1.toLocaleString('nl-NL')} jongeren, afgerond op honderdtallen. Een benadering van het streefcijfer: het CBS telt vanaf 15 jaar, en wie als zelfstandige werkt, werkt.</span>` }, naam: 'Jongeren zonder werk en onderwijs', meet: 'Alle jongeren van 15 tot 27. Wettelijke maat van het regionaal programma, benaderd; een signaal, geen telling van de groep.',
           def: 'Jongeren van 16 tot 27 jaar die op 1 oktober geen formeel onderwijs volgen, geen inkomen uit een dienstbetrekking hebben en niet als zelfstandige in de KvK staan (neet). Een uitkering sluit niet uit.',
           zegt: 'Hoe groot de groep is die buiten school en werk staat, ook na de JIKP-leeftijd.',
           niet: 'Of ze ondersteuning willen of nodig hebben: ook wie mantelzorgt, voor kinderen zorgt, een Wlz-indicatie heeft of een tussenjaar neemt, telt mee. Het DUO-dashboard werkt met een eigen inkomensgrens; noem die erbij als je het gebruikt.',
@@ -1118,7 +1112,7 @@ main > * { min-width: 0; }
           norm: 'Nederland; eigen gemeente door de jaren.', vgl: 'Ja, bij dezelfde inkomensgrens.',
           bron: () => `${cbs('86444NED')} (niet onderwijsvolgend en niet werkzaam, 15 tot 27 jaar; 2025 voorlopig); ${duoDash} (tabblad Jongeren zonder werk en onderwijs, 16 tot 27 jaar).`,
           herkomst: 'Wettelijk streefcijfer van het regionaal programma (Regeling regionaal programma en Doorstroompuntfunctie 2026–2029, bijlage 1); Centrale Monitor van het Jeugdstelsel.' },
-        { k: 'uitkomst', b: 'open', uitTekst: 'Per gemeente in het dashboard van DUO, tabblad Vergelijken, maximaal vijf tegelijk.', naam: 'Wat jongeren doen na de overstap (JIKP)',
+        { k: 'uitkomst', b: 'open', uitTekst: 'Per gemeente in het dashboard van DUO, tabblad Vergelijken, maximaal vijf tegelijk.', naam: 'Wat jongeren doen na de overstap (JIKP)', meet: 'Uitstromers onder de 23 uit vso, praktijkonderwijs, vmbo-basis en entree, en wat ze één, drie en vijf jaar later doen (onderwijs).',
           def: 'Jongeren onder de 23 jaar die instromen in een entreeopleiding, of vanuit vso, praktijkonderwijs, vmbo-basis of entree doorstromen naar mbo 2 of het onderwijs verlaten; daarna gevolgd in onderwijs, werk, dagbesteding of Wlz, uitkering en “niet in beeld”.',
           zegt: 'Of een overstap die vaak misgaat, goed afloopt: tot vijf jaar later, met onderwijs, werk en zorg in één beeld.',
           niet: 'Of het werk duurzaam is of de jongere begeleid werd. “Niet in beeld” is geen uitval maar een gat in de registers. Ook jongeren met een startkwalificatie kunnen eronder vallen.',
@@ -3607,6 +3601,7 @@ main > * { min-width: 0; }
     return `<article class="kaart" data-b="${c.b}">
       <div class="kop"><span class="badge ${c.b}">${BRON[c.b]}</span><h3>${esc(c.naam)}</h3></div>
       <p class="def">${esc(c.def)}</p>
+      ${c.meet ? `<p class="meet"><b>Meet</b> ${esc(c.meet)}</p>` : ''}
       <div class="zz"><div><b>Wat het zegt</b>${esc(c.zegt)}</div><div class="niet"><b>Wat het níet zegt</b>${esc(c.niet)}</div></div>
       ${uHtml(c)}
       <dl class="meta">
@@ -3626,7 +3621,7 @@ main > * { min-width: 0; }
       <span class="strip ${c.b}" aria-hidden="true"></span>
       <h4>${esc(c.naam)}</h4>
       <span class="badge ${c.b}">${BRON[c.b]}</span>
-      <div class="inzicht"><p><b>Zegt</b>${esc(c.zegt)}</p><p class="niet"><b>Zegt niet</b>${esc(c.niet)}</p></div>
+      <div class="inzicht">${c.meet ? `<p class="meet"><b>Meet</b>${esc(c.meet)}</p>` : ''}<p><b>Zegt</b>${esc(c.zegt)}</p><p class="niet"><b>Zegt niet</b>${esc(c.niet)}</p></div>
       ${uHtml(c)}
       <div class="tile-links"><button class="btn-start" type="button" data-open aria-expanded="false">Open de indicator <span aria-hidden="true">→</span></button></div>
     </article>`;
