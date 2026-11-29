@@ -413,7 +413,7 @@ function teken(){
     const ps = x.p.reduce((s,p)=>s+p[2]+p[4]-p[1]-p[3],0), is = a.h.reduce((s,y)=>s+y[1]-y[0],0)+a.r[1]-a.r[0];
     const pct = rel<0.1 ? "minder dan 0,1%" : rel.toLocaleString("nl-NL",{maximumFractionDigits:1})+"%";
     as.textContent = Math.abs(d)<=5 ? `De twee totalen verschillen ${dz(Math.abs(d))} (× € 1.000): afronding. Het is hetzelfde geld, anders ingedeeld.`
-      : Math.abs(ps-is) <= Math.max(5, I.tot/1000) ? `De twee totalen verschillen ${dz(Math.abs(d))} (× € 1.000, ${pct}), maar het saldo is ${Math.abs(ps-is)<=5?"gelijk":"vrijwel gelijk"} (${ps<0?"tekort":"overschot"} ${dz(Math.abs(ps))} tegenover ${dz(Math.abs(is))}). Lasten en baten zijn ${d<0?"in de Iv3":"in de programmabegroting"} allebei ongeveer even veel hoger: vermoedelijk een andere boeking van interne verrekeningen, niet een andere begroting.`
+      : Math.abs(ps-is) <= Math.max(5, I.tot/1000) ? `De twee totalen verschillen ${dz(Math.abs(d))} (× € 1.000, ${pct}), maar het saldo is ${Math.abs(ps-is)<=5?"gelijk":"vrijwel gelijk"} (${ps<0?"tekort":"overschot"} ${dz(Math.abs(ps))} tegenover ${(ps<0)===(is<0)||is===0?"":(is<0?"een tekort van ":"een overschot van ")}${dz(Math.abs(is))}). Lasten en baten zijn ${d<0?"in de Iv3":"in de programmabegroting"} allebei ongeveer even veel hoger: vermoedelijk een andere boeking van interne verrekeningen, niet een andere begroting.`
       : `De twee totalen verschillen ${dz(Math.abs(d))} (× € 1.000, ${pct}). Mogelijke oorzaken: een begrotingswijziging na de levering aan het CBS, of een andere versie van het stuk.`; }
   else as.textContent = "";
 }
