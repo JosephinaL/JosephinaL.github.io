@@ -411,7 +411,7 @@ function teken(){
   const as = document.getElementById("aansluit");
   if (P && I && !a.onvolledig) { const d=P.tot-I.tot, rel=100*Math.abs(d)/I.tot;
     as.textContent = Math.abs(d)<=5 ? `De twee totalen verschillen ${dz(Math.abs(d))} (× € 1.000): afronding. Het is hetzelfde geld, anders ingedeeld.`
-      : `De twee totalen verschillen ${dz(Math.abs(d))} (× € 1.000, ${rel.toLocaleString("nl-NL",{maximumFractionDigits:1})}%). Mogelijke oorzaken: een begrotingswijziging na de levering aan het CBS, of een andere versie van het stuk.`; }
+      : `De twee totalen verschillen ${dz(Math.abs(d))} (× € 1.000, ${rel<0.1?"minder dan 0,1%":rel.toLocaleString("nl-NL",{maximumFractionDigits:1})+"%"}). Mogelijke oorzaken: een begrotingswijziging na de levering aan het CBS, of een andere versie van het stuk.`; }
   else as.textContent = "";
 }
 sel.addEventListener("change",()=>kies(sel.value));
