@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Bijstandsbudget per gemeente · Open Data Atelier</title>
+<title>BUIG-budget per gemeente · Open Data Atelier</title>
 <link rel="icon" type="image/svg+xml" href="beeldmerk/beeldmerk-stil.svg">
 <link rel="icon" type="image/png" sizes="32x32" href="beeldmerk/favicon-32.png">
 <link rel="apple-touch-icon" href="beeldmerk/apple-touch-icon.png">
@@ -202,7 +202,7 @@ main > * { min-width: 0; }
     <div class="brand">
       <a class="terug" href="./#producten">← Open Data Atelier · Gemeentebeeld</a>
       <span class="eyebrow">Financiën · open data</span>
-      <h1 id="title">Bijstandsbudget per gemeente</h1>
+      <h1 id="title">BUIG-budget per gemeente</h1>
       <span class="ondertitel">Wat het Rijk je gemeente geeft voor bijstand, en hoe het aandeel verschuift</span>
       <span class="byline"><a href="./">Josephine Linders</a> · open data voor gemeentelijke vraagstukken</span>
     </div>
@@ -334,8 +334,8 @@ main > * { min-width: 0; }
 <script>
 (function () {
   'use strict';
-  const VERSIE = '1.0';
-  const PRODUCT = 'Bijstandsbudget per gemeente';
+  const VERSIE = '1.0.1';
+  const PRODUCT = 'BUIG-budget per gemeente';
   const GRENZEN = j => `https://api.pdok.nl/cbs/gebiedsindelingen/ogc/v1/collections/gemeente_gegeneraliseerd/items?f=json&limit=1000&jaarcode=${j}`;
   // Macrobudget 2027 (specificatie voorlopige budgetten 2027, tabel 1a)
   const MACRO = { A: 8297780380, vangnet: 16563616, C: 8281216764, lks: 707593091, E: 7573623673, dti: 252459301, ajn: 11829239, hist: 554223798, obj: 6755111335 };
