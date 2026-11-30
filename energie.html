@@ -223,6 +223,10 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
 :root { --af: #0f5c66; --in: #d08a00; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --af: #5fb7c2; --in: #e3a83a; } }
 :root[data-theme="dark"] { --af: #5fb7c2; --in: #e3a83a; }
+.plek { border-left: 3px solid var(--in); padding: 6px 12px; background: var(--surface); border-radius: 0 var(--r) var(--r) 0; }
+.plek p { margin: 0 0 4px; font-size: .88rem; }
+.plek p:last-child { margin: 0; }
+.chart .noot button.linkish { padding: 0; border: 0; background: none; color: var(--accent); text-decoration: underline; cursor: pointer; font: inherit; }
 .ondertitel { margin: 0; font-family: var(--f-display); font-stretch: 85%; font-size: 1.05rem; font-weight: 600; color: var(--muted); }
 .leesregel { margin: 0; padding: 6px 12px; border-left: 3px solid var(--accent); background: var(--surface); border-radius: 0 var(--r) var(--r) 0; font-size: .88rem; max-width: 92ch; }
 .verdeling { display: grid; grid-template-columns: minmax(90px, auto) minmax(0, 1fr); gap: 8px 12px; align-items: center; font-size: .88rem; }
@@ -362,7 +366,7 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
 
   <section class="verantwoording" aria-labelledby="vh">
     <h2 id="vh">Verantwoording</h2>
-    <p><b>Bron en peildatum.</b> Energiegebiedsprofielen van de gezamenlijke netbeheerders (Energie Dataportaal, beheer EDSN), stroom per buurt per kwartier, afname en teruglevering, periode 1 oktober 2025 tot en met 30 september 2026; gepubliceerd 17 november 2026, laatst bijgewerkt door de bron op 23 november 2026. Per gemeente vooraf samengevat in de <a href="https://github.com/JosephinaL/bag-werkbank">BAG-werkbank</a> (map <code>egp/</code>). Woningen en utiliteitspanden: BAG en energielabels uit dezelfde werkbank (map <code>label/</code>). Buurtgrenzen 2026 live via PDOK. Uitleg bij teruglevering op een winteravond: <a href="https://cdn.nieuweoogst.nu/public/file/227864.pdf">Factsheet glastuinbouw en het elektriciteitssysteem</a> (Kas als Energiebron, uitgevoerd door BlueTerra, 3 juli 2023): ruim 1.000 warmtekrachtkoppelingen in de glastuinbouw, samen ca. 2,5 GW, leveren wat de kas niet gebruikt aan het net en draaien vooral op de dure uren. De zin verschijnt als de gemiddelde teruglevering tussen 17 en 20 uur in de winter boven 1 MW ligt.</p>
+    <p><b>Bron en peildatum.</b> Energiegebiedsprofielen van de gezamenlijke netbeheerders (Energie Dataportaal, beheer EDSN), stroom per buurt per kwartier, afname en teruglevering, periode 1 oktober 2025 tot en met 30 september 2026; gepubliceerd 17 november 2026, laatst bijgewerkt door de bron op 23 november 2026. Per gemeente vooraf samengevat in de <a href="https://github.com/JosephinaL/bag-werkbank">BAG-werkbank</a> (map <code>egp/</code>). Woningen en utiliteitspanden: BAG en energielabels uit dezelfde werkbank (map <code>label/</code>). Buurtgrenzen 2026 live via PDOK. Uitleg bij teruglevering op een winteravond: <a href="https://cdn.nieuweoogst.nu/public/file/227864.pdf">Factsheet glastuinbouw en het elektriciteitssysteem</a> (Kas als Energiebron, uitgevoerd door BlueTerra, 3 juli 2023): ruim 1.000 warmtekrachtkoppelingen in de glastuinbouw, samen ca. 2,5 GW, leveren wat de kas niet gebruikt aan het net en draaien vooral op de dure uren. De zin verschijnt als de gemiddelde teruglevering tussen 17 en 20 uur in de winter boven 1 MW ligt; is de teruglevering 's nachts minstens 70% van die op de avond, dan noemt de zin wind en centrales op afval of biomassa. Bij vier buurten staat onder Wat hier staat een vermelding met eigen bron (Boekelermeer-Noord in Alkmaar, Oosterhorn in Eemsdelta, Maasvlakte in Rotterdam, de buitengebieden van Wieringerwerf en Middenmeer in Hollands Kroon): wat er op die plek staat, geen bevestiging van de netbeheerder.</p>
     <p><b>Licentie.</b> Energiegebiedsprofielen: hergebruik toegestaan volgens de gebruiksvoorwaarden van het Energie Dataportaal, met vermelding "gezamenlijke netbeheerders, 2026"; de gezamenlijke regionale netbeheerders behouden hun intellectuele eigendomsrechten (zoals het databankenrecht). BAG: CC0. Energielabels (RIVM, afgeleid uit EP-Online van RVO): Public Domain Mark 1.0. Buurtgrenzen (CBS) en achtergrondkaart (BRT, Kadaster) via PDOK: CC BY 4.0.</p>
     <p><b>Methode.</b> Jaartotalen, pieken en dagprofielen zijn hier berekend uit de kwartierwaarden van de bron; alleen kwartieren met een waarde tellen mee. De buurtnamen van de netbeheerders zijn op naam gekoppeld aan de CBS-indeling 2026 (gemeente, wijk en buurt; daarna gemeente en buurt als die naam in de gemeente uniek is; daarna de indeling 2025). Landelijk koppelt 99,2% van de buurten. De volledige uitleg staat na de gemeentekeuze onder "Zo is gerekend".</p>
     <p><b>Wat dit niet is.</b> Geen meting per woning of per bedrijf, geen uitspraak over netcongestie of ruimte op het net, geen ranglijst tussen buurten of gemeenten, en geen oordeel over het verbruik van bewoners of bedrijven.</p>
@@ -382,7 +386,7 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
 <script>
 (function () {
   'use strict';
-  const VERSIE = '1.1';
+  const VERSIE = '1.2';
   const PRODUCT = 'Energie per buurt';
   const DATA = '/bag-werkbank/egp/';
   const LABEL = '/bag-werkbank/label/';
@@ -397,7 +401,9 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
   const fmt = v => v == null ? '–' : nf.format(Math.round(v));
   const fMWh = v => v == null ? '–' : nf.format(Math.round(v)) + ' MWh';
   const fGWh = v => v == null ? '–' : nf1.format(v / 1000) + ' GWh';
-  const fkW = v => v == null ? '–' : nf.format(Math.round(v)) + ' kW';
+  const fkW = v => v == null ? '–' : (Math.abs(v) >= 10000 ? nf1.format(v / 1000) + ' MW' : nf.format(Math.round(v)) + ' kW');
+  const fkWv = v => v == null ? '–' : nf.format(Math.round(v)) + ' kW';
+  const fBal = v => v == null ? '–' : (v > 200 ? nf.format(Math.round(v / 100)) + '×' : fP(v));
   const fMW = v => v == null ? '–' : nf1.format(v / 1000) + ' MW';
   const fP = v => v == null ? '–' : nf.format(Math.round(v)) + '%';
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -539,6 +545,25 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
       unit('Hoogste piek afname', pk ? fkW(pk.pa) : '–', pk ? `${esc(pk.n)}, ${moment(pk.pa_t)}` : '');
   }
 
+
+  // ---------- wat er staat: vermeldingen per buurt (alleen met bron; geen oorzaak claimen) ----------
+  // Nagelopen 30 nov 2026. Bij een nieuwe stand: controleren of de teruglevering in deze buurten nog past (recept, stap 3).
+  const PLEK = {
+    BU03610309: { t: 'Op dit terrein staan de afvalenergiecentrale en de bio-energiecentrale van HVC. Volgens de vergunningsstukken leveren ze samen ongeveer 66 MW aan het net (circa 42 MW en circa 24 MW). Dat past bij de teruglevering hier, die dag en nacht rond 65 MW ligt.',
+      b: [['MER Huisvuilcentrale Alkmaar (circa 42 MW)', 'https://commissiemer.nl/docs/mer/p11/p1132/1132-02sn.pdf'], ['Vergunningaanvraag bio-energiecentrale (circa 24 MW)', 'https://commissiemer.nl/docs/mer/p16/p1624/1624-034vergunningaanvraag001.pdf']] },
+    BU19790831: { t: 'Op bedrijventerrein Oosterhorn staat de afvalenergiecentrale van EEW, die elektriciteit aan het net levert en stoom aan bedrijven op het terrein; er staat ook een biomassacentrale. Het elektrisch vermogen is in de gevonden stukken niet genoemd. De teruglevering hier loopt dag en nacht rond 72 MW.',
+      b: [['Commissie m.e.r., advies EEW Delfzijl (2019)', 'https://www.commissiemer.nl/docs/mer/p34/p3409/a3409rd.pdf'], ['Commissie m.e.r., advies derde lijn EEW (2016)', 'https://www.commissiemer.nl/docs/mer/p30/p3064/a3064rd.pdf']] },
+    BU05992308: { t: 'Op de zeewering van de Maasvlakte staat Windpark Maasvlakte 2: 22 windturbines die volgens Rijkswaterstaat ongeveer 416 GWh per jaar opleveren, aangesloten via een station dat Eneco en Stedin delen. Dat is een groot deel van de teruglevering hier (ruim 630 GWh); de rest is niet uitgezocht.',
+      b: [['Rijkswaterstaat, Windpark Tweede Maasvlakte', 'https://www.rijkswaterstaat.nl/leefomgeving/duurzame-projecten/windpark-maasvlakte-2'], ['Ontwerp aansluiting Windpark Maasvlakte 2', 'https://repository.officiele-overheidspublicaties.nl/externebijlagen/exb-2021-5118/currentItem']] },
+    BU19110790: { t: 'In de Wieringermeer staan veel windturbines. Het grote Windpark Wieringermeer is aangesloten op het hoogspanningsnet van TenneT en zit dus niet in deze cijfers, die alleen het regionale net tonen. Wat hier wordt teruggeleverd, komt van andere aansluitingen; welke, is niet uitgezocht.',
+      b: [['ACM, toestemming aansluiten Windpark Wieringermeer op het net van TenneT', 'https://www.acm.nl/nl/publicaties/de-acm-geeft-toestemming-voor-aansluiten-windpark-wieringermeer']] },
+  };
+  PLEK.BU19111090 = PLEK.BU19110790;
+  function plekHtml(c) {
+    const v = PLEK[c]; if (!v) return '';
+    return `<div class="plek"><p><b>Wat hier staat.</b> ${esc(v.t)}</p><p class="small muted">Bron: ${v.b.map(([t, u]) => `<a href="${u}">${esc(t)}</a>`).join(' · ')}. Een vermelding van wat er staat, geen bevestiging van de netbeheerder.</p></div>`;
+  }
+
   // ---------- een gemiddelde dag ----------
   function lijnGrafiek(el, reeksen, opts) {
     const W = 720, H = 230, L = 52, R = 12, T = 12, B = 28;
@@ -561,6 +586,7 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
     s += '</svg>';
     el.innerHTML = (opts.kop || '') + s + `<div class="legend">${reeksen.map(r => `<span><i class="sw" style="background:${r.kleur}"></i>${esc(r.naam)}</span>`).join('')}</div>` + (opts.noot || '');
     bindTips(el);
+    el.querySelectorAll('[data-plek]').forEach(b => b.addEventListener('click', () => kiesBuurt(b.dataset.plek, false)));
   }
   function renderDag() {
     const d = S.d; if (!d) return;
@@ -569,10 +595,15 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
     const beide = ['wa', 'wi', 'za', 'zi'].flatMap(k => p[k] || []).filter(v => v != null);
     $('#dagKop').textContent = `Een gemiddelde ${seizoen === 'w' ? 'winterdag' : 'zomerdag'} in ${naam}`;
     const piekA = a.reduce((m, v, h) => v != null && (m < 0 || v > a[m]) ? h : m, -1), piekI = i.reduce((m, v, h) => v != null && (m < 0 || v > i[m]) ? h : m, -1);
-    const fV = o ? fkW : fMW;
-    const avond = (p.wi || []).slice(17, 20).filter(v => v != null);
-    const wkk = avond.length && avond.reduce((t, v) => t + v, 0) / avond.length > 1000
-      ? ' Teruglevering op een winteravond komt niet van zon. In gebieden met kassen zijn het meestal warmtekrachtkoppelingen: gasmotoren die de kas verwarmen en hun stroom op de dure uren aan het net leveren.' : '';
+    const fV = !o ? fMW : (beide.length && Math.max(...beide) >= 10000 ? fMW : fkWv);
+    const gem = (l) => { l = l.filter(v => v != null); return l.length ? l.reduce((t, v) => t + v, 0) / l.length : 0; };
+    const avond = gem((p.wi || []).slice(17, 20)), nacht = gem((p.wi || []).slice(0, 5));
+    let wkk = '';
+    if (avond > 1000) wkk = nacht >= 0.7 * avond
+      ? ' Teruglevering die dag en nacht doorloopt, komt niet van zon. Meestal is het wind, of een centrale die op afval of biomassa draait.'
+      : ' Teruglevering op een winteravond komt niet van zon. In gebieden met kassen zijn het meestal warmtekrachtkoppelingen: gasmotoren die de kas verwarmen en hun stroom op de dure uren aan het net leveren.';
+    const plekGm = o ? [] : d.bu.filter(b => b.c && PLEK[b.c] && !(b.c === 'BU19111090'));
+    const plekRegel = plekGm.length ? `<p class="noot"><b>Wat er staat:</b> ${plekGm.map(b => `<button type="button" class="linkish" data-plek="${b.c}">${esc(b.n)}</button>`).join(', ')}; kies de buurt voor de uitleg en de bron.</p>` : '';
     const zin = [piekA >= 0 ? `Het meest wordt afgenomen tussen ${piekA}:00 en ${piekA + 1}:00 (gemiddeld ${fV(a[piekA])})` : '',
       piekI >= 0 && i[piekI] > 0 ? `het meest teruggeleverd tussen ${piekI}:00 en ${piekI + 1}:00 (gemiddeld ${fV(i[piekI])})` : ''].filter(Boolean).join('; ');
     lijnGrafiek($('#chDag'), [
@@ -581,7 +612,7 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
     ], {
       aria: 'Gemiddeld vermogen per uur van de dag', f: fV, max: beide.length ? Math.max(...beide) : 0,
       kop: `<div class="chart-kop"><span class="small muted">Gemiddeld vermogen per uur, ${seizoen === 'w' ? 'december tot en met februari' : 'juni tot en met augustus'}${o ? '' : ', alle buurten met een cijfer samen'}; winter en zomer op dezelfde schaal</span></div>`,
-      noot: zin ? `<p class="noot">${esc(zin)}.${wkk}${o ? '' : ' Kies een buurt op de kaart of in de tabel voor haar eigen dag.'}</p>` : ''
+      noot: (zin ? `<p class="noot">${esc(zin)}.${wkk}${o ? '' : ' Kies een buurt op de kaart of in de tabel voor haar eigen dag.'}</p>` : '') + plekRegel
     });
   }
   document.querySelectorAll('#segSeizoen button').forEach(b => b.addEventListener('click', () => {
@@ -644,7 +675,7 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
     if (selCode) gjLayer.getLayers().forEach(l => { const o = byCode.get(l.feature.properties.bu_code); if (o && o.key === selCode) l.bringToFront(); });
     if (kl) {
       let h = `<span>${esc(m.leg)}:</span>`;
-      for (let i = 0; i < kl.n; i++) h += `<span><i class="sw" style="background:${kleurVoor(kl.g[i], kl)}"></i>${m.f(kl.g[i])}${i === kl.n - 1 ? '–' + m.f(kl.g[i + 1]) : ' tot ' + m.f(kl.g[i + 1])}</span>`;
+      for (let i = 0; i < kl.n; i++) h += `<span><i class="sw" style="background:${kleurVoor(kl.g[i], kl)}"></i>${m.f(kl.g[i])}${i === kl.n - 1 ? (kl.n > 1 ? ' of meer' : '–' + m.f(kl.g[i + 1])) : ' tot ' + m.f(kl.g[i + 1])}</span>`;
       h += `<span><i class="sw" style="background:${css('--sunk')};border-style:dashed"></i>geen cijfer</span>`;
       $('#mapLegend').innerHTML = h;
     } else $('#mapLegend').innerHTML = `<span>Geen buurt in ${esc(S.g.n)} heeft hiervoor een cijfer.</span>`;
@@ -670,7 +701,7 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
     }
     const kr = `<button type="button" class="eyebrow" data-naar="gm">Hele gemeente</button>${sep}<span class="eyebrow">${o.wn ? esc(o.wn) + ' · ' : ''}Buurt</span>`;
     const geen = '<span class="muted">geen cijfer</span>';
-    const bal = o.bal == null ? '' : (o.bal > 100 ? `Levert over het jaar ${fP(o.bal)} van de afname terug: meer dan ze afneemt.` : `Levert over het jaar ${fP(o.bal)} van de afname terug.`);
+    const bal = o.bal == null ? '' : (o.bal > 200 ? `Levert over het jaar ${nf.format(Math.round(o.bal / 100))} keer zoveel terug als ze afneemt.` : o.bal > 100 ? `Levert over het jaar ${fP(o.bal)} van de afname terug: meer dan ze afneemt.` : `Levert over het jaar ${fP(o.bal)} van de afname terug.`);
     const gebouwen = o.won == null ? '<dt class="ctx">Gebouwen</dt><dd class="ctx muted">niet gekoppeld</dd>'
       : `<dt class="ctx">Woningen</dt><dd class="ctx">${fmt(o.won)}${o.efg ? ` <span class="muted small">(${fmt(o.efg)} met label E, F of G)</span>` : ''}</dd><dt>Utiliteitspanden</dt><dd>${fmt(o.util)}</dd>`;
     $('#dossier').innerHTML = `<nav class="kruimel" aria-label="Niveau">${kr}</nav><h2>${esc(o.n)}</h2>
@@ -681,6 +712,7 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
         <dt>Piek teruglevering</dt><dd>${o.pi == null ? geen : fkW(o.pi) + ` <span class="muted small">${moment(o.pi_t)}</span>`}</dd>
         ${gebouwen}
       </dl>
+      ${o.c ? plekHtml(o.c) : ''}
       ${o.c ? '' : '<p class="small muted" style="margin:0">Deze naam komt niet voor in de buurtindeling 2026 of 2025; daarom staat de buurt niet op de kaart.</p>'}
       ${o.c ? `<p class="small" style="margin:0"><span class="muted">Dezelfde buurt in:</span> <a href="energielabelkalender.html#gm=${S.g.c}&buurt=${o.c}">Energielabelkalender</a> · <a href="warmte.html#gm=${S.g.c}&buurt=${o.c}">Warmte per buurt</a></p>` : ''}`;
     $('#dossier').querySelectorAll('[data-naar]').forEach(b => b.addEventListener('click', () => kiesBuurt(null, false)));
@@ -700,7 +732,7 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
   // ---------- tabel ----------
   const COLS = [
     { k: 'n', t: 'Buurt' }, { k: 'wn', t: 'Wijk' },
-    { k: 'af', t: 'Afname', r: 1, f: fMWh }, { k: 'in', t: 'Teruglevering', r: 1, f: fMWh }, { k: 'bal', t: 'Terug / afname', r: 1, f: fP },
+    { k: 'af', t: 'Afname', r: 1, f: fMWh }, { k: 'in', t: 'Teruglevering', r: 1, f: fMWh }, { k: 'bal', t: 'Terug / afname', r: 1, f: fBal },
     { k: 'pa', t: 'Piek afname', r: 1, f: fkW }, { k: 'pi', t: 'Piek terug', r: 1, f: fkW },
     { k: 'won', t: 'Woningen', r: 1, f: fmt }, { k: 'util', t: 'Util.panden', r: 1, f: fmt }
   ];
