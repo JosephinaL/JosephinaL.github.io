@@ -160,7 +160,7 @@ nav a.taal:hover { color: var(--accent); border-color: var(--accent); }
 .stackset .spread { height: 5px; border-radius: 2px; }
 .stackset .spread i { border-right-width: 1px; }
 /* wrap-reverse: past de knop met 'Meer weten' niet op één regel, dan schuift 'Meer weten' naar boven en blijft de knop op de onderste regel, gelijk met de andere tegels */
-.tile-links { display: flex; flex-wrap: wrap-reverse; align-items: center; gap: 6px 12px; padding-top: 4px; }
+.tile-links { display: flex; flex-wrap: wrap-reverse; align-items: center; gap: 6px 8px; padding-top: 4px; }
 .tile-links .btn { white-space: nowrap; }
 .btn-sm { padding: 7px 14px; font-size: .92rem; }
 .more { background: none; border: 0; padding: 4px 0; color: var(--accent); font: inherit; font-size: .92rem; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
@@ -367,7 +367,7 @@ main > * { min-width: 0; }
         <h4>Programmabegroting versus IV3 begroting</h4>
         <span class="meta">Eén gemeente · begroting 2027</span>
         <p>De begroting 2027 twee keer: in de programma's die de raad vaststelt en in de vaste Iv3-indeling van het CBS, met hetzelfde totaal.</p>
-        <div class="tile-links"><a class="btn btn-sm" href="programmabegroting.html">Open de pagina <span aria-hidden="true">→</span></a></div>
+        <div class="tile-links"><a class="btn btn-sm" href="programmabegroting.html">Open de pagina <span aria-hidden="true">→</span></a><button class="more" type="button" aria-expanded="false" aria-controls="info-programmabegroting">Meer weten?</button></div>
       </article>
       <article class="tile">
         <div class="vis" aria-hidden="true"><span class="spread"><i style="flex:43.9;background:#1d5f74"></i><i style="flex:16.2;background:#8a96a0"></i><i style="flex:6.2;background:#2a78d6"></i><i style="flex:8.7;background:#1baf7a"></i><i style="flex:8.3;background:#e87ba4"></i><i style="flex:3.5;background:#d23f3f"></i><i style="flex:4.1;background:#6250d6"></i><i style="flex:7.2;background:#eb6834"></i><i style="flex:1.8;background:#eda100"></i></span></div>
@@ -381,21 +381,21 @@ main > * { min-width: 0; }
         <h4>Iv3-panorama</h4>
         <span class="meta">Alle gemeenten · 2026 en 2025</span>
         <p>Alle 342 gemeenten onder elkaar, in kleur. Zie in één oogopslag waar een gemeente afwijkt.</p>
-        <div class="tile-links"><a class="btn btn-sm" href="iv3panorama.html">Open het panorama <span aria-hidden="true">→</span></a><button class="more" type="button" aria-expanded="false" aria-controls="info-iv3">Meer weten?</button></div>
+        <div class="tile-links"><a class="btn btn-sm" href="iv3panorama.html">Open de pagina <span aria-hidden="true">→</span></a><button class="more" type="button" aria-expanded="false" aria-controls="info-iv3">Meer weten?</button></div>
       </article>
       <article class="tile">
         <div class="vis" aria-hidden="true"><span class="spread"><i style="flex:89;background:#0f5c66"></i><i style="flex:6;background:#6fb3bc"></i><i style="flex:5;background:#c9dfe2"></i></span></div>
         <h4>Rijksgeld per gemeente</h4>
         <span class="meta">Eén gemeente · 2025</span>
         <p>Welk ministerie betaalt wat aan je gemeente: gemeentefonds, bijstandsbudget en overige betalingen, naast de eigen Iv3.</p>
-        <div class="tile-links"><a class="btn btn-sm" href="rijksgeld.html">Open de pagina <span aria-hidden="true">→</span></a></div>
+        <div class="tile-links"><a class="btn btn-sm" href="rijksgeld.html">Open de pagina <span aria-hidden="true">→</span></a><button class="more" type="button" aria-expanded="false" aria-controls="info-rijksgeld">Meer weten?</button></div>
       </article>
       <article class="tile">
         <div class="vis" aria-hidden="true"><span class="spread"><i style="flex:87;background:#0f5c66"></i><i style="flex:9;background:#6fb3bc"></i><i style="flex:4;background:#c9dfe2"></i></span></div>
         <h4>Rijksverdeling per gemeente</h4>
         <span class="meta">Eén gemeente · 2027, meerjarig tot 2030</span>
         <p>Hoe het Rijk het gemeentefonds verdeelt: algemene, integratie- en decentralisatie-uitkeringen van je gemeente, voor 2026 en 2027 en meerjarig tot en met 2030, de rekensom tot op de maatstaf, met zelf meerekenen.</p>
-        <div class="tile-links"><a class="btn btn-sm" href="rijksverdeling.html">Open de rekensom <span aria-hidden="true">→</span></a></div>
+        <div class="tile-links"><a class="btn btn-sm" href="rijksverdeling.html">Open de pagina <span aria-hidden="true">→</span></a><button class="more" type="button" aria-expanded="false" aria-controls="info-rijksverdeling">Meer weten?</button></div>
       </article>
       <article class="tile">
         <div class="vis" aria-hidden="true"><span class="spread"><i style="flex:81.6;background:#0f5c66"></i><i style="flex:6.7;background:#6fb3bc"></i><i style="flex:3.2;background:#a7d3d8"></i><i style="flex:8.5;background:#b58a3c"></i></span></div>
@@ -898,6 +898,29 @@ main > * { min-width: 0; }
         <button class="close" type="button" hidden>Sluiten</button>
       </div>
     </article>
+    <article class="product" id="info-programmabegroting" aria-labelledby="h-programmabegroting">
+      <div class="product-body">
+        <h3 id="h-programmabegroting">Programmabegroting versus IV3 begroting</h3>
+        <span class="stackset" role="img" aria-label="Illustratie: dezelfde begroting in twee indelingen, de programma's van de raad en de hoofdtaakvelden van het Iv3, met hetzelfde totaal"><span class="spread"><i style="flex:40;background:#0f5c66"></i><i style="flex:20;background:#0f5c66;opacity:.8"></i><i style="flex:10;background:#0f5c66;opacity:.65"></i><i style="flex:8;background:#0f5c66;opacity:.5"></i><i style="flex:6;background:#0f5c66;opacity:.4"></i><i style="flex:6;background:#8a96a0"></i></span><span class="spread"><i style="flex:39;background:#5aa3ad"></i><i style="flex:12;background:#5aa3ad;opacity:.85"></i><i style="flex:11;background:#5aa3ad;opacity:.7"></i><i style="flex:10;background:#5aa3ad;opacity:.6"></i><i style="flex:10;background:#5aa3ad;opacity:.5"></i><i style="flex:6;background:#5aa3ad;opacity:.4"></i><i style="flex:6;background:#8a96a0"></i></span></span>
+        <p>De raad stelt de begroting vast in programma's die elke gemeente zelf kiest en benoemt. Het CBS krijgt dezelfde begroting in de vaste Iv3-indeling, gelijk voor alle gemeenten, zodat gemeenten te vergelijken zijn. Deze pagina zet de twee voor één gemeente naast elkaar: lasten en baten per programma links, per Iv3-hoofdtaakveld rechts, met reserves en saldo apart en het verschil tussen de totalen eronder. Geen vertaling van programma's naar taakvelden en geen oordeel over beleid. Voor raadsleden, griffie, controllers en beleidsmedewerkers financiën.</p>
+        <div class="facts">
+          <div><b>143</b><span>gemeenten met een ingelezen programmabegroting 2027, elk met vindplaats en datum</span></div>
+          <div><b>9</b><span>vaste hoofdtaakvelden van het Iv3 tegenover de eigen programma's van de raad</span></div>
+          <div><b>live</b><span>de Iv3-kant komt van het CBS zodra je een gemeente kiest</span></div>
+        </div>
+        <a class="btn" href="programmabegroting.html">Open de pagina <span aria-hidden="true">→</span></a>
+      </div>
+      <div class="product-aside">
+        <span class="eyebrow">Zo werkt het</span>
+        <ol>
+          <li>Kies een gemeente; de Iv3-begroting 2027 komt live van het CBS.</li>
+          <li>Links de programmabegroting zoals de gemeente die publiceert, met de vindplaats erboven.</li>
+          <li>Rechts dezelfde begroting per Iv3-hoofdtaakveld; reserves en saldo staan apart.</li>
+          <li>Onder de kolommen het verschil tussen de twee totalen: een vraag, geen conclusie.</li>
+        </ol>
+        <button class="close" type="button" hidden>Sluiten</button>
+      </div>
+    </article>
     <article class="product" id="info-iv3" aria-labelledby="h-iv3">
       <div class="product-body">
         <h3 id="h-iv3">Iv3-spiegel en Iv3-panorama</h3>
@@ -922,6 +945,56 @@ main > * { min-width: 0; }
           <li>Het CBS publiceert ze als open data.</li>
           <li>Bedragen staan per inwoner, zodat ze voor iedereen te plaatsen zijn.</li>
           <li>Plan (begroting) en werkelijkheid (jaarrekening) staan naast elkaar.</li>
+        </ol>
+        <button class="close" type="button" hidden>Sluiten</button>
+      </div>
+    </article>
+    <article class="product" id="info-rijksgeld" aria-labelledby="h-rijksgeld">
+      <div class="product-body">
+        <h3 id="h-rijksgeld">Rijksgeld per gemeente</h3>
+        <div class="spread" role="img" aria-label="Betalingen van het Rijk aan gemeenten in 2025: 90 procent gemeentefonds, 10 procent overige betalingen van ministeries">
+          <i style="flex:90;background:#0f5c66"></i><i style="flex:10;background:#6fb3bc"></i>
+        </div>
+        <p>Een gemeente leeft voor een groot deel van geld van het Rijk. De Iv3 laat zien wat de gemeente ontvangt, maar niet van welk ministerie en via welke regeling. Deze pagina zet per gemeente de betalingen van 2025 naast elkaar: het gemeentefonds, de specifieke uitkeringen en subsidies per ministerie, en apart het bijstandsbudget. Regelingen waar de gemeente minstens € 75 per inwoner meer ontvangt dan Nederland, vallen op, zonder oordeel. Daarnaast wat de gemeente zelf als inkomsten van het Rijk boekt. Geen ranglijst van gemeenten. Voor beleidsmedewerkers financiën, controllers en raadsleden.</p>
+        <div class="facts">
+          <div><b>€ 47,7 mld</b><span>gemeentefonds betaald aan gemeenten in 2025</span></div>
+          <div><b>€ 5,3 mld</b><span>overige betalingen van ministeries in 2025; het meeste van Asiel en Migratie (€ 2,0 mld)</span></div>
+          <div><b>€ 8,2 mld</b><span>bijstandsbudget 2026, apart omdat het niet per ontvanger in de rijksbestanden staat</span></div>
+        </div>
+        <a class="btn" href="rijksgeld.html">Open de pagina <span aria-hidden="true">→</span></a>
+      </div>
+      <div class="product-aside">
+        <span class="eyebrow">Zo werkt het</span>
+        <ol>
+          <li>Kies een gemeente; de betalingen staan in de pagina (boekjaar 2025).</li>
+          <li>Per ministerie de regelingen, per inwoner naast Nederland.</li>
+          <li>De boekingen van de gemeente in de Iv3 komen live van het CBS; een verschil is geen fout.</li>
+          <li>Toon alle regelingen als tabel, of download ze als CSV.</li>
+        </ol>
+        <button class="close" type="button" hidden>Sluiten</button>
+      </div>
+    </article>
+    <article class="product" id="info-rijksverdeling" aria-labelledby="h-rijksverdeling">
+      <div class="product-body">
+        <h3 id="h-rijksverdeling">Rijksverdeling per gemeente</h3>
+        <div class="spread" role="img" aria-label="Het gemeentefonds 2027 van alle gemeenten samen: 88 procent algemene uitkering, 8 procent integratie-uitkeringen, 4 procent decentralisatie-uitkeringen">
+          <i style="flex:88.1;background:#0f5c66"></i><i style="flex:8.2;background:#6fb3bc"></i><i style="flex:3.8;background:#c9dfe2"></i>
+        </div>
+        <p>Een groot deel van het geld van een gemeente komt uit het gemeentefonds: de algemene uitkering, en daarnaast integratie- en decentralisatie-uitkeringen. De algemene uitkering wordt verdeeld met een rekenmodel: aantallen zoals inwoners, woonruimten en hectares, keer een vast bedrag per eenheid, min wat de gemeente zelf kan ophalen. Deze pagina toont het hele gemeentefonds van één gemeente, de rekensom tot op de maatstaf en het verloop tot en met 2030, en je kunt zelf aantallen wijzigen. Een indicatie volgens het rekenmodel van BZK, geen beschikking en geen oordeel. Voor beleidsmedewerkers financiën, controllers en raadsleden.</p>
+        <div class="facts">
+          <div><b>€ 50,0 mld</b><span>gemeentefonds 2027 voor alle gemeenten samen, stand septembercirculaire 2026</span></div>
+          <div><b>88%</b><span>daarvan is algemene uitkering, verdeeld met het rekenmodel</span></div>
+          <div><b>+12%</b><span>algemene uitkering 2030 tegenover 2026, in lopende prijzen</span></div>
+        </div>
+        <a class="btn" href="rijksverdeling.html">Open de rekensom <span aria-hidden="true">→</span></a>
+      </div>
+      <div class="product-aside">
+        <span class="eyebrow">Zo werkt het</span>
+        <ol>
+          <li>Kies een gemeente en een uitkeringsjaar: 2026 of 2027.</li>
+          <li>Zie de algemene uitkering per onderdeel; een klik toont de maatstaven: aantal × bedrag per eenheid.</li>
+          <li>Reken zelf: verander een aantal en de hele pagina rekent mee. Wat je invult, blijft in je browser.</li>
+          <li>Volg het gemeentefonds meerjarig tot en met 2030, met Nederland als referentie.</li>
         </ol>
         <button class="close" type="button" hidden>Sluiten</button>
       </div>

@@ -160,7 +160,7 @@ nav a.taal:hover { color: var(--accent); border-color: var(--accent); }
 .stackset .spread { height: 5px; border-radius: 2px; }
 .stackset .spread i { border-right-width: 1px; }
 /* wrap-reverse: past de knop met 'Meer weten' niet op één regel, dan schuift 'Meer weten' naar boven en blijft de knop op de onderste regel, gelijk met de andere tegels */
-.tile-links { display: flex; flex-wrap: wrap-reverse; align-items: center; gap: 6px 12px; padding-top: 4px; }
+.tile-links { display: flex; flex-wrap: wrap-reverse; align-items: center; gap: 6px 8px; padding-top: 4px; }
 .tile-links .btn { white-space: nowrap; }
 .btn-sm { padding: 7px 14px; font-size: .92rem; }
 .more { background: none; border: 0; padding: 4px 0; color: var(--accent); font: inherit; font-size: .92rem; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
@@ -365,7 +365,7 @@ main > * { min-width: 0; }
         <h4>Programme budget versus IV3 budget</h4>
         <span class="meta">One municipality · budget 2027</span>
         <p>The 2027 budget twice: in the programmes the council adopts and in the fixed Iv3 classification of CBS, with the same total.</p>
-        <div class="tile-links"><a class="btn btn-sm" href="../programmabegroting.html" hreflang="nl">Open the page <span aria-hidden="true">→</span></a></div>
+        <div class="tile-links"><a class="btn btn-sm" href="../programmabegroting.html" hreflang="nl">Open the page <span aria-hidden="true">→</span></a><button class="more" type="button" aria-expanded="false" aria-controls="info-programmabegroting">Learn more?</button></div>
       </article>
       <article class="tile">
         <div class="vis" aria-hidden="true"><span class="spread"><i style="flex:43.9;background:#1d5f74"></i><i style="flex:16.2;background:#8a96a0"></i><i style="flex:6.2;background:#2a78d6"></i><i style="flex:8.7;background:#1baf7a"></i><i style="flex:8.3;background:#e87ba4"></i><i style="flex:3.5;background:#d23f3f"></i><i style="flex:4.1;background:#6250d6"></i><i style="flex:7.2;background:#eb6834"></i><i style="flex:1.8;background:#eda100"></i></span></div>
@@ -379,21 +379,21 @@ main > * { min-width: 0; }
         <h4>Iv3 panorama</h4>
         <span class="meta">All municipalities · 2026 and 2025</span>
         <p>All 342 municipalities one below the other, in colour. See at a glance where a municipality deviates.</p>
-        <div class="tile-links"><a class="btn btn-sm" href="../iv3panorama.html" hreflang="nl">Open the panorama <span aria-hidden="true">→</span></a><button class="more" type="button" aria-expanded="false" aria-controls="info-iv3">Learn more?</button></div>
+        <div class="tile-links"><a class="btn btn-sm" href="../iv3panorama.html" hreflang="nl">Open the page <span aria-hidden="true">→</span></a><button class="more" type="button" aria-expanded="false" aria-controls="info-iv3">Learn more?</button></div>
       </article>
       <article class="tile">
         <div class="vis" aria-hidden="true"><span class="spread"><i style="flex:89;background:#0f5c66"></i><i style="flex:6;background:#6fb3bc"></i><i style="flex:5;background:#c9dfe2"></i></span></div>
         <h4>Central government funding by municipality</h4>
         <span class="meta">One municipality · 2025</span>
         <p>Which ministry pays what to your municipality: the municipal fund, the social assistance budget and other payments, next to the municipality's own Iv3 accounts.</p>
-        <div class="tile-links"><a class="btn btn-sm" href="../rijksgeld.html" hreflang="nl">Open the page <span aria-hidden="true">→</span></a></div>
+        <div class="tile-links"><a class="btn btn-sm" href="../rijksgeld.html" hreflang="nl">Open the page <span aria-hidden="true">→</span></a><button class="more" type="button" aria-expanded="false" aria-controls="info-rijksgeld">Learn more?</button></div>
       </article>
       <article class="tile">
         <div class="vis" aria-hidden="true"><span class="spread"><i style="flex:87;background:#0f5c66"></i><i style="flex:9;background:#6fb3bc"></i><i style="flex:4;background:#c9dfe2"></i></span></div>
         <h4>Municipal fund allocation by municipality</h4>
         <span class="meta">One municipality · 2027, multi-year to 2030</span>
         <p>How central government distributes the municipal fund: your municipality's general, integration and decentralisation payments, for 2026 and 2027 and multi-year up to and including 2030, the calculation down to each allocation measure, with your own figures to work through.</p>
-        <div class="tile-links"><a class="btn btn-sm" href="../rijksverdeling.html" hreflang="nl">Open the calculation <span aria-hidden="true">→</span></a></div>
+        <div class="tile-links"><a class="btn btn-sm" href="../rijksverdeling.html" hreflang="nl">Open the page <span aria-hidden="true">→</span></a><button class="more" type="button" aria-expanded="false" aria-controls="info-rijksverdeling">Learn more?</button></div>
       </article>
       <article class="tile">
         <div class="vis" aria-hidden="true"><span class="spread"><i style="flex:81.6;background:#0f5c66"></i><i style="flex:6.7;background:#6fb3bc"></i><i style="flex:3.2;background:#a7d3d8"></i><i style="flex:8.5;background:#b58a3c"></i></span></div>
@@ -896,6 +896,29 @@ main > * { min-width: 0; }
         <button class="close" type="button" hidden>Close</button>
       </div>
     </article>
+    <article class="product" id="info-programmabegroting" aria-labelledby="h-programmabegroting">
+      <div class="product-body">
+        <h3 id="h-programmabegroting">Programme budget versus IV3 budget</h3>
+        <span class="stackset" role="img" aria-label="Illustration: the same budget in two classifications, the council's programmes and the Iv3 main task fields, with the same total"><span class="spread"><i style="flex:40;background:#0f5c66"></i><i style="flex:20;background:#0f5c66;opacity:.8"></i><i style="flex:10;background:#0f5c66;opacity:.65"></i><i style="flex:8;background:#0f5c66;opacity:.5"></i><i style="flex:6;background:#0f5c66;opacity:.4"></i><i style="flex:6;background:#8a96a0"></i></span><span class="spread"><i style="flex:39;background:#5aa3ad"></i><i style="flex:12;background:#5aa3ad;opacity:.85"></i><i style="flex:11;background:#5aa3ad;opacity:.7"></i><i style="flex:10;background:#5aa3ad;opacity:.6"></i><i style="flex:10;background:#5aa3ad;opacity:.5"></i><i style="flex:6;background:#5aa3ad;opacity:.4"></i><i style="flex:6;background:#8a96a0"></i></span></span>
+        <p>The council adopts the budget in programmes that each municipality chooses and names itself. CBS receives the same budget in the fixed Iv3 classification, the same for all municipalities, so that municipalities can be compared. This page sets the two side by side for one municipality: expenditure and income per programme on the left, per Iv3 main task field on the right, with reserves and balance shown separately and the difference between the totals below. No translation of programmes into task fields and no judgement of policy. For council members, council clerks, controllers and policy officers in finance.</p>
+        <div class="facts">
+          <div><b>143</b><span>municipalities with a programme budget 2027 read in, each with its source and date</span></div>
+          <div><b>9</b><span>fixed Iv3 main task fields against the council's own programmes</span></div>
+          <div><b>live</b><span>the Iv3 side comes from CBS as soon as you choose a municipality</span></div>
+        </div>
+        <a class="btn" href="../programmabegroting.html" hreflang="nl">Open the page <span aria-hidden="true">→</span></a>
+      </div>
+      <div class="product-aside">
+        <span class="eyebrow">How it works</span>
+        <ol>
+          <li>Choose a municipality; the Iv3 budget 2027 comes live from CBS.</li>
+          <li>On the left the programme budget as the municipality publishes it, with its source above.</li>
+          <li>On the right the same budget per Iv3 main task field; reserves and balance are shown separately.</li>
+          <li>Below the columns the difference between the two totals: a question, not a conclusion.</li>
+        </ol>
+        <button class="close" type="button" hidden>Close</button>
+      </div>
+    </article>
     <article class="product" id="info-iv3" aria-labelledby="h-iv3">
       <div class="product-body">
         <h3 id="h-iv3">Iv3 mirror and Iv3 panorama</h3>
@@ -917,6 +940,56 @@ main > * { min-width: 0; }
           <li>CBS publishes them as open data.</li>
           <li>Amounts are per resident, so that anyone can place them.</li>
           <li>Plan (budget) and reality (annual accounts) are side by side.</li>
+        </ol>
+        <button class="close" type="button" hidden>Close</button>
+      </div>
+    </article>
+    <article class="product" id="info-rijksgeld" aria-labelledby="h-rijksgeld">
+      <div class="product-body">
+        <h3 id="h-rijksgeld">Central government funding by municipality</h3>
+        <div class="spread" role="img" aria-label="Central government payments to municipalities in 2025: 90 percent municipal fund, 10 percent other payments from ministries">
+          <i style="flex:90;background:#0f5c66"></i><i style="flex:10;background:#6fb3bc"></i>
+        </div>
+        <p>A municipality lives to a large extent on money from central government. Iv3 shows what the municipality receives, but not from which ministry or through which scheme. This page sets out the 2025 payments per municipality side by side: the municipal fund, the specific grants and subsidies per ministry, and separately the social assistance budget. Schemes where the municipality receives at least € 75 per resident more than the Netherlands stand out, without judgement. Next to that, what the municipality itself books as income from central government. No ranking of municipalities. For policy officers in finance, controllers and council members.</p>
+        <div class="facts">
+          <div><b>€ 47.7 bn</b><span>municipal fund paid to municipalities in 2025</span></div>
+          <div><b>€ 5.3 bn</b><span>other payments from ministries in 2025; the largest share from Asylum and Migration (€ 2.0 bn)</span></div>
+          <div><b>€ 8.2 bn</b><span>social assistance budget 2026, separate because it is not in the central government files per recipient</span></div>
+        </div>
+        <a class="btn" href="../rijksgeld.html" hreflang="nl">Open the page <span aria-hidden="true">→</span></a>
+      </div>
+      <div class="product-aside">
+        <span class="eyebrow">How it works</span>
+        <ol>
+          <li>Choose a municipality; the payments are in the page (financial year 2025).</li>
+          <li>Per ministry the schemes, per resident next to the Netherlands.</li>
+          <li>The municipality's own entries in Iv3 come live from CBS; a difference is not an error.</li>
+          <li>Show all schemes as a table, or download them as CSV.</li>
+        </ol>
+        <button class="close" type="button" hidden>Close</button>
+      </div>
+    </article>
+    <article class="product" id="info-rijksverdeling" aria-labelledby="h-rijksverdeling">
+      <div class="product-body">
+        <h3 id="h-rijksverdeling">Municipal fund allocation by municipality</h3>
+        <div class="spread" role="img" aria-label="The 2027 municipal fund of all municipalities together: 88 percent general payment, 8 percent integration payments, 4 percent decentralisation payments">
+          <i style="flex:88.1;background:#0f5c66"></i><i style="flex:8.2;background:#6fb3bc"></i><i style="flex:3.8;background:#c9dfe2"></i>
+        </div>
+        <p>A large part of a municipality's money comes from the municipal fund: the general payment, and alongside it integration and decentralisation payments. The general payment is distributed with a calculation model: numbers such as residents, dwellings and hectares, times a fixed amount per unit, minus what the municipality can raise itself. This page shows the whole municipal fund of one municipality, the calculation down to each allocation measure and the course up to and including 2030, and you can change the numbers yourself. An indication according to the calculation model of the Ministry of the Interior (BZK), not a formal allocation and not a judgement. For policy officers in finance, controllers and council members.</p>
+        <div class="facts">
+          <div><b>€ 50.0 bn</b><span>municipal fund 2027 for all municipalities together, as of the September circular 2026</span></div>
+          <div><b>88%</b><span>of it is the general payment, distributed with the calculation model</span></div>
+          <div><b>+12%</b><span>general payment 2030 against 2026, in current prices</span></div>
+        </div>
+        <a class="btn" href="../rijksverdeling.html" hreflang="nl">Open the calculation <span aria-hidden="true">→</span></a>
+      </div>
+      <div class="product-aside">
+        <span class="eyebrow">How it works</span>
+        <ol>
+          <li>Choose a municipality and a payment year: 2026 or 2027.</li>
+          <li>See the general payment per component; a click shows the allocation measures: number × amount per unit.</li>
+          <li>Calculate yourself: change a number and the whole page recalculates. What you enter stays in your browser.</li>
+          <li>Follow the municipal fund over the years up to and including 2030, with the Netherlands as a reference.</li>
         </ol>
         <button class="close" type="button" hidden>Close</button>
       </div>
