@@ -1,0 +1,1130 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bijstandsbudget per gemeente · Open Data Atelier</title>
+<link rel="icon" type="image/svg+xml" href="beeldmerk/beeldmerk-stil.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="beeldmerk/favicon-32.png">
+<link rel="apple-touch-icon" href="beeldmerk/apple-touch-icon.png">
+<meta name="author" content="Josephine Linders">
+<meta name="description" content="Het bijstandsbudget (BUIG) van elke Nederlandse gemeente: voorlopig 2027 naast definitief 2026, de opbouw, de verschuiving van het aandeel, het budget naast de eigen uitgaven en een kaart van alle gemeenten.">
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="vendor/leaflet-1.9.4/leaflet.css">
+<script src="vendor/leaflet-1.9.4/leaflet.js"></script>
+<style>
+:root {
+  --bg: #f3f5f5; --surface: #ffffff; --sunk: #e8eded; --line: #d3dcdc;
+  --fg: #172426; --muted: #5a6b6e; --accent: #0f5c66; --accent-fg: #ffffff; --warn: #d2462c;
+  --seq-1: #d6ecee; --seq-2: #a7d3d8; --seq-3: #6fb3bc; --seq-4: #3a8f9a; --seq-5: #0f5c66;
+  --neg-1: #f1e4c8; --neg-2: #dcbf86; --neg-3: #b58a3c;
+  --lks: #b58a3c;
+  --grijs: #b9c4c5;
+  --f-display: "Archivo", "Arial Narrow", system-ui, sans-serif;
+  --f-body: "Source Sans 3", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+  --r: 6px;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0f1719; --surface: #162123; --sunk: #1d2a2d; --line: #2b3b3e;
+  --fg: #e4ecec; --muted: #93a6a9; --accent: #5fb7c2; --accent-fg: #0b1416; --warn: #ef6a4f;
+  --seq-1: #1f3a3e; --seq-2: #2c5d63; --seq-3: #3f8790; --seq-4: #62b0ba; --seq-5: #a6dde3;
+  --neg-1: #3d3424; --neg-2: #6e5a32; --neg-3: #c9a15a;
+  --lks: #c9a15a;
+  --grijs: #4a5b5e; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #0f1719; --surface: #162123; --sunk: #1d2a2d; --line: #2b3b3e;
+  --fg: #e4ecec; --muted: #93a6a9; --accent: #5fb7c2; --accent-fg: #0b1416; --warn: #ef6a4f;
+  --seq-1: #1f3a3e; --seq-2: #2c5d63; --seq-3: #3f8790; --seq-4: #62b0ba; --seq-5: #a6dde3;
+  --neg-1: #3d3424; --neg-2: #6e5a32; --neg-3: #c9a15a;
+  --lks: #c9a15a;
+  --grijs: #4a5b5e; color-scheme: dark; }
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; }
+body { background: var(--bg); color: var(--fg); font: 15px/1.5 var(--f-body);
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 0 48px; }
+.wrap { max-width: 1440px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+.wrap > * { min-width: 0; }
+h1, h2, h3 { font-family: var(--f-display); font-stretch: 85%; text-wrap: balance; margin: 0; letter-spacing: .005em; }
+h1 { font-size: 1.6rem; font-weight: 800; }
+h2 { font-size: 1.15rem; font-weight: 700; }
+h3 { font-size: 1rem; font-weight: 700; }
+.muted { color: var(--muted); }
+.small { font-size: .85rem; }
+.eyebrow { font-family: var(--f-display); font-stretch: 80%; font-size: .72rem; font-weight: 600; letter-spacing: .09em; text-transform: uppercase; color: var(--muted); }
+a { color: var(--accent); }
+button, input, select { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+header.top { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px; padding-top: 20px; padding-bottom: 16px; border-bottom: 1px solid var(--line); }
+.brand { display: grid; gap: 4px; min-width: 0; }
+.byline { font-size: .82rem; color: var(--muted); }
+.ondertitel { font-size: 1rem; color: var(--muted); }
+.picker { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-end; }
+.field { display: grid; gap: 4px; }
+.field label { font-size: .8rem; color: var(--muted); }
+#gmInput { width: min(280px, 100%); padding: 8px 10px; border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); }
+.btn { border: 1px solid var(--line); background: var(--surface); padding: 8px 14px; border-radius: var(--r); cursor: pointer; text-decoration: none; color: inherit; display: inline-block; }
+.btn:hover { border-color: var(--accent); }
+.btn.primary { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; }
+.btn.linkish { padding: 2px 10px; font-size: .82rem; color: var(--accent); }
+
+.intro { max-width: 70ch; }
+.intro p { margin: 0 0 8px; }
+.snel { display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: center; margin: 10px 0 0; }
+.snel .btn { font-size: .9rem; padding: 4px 12px; }
+.info { background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: var(--r); padding: 10px 14px; font-size: .9rem; max-width: 100%; }
+.info p { margin: 0; max-width: 90ch; }
+.info p + p { margin-top: 6px; }
+
+.lead { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 18px; }
+.lead .big { font-family: var(--f-display); font-stretch: 85%; font-size: 1.35rem; font-weight: 700; }
+.top3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+.unit { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 12px 14px; display: grid; gap: 4px; min-width: 0; align-content: start; }
+.unit .u-val { font-family: var(--f-display); font-stretch: 85%; font-size: 1.5rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+.unit .u-sub { font-size: .82rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.unit a { font-size: .82rem; }
+
+.herken { max-width: 84ch; justify-self: start; box-sizing: border-box; width: 100%; background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: var(--r); padding: 10px 16px; }
+.herken > summary { cursor: pointer; font-weight: 600; list-style-position: outside; }
+.herken > summary .muted { font-weight: 400; }
+.herken[open] > summary { margin-bottom: 10px; }
+.herken ol { margin: 0; padding-left: 1.3em; display: grid; gap: 8px; max-width: 76ch; }
+.herken .status { margin: 12px 0 0; max-width: 76ch; }
+.herken .meld { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
+.herken .meld > span:first-child { flex-basis: 100%; }
+.herken .meld a.btn.primary { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+
+.sectiekop { display: grid; gap: 4px; padding-top: 10px; }
+.sectiekop p { margin: 0; max-width: 80ch; }
+.chart { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 12px 14px; display: grid; gap: 10px; align-content: start; min-width: 0; }
+.chart p { margin: 0; max-width: 85ch; }
+.chart svg.strook { width: 100%; max-width: 860px; height: auto; display: block; overflow: visible; }
+.chart .ax { stroke: var(--line); }
+.chart .lbl { fill: var(--muted); font: 11px var(--f-mono); }
+.chart .dl { fill: var(--fg); font: 600 12px var(--f-body); }
+.chart .tk { stroke: var(--grijs); stroke-width: 1.2; }
+.chart .eig { stroke: var(--fg); stroke-width: 3; }
+.chart .med { stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 3 3; }
+.duo { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+@media (min-width: 900px) { .duo { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: .8rem; color: var(--muted); align-items: center; }
+.legend .sw { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -1px; margin-right: 6px; }
+.legend .tick { display: inline-block; width: 0; height: 12px; border-left: 3px solid var(--fg); vertical-align: -1px; margin-right: 6px; }
+.legend .streep { display: inline-block; width: 0; height: 12px; border-left: 2px dashed var(--muted); vertical-align: -1px; margin-right: 6px; }
+
+/* opbouw */
+.stapel { display: flex; height: 26px; border-radius: 3px; overflow: hidden; background: var(--sunk); }
+.stapel i { display: block; height: 100%; min-width: 2px; }
+.stapel i + i { border-left: 1px solid var(--surface); }
+.opb { display: grid; grid-template-columns: 14px minmax(0, 1fr) auto auto; gap: 4px 12px; align-items: baseline; font-size: .9rem; }
+.opb .sw { width: 12px; height: 12px; border-radius: 3px; align-self: start; margin-top: 5px; }
+.opb .v { font-family: var(--f-mono); font-size: .84rem; text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.opb .p { font-family: var(--f-mono); font-size: .8rem; color: var(--muted); text-align: right; min-width: 4.5em; }
+.opb .tot { font-weight: 700; border-top: 1px solid var(--line); padding-top: 4px; }
+
+/* twee balken naast elkaar */
+.rijen { display: grid; gap: 8px; }
+.rij { display: grid; grid-template-columns: minmax(120px, 15em) minmax(0, 1fr) 9em; gap: 4px 12px; align-items: center; font-size: .9rem; }
+.rij .baan { position: relative; height: 16px; background: var(--sunk); border-radius: 3px; }
+.rij .baan i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--accent); border-radius: 3px; }
+.rij .baan i.b { background: var(--seq-3); }
+.rij .baan i.l { background: var(--lks); }
+.rij .w { text-align: right; font-family: var(--f-mono); font-size: .84rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+@media (max-width: 560px) { .rij { grid-template-columns: minmax(0, 1fr) 8em; } .rij .baan { grid-column: 1 / -1; grid-row: 2; } }
+.kern { font-family: var(--f-display); font-stretch: 85%; font-size: 1.25rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+/* alle gemeenten */
+.keuzes { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; }
+.seg { display: inline-flex; flex-wrap: wrap; border: 1px solid var(--line); border-radius: var(--r); overflow: hidden; background: var(--surface); }
+.seg button { border: 0; background: none; padding: 6px 12px; cursor: pointer; color: var(--muted); }
+.seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); font-weight: 600; }
+#resMap { height: 620px; border: 1px solid var(--line); border-radius: var(--r); background: var(--sunk); }
+@media (max-width: 760px) { #resMap { height: 440px; } }
+.leaflet-container { font: inherit; }
+.leaflet-tooltip { font: 13px var(--f-body); }
+details.tabelview { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); }
+details.tabelview summary { cursor: pointer; padding: 10px 14px; font-size: .9rem; color: var(--accent); }
+.tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 0 14px 10px; }
+.scroll { overflow: auto; max-height: 560px; }
+table { border-collapse: collapse; width: 100%; font-size: .88rem; }
+th, td { padding: 6px 10px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+th { position: sticky; top: 0; background: var(--surface); font-weight: 600; white-space: nowrap; z-index: 1; }
+th[data-k] { cursor: pointer; user-select: none; }
+th[aria-sort="ascending"]::after { content: " ▲"; font-size: .7em; }
+th[aria-sort="descending"]::after { content: " ▼"; font-size: .7em; }
+td.r, th.r { text-align: right; }
+td.r { font-family: var(--f-mono); font-variant-numeric: tabular-nums; }
+tbody tr.klik { cursor: pointer; }
+tbody tr.klik:hover { background: var(--sunk); }
+tbody tr.sel { background: color-mix(in srgb, var(--accent) 14%, transparent); }
+tbody tr.sel td { font-weight: 600; }
+th .kolomknop, td .rijknop { all: unset; cursor: pointer; }
+th .kolomknop:focus-visible, td .rijknop:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+td .rijknop { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
+
+#tip { position: fixed; z-index: 1000; pointer-events: none; background: var(--surface); color: var(--fg); border: 1px solid var(--line); border-radius: var(--r); padding: 6px 10px; font-size: .82rem; box-shadow: 0 4px 14px rgba(0,0,0,.15); max-width: 320px; }
+#tip b { font-weight: 600; }
+
+.cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 14px 16px; display: grid; gap: 8px; align-content: start; }
+.card ul { margin: 0; padding-left: 1.1em; display: grid; gap: 4px; }
+footer { font-size: .8rem; color: var(--muted); border-top: 1px solid var(--line); padding-top: 12px; }
+
+.terug { justify-self: start; font-size: .85rem; color: var(--muted); text-decoration: none; }
+.terug:hover, .terug:focus-visible { color: var(--fg); text-decoration: underline; }
+.terug-onder { margin: 16px 0 0; }
+.verantwoording { font-size: .82rem; color: var(--muted); display: grid; gap: 7px; margin: 28px 0 0; padding-top: 14px; border-top: 1px solid var(--line); max-width: 92ch; }
+.verantwoording h2 { font-size: .95rem; margin: 0 0 2px; }
+.verantwoording p { margin: 0; overflow-wrap: anywhere; }
+.verantwoording a { color: inherit; }
+
+:where(h1, h2, h3, h4) { color: var(--accent); }
+
+.skip { position: absolute; left: -9999px; top: 8px; z-index: 3000; padding: 8px 14px; background: #0f5c66; color: #fff; border-radius: 4px; }
+.skip:focus { left: 12px; }
+main { display: contents; }
+main > * { min-width: 0; }
+#inhoud { position: absolute; }
+#inhoud:focus { outline: none; }
+</style>
+<script data-goatcounter="https://josephinel.goatcounter.com/count"
+        async src="https://gc.zgo.at/count.js"></script>
+<script src="zoeken/zoeken.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#inhoud" onclick="document.getElementById('inhoud').focus();return false">Naar de inhoud</a>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <a class="terug" href="./#producten">← Open Data Atelier · Gemeentebeeld</a>
+      <span class="eyebrow">Financiën · open data</span>
+      <h1 id="title">Bijstandsbudget per gemeente</h1>
+      <span class="ondertitel">Wat het Rijk je gemeente geeft voor bijstand, en hoe het aandeel verschuift</span>
+      <span class="byline"><a href="./">Josephine Linders</a> · open data voor gemeentelijke vraagstukken</span>
+    </div>
+    <form class="picker" id="pickForm">
+      <div class="field">
+        <label for="gmInput">Gemeente</label>
+        <input id="gmInput" list="gmList" autocomplete="off" placeholder="Typ een gemeente">
+        <datalist id="gmList"></datalist>
+      </div>
+      <button class="btn primary" type="submit">Toon</button>
+      <button class="btn" id="themeBtn" type="button" title="Licht of donker" aria-label="Wissel tussen licht en donker">◐</button>
+    </form>
+  </header>
+<main>
+<span id="inhoud" tabindex="-1"></span>
+
+  <section class="intro" id="intro">
+    <p>Het Rijk geeft elke gemeente een budget voor bijstandsuitkeringen en loonkostensubsidie. Houdt de gemeente geld over, dan mag ze dat houden; komt ze tekort, dan betaalt ze het verschil zelf. Hoe het budget over de gemeenten wordt verdeeld, raakt dus direct de eigen begroting.</p>
+    <p>Kies een gemeente. Je ziet het voorlopige budget voor 2027 naast het definitieve budget voor 2026, hoe het is opgebouwd, hoe het aandeel van de gemeente verschuift en hoe het budget zich verhoudt tot wat de gemeente zelf uitgaf. Onderaan staan alle gemeenten op een kaart en in een tabel.</p>
+    <p class="snel" id="snel"><span class="muted">Of begin met</span><button class="btn linkish" type="button" data-gm="0518">Den Haag</button><button class="btn linkish" type="button" data-gm="1783">Westland</button><button class="btn linkish" type="button" data-gm="1926">Pijnacker-Nootdorp</button></p>
+  </section>
+
+  <section id="result" hidden>
+    <div class="wrap">
+      <div class="lead"><span class="big" id="leadBig"></span><span class="muted" id="leadSub"></span></div>
+      <div class="info" id="leesEerst"><p><b>Lees dit eerst.</b> Het budget voor 2027 is voorlopig: het landelijke bedrag wordt in de loop van 2027 nog bijgesteld, het definitieve budget volgt in september 2027. Het aandeel van de gemeente in het budget voor bijstandsuitkeringen ligt nu al vast; alleen het aandeel in de loonkostensubsidie verandert nog.</p><p id="hilversum" hidden></p></div>
+      <div class="top3" id="top3"></div>
+
+      <details class="herken" id="herken">
+        <summary>Herken je je gemeente niet in deze cijfers? <span class="muted">Vier mogelijke oorzaken, en waar je een fout meldt</span></summary>
+        <ol>
+          <li><b>Een ander begrip.</b> Het budget hier is het BUIG-budget: algemene bijstand, IOAW, IOAZ, levensonderhoud voor zelfstandigen (Bbz) en loonkostensubsidie. Bijzondere bijstand en minimaregelingen vallen erbuiten; die betaalt de gemeente uit het gemeentefonds. De uitgaven 2025 zijn de lasten aan die uitkeringen zoals het Rijk ze voor de verdeling gebruikt, niet de lasten op taakveld 6.3 in de jaarrekening.</li>
+          <li><b>Een ander jaar.</b> Het budget gaat over 2027, de uitgaven waar het naast staat over 2025. Het budget 2026 is het definitieve van 30 september 2026, het budget 2027 het voorlopige van dezelfde dag.</li>
+          <li><b>Registratie bij de bron.</b> De uitgaven komen uit de verantwoording van gemeenten en uit het CBS. Een correctie die de gemeente later doorgaf, staat er pas bij een volgende vaststelling in.</li>
+          <li><b>Een fout in de bewerking.</b> Controleer het bedrag in de bron: <a href="https://www.rijksoverheid.nl/documenten/2025/09/30/budgetten-specificaties-en-toelichting">Budgetten, specificaties en toelichting op rijksoverheid.nl</a>. Het specificatiebestand rekent het budget van elke gemeente regel voor regel voor.</li>
+        </ol>
+        <p class="status small muted">Dit is een bewerking van open data door Josephine Linders, op eigen titel. Geen officiële cijfers van een gemeente of van het Rijk.</p>
+        <div class="meld">
+          <span>Fout gezien, of een cijfer dat niet klopt?</span>
+          <a class="btn primary" id="herkenMail" href="./#samenwerken">Meld het per e-mail</a>
+          <a class="btn" id="herkenGh" href="https://github.com/josephinal/josephinal.github.io/issues/new" target="_blank" rel="noopener">Of openbaar op GitHub</a>
+          <span class="small muted"><a href="https://github.com/josephinal/josephinal.github.io/issues">Eerdere meldingen</a>. GitHub is openbaar en vraagt een gratis account; zet er geen persoonsgegevens in.</span>
+        </div>
+      </details>
+
+      <div class="sectiekop"><h2>Hoe het budget is opgebouwd</h2><p class="muted small">Het voorlopige budget 2027 bestaat uit vijf delen. Welk deel het zwaarst weegt, hangt af van het aantal inwoners.</p></div>
+      <div class="chart" id="opbouw"></div>
+
+      <div class="sectiekop"><h2>Hoe het aandeel verschuift</h2><p class="muted small">Het aandeel van de gemeente in het landelijke budget voor bijstandsuitkeringen, 2026 tegenover 2027, zonder loonkostensubsidie. Het aandeel laat zien wat de verdeling met de gemeente doet, los van het landelijke bedrag.</p></div>
+      <div class="chart" id="aandeel"></div>
+
+      <div class="sectiekop"><h2>Het budget naast de eigen uitgaven</h2><p class="muted small">Het aandeel van de gemeente in het budget 2027 tegenover haar aandeel in wat alle gemeenten samen in 2025 aan bijstandsuitkeringen uitgaven. Geen saldo: het budget en de uitgaven gaan over verschillende jaren.</p></div>
+      <div class="chart" id="uitgaven"></div>
+
+      <div class="duo">
+        <div>
+          <div class="sectiekop"><h2>Loonkostensubsidie</h2><p class="muted small">Dit deel volgt wat de gemeente zelf uitgaf.</p></div>
+          <div class="chart" id="lks"></div>
+        </div>
+        <div>
+          <div class="sectiekop"><h2>Per huishouden</h2><p class="muted small">Om gemeenten van verschillende omvang naast elkaar te kunnen zetten.</p></div>
+          <div class="chart" id="perhh"></div>
+        </div>
+      </div>
+
+      <div class="sectiekop"><h2>Door de tijd</h2><p class="muted small">De vaststellingen die nu openbaar zijn, de nieuwste bovenaan.</p></div>
+      <div class="chart"><div class="scroll" style="max-height:none" id="tijd" tabindex="0" role="region" aria-label="Budgetten door de tijd; scroll met de pijltjestoetsen"></div></div>
+
+      <div class="sectiekop" id="alle"><h2>Alle gemeenten</h2><p class="muted small">Kies een maat en een grootteklasse. Klik op een gemeente op de kaart of in de tabel om haar te openen. De dikke rand is de gekozen gemeente.</p></div>
+      <div class="keuzes">
+        <div class="seg" id="maatSeg" role="group" aria-label="Maat op de kaart">
+          <button type="button" data-m="d" aria-pressed="true">Verschuiving van het aandeel</button><button type="button" data-m="u" aria-pressed="false">Budget naast eigen uitgaven</button><button type="button" data-m="h" aria-pressed="false">Budget per huishouden</button>
+        </div>
+        <div class="seg" id="klSeg" role="group" aria-label="Grootteklasse">
+          <button type="button" data-k="" aria-pressed="true">Alle</button><button type="button" data-k="G" aria-pressed="false">Groot</button><button type="button" data-k="M" aria-pressed="false">Middelgroot</button><button type="button" data-k="K" aria-pressed="false">Klein</button>
+        </div>
+      </div>
+      <div class="chart">
+        <div id="resMap" role="region" aria-label="Kaart van alle gemeenten met de gekozen maat"></div>
+        <div class="legend" id="mapLegend"></div>
+      </div>
+      <details class="tabelview" id="tabel"><summary>Toon alle gemeenten als tabel</summary>
+        <div class="tools"><button class="btn" id="csvBtn" type="button">Download alle gemeenten als CSV</button><span class="small muted" id="rowCount"></span></div>
+        <div class="scroll" id="tblWrap" tabindex="0" role="region" aria-label="Tabel met alle gemeenten; scroll met de pijltjestoetsen"></div>
+      </details>
+
+      <div class="cols">
+        <div class="card">
+          <h2>Zo is gerekend</h2>
+          <ul class="small">
+            <li><b>Budget</b>: zoals het ministerie van SZW het op 30 september 2026 vaststelde, per gemeente overgenomen uit het specificatiebestand en gecontroleerd tegen de lijst met budgetten.</li>
+            <li><b>Aandeel</b>: het budget voor bijstandsuitkeringen van de gemeente gedeeld door het landelijke budget voor bijstandsuitkeringen, zonder loonkostensubsidie. Voor 2027 is dat € <span id="macroE"></span>, voor 2026 € <span id="macroE26"></span>.</li>
+            <li><b>Verschuiving</b>: aandeel 2027 gedeeld door aandeel 2026, min 1. In euro's: het verschil in aandeel maal het landelijke budget van 2027.</li>
+            <li><b>Budget naast eigen uitgaven</b>: aandeel in het budget 2027 gedeeld door het aandeel in de landelijke uitgaven aan bijstandsuitkeringen in 2025, min 1. Dezelfde maat als het onderzoek bij de verdeling (SEO en Atlas Research), dat zelf geen gemeenten toont.</li>
+            <li><b>Per huishouden</b>: budget voor bijstandsuitkeringen 2027 gedeeld door de huishoudens van 18 jaar tot de AOW-leeftijd op 1 januari 2026, zoals in het specificatiebestand.</li>
+            <li><b>Grootteklasse</b>: klein tot en met 15.000 inwoners, middelgroot tot 40.000, groot 40.000 of meer, op 1 januari 2026.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h2>Let op bij het lezen</h2>
+          <ul class="small">
+            <li><b>Klein bedrag, groot percentage</b>: bij een kleine gemeente maakt een paar uitkeringen meer of minder al een groot verschil in het aandeel. Kijk daarom ook naar het bedrag.</li>
+            <li><b>Kleine gemeenten</b>: hun budget volgt hun eigen uitgaven van twee jaar eerder. Een verschuiving zegt daar iets over die uitgaven, niet over een model.</li>
+            <li><b>Geen oordeel</b>: een budget dat ruim is naast de eigen uitgaven, is geen bewijs van goed beleid; een krap budget geen bewijs van slecht beleid. Het verdeelmodel schat wat een gemeente met haar inwoners en buurten zou uitgeven; de rest ligt aan beleid, uitvoering en wat het model niet ziet.</li>
+            <li><b>Geen tekort of overschot</b>: daarvoor is het definitieve budget nodig van hetzelfde jaar als de uitgaven. Dat staat voor 2025 niet in deze bestanden.</li>
+          </ul>
+        </div>
+      </div>
+      <p class="small muted" style="margin:0">Hoeveel mensen er bijstand hebben en wat de gemeente zelf op taakveld 6.3 boekt: <a id="lnkWerk" href="werkeninkomen.html">Werk en inkomen per wijk</a>. Alle betalingen van het Rijk naast elkaar: <a id="lnkRijk" href="rijksgeld.html">Rijksgeld per gemeente</a>.</p>
+      <footer id="foot"></footer>
+    </div>
+  </section>
+
+  <section class="verantwoording" aria-labelledby="vh">
+    <h2 id="vh">Verantwoording</h2>
+    <p><b>Bron en peildatum.</b> Ministerie van Sociale Zaken en Werkgelegenheid, <a href="https://www.rijksoverheid.nl/documenten/2025/09/30/budgetten-specificaties-en-toelichting">Budgetten, specificaties en toelichting</a>: specificatie voorlopige budgetten bijstand en LKS 2027, specificatie definitieve budgetten bijstand en LKS 2026 en de lijst voorlopige budgetten 2027, alle drie gepubliceerd op 30 september 2026, opgehaald op 30 november 2026. Gemeentegrenzen: CBS via PDOK (gebiedsindelingen), live bij het openen van de kaart.</p>
+    <p><b>Licentie.</b> Rijksoverheid.nl: CC0. CBS-gemeentegrenzen en BRT-achtergrondkaart (PDOK): CC BY 4.0.</p>
+    <p><b>Methode.</b> Per gemeente overgenomen: inwoners, wegingsfactor, de vijf deelbudgetten, de uitgaven 2025 aan bijstandsuitkeringen, loonkostensubsidie en dak- en thuislozen, de huishoudens van 18 jaar tot de AOW-leeftijd en de budgetten 2026. Wijdemeren gaat op 1 januari 2027 op in Hilversum: het specificatiebestand 2027 heeft onder de oude code van Wijdemeren nog een regel met de gegevens van de nieuwe gemeente Hilversum; die regel is weggelaten, en voor 2026 tellen Hilversum en Wijdemeren samen. Controle: de 341 budgetten zijn gelijk aan de lijst voorlopige budgetten 2027 (verschil hooguit € 1 door afronding) en tellen op tot het te verdelen macrobudget. Rekenregels staan onder Zo is gerekend.</p>
+    <p><b>Wat dit niet is.</b> Geen tekort of overschot van een gemeente, geen oordeel over beleid of uitvoering en geen voorspelling van het definitieve budget 2027. Ook geen oordeel over de vraag of de verdeling eerlijk is.</p>
+    <p><b>Bekende beperkingen.</b> Het budget 2027 is voorlopig; het landelijke bedrag en het aandeel in de loonkostensubsidie veranderen nog. De uitgaven 2025 zijn de cijfers die het Rijk voor de verdeling gebruikte. Een gemeente die de bijstand uitvoert via een gemeenschappelijke regeling, heeft hier toch eigen cijfers: budget en verantwoording lopen per gemeente.</p>
+    <p><b>Maker en status.</b> Gemaakt door Josephine Linders, op eigen titel. Een bewerking van open data, geen officiële publicatie van een gemeente of van de bronhouder.</p>
+    <p><b>Gebruik.</b> © Josephine Linders. Linken, citeren en screenshots gebruiken mag, met vermelding van de pagina en de bron van de cijfers. De pagina kopiëren, aanpassen of elders publiceren alleen na overleg, via <a href="./#samenwerken">Samenwerken</a>.</p>
+    <p><b>Contact en correcties.</b> Fout gezien in een cijfer of een tekst? Na de gemeentekeuze staat onder de kerncijfers het blok "Herken je je gemeente niet?", of meld het per e-mail via <a href="./#samenwerken">Samenwerken</a> of openbaar via een <a href="https://github.com/josephinal/josephinal.github.io/issues/new">GitHub-issue</a> (gratis account nodig, geen persoonsgegevens). <a href="colofon.html">Colofon en privacy</a>.</p>
+    <p class="terug-onder"><a class="terug" href="./#producten">← Terug naar alle instrumenten</a></p>
+  </section>
+</main>
+</div>
+<div id="tip" role="tooltip" hidden></div>
+<script>
+(function () {
+  'use strict';
+  const VERSIE = '1.0';
+  const PRODUCT = 'Bijstandsbudget per gemeente';
+  const GRENZEN = j => `https://api.pdok.nl/cbs/gebiedsindelingen/ogc/v1/collections/gemeente_gegeneraliseerd/items?f=json&limit=1000&jaarcode=${j}`;
+  // Macrobudget 2027 (specificatie voorlopige budgetten 2027, tabel 1a)
+  const MACRO = { A: 8297780380, vangnet: 16563616, C: 8281216764, lks: 707593091, E: 7573623673, dti: 252459301, ajn: 11829239, hist: 554223798, obj: 6755111335 };
+  // Per gemeente: code, klasse (G, M, K), inwoners 1-1-2026, wegingsfactor, uitgaven dak- en thuislozen 2025, budget dak- en thuislozen 2027, budget jongerennorm 2027,
+  // uitgaven LKS 2025, budget LKS 2027, uitgaven bijstandsuitkeringen 2025, huishoudens 18-AOW 1-1-2025, idem 1-1-2026, historisch deel 2027, objectief deel 2027,
+  // objectieve grondslag, budget bijstandsuitkeringen 2027, totaal 2027, definitief bijstand 2026, definitief LKS 2026, definitief totaal 2026, voorlopig totaal 2026, voorlopig bijstand 2026
+  const DATA = `0014,G,244427,1,1600000,2284763,195425,10191547,12472253,185074982,121305,120553,0,186655500,173011520,189135688,201607941,193703358,11414049,205117407,198636891,187485828
+0034,G,232619,1,3319000,4739454,166818,5861457,7173158,99653759,79839,79873,0,98133785,90960488,103040058,110213216,100085217,6564554,106649771,103823941,96872661
+0037,M,32110,0.6844,144000,140732,19464,3330246,4075502,14075810,9731,9650,4602262,9735196,13184660,14497654,18573157,14716989,3729717,18446707,18068755,14244600
+0047,M,27825,0.513,109000,79848,17333,2074423,2538646,14043907,8895,8866,7121800,6707125,12118622,13926106,16464751,14146052,2323255,16469307,15962872,13691989
+0050,M,24612,0.38448,56000,30746,19240,253032,309657,4996448,8232,8273,3228883,2533168,6106952,5812036,6121693,5483728,283384,5767112,5643544,5307710
+0059,M,28254,0.53016,49000,37096,18230,1746252,2137035,9994303,8417,8428,4912028,5350504,9354529,10317857,12454892,10476888,1955719,12432607,12209831,10140598
+0060,K,3816,0,0,0,2300,157985,193340,84884,1256,1269,89596,0,438591,91896,285235,62588,176936,239524,308231,60579
+0072,M,16270,0.0508,73000,5296,9087,630740,771889,8005803,5063,5051,7919964,364594,6652434,8298941,9070830,8556207,706399,9262605,9082824,8281568
+0074,G,51955,1,176000,251324,28383,2310984,2828145,22891544,16789,16701,0,22225681,20601048,22505388,25333533,23264560,2588192,25852752,24974326,22517809
+0080,G,130162,1,2551000,3642768,94067,4844365,5928457,104840760,51816,51674,0,92614407,85844560,96351242,102279699,99643945,5425459,105069404,101818074,96445553
+0085,M,25898,0.43592,152000,94618,14247,811246,992790,9694324,7612,7550,5666273,4164851,8855781,9939989,10932779,9967723,908557,10876280,10777690,9647777
+0086,M,30068,0.60272,118000,101559,15874,1427212,1746599,8251665,8718,8627,3389006,4570747,7029199,8077186,9823786,8267890,1598410,9866300,9437555,8002506
+0088,K,972,0,0,0,729,32013,39177,131400,385,387,137987,0,440009,138716,177893,130924,35853,166777,155533,126722
+0090,G,57188,1,287000,409829,41116,2875914,3519498,30167304,18141,18136,0,30700092,28456004,31151037,34670535,31311570,3220887,34532457,33206325,30306524
+0093,K,4834,0,7000,0,2300,87618,107225,310490,1898,1827,312234,0,1303268,314534,421759,298434,98128,396561,369824,288855
+0096,K,1202,0,0,0,1066,7548,9237,99048,573,535,96613,0,656354,97679,106916,97347,8453,105800,101579,94222
+0098,M,26622,0.46488,121000,80324,13294,1414989,1731641,8188703,7836,7893,4611106,3839309,7655023,8544033,10275674,8249574,1584721,9834295,9443511,7984778
+0106,G,70769,1,1223000,1746415,51829,3864834,4729723,35972347,23566,23658,0,34354421,31843212,36152666,40882388,36721395,4328431,41049826,39845030,35542704
+0109,M,35729,0.82916,74000,87618,23951,1111717,1360502,12810996,10417,10419,2286899,9896544,11063166,12295011,13655513,12143164,1245070,13388234,13034981,11753390
+0114,G,109881,1,1198000,1710716,72864,6543168,8007425,52007834,34732,34702,0,50479830,46789900,52263410,60270835,53482002,7328038,60810039,59190718,51765326
+0118,G,56781,1,273000,389838,39938,2879737,3524176,20569841,17528,17478,0,22033929,20423312,22463704,25987881,22306137,3225169,25531306,24843344,21590150
+0119,M,36616,0.86464,65000,80255,27597,1498257,1833543,12762822,12409,12594,1831703,12364170,13254516,14303725,16137268,14270360,1677977,15948337,15531149,13812307
+0141,G,75166,1,753000,1075266,51381,4645170,5684685,41383566,24466,24457,0,42391039,39292376,43517686,49202371,43727857,5202370,48930226,47236665,42324271
+0147,M,25038,0.40152,183000,104925,12396,963583,1179218,5041801,7050,7053,3153634,2108374,4867151,5379329,6558547,5278406,1079167,6357573,6239696,5108978
+0148,M,30264,0.61056,15000,13078,17108,865519,1059208,4305938,8425,8444,1755811,3041028,4616644,4827025,5886234,4517726,969340,5487066,5394868,4372715
+0150,G,105111,1,1476000,2107693,65291,4459320,5457245,48456046,36971,37059,0,46480451,43082864,48653436,54110681,49016741,4994227,54010968,52374981,47443392
+0153,G,162683,1,2062000,2944488,127610,10383962,12707728,110117955,63865,63876,0,110477473,102401888,113549571,126257299,113121702,11629545,124751246,121047974,109490698
+0158,M,24313,0.37252,70000,37236,10265,1071909,1311785,5516536,6806,6836,3632182,2127505,5293651,5807188,7118973,5480464,1200487,6680951,6414826,5304551
+0160,G,64116,1,255000,364134,39152,3837170,4695868,14811431,18482,18577,0,15895146,14733257,16298433,20994301,15580505,4297448,19877953,18674101,15080399
+0163,M,36354,0.85416,202000,246384,19576,1683057,2059698,6657027,10162,10145,1012560,5884060,6385165,7162580,9222279,7376608,1884944,9261552,9267152,7139832
+0164,G,84045,1,350000,499792,51212,4804893,5880152,40828566,29333,29309,0,42230733,39143788,42781737,48661889,43727874,5381252,49109126,47845811,42324288
+0166,G,56835,1,285000,406973,36628,2884116,3529535,15102691,17439,17456,0,15317797,14198110,15761398,19290934,15653420,3230073,18883493,18181560,15150973
+0168,M,23472,0.33888,86000,41616,13406,1454040,1779431,4519959,6501,6452,3098276,1782481,4875432,4935779,6715210,5022345,1628456,6650801,6339491,4861137
+0171,G,51930,1,227000,324151,43415,2744868,3359126,14455388,16189,16468,0,15777308,14624032,16144874,19504000,15396994,3074122,18471116,17828501,14902778
+0173,M,32033,0.68132,32000,31133,20025,1978917,2421767,7603908,9709,9680,2523967,6843617,9310409,9418741,11840509,9453415,2216293,11669708,11200970,9149978
+0175,M,19365,0.1746,21000,5236,11667,887952,1086662,4042662,5530,5584,3520005,767583,4074887,4304491,5391153,4249723,994464,5244188,5359408,4113315
+0177,M,39084,0.96336,60000,82539,17276,904835,1107323,8670229,11110,11169,333639,8691751,8362823,9125206,10232529,8670069,1013372,9683442,9263707,8391776
+0180,M,18219,0.12876,4000,735,14528,507351,620888,2973676,4715,4832,2773753,329230,2370023,3118246,3739134,2994549,568209,3562758,3437042,2898429
+0183,M,21604,0.26416,22000,8299,9928,644352,788548,1986997,5807,5795,1524310,692737,2430724,2235274,3023822,2558202,721644,3279846,3222934,2476089
+0184,M,22431,0.29724,11000,4669,21035,783612,958972,2127275,5599,5672,1582150,798895,2491247,2406748,3365720,2308696,877608,3186304,3095901,2234591
+0189,M,25547,0.42188,17000,10241,11443,638821,781779,4107885,6977,7030,2499850,1814184,3985903,4335719,5117498,4016197,715449,4731647,4735784,3887285
+0193,G,134147,1,2187000,3122985,88177,4635118,5672384,69958767,49486,49255,0,63481434,58841124,66692596,72364980,67015202,5191112,72206314,69106031,64864134
+0197,M,27608,0.50432,67000,48251,14360,817878,1000906,5628603,7951,7944,2912129,3150669,5790697,6125408,7126314,5810097,915985,6726081,6653699,5623603
+0200,G,169212,1,2364000,3375737,123403,5360222,6559755,64264575,54867,54717,0,62997837,58392876,66496976,73056731,66348082,6003194,72351276,70147929,64218428
+0202,G,171822,1,3147000,4493842,134846,6782717,8300581,129565185,68853,68678,0,120676100,111855024,125304788,133605369,128778408,7596321,136374729,132498861,124644852
+0203,G,63926,1,124000,177069,52334,1632361,1997657,10783892,17543,17646,0,11039254,10232316,11268657,13266314,10915090,1828167,12743257,12310430,10564735
+0209,M,26868,0.47472,29000,19659,14640,589475,721390,6861500,8276,8244,3750754,3479724,6794250,7264777,7986167,7406898,660184,8067082,7783425,7169150
+0213,M,21562,0.26248,62000,23239,11443,931288,1139695,5064005,6259,6281,3915461,1553015,5484204,5503157,6642852,5322753,1042998,6365752,6090270,5151902
+0214,M,28095,0.5238,15000,11220,19015,351433,430078,4094941,8473,8376,2013852,2536029,4487691,4580116,5010194,4360404,393588,4753992,4654814,4220443
+0216,M,30413,0.61652,66000,58105,17837,602657,737522,9002541,9674,9606,3581257,5248154,7890303,8905353,9642875,8963220,674947,9638168,9471797,8675517
+0221,K,11173,0,18000,0,6226,458642,561279,4429402,3445,3438,4617989,0,4786154,4624215,5185494,4755478,513657,5269135,5214391,4602835
+0222,G,60466,1,666000,951032,37694,2936383,3593499,21086922,19216,19166,0,24868754,23050920,25857481,29450980,25351536,3288610,28640146,28033957,24537797
+0225,M,20019,0.20076,11000,3153,12733,624911,764756,5025844,6067,6168,4266264,1027134,4742246,5309284,6074040,5453321,699871,6153191,5939775,5278279
+0226,M,24852,0.39408,68000,38266,13687,654069,800439,6830974,7656,7559,4269249,2662019,6261249,6983220,7783659,7425103,732526,8157629,7861787,7186771
+0228,G,125331,1,957000,1366574,85148,2645615,3237662,33063955,38951,39153,0,31643874,29330798,33095596,36333257,32549788,2962963,35512752,34545094,31504999
+0230,M,24039,0.36156,108000,55760,15033,757794,927376,4318728,6910,6844,2852982,1951205,5002151,4874980,5802356,4682365,848693,5531059,5369490,4532070
+0232,M,33786,0.75144,95000,101939,21203,1063595,1301611,6997018,9409,9425,1820008,6230039,7684767,8173188,9474799,7939341,1191176,9130517,8858016,7684502
+0233,M,28199,0.52796,301000,226928,18959,865920,1059699,6568304,8106,8063,3221909,3324099,5835891,6791895,7851594,6654019,969789,7623809,7545638,6440437
+0243,G,50655,1,100000,142798,33768,1430672,1750834,15310966,15837,15937,0,16102421,14925380,16278986,18029820,15750037,1602285,17352322,16767963,15244489
+0244,K,12822,0,25000,0,7685,169030,206856,2509696,3625,3658,2645745,0,2466484,2653429,2860285,2390954,189306,2580260,2481249,2314209
+0246,M,19325,0.173,6000,1482,9704,580124,709947,3290745,5335,5299,2823907,602557,3228394,3437650,4147597,3386332,649711,4036044,3985796,3277637
+0252,M,16978,0.07912,19000,2147,9199,352221,431042,4749761,4905,4904,4568539,338799,3969078,4918684,5349726,4697682,394471,5092152,4908515,4546894
+0262,M,34213,0.76852,159000,174491,19296,779622,954089,6971400,9357,9258,1668035,5827679,7028695,7689501,8643590,7375429,873140,8248569,8008430,7138691
+0263,M,26225,0.449,29000,18594,17052,549542,672521,3827493,8311,8230,2181743,2084830,4303865,4302220,4974740,4108359,615461,4723820,4632070,3976488
+0267,G,46283,1,76000,108526,25746,1147161,1403877,8585307,13505,13837,0,9706800,8997261,9841073,11244950,9151778,1284766,10436544,9952130,8858022
+0268,G,189871,1,3809000,5439163,118579,5349721,6546904,134976281,84246,83968,0,124321150,115233632,129878892,136425796,129613332,5991434,135604765,131411777,125452977
+0269,M,24535,0.3814,134000,72980,14528,739802,905358,5023197,6747,6744,3244801,1790066,4350334,5122376,6027734,5006191,828543,5834734,5761037,4845501
+0273,M,25170,0.4068,39000,22655,17950,785107,960801,3350917,6984,7039,2092968,1784771,4066641,3918344,4879146,3723335,879283,4602617,4536864,3603822
+0274,M,31356,0.65424,475000,443764,19632,474471,580650,10020825,9492,9411,3588785,6038265,8554789,10090445,10671096,10271554,531385,10802939,10615534,9941856
+0275,G,43849,1,95000,135658,28046,1204950,1474599,16983532,14281,14138,0,16979497,15738345,17143201,18617800,17242772,1349487,18592259,18081666,16689310
+0277,K,1837,0,0,0,1402,0,0,137454,522,516,141947,0,126908,143350,143350,128201,0,128201,124086,124086
+0279,K,10674,0,20000,0,7180,313245,383344,1353459,3035,3070,1430263,0,1495855,1437443,1820787,1364127,350820,1714947,1638226,1320341
+0281,G,42524,1,208000,297019,30626,1995936,2442595,17882244,14340,14280,0,19734756,18292202,20062401,22504996,20645028,2235354,22880381,22548114,19982360
+0285,M,25569,0.42276,50000,30185,14472,620840,759774,4681249,6891,6828,2797181,1792411,3929868,4634248,5394022,4492980,695311,5188291,5063538,4348763
+0289,G,42779,1,119000,169929,28775,986678,1207481,11489115,21025,20711,0,16837063,15606322,17035767,18243248,16427857,1105033,17532889,16923085,15900552
+0293,M,15253,0.01012,15000,217,8975,587491,718962,5342821,4776,4751,5496231,55386,5072888,5560809,6279771,5831933,657962,6489895,6326683,5644738
+0294,M,29289,0.57156,72000,58765,18510,875386,1071283,10020300,8864,8880,4493089,6398929,10377188,10969293,12040577,10902125,980391,11882516,11648105,10552186
+0296,G,42106,1,28000,39983,24568,935106,1144368,13810923,12723,12814,0,13235944,12268435,13300496,14444864,12733204,1047274,13780479,13268515,12324491
+0297,M,30687,0.62748,33000,29569,25242,630178,771202,5696836,9308,9421,2243960,4031725,5955597,6330495,7101697,5941626,705769,6647395,6627976,5750910
+0299,G,45570,1,66000,94246,24512,1611596,1972246,13612013,13901,13998,0,13497798,12511148,13616557,15588803,13337708,1804911,15142619,14570415,12909591
+0301,G,49292,1,653000,932469,36404,2021077,2473362,24844690,15640,15569,0,24070774,22311270,25039647,27513009,25076084,2263510,27339595,26750062,24271187
+0302,M,29688,0.58752,156000,130879,21315,1016579,1244073,5309243,8044,8110,2306617,3080673,4860234,5539483,6783556,5498469,1138520,6636989,6629290,5321978
+0303,G,45443,1,96000,137086,29953,1367570,1673610,9969199,14433,14468,0,11060469,10251981,11227509,12901119,11182611,1531613,12714224,12343518,10823669
+0307,G,163764,1,1873000,2674600,99844,2755053,3371590,62167454,57381,57173,0,61591243,57089100,64365687,67737277,64702668,3085529,67788197,65640832,62625829
+0308,M,25435,0.4174,185000,110267,15201,327594,400904,6660678,7587,7658,4091903,2849279,6327277,7066650,7467554,6841428,366890,7208318,7027104,6621830
+0310,G,43687,1,140000,199917,30626,862943,1056056,11802522,12998,12833,0,11633862,10783460,11864405,12920461,11575672,966455,12542127,12154504,11204113
+0312,M,16402,0.05608,22000,1762,10209,237019,290060,2866511,4850,4856,2830198,137802,2277621,2979971,3270031,2810744,265450,3076194,3009598,2720524
+0313,M,22905,0.3162,74000,33413,15706,488080,597305,3516859,6634,6751,2556630,1296319,3800006,3902067,4499372,3743655,546626,4290282,4056317,3623490
+0317,K,10065,0,24000,0,6282,71843,87920,1748080,2960,2962,1827451,0,1755231,1833733,1921654,1727138,80461,1807598,1752465,1671700
+0321,G,50952,1,71000,101386,32926,690097,844530,10418651,15682,15574,0,11063447,10254741,11197760,12042290,10493499,772876,11266375,11002258,10156677
+0327,M,32287,0.69148,50000,49371,19576,391516,479131,6322554,9461,9423,2029641,4273150,5727996,6371737,6850868,6120627,438479,6559106,6276275,5924166
+0331,K,14802,0,7000,0,11050,271140,331817,2789333,4285,4284,2913333,0,2523093,2924383,3256200,2856859,303664,3160523,3139601,2765159
+0335,K,13795,0,2000,0,9984,261718,320286,2035396,4027,4007,2115815,0,1908323,2125800,2446086,2030438,293112,2323550,2250965,1965265
+0339,K,5908,0,0,0,4375,75762,92716,566331,1685,1717,602881,0,356727,607257,699973,627064,84850,711914,670471,606937
+0340,M,20457,0.21828,24000,7481,14864,508320,622074,4397619,5817,5808,3585812,1161314,4931397,4769471,5391545,4953275,569294,5522569,5405910,4794284
+0342,G,47853,1,199000,284167,29112,434630,531893,12347615,14457,14364,0,13055831,12101487,13369110,13901003,13321930,486765,13808695,13534840,12894320
+0344,G,378121,1,6779000,9680253,234466,5768038,7058833,195711100,168093,167481,0,177913889,164908896,187828608,194887442,186340277,6459929,192800205,185826915,180359088
+0345,G,70779,1,349000,498364,47959,1823344,2231379,21622752,22285,22176,0,25409689,23552314,25956012,28187391,25899217,2042059,27941276,27193428,25067899
+0351,M,15099,0.00396,9000,51,10938,235190,287822,2207761,4120,4240,2364224,9184,2149695,2384397,2672219,2029746,263402,2293148,2232925,1964595
+0352,M,23707,0.34828,47000,23375,14416,472113,577764,4732351,7103,6902,3130850,1584466,4216855,4753107,5330871,4990694,528744,5519438,5393105,4830502
+0353,M,33171,0.72684,295000,306184,21203,634427,776402,9440728,10391,10235,2653654,6745213,8601834,9726253,10502655,9751514,710528,10462043,10167093,9438508
+0355,G,66648,1,554000,791099,47791,1874188,2293602,21760896,21933,21617,0,21410271,19845242,22249161,24542762,22231248,2099002,24330250,23483820,21517665
+0356,G,68257,1,135000,192777,35619,1081110,1323045,22562971,22460,22946,0,22836226,21166964,23064622,24387667,22663313,1210792,23874105,23144038,21935861
+0358,M,33459,0.73836,65000,68533,28214,350939,429474,5839420,10677,10816,1616897,5168571,6488384,6882216,7311689,6455031,393035,6848066,6603667,6247836
+0361,G,113196,1,1610000,2299042,73088,4128943,5052935,43673458,40011,39986,0,45113767,41816080,47485897,52538832,46746611,4624220,51370831,50071324,45246128
+0362,G,95840,1,125000,178497,71574,1083086,1325463,21567424,34211,33861,0,27401246,25398294,27651317,28976781,26095736,1213005,27308741,26534318,25258110
+0363,G,941927,1,44648000,63756300,700761,24824044,30379271,715907352,428399,428712,0,656119003,608158592,720576064,750955335,725849273,27801751,753651024,729296457,702550814
+0373,M,29653,0.58612,71000,59425,20137,426472,521910,5545156,8010,7985,2390131,3376585,5339805,5846278,6368188,5541698,477628,6019326,5917315,5363819
+0375,G,43052,1,246000,351282,26251,1019117,1247179,17589807,14896,14849,0,20120050,18649332,20497583,21744762,20113279,1141363,21254641,20464217,19467679
+0376,K,12938,0,37000,0,8470,67197,82235,2017117,3513,3487,2091684,0,2201251,2100154,2182388,2097740,75257,2172998,2123753,2030406
+0377,M,23554,0.34216,100000,48860,20305,154446,189009,3620153,6190,6122,2460600,1303592,3531397,3833357,4022365,4104941,172972,4277914,4072147,3973180
+0383,M,37077,0.88308,90000,113492,21820,673605,824347,7161663,10569,10642,880812,5224558,5483827,6240681,7065029,6036093,754406,6790498,6591067,5842345
+0384,M,33327,0.73308,185000,193662,26980,330913,404966,7474912,13573,13548,2080548,6612443,8360742,8913633,9318599,8886121,370607,9256728,8917567,8600892
+0385,M,37126,0.88504,35000,44234,27485,528493,646761,5071084,10705,10565,601065,5328201,5580228,6000985,6647746,6030237,591887,6622124,6431094,5836677
+0388,M,18738,0.14952,141000,30105,13126,564336,690625,5539073,6189,6114,4861802,912798,5658611,5817831,6508456,5799890,632030,6431920,6294935,5613724
+0392,G,168898,1,1535000,2191944,117962,3567074,4365329,60567512,62814,62156,0,68587130,63573608,70897036,75262365,70480442,3994954,74475396,71759894,68218146
+0394,G,166978,1,484000,691141,116952,2302486,2817746,38593615,52874,53355,0,42540172,39430608,43348265,46166011,41771681,2578675,44350356,42928230,40430885
+0396,M,39529,0.98116,99000,138706,21932,774427,947731,14769521,11982,11930,289434,15279319,14434389,15729392,16677123,15228302,867321,16095624,15468884,14739501
+0397,M,27556,0.50224,76000,54506,19801,443313,542519,4079134,7497,7436,2103928,2292332,4230585,4470567,5013086,4641133,496490,5137623,4946713,4492161
+0399,M,24613,0.38452,21000,11531,15313,480381,587883,4844623,7106,7194,3153627,1926093,4642935,5106564,5694446,4734394,538004,5272398,5099304,4582429
+0400,G,56678,1,742000,1059559,38816,2805898,3433813,24450725,19014,18886,0,25242556,23397398,26340931,29774744,26642271,3142473,29784743,28393634,25787101
+0402,G,119267,1,1034000,1476528,78080,1925572,2356484,41925028,40925,40856,0,39827919,36916613,41382527,43739012,41403094,2156549,43559643,42337250,40074129
+0405,G,76202,1,1221000,1743559,48408,2301073,2816017,25058398,25257,25166,0,27975250,25930340,29767217,32583234,28679557,2577093,31256649,30525757,27758995
+0406,G,41287,1,96000,137086,22942,708950,867602,12042478,12227,12132,0,12669478,11743376,12829506,13697108,12746724,793990,13540714,13163920,12337577
+0415,K,11685,0,12000,0,8470,153543,187903,2205197,3417,3398,2290957,0,2173986,2299427,2487330,2390705,171961,2562665,2501811,2313967
+0417,K,11547,0,42000,0,8694,137615,168411,1865456,3018,2991,1931405,0,2087348,1940099,2108510,2085292,154122,2239414,2111705,2018358
+0420,G,46305,1,126000,179925,34328,1393418,1705243,8901064,13722,13860,0,10097584,9359480,10311838,12017081,9800929,1560562,11361491,11179268,9486337
+0431,K,9778,0,4000,0,6114,71824,87897,1456478,2908,2912,1523674,0,1586117,1529788,1617685,1668002,80439,1748442,1684116,1614462
+0432,K,12669,0,0,0,8302,429839,526030,1936888,3803,3829,2037298,0,1331708,2045600,2571630,2050917,481399,2532316,2351634,1985086
+0437,K,14525,0,23000,0,10489,124689,152592,3363728,4580,4554,3494134,0,3454424,3504623,3657215,3605625,139646,3745271,3625637,3489891
+0439,G,96182,1,970000,1385137,54690,1653702,2023774,29385784,31176,31107,0,30349752,28131272,31789579,33813353,30869822,1852068,32721889,31713047,29878956
+0441,G,48778,1,64000,91391,35282,935106,1144368,9012301,14364,14517,0,11063953,10255210,11190626,12334994,10429870,1047274,11477144,11123647,10095090
+0448,K,13958,0,35000,0,10209,358259,438432,2564647,4563,4570,2683394,0,3271764,2693603,3132034,2499016,401233,2900249,2823707,2418802
+0450,K,13489,0,9000,0,8582,189310,231675,2987287,4150,4168,3134351,0,2780982,3142933,3374608,3204570,212018,3416588,3306935,3101709
+0451,M,32204,0.68816,12000,11792,21259,663108,811501,6284428,10399,10414,2050287,5656614,7619060,7739952,8551453,7509068,742649,8251717,7964683,7268040
+0453,G,70361,1,87000,124234,45603,1171096,1433169,25007194,23122,22943,0,29904236,27718322,30074073,31507241,30370940,1311572,31682511,30697592,29396087
+0473,M,17335,0.0934,165000,22007,11443,171877,210340,6332668,5856,5772,5911787,780852,7749182,6726088,6936429,7028411,192494,7220905,7001665,6802812
+0479,G,165201,1,934000,1333730,112914,2574971,3151209,64856120,55437,55889,0,73139115,67792856,74585759,77736967,73112023,2883845,75995868,73728206,70765258
+0482,M,20250,0.21,50000,14994,12509,619110,757657,6889765,5953,5908,5643223,1353873,5975756,7024598,7782255,6835558,693374,7528932,7354309,6616149
+0484,G,117284,1,313000,446957,69274,3254759,3983122,29752793,36949,37423,0,31913814,29581006,32430045,36413167,31215705,3645176,34860880,33768367,30213737
+0489,G,48701,1,156000,222764,30346,957159,1171356,11129678,14014,14049,0,10919830,10121622,11172940,12344296,10868816,1071973,11940788,11498418,10519946
+0498,M,20550,0.222,29000,9193,12172,641349,784873,2869385,5959,6011,2352518,778704,3251274,3152587,3937460,3034001,718280,3752281,3597321,2936615
+0502,G,69698,1,179000,255608,41172,2041242,2498040,32596035,23075,23282,0,37059507,34350564,37356287,39854326,37538897,2286094,39824992,38393568,36333966
+0503,G,110089,1,1036000,1479384,66413,4332700,5302289,53972607,51995,51256,0,59906816,55527800,61452613,66754902,61913782,4852418,66766200,64730841,59926461
+0505,G,122991,1,2252000,3215803,74491,5479817,6706113,68716916,42746,42555,0,63540107,58895508,66830401,73536514,67158391,6137135,73295526,71727589,65002727
+0512,M,39060,0.9624,220000,302343,23447,2248191,2751300,14374368,13155,13143,564120,15615947,15039969,16505856,19257156,16337471,2517867,18855338,18221749,15813068
+0513,G,77818,1,572000,816803,45883,1918471,2347794,33918753,26147,26587,0,35007845,32448872,35870531,38218325,35250474,2148596,37399070,36045859,34118997
+0518,G,569468,1,20610000,29430598,454908,28020149,34290614,427576756,228944,227679,0,394265843,365446144,424151349,458441963,428038524,31381237,459419761,445510773,414299256
+0523,M,19402,0.17608,60000,15086,14135,468147,572911,4425185,5488,5616,3897809,785396,4134405,4712427,5285338,4192661,524302,4716963,4646148,4058084
+0531,M,33100,0.724,90000,93047,19913,671629,821929,6881002,9510,9580,1998651,5222757,6686449,7334368,8156296,6894097,752193,7646289,7468781,6672809
+0532,M,22445,0.2978,33000,14033,15930,529699,648237,3951523,6503,6549,2919293,1452976,4522391,4402233,5050470,4328994,593238,4922231,4960288,4190041
+0534,M,23078,0.32312,43000,19841,13350,397014,485859,5017223,7442,7547,3597915,1917435,5500360,5548541,6034400,4970366,444637,5415002,5290557,4810826
+0537,G,67149,1,351000,501220,47622,1476749,1807222,14401325,19709,19714,0,18069893,16749036,18618735,20425957,18239331,1653889,19893220,19167761,17653882
+0542,M,29864,0.59456,31000,26320,19071,1258705,1540383,10177937,8205,8268,4344095,6262072,9762400,10651558,12191941,10563920,1409690,11973610,11556596,10224837
+0546,G,130328,1,1929000,2754567,76790,3858027,4721392,58486149,60990,60210,0,61123120,56655196,63954477,68675870,63552075,4320807,67872882,65816945,61512168
+0547,M,27973,0.51892,21000,15561,15818,579767,709510,6901408,8654,8604,3448495,3445631,6154639,6925505,7635015,6629079,649312,7278391,7029079,6416298
+0553,M,23842,0.35368,16000,8081,11948,469031,573993,4598179,7277,7420,3165746,2015905,5283160,5201680,5775672,4944397,525292,5469689,5253133,4785691
+0556,M,37125,0.885,132000,166816,20586,956933,1171079,15328853,11262,11436,1870067,15617480,16356935,17674950,18846029,17134018,1071720,18205737,17717721,16584046
+0569,M,29728,0.58912,41000,34491,17557,473367,579299,4488269,8503,8582,1944470,2992425,4708187,4988943,5568242,4747434,530149,5277583,5189710,4595050
+0575,G,46453,1,168000,239900,28158,931890,1140432,9003019,14709,14885,0,10789854,10001147,11057913,12198345,10495012,1043673,11538685,11065950,10158141
+0579,M,26095,0.4438,408000,258564,17781,378929,463727,6237799,7870,7946,3659547,2394413,5000876,6330306,6794033,6229135,424382,6653518,6422479,6029191
+0589,K,10513,0,19000,0,5890,146068,178756,1601761,3089,3146,1704236,0,1835435,1710125,1888881,1737364,163589,1900954,1904050,1681598
+0590,M,32267,0.69068,59000,58190,20361,1228775,1503755,9735819,9759,9708,3129652,6698535,8989534,9906739,11410494,9679294,1376170,11055464,10657029,9368606
+0597,G,48084,1,78000,111382,27822,1139404,1394385,18125202,14461,14468,0,19297666,17887062,19436870,20831254,19110257,1276078,20386336,19586922,18496852
+0599,G,673804,1,17916000,25583629,455918,22363043,27367537,626738278,273761,272067,0,579564083,537199616,605603630,632971167,620354637,25045547,645400183,626089516,600442367
+0603,G,61857,1,165000,235616,33711,1732441,2120134,26707061,21751,22073,0,29372847,27225776,29642174,31762308,29742572,1940252,31682824,30564589,28787889
+0606,G,81931,1,562000,802523,49922,2636792,3226864,42058760,30174,29911,0,45584232,42252156,46436677,49663541,46882596,2953082,49835678,48200387,45377749
+0610,M,26531,0.46124,186000,122507,15818,1050220,1285243,9795446,7966,7924,5484220,4455601,8953928,10078146,11363389,9842427,1176197,11018623,10787220,9526503
+0613,M,26559,0.46236,619000,408688,15089,365642,447467,6537553,7762,7681,3633641,2794747,5602688,6852165,7299631,6875194,409502,7284696,6963668,6654513
+0622,G,77480,1,1503000,2146249,46781,1963403,2402781,45906368,26638,26576,0,48498596,44953488,50691626,53094407,50536691,2198918,52735609,50950886,48914554
+0626,M,25975,0.439,23000,14418,20249,331523,405713,6020848,7640,7638,3527751,2807309,5927342,6369728,6775441,6026685,371290,6397975,6207014,5833239
+0627,M,35542,0.82168,26000,30507,19801,668783,818446,7873865,10570,10653,1478346,7098263,8007254,8626916,9445362,8138942,749005,8887948,8680364,7877697
+0629,M,27975,0.519,10000,7411,31973,327060,400251,6498859,7764,7850,3301851,3979192,7106598,7320426,7720677,7181798,366292,7548090,7300064,6951275
+0632,G,54199,1,161000,229904,33263,1027708,1257693,12865522,16680,16520,0,13230510,12263398,13493677,14751370,12718652,1150984,13869637,13338076,12310407
+0637,G,130836,1,149000,212769,85485,3786221,4633517,50215591,41589,41653,0,57460570,53260368,57758823,62392341,56049325,4240388,60289713,58601536,54250242
+0638,K,10355,0,24000,0,5160,149197,182585,1056063,3112,3208,1137302,0,1322216,1142462,1325047,1226044,167094,1393138,1318718,1186691
+0642,G,44819,1,146000,208485,26588,1216334,1488530,20703269,14082,14018,0,21556189,19980494,21791262,23279792,21564146,1362236,22926382,22559261,20871975
+0654,M,23186,0.32744,5000,2338,12509,556697,681277,3702003,6863,6927,2625367,1462665,4140447,4102879,4784156,3943198,623474,4566672,4390577,3816628
+0664,G,40387,1,227000,324151,26083,1483301,1815240,14505892,13096,13114,0,15517792,14383486,15868026,17683266,16001417,1661227,17662644,16922541,15487800
+0668,M,20843,0.23372,24000,8010,10994,450421,551218,3387009,6237,6329,2751404,839987,3331279,3610395,4161613,3423119,504450,3927569,3935748,3313243
+0677,M,27376,0.49504,160000,113105,19184,729510,892763,4861819,8518,8482,2553921,3502240,6557524,6188450,7081213,6137815,817017,6954831,6754906,5940802
+0678,K,13186,0,21000,0,7741,318445,389708,1965622,3791,3837,2078400,0,1953506,2086141,2475849,1984338,356643,2340981,2198776,1920644
+0687,G,50439,1,122000,174213,36965,1007757,1233277,22966895,17069,17053,0,23603936,21878556,23815114,25048391,24015787,1128640,25144427,24527981,23244923
+0703,M,23388,0.33552,11000,5270,21035,717777,878404,4312025,7033,7049,3000137,1823805,5038419,4850247,5728652,4671631,803876,5475508,5267046,4521680
+0715,G,55955,1,211000,301303,35955,2010053,2459871,18634303,18141,18135,0,19329879,17916920,19667137,22127008,20169828,2251164,22420992,21941797,19522413
+0716,M,27031,0.48124,8000,5498,20922,720146,881303,5641831,7969,7917,3037627,2813359,5418733,5877407,6758710,5723561,806529,6530090,6319037,5539845
+0717,M,22037,0.28148,43000,17284,12004,364296,445820,2968612,5988,6035,2245840,898079,2957341,3173207,3619027,3094766,407994,3502760,3448318,2995429
+0718,G,45878,1,622000,888201,34272,1023390,1252408,29275131,16052,16067,0,27700620,25675784,28623093,29875502,28722114,1146148,29868262,29047545,27800185
+0736,G,45749,1,74000,105670,28327,513554,628479,8050995,13826,13606,0,8963018,8307848,9097015,9725494,8786871,575156,9362027,9162701,8504828
+0737,M,32874,0.71496,297000,303221,17501,1721218,2106399,9999431,9253,9273,2984076,6179882,8011848,9484680,11591080,9520562,1927682,11448245,11002683,9214970
+0743,M,17484,0.09936,18000,2554,9536,493905,604433,2954535,5128,5166,2800515,354105,3303350,3166710,3771143,3240811,553150,3793961,3717927,3136787
+0744,K,7256,0,201000,0,4151,151611,185539,1138417,2096,2064,1171146,0,1042162,1175296,1360836,1273449,169797,1443246,1420648,1232574
+0748,G,70692,1,961000,1372286,42350,1529710,1872035,35409766,22652,22713,0,36659465,33979764,38074101,39946135,37720261,1713203,39433463,38150528,36509508
+0753,M,31699,0.66796,40000,38153,15874,948947,1161306,6708908,10105,9998,2302556,4862232,6747136,7218815,8380121,7050530,1062776,8113306,7780013,6824221
+0755,K,11686,0,152000,0,7180,328906,402510,1428370,3321,3403,1529061,0,1383003,1536241,1938751,1566378,368359,1934737,1847326,1516100
+0757,M,34302,0.77208,76000,83791,21091,3011471,3685390,7032029,10797,10751,1667247,6605329,7929876,8377458,12062848,8097977,3372705,11470682,11061535,7838047
+0758,G,190204,1,1636000,2336170,127722,6186765,7571265,85005756,69897,69815,0,84437058,78264952,86900950,94472215,86330654,6928883,93259537,90185031,83559595
+0762,M,33596,0.74384,57000,60545,18510,1399519,1712709,6551333,9957,9979,1757076,6151597,7665537,7987728,9700437,7684001,1567395,9251396,9099260,7437359
+0765,K,12579,0,42000,0,7236,836759,1024012,6531597,3958,4024,6937335,0,5324350,6944571,7968583,6747205,937130,7684336,7250690,6530632
+0766,M,27673,0.50692,116000,83969,13294,828620,1014052,6025782,8545,8555,3107634,3296105,6026925,6501001,7515053,6280023,928015,7208038,7145737,6078446
+0770,M,20537,0.22148,22000,6958,8582,916635,1121763,2336899,5903,5931,1909660,590767,2472384,2515967,3637730,2322008,1026588,3348596,3229320,2247476
+0772,G,249783,1,3691000,5270662,191331,11592862,14187160,124046805,105040,105468,0,132939684,123222176,138401677,152588837,134355295,12983455,147338751,142532554,130042732
+0777,G,46117,1,56000,79967,24624,1148896,1406001,13938895,14256,14449,0,15243232,14128996,15347824,16753824,14634720,1286709,15921429,15523187,14164972
+0779,M,21914,0.27656,60000,23695,12396,1069816,1309224,5747003,6898,6922,4358564,1644030,5510039,6038686,7347910,5726266,1198143,6924409,6728860,5542463
+0784,M,28437,0.53748,6000,4605,17950,617030,755112,7415923,8191,8217,3594705,4234541,7302613,7851800,8606912,7463995,691044,8155039,7840680,7224414
+0785,M,24886,0.39544,68000,38398,13687,718566,879370,4860342,7041,7123,3105460,1920288,4501113,5077832,5957202,5019413,804760,5824172,5735334,4858298
+0794,G,96860,1,822000,1173797,63048,5084494,6222323,42421726,33130,33227,0,50147209,46481592,51384053,57606376,49944076,5694392,55638468,54442689,48340960
+0796,G,162295,1,1285000,1834950,95806,10219215,12506113,56078780,58734,58857,0,63672630,59018344,65603386,78109499,64881375,11445036,76326410,74451242,62798799
+0797,G,46689,1,53000,75683,23559,1281944,1568823,9990839,14285,14305,0,11588877,10741763,11688118,13256941,11334692,1435716,12770408,12276750,10970868
+0798,M,16315,0.0526,82000,6159,7460,273739,334997,1972793,4664,4694,1965127,104031,1833214,2082778,2417775,2014645,306575,2321220,2309785,1949979
+0809,M,24111,0.36444,25000,13010,11667,602669,737537,4555108,7221,7136,2988848,1819631,4627980,4833156,5570693,4531120,674961,5206080,4999254,4385679
+0820,M,24473,0.37892,17000,9199,11835,1079389,1320939,4804162,6862,6790,3084433,1574935,3852560,4680402,6001342,4815506,1208864,6024370,5543250,4660936
+0823,M,19801,0.19204,1000,274,9704,600877,735344,2846243,5620,5699,2436213,567675,2739949,3013867,3749210,2665985,672954,3338939,3270803,2580412
+0824,M,33356,0.73424,84000,88072,19127,951320,1164210,5922964,9645,9844,1678376,4541673,5733398,6327249,7491459,6141355,1065433,7206788,6852024,5944228
+0826,G,58726,1,94000,134230,32870,1880424,2301233,16228976,18253,18297,0,19684144,18245290,19851244,22152477,19415546,2105986,21521532,20716457,18792342
+0828,G,95549,1,688000,982448,51044,7147962,8747562,30506366,31629,31494,0,31256999,28972202,32290491,41038053,31835197,8005378,39840576,39587664,30813345
+0840,M,23973,0.35892,42000,21526,12845,518837,634944,6802926,7280,7227,4522991,2604153,6725168,7161516,7796460,6806101,581073,7387173,7126630,6587637
+0845,M,30191,0.60764,14000,12148,14977,1214146,1485853,3789251,8668,8627,1545860,2599002,3964555,4171986,5657838,3902192,1359786,5261978,5127795,3776938
+0847,M,20471,0.21884,9000,2812,12677,647454,792344,3379863,6068,6060,2754592,807250,3419129,3577331,4369675,3663212,725117,4388329,4249764,3545629
+0848,M,18140,0.1256,0,0,9536,640483,783813,2878729,5252,5260,2633680,353915,2611822,2997131,3780944,3016268,717311,3733579,3587954,2919451
+0851,M,24596,0.38384,108000,59196,14921,418345,511964,5917543,7761,7730,3793917,2487236,6006217,6355270,6867234,6412388,468527,6880914,6619109,6206562
+0852,M,17721,0.10884,18000,2798,12452,227927,278933,3280938,5075,5112,3076802,354885,3022272,3446938,3725871,3402266,255267,3657533,3541855,3293059
+0855,G,230746,1,2119000,3025882,163285,10044659,12292494,127758137,91652,91768,0,125935421,116729904,129124588,141417082,126984779,11249541,138234321,134435856,122908796
+0858,M,31920,0.6768,19000,18363,16379,1032621,1263705,8224704,10047,9988,2760736,5726777,7843036,8522255,9785960,8566423,1156487,9722909,9430186,8291456
+0861,G,47918,1,34000,48551,29056,1939318,2373307,9845280,14945,15003,0,10700440,9918269,10778047,13151354,9652305,2171944,11824249,11555400,9342483
+0865,M,33202,0.72808,153000,159071,20810,1715895,2099885,4782048,9748,9747,1358319,4178453,5319499,5716653,7816538,5490317,1921721,7412038,7328837,5314088
+0866,M,17864,0.11456,13000,2127,9816,299238,366203,3108313,5261,5222,2853932,375148,3035318,3241023,3607225,3171123,335132,3506255,3478882,3069335
+0867,G,51635,1,116000,165645,32029,1753946,2146451,13846332,17253,17353,0,16490764,15285337,16688438,18834890,15936688,1964336,17901024,17403570,15425149
+0873,M,22301,0.29204,74000,30860,14977,347338,425067,5100748,6727,6765,3793849,1563254,4961597,5402940,5828007,5496294,389002,5885296,5757135,5319872
+0879,M,23088,0.32352,43000,19865,13406,496862,608052,4045691,7038,7144,2902224,1520803,4357186,4456299,5064350,4348646,556462,4905107,4755088,4209062
+0880,M,16328,0.05312,26000,1972,9031,331581,405784,3880779,5006,4908,3763732,211903,3697535,3986637,4392421,4445098,371355,4816453,4608096,4302418
+0882,M,36844,0.87376,352000,439194,20081,793320,970852,17553543,11699,11645,2304324,14205496,15069487,16969095,17939947,17019303,888481,17907784,17754145,16473014
+0888,M,16141,0.04564,15000,978,8189,242039,296203,4863346,4997,4961,4813914,229974,4670549,5053056,5349259,5003449,271072,5274522,5104681,4842848
+0889,K,13579,0,41000,0,7236,558428,683395,3365038,4055,4025,3489443,0,3748535,3496679,4180074,3604103,625413,4229516,4015983,3488418
+0893,K,13037,0,20000,0,6338,380641,465822,2435663,3760,3717,2515435,0,2724162,2521773,2987595,2604431,426300,3030731,2968887,2520833
+0899,M,27474,0.49896,89000,63413,14696,925715,1132875,12445765,9157,9108,6479700,6501523,12077683,13059333,14192208,12884858,1036757,13921615,13686317,12471278
+0907,M,17953,0.11812,54000,9108,10321,791869,969077,4247328,5331,5325,3908655,537259,4215941,4465343,5434420,4290558,886856,5177414,5214397,4152839
+0917,G,87764,1,789000,1126674,56765,3273129,4005603,68883082,32663,32574,0,71070087,65875068,72253526,76259129,70669652,3665749,74335401,72256181,68401283
+0928,G,45824,1,295000,421253,29448,872807,1068127,25593219,15659,15765,0,28235183,26171272,28685884,29754012,28911540,977502,29889042,29015129,27983531
+0935,G,126026,1,958000,1368002,170352,3600000,4405623,64579243,55976,56163,0,76213396,70642416,77751750,82157373,75952034,4031829,79983863,78040759,73514110
+0938,M,18454,0.13816,19000,3748,9031,350791,429292,3649638,5457,5408,3256494,517205,3469882,3786478,4215771,3736560,392869,4129430,4080194,3616624
+0944,K,8192,0,10000,0,5104,157908,193245,2010363,2408,2410,2101968,0,1717021,2107073,2300318,1834038,176849,2010887,1907341,1775168
+0946,M,17533,0.10132,5000,723,8302,225136,275518,2422653,5227,5236,2278424,288910,2643025,2576359,2851877,2479314,252142,2731456,2702340,2399733
+0957,G,61431,1,489000,698281,37470,2911095,3562552,27615917,21258,21257,0,32737771,30344734,33473521,37036073,33355665,3260288,36615953,35486728,32285008
+0965,K,10459,0,3000,0,4880,148983,182323,2092181,3077,3074,2183568,0,2245028,2188448,2370771,2175018,166854,2341872,2359917,2105204
+0971,M,24691,0.38764,6000,3321,12845,498589,610165,5976938,7300,7256,3800591,2496123,5968590,6312880,6923046,6064419,558396,6622815,6433043,5869762
+0981,K,10106,0,19000,0,14191,228181,279244,4853364,3698,3660,5018202,0,5280184,5032394,5311638,4977130,255552,5232682,5106269,4817373
+0983,G,104195,1,837000,1195216,65964,3405282,4167330,49488267,35329,35317,0,55114987,51086240,56376168,60543498,55853074,3813754,59666828,57667983,54060291
+0984,G,45108,1,366000,522639,25185,1051584,1286912,13985905,14246,14214,0,17264429,16002449,17812254,19099166,16915354,1177724,18093078,17641607,16372401
+0986,K,12432,0,21000,0,5048,226114,276715,2452107,3493,3502,2568314,0,2482602,2573362,2850077,2518318,253237,2771555,2638836,2437485
+0988,G,51498,1,208000,297019,26644,2547128,3117135,15421113,16552,16559,0,16736468,15513080,17060131,20177265,17055935,2852662,19908598,19113454,16508470
+0994,M,16481,0.05924,63000,5329,7404,301875,369430,4476150,5082,5095,4410462,280691,4391845,4703886,5073316,4710493,338086,5048579,4848735,4559295
+0995,G,85781,1,788000,1125246,64787,3355489,4106394,36699096,27946,28254,0,39310190,36436728,40500222,44606616,39276431,3757988,43034419,41653014,38015728
+1507,G,44821,1,443000,632594,27149,950188,1162825,8106769,13570,13777,0,8456449,7838307,9116191,10279016,8540110,1064165,9604276,9262901,8265988
+1509,M,39596,0.98384,154000,216355,22830,1513064,1851664,11004080,11581,11631,186577,10399906,9798039,10825667,12677330,10509867,1694560,12204427,11861137,10172519
+1525,M,38739,0.94956,38000,51526,24624,865019,1058597,5550607,11855,11982,295620,6877134,6713041,7248905,8307501,6993552,968780,7962332,7738587,6769071
+1581,G,51107,1,326000,465520,45883,1304637,1596594,11423075,14653,14594,0,10184828,9440346,10696231,12292825,10859760,1461132,12320892,11875361,10511181
+1586,M,29868,0.59472,60000,50955,13799,861088,1053786,5022665,8720,8618,2101699,3169853,4940386,5336306,6390091,5266399,964378,6230777,6141930,5097357
+1598,M,24214,0.36856,80000,42104,16491,463405,567108,3492100,7062,7201,2348956,1021599,2569252,3429151,3996258,3219483,518992,3738475,3753471,3116144
+1621,G,66633,1,46000,65687,40443,691419,846148,12004008,19480,19533,0,13373152,12395613,13479281,14325429,12629926,774356,13404282,13028116,12224528
+1640,M,36099,0.84396,54000,65078,21371,921154,1127294,5568124,10634,10543,899919,5462339,5999168,6448708,7576001,6262521,1031649,7294170,6988769,6061506
+1641,M,24377,0.37508,127000,68022,11667,644937,789264,4302049,7035,6918,2761896,1734862,4287216,4576447,5365711,4713630,722299,5435929,5219891,4562331
+1652,M,31806,0.67224,86000,82555,17725,1292421,1581644,6314492,9539,9579,2171215,4665378,6432750,6936872,8518517,6853521,1447450,8300971,7976966,6633536
+1655,M,31484,0.65936,133000,125226,15650,571379,699245,9130516,9430,9420,3245797,6497825,9134392,9884498,10583742,9742922,639917,10382840,10084322,9430192
+1658,M,17281,0.09124,47000,6124,10097,398095,487182,1944848,4814,4833,1853688,201025,2042199,2070933,2558115,1906910,445848,2352758,2250124,1845702
+1659,M,23541,0.34164,17000,8294,12957,772608,945505,3838192,6679,6716,2654487,1485786,4031084,4161523,5107029,4126118,865284,4991402,4803501,3993677
+1667,K,13729,0,5000,0,8526,617896,756171,1411249,4051,4035,1468507,0,1421424,1477033,2233204,1541465,692014,2233479,2141063,1491986
+1669,M,20995,0.2398,18000,6164,9928,497358,608659,5138035,6080,6108,4099317,1240130,4793495,5355539,5964198,5133315,557017,5690332,5589468,4968544
+1674,G,78165,1,372000,531207,45603,2283243,2794197,34819268,25969,26183,0,40648544,37677252,41225354,44019550,40247003,2557124,42804127,41485701,38955146
+1676,M,34409,0.77636,32000,35476,16772,1026138,1255771,6428876,10048,10065,1504561,6185824,7385309,7742633,8998404,7512369,1149226,8661595,8512012,7271235
+1680,M,26062,0.44248,59000,37279,12901,689144,843363,6116947,7253,7196,3534759,2557758,5357968,6142697,6986061,6117219,771809,6889028,6745484,5920867
+1681,M,26162,0.44648,92000,58656,15594,1164701,1425343,6985097,7685,7699,4046572,3115362,6467564,7236184,8661526,7048851,1304410,8353260,8084658,6822595
+1690,M,24819,0.39276,50000,28043,12509,495443,606315,3818852,6778,6757,2415109,1578391,3724960,4034051,4640366,3946817,554872,4501689,4470275,3820131
+1695,K,8067,0,1000,0,5273,232451,284469,2026163,2556,2560,2120043,0,2029876,2125316,2409785,2060311,260334,2320644,2198234,1994178
+1699,M,31737,0.66948,59000,56404,15033,1312568,1606300,8052060,8901,8857,2766583,5323675,7370691,8161695,9767995,8304615,1470014,9774629,9349569,8038052
+1700,M,34234,0.76936,73000,80200,22717,1854716,2269772,7467627,9488,9515,1804440,6450407,7771266,8357764,10627536,8283997,2077194,10361191,11330802,8018096
+1701,M,20035,0.2014,177000,50904,10321,458054,560559,4391278,5346,5283,3620454,732964,3373317,4414643,4975202,4394777,512999,4907775,4925567,4253712
+1705,G,47802,1,60000,85679,25578,899231,1100465,9209580,13800,13768,0,9430319,8740990,9541576,10642040,9270336,1007096,10277432,9911133,8972774
+1706,M,21101,0.24404,46000,16030,13126,525155,642676,4074982,6037,5991,3193697,973048,3695792,4195901,4838578,4183568,588149,4771717,4697843,4049283
+1708,G,45926,1,98000,139942,29000,3175646,3886305,13598231,14015,13950,0,13864126,12850698,14033067,17919372,14129858,3556573,17686431,17228891,13676315
+1709,M,38467,0.93868,54000,72382,21427,803830,983714,10262288,11832,11857,658801,9981041,9855814,10733651,11717366,10483321,900251,11383573,10857831,10146825
+1711,M,32385,0.6954,99000,98308,17220,939651,1149930,7157867,9569,9543,2271554,5894858,7857293,8281941,9431871,7951746,1052365,9004111,8774090,7696509
+1714,M,23199,0.32796,8000,3747,16715,395374,483852,4667377,7212,7263,3300042,1897065,5361614,5217569,5701421,5099758,442800,5542559,5489743,4936065
+1719,M,28402,0.53608,33000,25262,15594,672952,823548,4081552,8500,8472,1971635,2639410,4563642,4651901,5475449,4410424,753674,5164098,5018701,4268857
+1721,M,32947,0.71788,94000,96361,18006,862698,1055756,5216744,9603,9766,1563631,4095124,5287489,5773122,6828878,5487301,966181,6453482,6295245,5311169
+1723,K,10495,0,3000,0,4319,154540,189124,1398783,3005,2950,1434561,0,1364419,1438880,1628004,1409086,173077,1582164,1527542,1363857
+1724,M,19436,0.17744,10000,2534,10489,726708,889334,2163896,5712,5752,1872517,437246,2284068,2322786,3212120,2237317,813878,3051196,2901848,2165503
+1728,M,21046,0.24184,32000,11051,11555,1173552,1436174,2157459,6312,6290,1702857,693525,2658082,2418988,3855163,2347765,1314323,3662088,3581161,2272406
+1729,K,13945,0,241000,0,6058,314250,384574,2516889,4026,3985,2602614,0,2513779,2608672,2993246,2644850,351945,2996795,2884640,2559955
+1730,M,35116,0.80464,469000,538884,18847,667477,816848,7843001,9725,9711,1598392,5946950,6850573,8103074,8919921,8445195,747543,9192738,8959240,8174120
+1731,M,34402,0.77608,402000,445506,18510,808595,989546,7764021,9906,10009,1835114,6189840,7392770,8488971,9478517,8479657,905588,9385245,9268556,8207475
+1734,G,49266,1,96000,137086,29336,1072967,1313080,9787141,14529,14570,0,11320738,10493225,11487160,12800240,11175581,1201672,12377253,12037976,10816865
+1735,M,35775,0.831,43000,51026,20081,1251974,1532146,8223581,10011,10041,1456258,6392919,7130705,7920284,9452430,7619724,1402151,9021876,8577497,7375145
+1740,M,25925,0.437,25000,15601,21483,451734,552825,4549626,7106,7088,2669154,2638906,5597275,5345144,5897969,5223039,505921,5728960,5488447,5055389
+1742,M,39274,0.97096,87000,120626,26476,1551716,1898965,6702829,10381,10489,205466,7490871,7150974,7843439,9742404,7581320,1737848,9319168,9185984,7337973
+1771,G,40683,1,41000,58547,26924,1325716,1622391,11368298,12732,12625,0,11973317,11098102,12058788,13681179,11905466,1484739,13390205,13039818,11523322
+1773,M,19079,0.16316,29000,6757,9255,748174,915603,3955849,5568,5590,3472049,656253,3728135,4144313,5059917,3838783,837919,4676702,4503380,3715565
+1774,M,26958,0.47832,29000,19808,13462,780073,954641,3136103,7203,7247,1719612,1975647,3828468,3728529,4683170,3911537,873645,4785181,4753207,3785983
+1783,G,118874,1,364000,519783,76342,2174295,2660868,23144900,36595,37619,0,26515121,24576942,27111246,29772114,25932139,2435107,28367247,27732248,25099764
+1842,M,19355,0.1742,1000,249,9255,216136,264504,3350585,5654,5536,2830264,595314,3167616,3435082,3699586,3359777,242062,3601839,3530883,3251934
+1859,G,43986,1,155000,221336,24344,2029899,2484158,9647937,12516,12442,0,9985040,9255162,10230720,12714878,9804620,2273391,12078010,11976776,9489909
+1876,M,35983,0.83932,37000,44346,19913,1211827,1483015,5221322,9813,9766,872265,4903266,5414921,5839789,7322803,5713179,1357189,7070368,6716497,5529796
+1883,G,92461,1,423000,604034,52054,3323319,4067025,42659298,31941,31803,0,45138507,41839012,45794595,49861620,45670827,3721960,49392786,47914084,44204875
+1884,M,29467,0.57868,70000,57844,16659,505216,618275,5374338,9109,8992,2335144,3565556,5711143,5975204,6593479,5838511,565818,6404329,6210502,5651105
+1891,M,19231,0.16924,31000,7492,10433,1056744,1293227,7987601,5433,5407,6899216,1291219,7071818,8208359,9501586,7999123,1183503,9182626,8721387,7742365
+1892,G,49291,1,11000,15708,26083,1115361,1364961,10409320,14452,14608,0,11590751,10743500,11632541,12997502,10875861,1249151,12125012,11742905,10526765
+1894,G,45816,1,107000,152793,28383,1427159,1746535,7087828,13859,13435,0,8766708,8125887,8947884,10694418,8842638,1598350,10440988,10425959,8558805
+1895,M,39746,0.98984,434000,613445,23447,2489119,3046144,22402738,12866,12793,236437,19893693,18628790,20767022,23813166,21325195,2787695,24112890,23296471,20640695
+1896,M,23733,0.34932,1000,499,16379,787436,963652,3579701,6585,6623,2447396,1509397,4005109,3973671,4937323,3869178,881891,4751069,4717471,3744984
+1900,G,90521,1,449000,641161,54914,3038088,3717964,37131684,27947,27924,0,34869545,32320682,35565621,39283585,36016820,3402514,39419335,37976872,34860745
+1901,M,37291,0.89164,4000,5093,23222,662204,810395,6565830,10979,10923,739484,6512089,6769632,7279889,8090283,6917663,741637,7659301,7418988,6695619
+1903,M,26350,0.454,32000,20746,13294,283312,346713,4534549,7372,7335,2573550,1880892,3840098,4488482,4835195,4554913,317296,4872209,4690907,4408709
+1904,G,66196,1,72000,102814,44818,871070,1066002,12081809,20342,20205,0,12782499,11848135,12930131,13996133,13041986,975557,14017543,13515393,12623362
+1911,G,50592,1,130000,185637,33599,1555811,1903977,9095303,15962,16482,0,11510455,10669074,11729691,13633668,10938796,1742434,12681231,11776653,10587681
+1916,G,78916,1,226000,322723,46781,1425577,1744599,31024437,26089,26131,0,31968046,29631274,32337550,34082148,32795259,1596579,34391838,33514062,31742590
+1924,G,52798,1,231000,329863,33992,1436099,1757475,10320217,15456,15592,0,11832355,10967444,12196210,13953685,11657108,1608363,13265471,12738265,11282936
+1926,G,58741,1,48000,68543,39208,978192,1197096,9068746,17526,17802,0,10201297,9455612,10309049,11506145,9688953,1095529,10784482,10445646,9377955
+1930,G,89112,1,896000,1279467,51437,2323897,2843948,40788081,28579,28595,0,43563956,40379556,44894859,47738808,44838119,2602654,47440774,45828208,43398896
+1931,G,57898,1,115000,164217,38704,1414765,1731367,13863824,16987,16920,0,12853586,11914026,13056507,14787874,12848128,1584470,14432598,14152041,12435726
+1940,G,52248,1,60000,85679,31524,2216426,2712427,13368568,15188,15151,0,13813606,12803871,13930808,16643235,13383152,2482292,15865444,15102840,12953577
+1942,G,61213,1,345000,492652,46837,522795,639788,15652551,19515,19441,0,15130713,14024701,15670202,16309990,15768421,585506,16353927,15754629,15262283
+1945,M,35700,0.828,258000,305050,20810,755713,924830,13719605,10911,10838,2448757,9851827,11028607,12626444,13551274,12401279,846363,13247642,12795852,12003220
+1948,G,85236,1,101000,144226,43696,4258705,5211736,14670883,26118,26268,0,16640138,15423792,16828060,22039795,15771799,4769547,20541347,19926419,15265553
+1949,G,47158,1,363000,518356,26419,1867862,2285860,16935095,14318,14381,0,15747915,14596788,16292690,18578550,16260269,2091917,18352186,17732309,15738344
+1950,M,25267,0.41068,140000,82102,15650,1072035,1311939,8044404,7182,7156,4934704,3340261,7538955,8372717,9684656,8796199,1200628,9996827,9719057,8513856
+1952,G,61346,1,443000,632594,34048,4335453,5305659,29745273,19952,19878,0,30745925,28498486,31412566,36718225,33145365,4855502,38000867,37547194,32081458
+1954,M,35903,0.83612,62000,74026,17052,522112,638952,7791503,10645,10561,1323420,7149895,7926205,8564393,9203345,8504448,584741,9089189,8752187,8231471
+1955,M,37014,0.88056,44000,55326,20081,1345164,1646190,7548126,10973,10938,938842,7663370,8066684,8677619,10323810,8265514,1506520,9772034,9441218,8000206
+1959,G,58946,1,99000,141370,42406,1646538,2015007,10630532,17185,17160,0,11280518,10455945,11464294,13479301,10980472,1844044,12824517,12490012,10628019
+1960,G,53445,1,251000,358422,34441,1004662,1229489,8425655,15521,15532,0,9238490,8563183,9631353,10860842,8985935,1125174,10111108,10142765,8697502
+1961,G,63246,1,157000,224192,39096,1675893,2050931,13250231,18350,18535,0,15054989,13954513,15318278,17369209,15203938,1876921,17080858,16437290,14715919
+1963,G,91445,1,234000,334147,55868,1803140,2206654,16488309,26460,26538,0,19022910,17632390,19412924,21619579,18001159,2019431,20020591,19394235,17423354
+1966,G,48073,1,131000,187065,30122,2139474,2618254,18130413,14456,14197,0,17276168,16013330,17493355,20111609,18457752,2396109,20853861,20064425,17865291
+1969,G,65067,1,286000,408401,36348,2561950,3135274,15104460,19059,19066,0,16768292,15542578,17213041,20348315,16931822,2869262,19801085,19124121,16388341
+1970,G,45935,1,85000,121378,24120,2857240,3496645,17459422,14013,13929,0,17004490,15761511,17149988,20646633,17163066,3199973,20363039,19976221,16612162
+1978,G,45625,1,18000,25704,34104,1627853,1992141,6826217,12457,12513,0,7570041,7016693,7629849,9621990,7068730,1823118,8891848,8640529,6841837
+1979,G,44846,1,149000,212769,26139,2492522,3050309,22418662,13993,13923,0,22360638,20726140,22599546,25649855,23650445,2791506,26441952,25564171,22891309
+1980,G,91411,1,182000,259892,62206,2857932,3497492,20488900,27842,28041,0,22426650,20787326,22748748,26246239,22175717,3200748,25376465,24871164,21463916
+1982,G,93645,1,164000,234188,56036,4331962,5301386,18785045,28005,28093,0,21707621,20120856,21997845,27299231,21208362,4851592,26059954,25281139,20527612
+1991,G,60059,1,111000,158505,33655,3011430,3685340,12661583,18448,18541,0,15262209,14146585,15454369,19139710,14431157,3372659,17803815,17206775,13967942
+1992,G,75012,1,332000,474088,45996,1610403,1970786,20281554,22979,22946,0,21038688,19500820,21558771,23529557,21042834,1803575,22846409,22046408,20367397`;
+  const GMRAW = "0014:Groningen|0034:Almere|0037:Stadskanaal|0047:Veendam|0050:Zeewolde|0059:Achtkarspelen|0060:Ameland|0072:Harlingen|0074:Heerenveen|0080:Leeuwarden|0085:Ooststellingwerf|0086:Opsterland|0088:Schiermonnikoog|0090:Smallingerland|0093:Terschelling|0096:Vlieland|0098:Weststellingwerf|0106:Assen|0109:Coevorden|0114:Emmen|0118:Hoogeveen|0119:Meppel|0141:Almelo|0147:Borne|0148:Dalfsen|0150:Deventer|0153:Enschede|0158:Haaksbergen|0160:Hardenberg|0163:Hellendoorn|0164:Hengelo (O.)|0166:Kampen|0168:Losser|0171:Noordoostpolder|0173:Oldenzaal|0175:Ommen|0177:Raalte|0180:Staphorst|0183:Tubbergen|0184:Urk|0189:Wierden|0193:Zwolle|0197:Aalten|0200:Apeldoorn|0202:Arnhem|0203:Barneveld|0209:Beuningen|0213:Brummen|0214:Buren|0216:Culemborg|0221:Doesburg|0222:Doetinchem|0225:Druten|0226:Duiven|0228:Ede|0230:Elburg|0232:Epe|0233:Ermelo|0243:Harderwijk|0244:Hattem|0246:Heerde|0252:Heumen|0262:Lochem|0263:Maasdriel|0267:Nijkerk|0268:Nijmegen|0269:Oldebroek|0273:Putten|0274:Renkum|0275:Rheden|0277:Rozendaal|0279:Scherpenzeel|0281:Tiel|0285:Voorst|0289:Wageningen|0293:Westervoort|0294:Winterswijk|0296:Wijchen|0297:Zaltbommel|0299:Zevenaar|0301:Zutphen|0302:Nunspeet|0303:Dronten|0307:Amersfoort|0308:Baarn|0310:De Bilt|0312:Bunnik|0313:Bunschoten|0317:Eemnes|0321:Houten|0327:Leusden|0331:Lopik|0335:Montfoort|0339:Renswoude|0340:Rhenen|0342:Soest|0344:Utrecht|0345:Veenendaal|0351:Woudenberg|0352:Wijk bij Duurstede|0353:IJsselstein|0355:Zeist|0356:Nieuwegein|0358:Aalsmeer|0361:Alkmaar|0362:Amstelveen|0363:Amsterdam|0373:Bergen (NH.)|0375:Beverwijk|0376:Blaricum|0377:Bloemendaal|0383:Castricum|0384:Diemen|0385:Edam-Volendam|0388:Enkhuizen|0392:Haarlem|0394:Haarlemmermeer|0396:Heemskerk|0397:Heemstede|0399:Heiloo|0400:Den Helder|0402:Hilversum|0405:Hoorn|0406:Huizen|0415:Landsmeer|0417:Laren (NH.)|0420:Medemblik|0431:Oostzaan|0432:Opmeer|0437:Ouder-Amstel|0439:Purmerend|0441:Schagen|0448:Texel|0450:Uitgeest|0451:Uithoorn|0453:Velsen|0473:Zandvoort|0479:Zaanstad|0482:Alblasserdam|0484:Alphen aan den Rijn|0489:Barendrecht|0498:Drechterland|0502:Capelle aan den IJssel|0503:Delft|0505:Dordrecht|0512:Gorinchem|0513:Gouda|0518:'s-Gravenhage|0523:Hardinxveld-Giessendam|0531:Hendrik-Ido-Ambacht|0532:Stede Broec|0534:Hillegom|0537:Katwijk|0542:Krimpen aan den IJssel|0546:Leiden|0547:Leiderdorp|0553:Lisse|0556:Maassluis|0569:Nieuwkoop|0575:Noordwijk|0579:Oegstgeest|0589:Oudewater|0590:Papendrecht|0597:Ridderkerk|0599:Rotterdam|0603:Rijswijk (ZH.)|0606:Schiedam|0610:Sliedrecht|0613:Albrandswaard|0622:Vlaardingen|0626:Voorschoten|0627:Waddinxveen|0629:Wassenaar|0632:Woerden|0637:Zoetermeer|0638:Zoeterwoude|0642:Zwijndrecht|0654:Borsele|0664:Goes|0668:West Maas en Waal|0677:Hulst|0678:Kapelle|0687:Middelburg (Z.)|0703:Reimerswaal|0715:Terneuzen|0716:Tholen|0717:Veere|0718:Vlissingen|0736:De Ronde Venen|0737:Tytsjerksteradiel|0743:Asten|0744:Baarle-Nassau|0748:Bergen op Zoom|0753:Best|0755:Boekel|0757:Boxtel|0758:Breda|0762:Deurne|0765:Pekela|0766:Dongen|0770:Eersel|0772:Eindhoven|0777:Etten-Leur|0779:Geertruidenberg|0784:Gilze en Rijen|0785:Goirle|0794:Helmond|0796:'s-Hertogenbosch|0797:Heusden|0798:Hilvarenbeek|0809:Loon op Zand|0820:Nuenen, Gerwen en Nederwetten|0823:Oirschot|0824:Oisterwijk|0826:Oosterhout|0828:Oss|0840:Rucphen|0845:Sint-Michielsgestel|0847:Someren|0848:Son en Breugel|0851:Steenbergen|0852:Waterland|0855:Tilburg|0858:Valkenswaard|0861:Veldhoven|0865:Vught|0866:Waalre|0867:Waalwijk|0873:Woensdrecht|0879:Zundert|0880:Wormerland|0882:Landgraaf|0888:Beek (L.)|0889:Beesel|0893:Bergen (L.)|0899:Brunssum|0907:Gennep|0917:Heerlen|0928:Kerkrade|0935:Maastricht|0938:Meerssen|0944:Mook en Middelaar|0946:Nederweert|0957:Roermond|0965:Simpelveld|0971:Stein (L.)|0981:Vaals|0983:Venlo|0984:Venray|0986:Voerendaal|0988:Weert|0994:Valkenburg aan de Geul|0995:Lelystad|1507:Horst aan de Maas|1509:Oude IJsselstreek|1525:Teylingen|1581:Utrechtse Heuvelrug|1586:Oost Gelre|1598:Koggenland|1621:Lansingerland|1640:Leudal|1641:Maasgouw|1652:Gemert-Bakel|1655:Halderberge|1658:Heeze-Leende|1659:Laarbeek|1667:Reusel-De Mierden|1669:Roerdalen|1674:Roosendaal|1676:Schouwen-Duiveland|1680:Aa en Hunze|1681:Borger-Odoorn|1690:De Wolden|1695:Noord-Beveland|1699:Noordenveld|1700:Twenterand|1701:Westerveld|1705:Lingewaard|1706:Cranendonck|1708:Steenwijkerland|1709:Moerdijk|1711:Echt-Susteren|1714:Sluis|1719:Drimmelen|1721:Bernheze|1723:Alphen-Chaam|1724:Bergeijk|1728:Bladel|1729:Gulpen-Wittem|1730:Tynaarlo|1731:Midden-Drenthe|1734:Overbetuwe|1735:Hof van Twente|1740:Neder-Betuwe|1742:Rijssen-Holten|1771:Geldrop-Mierlo|1773:Olst-Wijhe|1774:Dinkelland|1783:Westland|1842:Midden-Delfland|1859:Berkelland|1876:Bronckhorst|1883:Sittard-Geleen|1884:Kaag en Braassem|1891:Dantumadiel|1892:Zuidplas|1894:Peel en Maas|1895:Oldambt|1896:Zwartewaterland|1900:Súdwest-Fryslân|1901:Bodegraven-Reeuwijk|1903:Eijsden-Margraten|1904:Stichtse Vecht|1911:Hollands Kroon|1916:Leidschendam-Voorburg|1924:Goeree-Overflakkee|1926:Pijnacker-Nootdorp|1930:Nissewaard|1931:Krimpenerwaard|1940:De Fryske Marren|1942:Gooise Meren|1945:Berg en Dal|1948:Meierijstad|1949:Waadhoeke|1950:Westerwolde|1952:Midden-Groningen|1954:Beekdaelen|1955:Montferland|1959:Altena|1960:West Betuwe|1961:Vijfheerenlanden|1963:Hoeksche Waard|1966:Het Hogeland|1969:Westerkwartier|1970:Noardeast-Fryslân|1978:Molenlanden|1979:Eemsdelta|1980:Dijk en Waard|1982:Land van Cuijk|1991:Maashorst|1992:Voorne aan Zee";
+  const OUD = { '1696': '0402' }; // Wijdemeren gaat per 1 januari 2027 op in Hilversum
+
+  const $ = s => document.querySelector(s);
+  const nf = new Intl.NumberFormat('nl-NL');
+  const nf1 = new Intl.NumberFormat('nl-NL', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  const nf4 = new Intl.NumberFormat('nl-NL', { minimumFractionDigits: 4, maximumFractionDigits: 4 });
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const fE = v => v == null ? '–' : '€ ' + nf.format(Math.round(v));
+  const fMln = v => { if (v == null) return '–'; const a = Math.abs(v); if (a < 1e6) return (v < 0 ? '−' : '') + '€ ' + nf.format(Math.round(a / 1000) * 1000); const m = a / 1e6; return (v < 0 ? '−' : '') + '€ ' + (m >= 100 ? nf.format(Math.round(m)) : nf1.format(m)) + ' mln'; };
+  const fMlnT = v => (v > 0 ? '+' : '') + fMln(v);
+  const fPct = v => v == null || !isFinite(v) ? '–' : (v > 0 ? '+' : v < 0 ? '−' : '') + nf1.format(Math.abs(v)) + '%';
+  const nf5 = new Intl.NumberFormat('nl-NL', { minimumFractionDigits: 5, maximumFractionDigits: 5 });
+  const fAand = v => (100 * v < 0.1 ? nf5 : nf4).format(100 * v) + '%';
+  const KLN = { G: 'groot', M: 'middelgroot', K: 'klein' };
+  const KLA = { G: 'grote', M: 'middelgrote', K: 'kleine' };
+  const KLNL = { G: 'grote gemeenten (40.000 inwoners of meer)', M: 'middelgrote gemeenten (15.000 tot 40.000 inwoners)', K: 'kleine gemeenten (tot en met 15.000 inwoners)' };
+
+  // ---------- data ----------
+  const VELD = ['c', 'kl', 'inw', 'm', 'dti25', 'dti27', 'ajn27', 'lks25', 'lks27', 'best25', 'hh25', 'hh26', 'hist', 'obj', 'lobj', 'bijst27', 'tot27', 'defb26', 'defl26', 'deft26', 'vlt26', 'vlb26'];
+  const NAMEN = new Map(GMRAW.split('|').map(x => { const i = x.indexOf(':'); return [x.slice(0, i), x.slice(i + 1)]; }));
+  const R = DATA.trim().split('\n').map(l => { const a = l.split(','); const o = {}; VELD.forEach((k, i) => { o[k] = i < 2 ? a[i] : +a[i]; }); o.n = NAMEN.get(o.c) || o.c; return o; });
+  const som = k => R.reduce((t, o) => t + o[k], 0);
+  const T = { b26: som('defb26'), best25: som('best25'), lks25: som('lks25'), hh26: som('hh26'), bijst27: som('bijst27') };
+  R.forEach(o => {
+    o.a27 = o.bijst27 / MACRO.E; o.a26 = o.defb26 / T.b26;
+    o.d = 100 * (o.a27 / o.a26 - 1); o.eur = (o.a27 - o.a26) * MACRO.E;
+    o.au = o.best25 / T.best25; o.u = 100 * (o.a27 / o.au - 1);
+    o.ph = o.hh26 ? o.bijst27 / o.hh26 : null;
+    o.al = o.lks27 / MACRO.lks;
+  });
+  const NL = { ph: MACRO.E / T.hh26 };
+  const byCode = new Map(R.map(o => [o.c, o]));
+  const median = a => { const b = a.filter(x => x != null && isFinite(x)).sort((x, y) => x - y); if (!b.length) return null; const h = b.length / 2; return b.length % 2 ? b[Math.floor(h)] : (b[h - 1] + b[h]) / 2; };
+  const KLMED = {}; ['G', 'M', 'K'].forEach(k => { const a = R.filter(o => o.kl === k); KLMED[k] = { d: median(a.map(o => o.d)), u: median(a.map(o => o.u)), ph: median(a.map(o => o.ph)), n: a.length }; });
+
+  // ---------- gemeenten ----------
+  const ALIAS = { 'Den Haag': '0518', 'Den Bosch': '0796', 'Wijdemeren': '0402' };
+  const GM = R.map(o => ({ c: o.c, n: o.n })).sort((a, b) => a.n.replace(/^'s-/, '').localeCompare(b.n.replace(/^'s-/, ''), 'nl'));
+  const byName = new Map(GM.map(g => [g.n.toLowerCase(), g]));
+  Object.entries(ALIAS).forEach(([a, c]) => byName.set(a.toLowerCase(), GM.find(g => g.c === c)));
+  $('#gmList').innerHTML = GM.map(g => `<option value="${esc(g.n)}"></option>`).join('') + Object.keys(ALIAS).map(a => `<option value="${esc(a)}"></option>`).join('');
+  $('#macroE').textContent = nf.format(MACRO.E);
+  $('#macroE26').textContent = nf.format(T.b26);
+
+  // ---------- thema ----------
+  try { const t = localStorage.getItem('jl-theme'); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+  const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+  $('#themeBtn').addEventListener('click', () => {
+    const dark = document.documentElement.dataset.theme ? document.documentElement.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+    document.documentElement.dataset.theme = dark ? 'light' : 'dark';
+    try { localStorage.setItem('jl-theme', document.documentElement.dataset.theme); } catch (e) {}
+    if (S) render();
+  });
+
+  // ---------- tooltip ----------
+  const tip = $('#tip'); let tipBron = null;
+  function toonTip(e, html) {
+    tipBron = e.currentTarget || e.target; tip.innerHTML = html; tip.hidden = false;
+    const r = tip.getBoundingClientRect();
+    let x = e.clientX + 14, y = e.clientY + 14;
+    if (x + r.width > innerWidth - 8) x = e.clientX - r.width - 14;
+    if (y + r.height > innerHeight - 8) y = e.clientY - r.height - 14;
+    tip.style.left = Math.max(8, x) + 'px'; tip.style.top = Math.max(8, y) + 'px';
+  }
+  const verbergTip = () => { tip.hidden = true; };
+  document.addEventListener('pointermove', ev => { if (!tip.hidden && !(tipBron && tipBron.isConnected && tipBron.contains(ev.target))) verbergTip(); }, { passive: true });
+  addEventListener('scroll', verbergTip, { passive: true, capture: true });
+  function bindTips(root) { root.querySelectorAll('[data-tip]').forEach(i => { i.addEventListener('pointermove', e => toonTip(e, i.dataset.tip)); i.addEventListener('pointerdown', e => toonTip(e, i.dataset.tip)); i.addEventListener('pointerleave', verbergTip); }); }
+
+  // ---------- strook: alle gemeenten van de klasse als streepjes ----------
+  function strook(o, key, fmt, label) {
+    const ref = R.filter(x => x.kl === o.kl && x[key] != null && isFinite(x[key]));
+    const v = ref.map(x => x[key]).sort((a, b) => a - b);
+    let lo = v[Math.floor(.02 * (v.length - 1))], hi = v[Math.ceil(.98 * (v.length - 1))];
+    lo = Math.min(lo, o[key], 0); hi = Math.max(hi, o[key], 0);
+    const W = Math.round(Math.max(320, Math.min(860, (($('#aandeel') || {}).clientWidth || 668) - 28))), H = 64, L = 8, Rr = 8, px = val => L + (Math.max(lo, Math.min(hi, val)) - lo) / (hi - lo || 1) * (W - L - Rr);
+    const med = KLMED[o.kl][key];
+    const tik = ref.filter(x => x.c !== o.c).map(x => `<line class="tk" x1="${px(x[key]).toFixed(1)}" x2="${px(x[key]).toFixed(1)}" y1="18" y2="40" data-tip="<b>${esc(x.n)}</b><br>${esc(fmt(x[key]))}"><title>${esc(x.n)}: ${esc(fmt(x[key]))}</title></line>`).join('');
+    const xo = px(o[key]), anchor = xo > W * .8 ? 'end' : xo < W * .2 ? 'start' : 'middle';
+    return `<svg class="strook" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(label)}">
+      <line class="ax" x1="${L}" x2="${W - Rr}" y1="29" y2="29"/>
+      ${lo < 0 && hi > 0 ? `<line class="ax" x1="${px(0)}" x2="${px(0)}" y1="12" y2="46" style="stroke:var(--muted)"/><text class="lbl" x="${px(0)}" y="58" text-anchor="middle">0</text>` : ''}
+      ${tik}
+      ${med != null ? `<line class="med" x1="${px(med)}" x2="${px(med)}" y1="14" y2="44"/>` : ''}
+      <line class="eig" x1="${xo}" x2="${xo}" y1="10" y2="48"/>
+      <text class="dl" x="${xo}" y="8" text-anchor="${anchor}">${esc(o.n)} ${esc(fmt(o[key]))}</text>
+      <text class="lbl" x="${L}" y="58">${esc(fmt(lo))}</text><text class="lbl" x="${W - Rr}" y="58" text-anchor="end">${esc(fmt(hi))}</text>
+    </svg>
+    <div class="legend"><span><span class="tick"></span>${esc(o.n)}</span><span><span class="streep"></span>mediaan ${esc(KLNL[o.kl])}: ${esc(fmt(med))}</span><span>elk grijs streepje is een gemeente uit dezelfde grootteklasse</span></div>`;
+  }
+
+  // ---------- kiezen ----------
+  let S = null;
+  function kies(g) {
+    const o = byCode.get(g.c); if (!o) return;
+    $('#gmInput').value = g.n;
+    try { localStorage.setItem('jl-gemeente', g.c); } catch (e) {}
+    try { if (location.hash.replace(/&.*/, '') !== '#gm=' + g.c) history.replaceState(null, '', '#gm=' + g.c); } catch (e) {}
+    $('#intro').hidden = true; $('#result').hidden = false;
+    S = { g, o };
+    render();
+  }
+
+  function render() {
+    const o = S.o;
+    $('#leadBig').textContent = `${o.n}: ${fMln(o.tot27)} voorlopig budget 2027`;
+    $('#leadSub').textContent = `definitief 2026: ${fMln(o.deft26)} · ${nf.format(o.inw)} inwoners · ${KLA[o.kl]} gemeente`;
+    const hv = $('#hilversum');
+    hv.hidden = o.c !== '0402';
+    if (o.c === '0402') hv.textContent = 'Hilversum en Wijdemeren gaan op 1 januari 2027 samen verder als Hilversum. De bedragen voor 2026 zijn die van de twee gemeenten samen; de uitgaven 2025 en de inwoners zijn die van de nieuwe gemeente, zoals het Rijk ze voor 2027 gebruikt.';
+    const kaart = (t, v, sub, link) => `<div class="unit"><span class="eyebrow">${t}</span><span class="u-val">${v}</span><span class="u-sub">${sub}</span>${link ? `<a href="${link[0]}">${link[1]}</a>` : ''}</div>`;
+    const u = o.kl === 'K'
+      ? kaart('Budget naast eigen uitgaven', 'volgt de uitgaven', 'Bij een kleine gemeente is het budget het eigen aandeel in de uitgaven van 2025, bijgesteld voor de groei of krimp van het aantal huishoudens.', ['#uitgaven', 'Lees meer'])
+      : kaart('Budget naast eigen uitgaven', fPct(o.u), `aandeel in het budget 2027 ${fAand(o.a27)}, in de uitgaven 2025 ${fAand(o.au)}; mediaan ${KLA[o.kl]} gemeenten ${fPct(KLMED[o.kl].u)}`, ['#uitgaven', 'Hoe dit te lezen']);
+    $('#top3').innerHTML =
+        kaart('Voorlopig budget 2027', fMln(o.tot27), `bijstandsuitkeringen ${fMln(o.bijst27)}, loonkostensubsidie ${fMln(o.lks27)}; definitief 2026 ${fMln(o.deft26)}`)
+      + kaart('Verschuiving van het aandeel', fPct(o.d), `${fAand(o.a26)} in 2026, ${fAand(o.a27)} in 2027; dat is ${fMlnT(o.eur)} bij het budget van 2027`, ['#aandeel', 'Waar dit vandaan komt'])
+      + u;
+    renderOpbouw(o); renderAandeel(o); renderUitgaven(o); renderLks(o); renderPerHh(o); renderTijd(o);
+    renderAlle(); renderVoet();
+    const h = '#gm=' + o.c;
+    $('#lnkWerk').href = 'werkeninkomen.html' + h; $('#lnkRijk').href = 'rijksgeld.html' + h;
+    bindTips($('#result'));
+  }
+
+  function renderOpbouw(o) {
+    const delen = [
+      ['obj', 'Verdeelmodel (objectief deel)', 'var(--seq-5)', 'geschat op kenmerken van huishoudens en buurten in de gemeente'],
+      ['hist', 'Eigen uitgaven (historisch deel)', 'var(--seq-3)', 'het eigen aandeel in de uitgaven van 2025, bijgesteld voor groei of krimp van het aantal huishoudens'],
+      ['dti27', 'Dak- en thuislozen en instellingsbewoners', 'var(--seq-2)', 'apart budget, want het model ziet deze groep niet; op de uitgaven 2025 (CBS)'],
+      ['ajn27', 'Aanvullende jongerennorm', 'var(--seq-1)', 'sinds 2026, verdeeld op niet-studerende jongeren van 18 tot en met 20 jaar'],
+      ['lks27', 'Loonkostensubsidie', 'var(--lks)', 'op de eigen netto uitgaven aan loonkostensubsidie in 2025']
+    ];
+    const tot = o.tot27;
+    const bar = delen.filter(d => o[d[0]] > 0).map(d => `<i style="width:${100 * o[d[0]] / tot}%;background:${d[2]}" data-tip="<b>${esc(d[1])}</b><br>${esc(fMln(o[d[0]]))}, ${esc(nf1.format(100 * o[d[0]] / tot))}%"></i>`).join('');
+    const rijen = delen.map(d => `<span class="sw" style="background:${d[2]}"></span><span>${esc(d[1])}<br><span class="small muted">${esc(d[3])}</span></span><span class="v">${fE(o[d[0]])}</span><span class="p">${o[d[0]] ? nf1.format(100 * o[d[0]] / tot) + '%' : '–'}</span>`).join('');
+    const mPct = Math.round(100 * o.m);
+    const zin = o.kl === 'G' ? `${o.n} heeft ${nf.format(o.inw)} inwoners en valt daarmee volledig onder het verdeelmodel: het budget voor uitkeringen is een schatting van wat een gemeente met deze inwoners en buurten zou uitgeven, niet wat ${o.n} zelf uitgaf.`
+      : o.kl === 'K' ? `${o.n} heeft ${nf.format(o.inw)} inwoners. Het budget voor uitkeringen volgt daarom volledig het eigen aandeel in de uitgaven van 2025; het verdeelmodel speelt geen rol.`
+      : `${o.n} heeft ${nf.format(o.inw)} inwoners. Het budget voor uitkeringen komt voor ${mPct}% uit het verdeelmodel en voor ${100 - mPct}% uit het eigen aandeel in de uitgaven van 2025. Hoe meer inwoners boven de 15.000, hoe zwaarder het model weegt; vanaf 40.000 is het helemaal het model.`;
+    $('#opbouw').innerHTML = `<p>${esc(zin)}</p><div class="stapel" role="img" aria-label="Opbouw van het voorlopige budget 2027">${bar}</div>
+      <div class="opb">${rijen}<span></span><span class="tot">Voorlopig budget 2027</span><span class="v tot">${fE(tot)}</span><span class="p tot">100%</span></div>`;
+  }
+
+  function renderAandeel(o) {
+    const groter = R.filter(x => x.kl === o.kl && x.d > 0).length, n = KLMED[o.kl].n;
+    const waarom = o.kl === 'G' ? 'Bij een grote gemeente komt de verschuiving uit het verdeelmodel (een nieuwe schatting en nieuwe gegevens over huishoudens en buurten) en uit het budget voor dak- en thuislozen.'
+      : o.kl === 'K' ? 'Bij een kleine gemeente volgt het aandeel de eigen uitgaven van 2025: een verschuiving betekent dat die uitgaven anders veranderden dan bij de andere gemeenten.'
+      : 'Bij een middelgrote gemeente is de verschuiving een mengsel van het verdeelmodel en de eigen uitgaven van 2025, in de verhouding van de wegingsfactor.';
+    $('#aandeel').innerHTML = `<p><span class="kern">${fPct(o.d)}</span> &nbsp;Het aandeel van ${esc(o.n)} ging van ${fAand(o.a26)} in 2026 naar ${fAand(o.a27)} in 2027. Bij het landelijke budget van 2027 is dat ${esc(fMlnT(o.eur))}. Bij ${groter} van de ${n} ${esc(KLNL[o.kl])} steeg het aandeel.</p>
+      ${strook(o, 'd', fPct, 'Verschuiving van het aandeel van alle gemeenten in dezelfde grootteklasse')}
+      <p class="small muted">${esc(waarom)} Het landelijke budget zelf verandert ook: het te verdelen budget voorlopig 2027 ligt ${fPct(100 * (MACRO.C / som('deft26') - 1))} ${MACRO.C >= som('deft26') ? 'boven' : 'onder'} definitief 2026. Een verschuiving van het aandeel komt daar bovenop of gaat er vanaf.</p>`;
+  }
+
+  function renderUitgaven(o) {
+    const max = Math.max(o.a27, o.au);
+    const rijen = `<div class="rijen">
+      <div class="rij"><span>Aandeel in de uitgaven 2025</span><span class="baan"><i class="b" style="width:${100 * o.au / max}%"></i></span><span class="w">${fAand(o.au)}</span></div>
+      <div class="rij"><span>Aandeel in het budget 2027</span><span class="baan"><i style="width:${100 * o.a27 / max}%"></i></span><span class="w">${fAand(o.a27)}</span></div>
+    </div>`;
+    const bedragen = `<p class="small muted">In euro's: ${esc(o.n)} gaf in 2025 ${fMln(o.best25)} uit aan bijstandsuitkeringen; het budget voor bijstandsuitkeringen 2027 is ${fMln(o.bijst27)}. Die twee bedragen zijn niet te verrekenen: het landelijke budget en de landelijke uitgaven verschillen per jaar.</p>`;
+    if (o.kl === 'K') {
+      $('#uitgaven').innerHTML = `<p>Bij een kleine gemeente is het budget voor uitkeringen het eigen aandeel in de uitgaven van 2025, alleen bijgesteld voor de groei of krimp van het aantal huishoudens. Het verschil zegt hier dus niets over een model: ${fPct(o.u)}.</p>${rijen}${bedragen}`;
+      return;
+    }
+    const als = `Blijft het aandeel van ${esc(o.n)} in de uitgaven gelijk en dekt het landelijke budget de landelijke uitgaven, dan valt het budget in 2027 ${o.u >= 0 ? 'ruimer' : 'krapper'} uit dan de uitgaven.`;
+    const lees = `Het aandeel in het budget is ${nf1.format(Math.abs(o.u))}% ${o.u >= 0 ? 'groter' : 'kleiner'} dan het aandeel in de uitgaven. ${als}`;
+    $('#uitgaven').innerHTML = `<p><span class="kern">${fPct(o.u)}</span> &nbsp;${lees}${o.kl === 'M' ? ` Bij een middelgrote gemeente is dit verschil kleiner dan het model alleen zou geven, omdat ${100 - Math.round(100 * o.m)}% van het budget de eigen uitgaven volgt.` : ''}</p>
+      ${rijen}
+      ${strook(o, 'u', fPct, 'Budget naast eigen uitgaven van alle gemeenten in dezelfde grootteklasse')}
+      ${bedragen}`;
+  }
+
+  function renderLks(o) {
+    const max = Math.max(o.lks25, o.lks27, 1);
+    $('#lks').innerHTML = `<div class="rijen">
+        <div class="rij"><span>Uitgaven 2025</span><span class="baan"><i class="b" style="width:${100 * o.lks25 / max}%"></i></span><span class="w">${fMln(o.lks25)}</span></div>
+        <div class="rij"><span>Voorlopig budget 2027</span><span class="baan"><i class="l" style="width:${100 * o.lks27 / max}%"></i></span><span class="w">${fMln(o.lks27)}</span></div>
+      </div>
+      <p class="small muted">Het aandeel van ${esc(o.n)} in het landelijke budget voor loonkostensubsidie (${fAand(o.al)}) is haar aandeel in wat alle gemeenten in 2025 uitgaven. Bij het definitieve budget, in september 2027, gaat het op de uitgaven van 2026. Hoe meer loonkostensubsidie een gemeente inzet, hoe meer budget ze terugkrijgt.</p>`;
+  }
+
+  function renderPerHh(o) {
+    const med = KLMED[o.kl].ph, max = Math.max(o.ph || 0, NL.ph, med || 0);
+    const r = (t, v) => `<div class="rij"><span>${t}</span><span class="baan"><i style="width:${100 * v / max}%"></i></span><span class="w">${fE(v)}</span></div>`;
+    $('#perhh').innerHTML = `<div class="rijen">${r(esc(o.n), o.ph)}${r('Mediaan ' + KLA[o.kl] + ' gemeenten', med)}${r('Nederland', NL.ph)}</div>
+      <p class="small muted">Budget voor bijstandsuitkeringen 2027 per huishouden van 18 jaar tot de AOW-leeftijd (${nf.format(o.hh26)} op 1 januari 2026). Een hoger bedrag betekent dat de verdeling hier meer bijstand verwacht, niet dat de gemeente ruimer zit.</p>`;
+  }
+
+  function renderTijd(o) {
+    const rij = (t, tot, b, l, noot) => `<tr><td>${t}${noot ? ` <span class="small muted">${noot}</span>` : ''}</td><td class="r">${fE(tot)}</td><td class="r">${b == null ? '–' : fE(b)}</td><td class="r">${l == null ? '–' : fE(l)}</td></tr>`;
+    $('#tijd').innerHTML = `<table><thead><tr><th>Vaststelling</th><th class="r">Totaal</th><th class="r">Bijstandsuitkeringen</th><th class="r">Loonkostensubsidie</th></tr></thead><tbody>
+      ${rij('Voorlopig 2027', o.tot27, o.bijst27, o.lks27, '30 sep 2026')}
+      ${rij('Definitief 2026', o.deft26, o.defb26, o.defl26, '30 sep 2026')}
+      ${rij('Voorlopig 2026', o.vlt26, o.vlb26, o.vlt26 - o.vlb26, 'eind september 2025')}
+    </tbody></table><p class="small muted" style="padding:8px 2px 0">Het nader voorlopige budget 2027 (later in 2027) en het definitieve budget 2027 (september 2027) komen erbij zodra ze verschijnen.${o.c === '0402' ? ' 2026: Hilversum en Wijdemeren samen.' : ''}</p>`;
+  }
+
+  // ---------- alle gemeenten ----------
+  const MATEN = {
+    d: { t: 'Verschuiving van het aandeel, 2026–2027', k: 'd', f: fPct, div: true },
+    u: { t: 'Budget 2027 naast eigen uitgaven 2025', k: 'u', f: fPct, div: true, zonderKlein: true },
+    h: { t: 'Budget voor bijstandsuitkeringen 2027 per huishouden 18–AOW', k: 'ph', f: fE, div: false }
+  };
+  let maat = 'd', klasse = '', sorteer = { k: 'n', dir: 1 };
+  let map = null, layer = null, grenzen = null, grenzenJaar = null, grenzenFout = false;
+  const DIVGRENS = [-5, -2, 0, 2, 5];
+  function kleurFn(m) {
+    if (m.div) {
+      const kl = ['--neg-3', '--neg-2', '--neg-1', '--seq-2', '--seq-3', '--seq-5'];
+      return v => { if (v == null || !isFinite(v)) return css('--sunk'); let i = 0; while (i < DIVGRENS.length && v >= DIVGRENS[i]) i++; return css(kl[i]); };
+    }
+    const v = R.map(o => o[m.k]).filter(x => x != null).sort((a, b) => a - b);
+    const gr = [1, 2, 3, 4].map(i => v[Math.floor(i * v.length / 5)]);
+    m.gr = gr;
+    return x => { if (x == null) return css('--sunk'); let i = 0; while (i < 4 && x >= gr[i]) i++; return css('--seq-' + (i + 1)); };
+  }
+  function legenda(m, kleur) {
+    let h = `<span>${esc(m.t)}:</span>`;
+    if (m.div) {
+      const t = ['lager dan −5%', '−5 tot −2%', '−2 tot 0%', '0 tot +2%', '+2 tot +5%', '+5% of meer'];
+      const mid = [-6, -3, -1, 1, 3, 6];
+      t.forEach((s, i) => { h += `<span><i class="sw" style="background:${kleur(mid[i])}"></i>${s}</span>`; });
+      if (m.zonderKlein) h += `<span><i class="sw" style="background:${css('--grijs')}"></i>kleine gemeente: budget volgt de eigen uitgaven</span>`;
+    } else {
+      const g = m.gr; const s = [`minder dan ${fE(g[0])}`, `${fE(g[0])} tot ${fE(g[1])}`, `${fE(g[1])} tot ${fE(g[2])}`, `${fE(g[2])} tot ${fE(g[3])}`, `${fE(g[3])} of meer`];
+      s.forEach((t, i) => { h += `<span><i class="sw" style="background:${css('--seq-' + (i + 1))}"></i>${t}</span>`; });
+    }
+    if (klasse) h += `<span><i class="sw" style="background:${css('--sunk')};border:1px solid ${css('--line')}"></i>andere grootteklasse</span>`;
+    if (S) h += `<span>dikke rand: ${esc(S.o.n)}</span>`;
+    return h;
+  }
+  async function haalGrenzen() {
+    for (const j of [2027, 2026]) {
+      try {
+        const r = await fetch(GRENZEN(j)); if (!r.ok) throw new Error('HTTP ' + r.status);
+        const gj = await r.json();
+        if (gj.features && gj.features.length > 300) { grenzenJaar = j; return gj; }
+      } catch (e) { /* volgende jaar */ }
+    }
+    throw new Error('geen grenzen');
+  }
+  const codeVan = f => { const c = String(f.properties.statcode || '').trim().slice(2); return OUD[c] || c; };
+  function zichtbaar(o) { return !klasse || o.kl === klasse; }
+  async function renderAlle() {
+    const m = MATEN[maat];
+    renderTabel();
+    const kleur = kleurFn(m);
+    if (!grenzen && !grenzenFout) {
+      $('#mapLegend').innerHTML = '<span>Gemeentegrenzen ophalen bij PDOK…</span>';
+      try { grenzen = await haalGrenzen(); } catch (e) { grenzenFout = true; }
+    }
+    if (typeof L === 'undefined' || !grenzen) { $('#mapLegend').innerHTML = grenzenFout ? '<span>De gemeentegrenzen konden niet worden opgehaald. De tabel werkt wel.</span>' : '<span>De kaartbibliotheek kon niet laden. De tabel werkt wel.</span>'; return; }
+    if (!map) {
+      map = L.map('resMap', { scrollWheelZoom: false });
+      L.tileLayer('https://service.pdok.nl/brt/achtergrondkaart/wmts/v2_0/grijs/EPSG:3857/{z}/{x}/{y}.png', { maxZoom: 19, attribution: 'Kaart: <a href="https://www.pdok.nl">PDOK</a> BRT · Gemeentegrenzen: CBS' }).addTo(map);
+      map.on('focus', () => map.scrollWheelZoom.enable());
+      map.setView([52.15, 5.3], 7);
+    }
+    if (layer) layer.remove();
+    const eigen = S ? S.o.c : null;
+    const waarde = o => (m.zonderKlein && o.kl === 'K') ? null : o[m.k];
+    layer = L.geoJSON(grenzen, {
+      style: f => {
+        const o = byCode.get(codeVan(f)); const e = o && o.c === eigen;
+        let fill = css('--sunk');
+        if (o && zichtbaar(o)) fill = (m.zonderKlein && o.kl === 'K') ? css('--grijs') : kleur(o[m.k]);
+        return { color: e ? css('--fg') : (css('--surface') || '#fff'), weight: e ? 3 : .8, fillColor: fill, fillOpacity: .88 };
+      },
+      onEachFeature: (f, ly) => {
+        const o = byCode.get(codeVan(f));
+        const naam = o ? o.n + (f.properties.statcode.trim() === 'GM1696' ? ' (Wijdemeren, sinds 2027 bij Hilversum)' : '') : f.properties.statnaam;
+        const w = o ? waarde(o) : null;
+        ly.bindTooltip(`<b>${esc(naam)}</b><br>${o ? (w == null ? 'kleine gemeente: budget volgt de eigen uitgaven' : esc(m.f(w))) + '<br>' + KLN[o.kl] + ', ' + fMln(o.tot27) + ' in 2027' : ''}`, { sticky: true });
+        ly.on('click', () => { if (o && (!S || o.c !== S.o.c)) { kies({ c: o.c, n: o.n }); } });
+      }
+    }).addTo(map);
+    layer.eachLayer(l => { if (codeVan(l.feature) === eigen) l.bringToFront(); });
+    renderVoet();
+    $('#mapLegend').innerHTML = legenda(m, kleur) + (grenzenJaar === 2026 ? '<span>grenzen 2026; Wijdemeren is per 2027 deel van Hilversum</span>' : '');
+    if (!map._jlFit) { setTimeout(() => { map.invalidateSize(); map.fitBounds(layer.getBounds(), { padding: [8, 8] }); map._jlFit = true; }, 60); }
+    else setTimeout(() => map.invalidateSize(), 60);
+  }
+  const KOL = [
+    ['n', 'Gemeente', false], ['kl', 'Grootteklasse', false], ['inw', 'Inwoners', true], ['tot27', 'Budget 2027', true], ['deft26', 'Budget 2026', true],
+    ['a26', 'Aandeel 2026', true], ['a27', 'Aandeel 2027', true], ['d', 'Verschuiving', true], ['eur', 'In euro\'s', true], ['u', 'Budget naast uitgaven', true], ['ph', 'Per huishouden', true]
+  ];
+  function renderTabel() {
+    const rs = R.filter(zichtbaar).slice().sort((a, b) => {
+      const k = sorteer.k; const x = a[k], y = b[k];
+      if (k === 'n') return sorteer.dir * a.n.replace(/^'s-/, '').localeCompare(b.n.replace(/^'s-/, ''), 'nl');
+      if (k === 'kl') return sorteer.dir * ('GMK'.indexOf(x) - 'GMK'.indexOf(y));
+      const ux = k === 'u' && a.kl === 'K' ? null : x, uy = k === 'u' && b.kl === 'K' ? null : y;
+      if (ux == null) return 1; if (uy == null) return -1;
+      return sorteer.dir * (ux - uy);
+    });
+    const cel = (o, k) => {
+      switch (k) {
+        case 'n': return `<td>${esc(o.n)}</td>`;
+        case 'kl': return `<td>${KLN[o.kl]}</td>`;
+        case 'inw': return `<td class="r">${nf.format(o.inw)}</td>`;
+        case 'tot27': case 'deft26': return `<td class="r">${fMln(o[k])}</td>`;
+        case 'a26': case 'a27': return `<td class="r">${fAand(o[k])}</td>`;
+        case 'd': return `<td class="r">${fPct(o.d)}</td>`;
+        case 'eur': return `<td class="r">${fMlnT(o.eur)}</td>`;
+        case 'u': return `<td class="r">${o.kl === 'K' ? '<span class="muted">volgt uitgaven</span>' : fPct(o.u)}</td>`;
+        case 'ph': return `<td class="r">${fE(o.ph)}</td>`;
+      }
+    };
+    $('#rowCount').textContent = `${rs.length} gemeenten${klasse ? ' · ' + KLN[klasse] : ''}`;
+    $('#tblWrap').innerHTML = `<table><thead><tr>${KOL.map(([k, t, r]) => `<th data-k="${k}"${r ? ' class="r"' : ''}${sorteer.k === k ? ` aria-sort="${sorteer.dir > 0 ? 'ascending' : 'descending'}"` : ''}>${t}</th>`).join('')}</tr></thead><tbody>${rs.map(o => `<tr class="klik${S && o.c === S.o.c ? ' sel' : ''}" data-code="${o.c}">${KOL.map(([k]) => cel(o, k)).join('')}</tr>`).join('')}</tbody></table>`;
+    $('#tblWrap').querySelectorAll('th[data-k]').forEach(th => th.addEventListener('click', () => { const k = th.dataset.k; sorteer = { k, dir: sorteer.k === k ? -sorteer.dir : (k === 'n' || k === 'kl' ? 1 : -1) }; renderTabel(); }));
+    $('#tblWrap').querySelectorAll('tbody tr.klik').forEach(t => t.addEventListener('click', () => { const o = byCode.get(t.dataset.code); if (o && (!S || o.c !== S.o.c)) kies({ c: o.c, n: o.n }); }));
+  }
+  $('#maatSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; maat = b.dataset.m; $('#maatSeg').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); renderAlle(); });
+  $('#klSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; klasse = b.dataset.k; $('#klSeg').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); renderAlle(); });
+
+  // ---------- CSV ----------
+  $('#csvBtn').addEventListener('click', () => {
+    const bron = `${PRODUCT}, Open Data Atelier, ${location.origin + location.pathname}, versie ${VERSIE}; Ministerie van SZW, budgetten bijstand en LKS 2026 en 2027 (CC0)`;
+    const d = v => String(v).replace('.', ',');
+    const kop = ['gemeentecode', 'gemeente', 'grootteklasse', 'inwoners_2026', 'wegingsfactor', 'budget_dak_thuislozen_2027', 'budget_jongerennorm_2027', 'budget_historisch_2027', 'budget_objectief_2027', 'budget_bijstandsuitkeringen_2027', 'budget_lks_2027', 'budget_totaal_2027', 'definitief_bijstandsuitkeringen_2026', 'definitief_lks_2026', 'definitief_totaal_2026', 'uitgaven_bijstandsuitkeringen_2025', 'uitgaven_lks_2025', 'uitgaven_dak_thuislozen_2025', 'huishoudens_18_aow_2026', 'aandeel_2026_pct', 'aandeel_2027_pct', 'verschuiving_aandeel_pct', 'verschuiving_euro', 'budget_naast_uitgaven_pct', 'budget_per_huishouden', 'bron'];
+    const rows = R.map(o => ['GM' + o.c, o.n, KLN[o.kl], o.inw, d(o.m), o.dti27, o.ajn27, o.hist, o.obj, o.bijst27, o.lks27, o.tot27, o.defb26, o.defl26, o.deft26, o.best25, o.lks25, o.dti25, o.hh26, d((100 * o.a26).toFixed(5)), d((100 * o.a27).toFixed(5)), d(o.d.toFixed(2)), Math.round(o.eur), o.kl === 'K' ? '' : d(o.u.toFixed(2)), Math.round(o.ph), bron]);
+    const qq = v => { const s = v == null ? '' : String(v); return /[;"\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+    const csv = '﻿' + [kop].concat(rows).map(r => r.map(qq).join(';')).join('\r\n');
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+    a.download = 'open-data-atelier-bijstandsbudget-alle-gemeenten.csv'; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  });
+
+  // ---------- herken en voet ----------
+  function renderHerken() {
+    const m = document.getElementById('herkenMail'), gh = document.getElementById('herkenGh'); if (!m || !gh) return;
+    const g = S && S.g;
+    const titel = PRODUCT + (g ? ' – ' + g.n : '');
+    const body = 'Pagina: ' + location.href + '\nVersie: ' + VERSIE + '\nGemeente: ' + (g ? g.n + ' (' + g.c + ')' : '') +
+      '\n\nWelk cijfer of welk deel van de pagina:\n\nWat de pagina laat zien:\n\nWat je verwacht, en waar dat cijfer vandaan komt:\n';
+    m.href = 'mailto:' + ['joselin', 'live.nl'].join('@') + '?subject=' + encodeURIComponent('Melding ' + titel) + '&body=' + encodeURIComponent(body);
+    gh.href = 'https://github.com/josephinal/josephinal.github.io/issues/new?title=' + encodeURIComponent(titel + ': ') + '&body=' + encodeURIComponent(body);
+  }
+  function renderVoet() {
+    renderHerken();
+    $('#foot').innerHTML = `Bron: Ministerie van SZW, <a href="https://www.rijksoverheid.nl/documenten/2025/09/30/budgetten-specificaties-en-toelichting">specificaties voorlopige budgetten 2027 en definitieve budgetten 2026</a> (gepubliceerd 30 september 2026, opgehaald 30 november 2026, CC0). Gemeentegrenzen: CBS via PDOK${grenzenJaar ? ' (' + grenzenJaar + ')' : ''} (CC BY 4.0). Josephine Linders · ${PRODUCT} · versie ${VERSIE}`;
+  }
+
+  $('#pickForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const g = byName.get($('#gmInput').value.trim().toLowerCase());
+    if (g) kies(g); else { $('#gmInput').setCustomValidity('Kies een gemeente uit de lijst'); $('#gmInput').reportValidity(); }
+  });
+  $('#gmInput').addEventListener('input', () => {
+    $('#gmInput').setCustomValidity('');
+    const g = byName.get($('#gmInput').value.trim().toLowerCase());
+    if (g && (!S || S.g.c !== g.c)) kies(g);
+  });
+  document.querySelectorAll('#snel [data-gm]').forEach(b => b.addEventListener('click', () => { const g = GM.find(x => x.c === b.dataset.gm); if (g) kies(g); }));
+  renderHerken();
+  let bewaard = null; try { bewaard = localStorage.getItem('jl-gemeente'); } catch (e) {}
+  let h = (location.hash.match(/gm=?(\d{4})/i) || [])[1] || bewaard;
+  if (h && OUD[h]) h = OUD[h];
+  const g0 = h && GM.find(g => g.c === h);
+  if (g0) kies(g0);
+})();
+</script>
+<script>
+(function () {
+  function tekst() {
+    var d = new Date().toLocaleDateString('nl-NL', { day: 'numeric', month: 'long', year: 'numeric' });
+    var t = document.title.replace(/\s*[·|–-]\s*Josephine Linders\s*$/, '');
+    return 'Josephine Linders (2026). ' + t + '. ' + location.href + ' (geraadpleegd op ' + d + ').';
+  }
+  function bouw() {
+    var anker = document.querySelector('footer') || document.body.lastElementChild;
+    if (!anker || document.getElementById('citeer')) return;
+    var p = document.createElement('p');
+    p.id = 'citeer';
+    p.style.cssText = 'font-size:.82em;opacity:.8;margin:1.2em 0 2em;line-height:1.5;overflow-wrap:anywhere';
+    var s = document.createElement('span');
+    var k = document.createElement('button');
+    k.type = 'button';
+    k.textContent = 'Kopieer bronvermelding';
+    k.style.cssText = 'margin-left:.6em;font:inherit;font-size:.95em;padding:.15em .6em;cursor:pointer;border:1px solid currentColor;border-radius:4px;background:transparent;color:inherit';
+    function vul() { s.textContent = 'Citeer deze pagina: ' + tekst(); }
+    k.addEventListener('click', function () {
+      var v = tekst();
+      function ok() { k.textContent = 'Gekopieerd'; setTimeout(function () { k.textContent = 'Kopieer bronvermelding'; }, 1800); }
+      try {
+        if (navigator.clipboard) { navigator.clipboard.writeText(v).then(ok, function () { window.prompt('Kopieer de bronvermelding:', v); }); }
+        else { window.prompt('Kopieer de bronvermelding:', v); }
+      } catch (e) { window.prompt('Kopieer de bronvermelding:', v); }
+    });
+    vul();
+    window.addEventListener('hashchange', vul);
+    p.appendChild(s); p.appendChild(k);
+    anker.after(p);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bouw); else bouw();
+})();
+</script>
+<script>
+/* Toegankelijkheid: tabel bedienbaar met toetsenbord, kaartvlakken geen tabstops (de tabel is de toetsenbordroute). */
+(function () {
+  var RIJ = 'tbody tr.klik';
+  var w = document.getElementById('tblWrap'), m = document.getElementById('resMap');
+  var laatst = null;
+  function verrijk() {
+    w.querySelectorAll('th').forEach(function (th) {
+      if (th.querySelector('.kolomknop') || !th.dataset.k) return;
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'kolomknop';
+      while (th.firstChild) b.appendChild(th.firstChild);
+      th.appendChild(b);
+    });
+    w.querySelectorAll(RIJ).forEach(function (tr) {
+      if (tr.querySelector('.rijknop')) return;
+      var td = tr.cells[0]; if (!td) return;
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'rijknop';
+      while (td.firstChild) b.appendChild(td.firstChild);
+      td.appendChild(b);
+    });
+    if (laatst && document.activeElement === document.body) {
+      if (laatst === 'rij') { var r = w.querySelector('.rijknop'); if (r) r.focus(); }
+      else { var d = w.querySelector(laatst); var k = d && d.querySelector('.kolomknop'); if (k) k.focus(); }
+    }
+    laatst = null;
+  }
+  if (w) {
+    w.addEventListener('focusin', function (e) {
+      var th = e.target.closest && e.target.closest('th');
+      laatst = th ? 'th[data-k="' + th.dataset.k + '"]' : (e.target.classList.contains('rijknop') ? 'rij' : null);
+    });
+    new MutationObserver(verrijk).observe(w, { childList: true });
+    verrijk();
+  }
+  if (m) {
+    var uit = function () { m.querySelectorAll('path.leaflet-interactive').forEach(function (p) { if (p.getAttribute('tabindex') !== '-1') p.setAttribute('tabindex', '-1'); }); };
+    new MutationObserver(uit).observe(m, { childList: true, subtree: true, attributes: true, attributeFilter: ['tabindex'] });
+    uit();
+    if (m.getAttribute('aria-label')) m.setAttribute('aria-label', m.getAttribute('aria-label') + '; dezelfde gegevens staan in de tabel');
+  }
+})();
+</script>
+</body>
+</html>
