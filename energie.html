@@ -284,6 +284,7 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
 
       <div class="lead"><span class="big" id="leadBig"></span><span class="muted" id="leadSub"></span></div>
       <div class="top4" id="top4"></div>
+      <p class="leesregel eenheden"><b>Zo lees je de eenheden.</b> Vergelijk het met autorijden. MWh en GWh zijn de kilometers: hoeveel stroom er in een jaar bij elkaar door het net ging. kW en MW zijn de snelheid: hoeveel er op één moment tegelijk doorheen gaat. Een buurt kan over het jaar weinig afnemen en op een koude winteravond toch een hoge piek hebben; voor het net telt vooral dat drukste moment. Kilo is 1.000, mega 1.000 kilo, giga 1.000 mega. Op deze pagina: de hele gemeente in GWh en MW, een buurt in MWh en kW.</p>
       <details class="herken" id="herken">
         <summary>Herken je je gemeente niet in deze cijfers? <span class="muted">Vier mogelijke oorzaken, en waar je een fout meldt</span></summary>
         <ol>
@@ -361,7 +362,7 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
 
   <section class="verantwoording" aria-labelledby="vh">
     <h2 id="vh">Verantwoording</h2>
-    <p><b>Bron en peildatum.</b> Energiegebiedsprofielen van de gezamenlijke netbeheerders (Energie Dataportaal, beheer EDSN), stroom per buurt per kwartier, afname en teruglevering, periode 1 oktober 2025 tot en met 30 september 2026; gepubliceerd 17 november 2026, laatst bijgewerkt door de bron op 23 november 2026. Per gemeente vooraf samengevat in de <a href="https://github.com/JosephinaL/bag-werkbank">BAG-werkbank</a> (map <code>egp/</code>). Woningen en utiliteitspanden: BAG en energielabels uit dezelfde werkbank (map <code>label/</code>). Buurtgrenzen 2026 live via PDOK.</p>
+    <p><b>Bron en peildatum.</b> Energiegebiedsprofielen van de gezamenlijke netbeheerders (Energie Dataportaal, beheer EDSN), stroom per buurt per kwartier, afname en teruglevering, periode 1 oktober 2025 tot en met 30 september 2026; gepubliceerd 17 november 2026, laatst bijgewerkt door de bron op 23 november 2026. Per gemeente vooraf samengevat in de <a href="https://github.com/JosephinaL/bag-werkbank">BAG-werkbank</a> (map <code>egp/</code>). Woningen en utiliteitspanden: BAG en energielabels uit dezelfde werkbank (map <code>label/</code>). Buurtgrenzen 2026 live via PDOK. Uitleg bij teruglevering op een winteravond: <a href="https://cdn.nieuweoogst.nu/public/file/227864.pdf">Factsheet glastuinbouw en het elektriciteitssysteem</a> (Kas als Energiebron, uitgevoerd door BlueTerra, 3 juli 2023): ruim 1.000 warmtekrachtkoppelingen in de glastuinbouw, samen ca. 2,5 GW, leveren wat de kas niet gebruikt aan het net en draaien vooral op de dure uren. De zin verschijnt als de gemiddelde teruglevering tussen 17 en 20 uur in de winter boven 1 MW ligt.</p>
     <p><b>Licentie.</b> Energiegebiedsprofielen: hergebruik toegestaan volgens de gebruiksvoorwaarden van het Energie Dataportaal, met vermelding "gezamenlijke netbeheerders, 2026"; de gezamenlijke regionale netbeheerders behouden hun intellectuele eigendomsrechten (zoals het databankenrecht). BAG: CC0. Energielabels (RIVM, afgeleid uit EP-Online van RVO): Public Domain Mark 1.0. Buurtgrenzen (CBS) en achtergrondkaart (BRT, Kadaster) via PDOK: CC BY 4.0.</p>
     <p><b>Methode.</b> Jaartotalen, pieken en dagprofielen zijn hier berekend uit de kwartierwaarden van de bron; alleen kwartieren met een waarde tellen mee. De buurtnamen van de netbeheerders zijn op naam gekoppeld aan de CBS-indeling 2026 (gemeente, wijk en buurt; daarna gemeente en buurt als die naam in de gemeente uniek is; daarna de indeling 2025). Landelijk koppelt 99,2% van de buurten. De volledige uitleg staat na de gemeentekeuze onder "Zo is gerekend".</p>
     <p><b>Wat dit niet is.</b> Geen meting per woning of per bedrijf, geen uitspraak over netcongestie of ruimte op het net, geen ranglijst tussen buurten of gemeenten, en geen oordeel over het verbruik van bewoners of bedrijven.</p>
@@ -381,7 +382,7 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
 <script>
 (function () {
   'use strict';
-  const VERSIE = '1.0.1';
+  const VERSIE = '1.1';
   const PRODUCT = 'Energie per buurt';
   const DATA = '/bag-werkbank/egp/';
   const LABEL = '/bag-werkbank/label/';
@@ -396,8 +397,8 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
   const fmt = v => v == null ? '–' : nf.format(Math.round(v));
   const fMWh = v => v == null ? '–' : nf.format(Math.round(v)) + ' MWh';
   const fGWh = v => v == null ? '–' : nf1.format(v / 1000) + ' GWh';
-  const fE = v => v == null ? '–' : (Math.abs(v) >= 10000 ? fGWh(v) : fMWh(v));
-  const fkW = v => v == null ? '–' : (v >= 10000 ? nf1.format(v / 1000) + ' MW' : nf.format(Math.round(v)) + ' kW');
+  const fkW = v => v == null ? '–' : nf.format(Math.round(v)) + ' kW';
+  const fMW = v => v == null ? '–' : nf1.format(v / 1000) + ' MW';
   const fP = v => v == null ? '–' : nf.format(Math.round(v)) + '%';
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const MAANDEN = ['januari', 'februari', 'maart', 'april', 'mei', 'juni', 'juli', 'augustus', 'september', 'oktober', 'november', 'december'];
@@ -532,8 +533,8 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
     $('#leadSub').textContent = `${bu.length} buurten · 1 oktober 2025 tot en met 30 september 2026`;
     const unit = (l, v, s) => `<div class="unit"><span class="eyebrow">${l}</span><span class="u-val">${v}</span><span class="u-sub">${s}</span></div>`;
     $('#top4').innerHTML =
-      unit('Afname van het net', fE(d.tot.af), `som van ${metAf} van de ${bu.length} buurten met een cijfer`) +
-      unit('Teruglevering aan het net', fE(d.tot.in), `som van ${metIn} buurten; ${d.tot.af ? fP(100 * d.tot.in / d.tot.af) + ' van de afname' : ''}`) +
+      unit('Afname van het net', fGWh(d.tot.af), `som van ${metAf} van de ${bu.length} buurten met een cijfer`) +
+      unit('Teruglevering aan het net', fGWh(d.tot.in), `som van ${metIn} buurten; ${d.tot.af ? fP(100 * d.tot.in / d.tot.af) + ' van de afname' : ''}`) +
       unit('Buurten die meer terugleveren', `${meer.length}`, meer.length ? 'dan ze over het jaar afnemen: ' + esc(meer.slice().sort((a, b) => b.bal - a.bal).slice(0, 3).map(o => o.n).join(', ')) + (meer.length > 3 ? ' en meer' : '') : 'over het jaar levert geen buurt meer terug dan ze afneemt') +
       unit('Hoogste piek afname', pk ? fkW(pk.pa) : '–', pk ? `${esc(pk.n)}, ${moment(pk.pa_t)}` : '');
   }
@@ -547,7 +548,7 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
     const stap = Math.pow(10, Math.floor(Math.log10(max))); const top = Math.ceil(max / stap) * stap;
     const x = h => L + (W - L - R) * h / 23, y = v => T + (H - T - B) * (1 - v / top);
     let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(opts.aria)}">`;
-    for (let i = 0; i <= 4; i++) { const v = top * i / 4; s += `<line class="ax${i ? '' : '0'}" x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}"/><text class="lbl" x="${L - 6}" y="${y(v) + 4}" text-anchor="end">${opts.f(v)}</text>`; }
+    for (let i = 0; i <= 4; i++) { const v = top * i / 4; s += `<line class="ax${i ? '' : '0'}" x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}"/><text class="lbl" x="${L - 6}" y="${y(v) + 4}" text-anchor="end">${i ? opts.f(v) : '0'}</text>`; }
     for (let h = 0; h < 24; h += 3) s += `<text class="lbl" x="${x(h)}" y="${H - 8}" text-anchor="middle">${h}:00</text>`;
     reeksen.forEach(r => {
       const pts = r.v.map((v, h) => v == null ? null : `${x(h).toFixed(1)},${y(v).toFixed(1)}`).filter(Boolean).join(' ');
@@ -568,15 +569,19 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
     const beide = ['wa', 'wi', 'za', 'zi'].flatMap(k => p[k] || []).filter(v => v != null);
     $('#dagKop').textContent = `Een gemiddelde ${seizoen === 'w' ? 'winterdag' : 'zomerdag'} in ${naam}`;
     const piekA = a.reduce((m, v, h) => v != null && (m < 0 || v > a[m]) ? h : m, -1), piekI = i.reduce((m, v, h) => v != null && (m < 0 || v > i[m]) ? h : m, -1);
-    const zin = [piekA >= 0 ? `Het meest wordt afgenomen tussen ${piekA}:00 en ${piekA + 1}:00 (gemiddeld ${fkW(a[piekA])})` : '',
-      piekI >= 0 && i[piekI] > 0 ? `het meest teruggeleverd tussen ${piekI}:00 en ${piekI + 1}:00 (gemiddeld ${fkW(i[piekI])})` : ''].filter(Boolean).join('; ');
+    const fV = o ? fkW : fMW;
+    const avond = (p.wi || []).slice(17, 20).filter(v => v != null);
+    const wkk = avond.length && avond.reduce((t, v) => t + v, 0) / avond.length > 1000
+      ? ' Teruglevering op een winteravond komt niet van zon. In gebieden met kassen zijn het meestal warmtekrachtkoppelingen: gasmotoren die de kas verwarmen en hun stroom op de dure uren aan het net leveren.' : '';
+    const zin = [piekA >= 0 ? `Het meest wordt afgenomen tussen ${piekA}:00 en ${piekA + 1}:00 (gemiddeld ${fV(a[piekA])})` : '',
+      piekI >= 0 && i[piekI] > 0 ? `het meest teruggeleverd tussen ${piekI}:00 en ${piekI + 1}:00 (gemiddeld ${fV(i[piekI])})` : ''].filter(Boolean).join('; ');
     lijnGrafiek($('#chDag'), [
       { naam: 'Afname van het net', v: a, kleur: css('--af') },
       { naam: 'Teruglevering aan het net', v: i, kleur: css('--in') }
     ], {
-      aria: 'Gemiddeld vermogen per uur van de dag', f: fkW, max: beide.length ? Math.max(...beide) : 0,
+      aria: 'Gemiddeld vermogen per uur van de dag', f: fV, max: beide.length ? Math.max(...beide) : 0,
       kop: `<div class="chart-kop"><span class="small muted">Gemiddeld vermogen per uur, ${seizoen === 'w' ? 'december tot en met februari' : 'juni tot en met augustus'}${o ? '' : ', alle buurten met een cijfer samen'}; winter en zomer op dezelfde schaal</span></div>`,
-      noot: zin ? `<p class="noot">${esc(zin)}.${o ? '' : ' Kies een buurt op de kaart of in de tabel voor haar eigen dag.'}</p>` : ''
+      noot: zin ? `<p class="noot">${esc(zin)}.${wkk}${o ? '' : ' Kies een buurt op de kaart of in de tabel voor haar eigen dag.'}</p>` : ''
     });
   }
   document.querySelectorAll('#segSeizoen button').forEach(b => b.addEventListener('click', () => {
@@ -585,8 +590,8 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
 
   // ---------- kaart ----------
   const MATEN = [
-    { k: 'af', t: 'Afname', leg: 'Afname over het jaar', f: fE },
-    { k: 'in', t: 'Teruglevering', leg: 'Teruglevering over het jaar', f: fE },
+    { k: 'af', t: 'Afname', leg: 'Afname over het jaar', f: fMWh },
+    { k: 'in', t: 'Teruglevering', leg: 'Teruglevering over het jaar', f: fMWh },
     { k: 'bal', t: 'Teruglevering als % van afname', leg: 'Teruglevering als % van de afname', f: fP },
     { k: 'pa', t: 'Piek afname', leg: 'Hoogste kwartier afname', f: fkW },
     { k: 'pi', t: 'Piek teruglevering', leg: 'Hoogste kwartier teruglevering', f: fkW }
@@ -659,7 +664,7 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
     const sep = '<span class="sep" aria-hidden="true">›</span>';
     if (!o) {
       $('#dossier').innerHTML = `<nav class="kruimel" aria-label="Niveau"><span class="eyebrow">Hele gemeente</span></nav><h2>${esc(S.g.n)}</h2>
-        <dl><dt>Afname</dt><dd>${fE(d.tot.af)}</dd><dt>Teruglevering</dt><dd>${fE(d.tot.in)}</dd><dt>Buurten</dt><dd>${d.bu.length}, waarvan ${d.bu.filter(x => x.af != null).length} met een cijfer voor afname</dd></dl>
+        <dl><dt>Afname</dt><dd>${fGWh(d.tot.af)}</dd><dt>Teruglevering</dt><dd>${fGWh(d.tot.in)}</dd><dt>Buurten</dt><dd>${d.bu.length}, waarvan ${d.bu.filter(x => x.af != null).length} met een cijfer voor afname</dd></dl>
         <p class="small muted" style="margin:0">Klik een buurt op de kaart of in de tabel voor haar cijfers, piekmomenten en gemiddelde dag.</p>`;
       return;
     }
@@ -669,9 +674,9 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
     const gebouwen = o.won == null ? '<dt class="ctx">Gebouwen</dt><dd class="ctx muted">niet gekoppeld</dd>'
       : `<dt class="ctx">Woningen</dt><dd class="ctx">${fmt(o.won)}${o.efg ? ` <span class="muted small">(${fmt(o.efg)} met label E, F of G)</span>` : ''}</dd><dt>Utiliteitspanden</dt><dd>${fmt(o.util)}</dd>`;
     $('#dossier').innerHTML = `<nav class="kruimel" aria-label="Niveau">${kr}</nav><h2>${esc(o.n)}</h2>
-      <div class="focus"><span class="fl">Afname over het jaar</span><span class="fv">${o.af == null ? '–' : fE(o.af)}</span><span class="fc">${esc(bal)}</span></div>
+      <div class="focus"><span class="fl">Afname over het jaar</span><span class="fv">${o.af == null ? '–' : fMWh(o.af)}</span><span class="fc">${esc(bal)}</span></div>
       <dl>
-        <dt>Teruglevering</dt><dd>${o.in == null ? geen : fE(o.in)}</dd>
+        <dt>Teruglevering</dt><dd>${o.in == null ? geen : fMWh(o.in)}</dd>
         <dt>Piek afname</dt><dd>${o.pa == null ? geen : fkW(o.pa) + ` <span class="muted small">${moment(o.pa_t)}</span>`}</dd>
         <dt>Piek teruglevering</dt><dd>${o.pi == null ? geen : fkW(o.pi) + ` <span class="muted small">${moment(o.pi_t)}</span>`}</dd>
         ${gebouwen}
