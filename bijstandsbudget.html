@@ -102,19 +102,20 @@ header.top { display: flex; flex-wrap: wrap; align-items: flex-end; justify-cont
 .sectiekop p { margin: 0; max-width: 80ch; }
 .chart { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 12px 14px; display: grid; gap: 10px; align-content: start; min-width: 0; }
 .chart p { margin: 0; max-width: 85ch; }
-.chart svg.strook { width: 100%; max-width: 860px; height: auto; display: block; overflow: visible; }
-.chart .ax { stroke: var(--line); }
-.chart .lbl { fill: var(--muted); font: 11px var(--f-mono); }
-.chart .dl { fill: var(--fg); font: 600 12px var(--f-body); }
-.chart .tk { stroke: var(--grijs); stroke-width: 1.2; }
-.chart .eig { stroke: var(--fg); stroke-width: 3; }
-.chart .med { stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 3 3; }
+.vakken { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; max-width: 860px; }
+@media (max-width: 560px) { .vakken { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.vak { border: 1px solid var(--line); border-top: 6px solid var(--sw); border-radius: 3px; padding: 6px 8px 8px; display: grid; gap: 2px; align-content: start; background: var(--surface); }
+.vak .n { font-family: var(--f-display); font-stretch: 85%; font-size: 1.35rem; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.1; }
+.vak .n small { font-family: var(--f-body); font-size: .72rem; font-weight: 400; color: var(--muted); }
+.vak .w { font-size: .8rem; line-height: 1.25; }
+.vak .r { font-family: var(--f-mono); font-size: .72rem; color: var(--muted); }
+.vak .ik { font-size: .78rem; font-weight: 700; margin-top: 2px; }
+.vak.eigen { border: 2px solid var(--fg); border-top: 6px solid var(--sw); }
+.vak.leeg { opacity: .55; }
 .duo { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
 @media (min-width: 900px) { .duo { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .legend { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: .8rem; color: var(--muted); align-items: center; }
 .legend .sw { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -1px; margin-right: 6px; }
-.legend .tick { display: inline-block; width: 0; height: 12px; border-left: 3px solid var(--fg); vertical-align: -1px; margin-right: 6px; }
-.legend .streep { display: inline-block; width: 0; height: 12px; border-left: 2px dashed var(--muted); vertical-align: -1px; margin-right: 6px; }
 
 /* opbouw */
 .stapel { display: flex; height: 26px; border-radius: 3px; overflow: hidden; background: var(--sunk); }
@@ -334,7 +335,7 @@ main > * { min-width: 0; }
 <script>
 (function () {
   'use strict';
-  const VERSIE = '1.0.1';
+  const VERSIE = '1.1';
   const PRODUCT = 'BUIG-budget per gemeente';
   const GRENZEN = j => `https://api.pdok.nl/cbs/gebiedsindelingen/ogc/v1/collections/gemeente_gegeneraliseerd/items?f=json&limit=1000&jaarcode=${j}`;
   // Macrobudget 2027 (specificatie voorlopige budgetten 2027, tabel 1a)
@@ -753,26 +754,24 @@ main > * { min-width: 0; }
   addEventListener('scroll', verbergTip, { passive: true, capture: true });
   function bindTips(root) { root.querySelectorAll('[data-tip]').forEach(i => { i.addEventListener('pointermove', e => toonTip(e, i.dataset.tip)); i.addEventListener('pointerdown', e => toonTip(e, i.dataset.tip)); i.addEventListener('pointerleave', verbergTip); }); }
 
-  // ---------- strook: alle gemeenten van de klasse als streepjes ----------
-  function strook(o, key, fmt, label) {
+  // ---------- vakken: aantal gemeenten van de klasse per kleurklasse van de kaart ----------
+  const VAKKLEUR = ['--neg-3', '--neg-2', '--neg-1', '--seq-2', '--seq-3', '--seq-5'];
+  const VAKRANGE = ['lager dan −5%', '−5 tot −2%', '−2 tot 0%', '0 tot +2%', '+2 tot +5%', '+5% of meer'];
+  const VAKWOORD = {
+    d: ['sterk gedaald', 'gedaald', 'licht gedaald', 'licht gestegen', 'gestegen', 'sterk gestegen'],
+    u: ['veel kleiner', 'kleiner', 'iets kleiner', 'iets groter', 'groter', 'veel groter']
+  };
+  const vakVan = v => { let i = 0; while (i < DIVGRENS.length && v >= DIVGRENS[i]) i++; return i; };
+  function vakken(o, key, label) {
     const ref = R.filter(x => x.kl === o.kl && x[key] != null && isFinite(x[key]));
-    const v = ref.map(x => x[key]).sort((a, b) => a - b);
-    let lo = v[Math.floor(.02 * (v.length - 1))], hi = v[Math.ceil(.98 * (v.length - 1))];
-    lo = Math.min(lo, o[key], 0); hi = Math.max(hi, o[key], 0);
-    const W = Math.round(Math.max(320, Math.min(860, (($('#aandeel') || {}).clientWidth || 668) - 28))), H = 64, L = 8, Rr = 8, px = val => L + (Math.max(lo, Math.min(hi, val)) - lo) / (hi - lo || 1) * (W - L - Rr);
-    const med = KLMED[o.kl][key];
-    const tik = ref.filter(x => x.c !== o.c).map(x => `<line class="tk" x1="${px(x[key]).toFixed(1)}" x2="${px(x[key]).toFixed(1)}" y1="18" y2="40" data-tip="<b>${esc(x.n)}</b><br>${esc(fmt(x[key]))}"><title>${esc(x.n)}: ${esc(fmt(x[key]))}</title></line>`).join('');
-    const xo = px(o[key]), anchor = xo > W * .8 ? 'end' : xo < W * .2 ? 'start' : 'middle';
-    return `<svg class="strook" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(label)}">
-      <line class="ax" x1="${L}" x2="${W - Rr}" y1="29" y2="29"/>
-      ${lo < 0 && hi > 0 ? `<line class="ax" x1="${px(0)}" x2="${px(0)}" y1="12" y2="46" style="stroke:var(--muted)"/><text class="lbl" x="${px(0)}" y="58" text-anchor="middle">0</text>` : ''}
-      ${tik}
-      ${med != null ? `<line class="med" x1="${px(med)}" x2="${px(med)}" y1="14" y2="44"/>` : ''}
-      <line class="eig" x1="${xo}" x2="${xo}" y1="10" y2="48"/>
-      <text class="dl" x="${xo}" y="8" text-anchor="${anchor}">${esc(o.n)} ${esc(fmt(o[key]))}</text>
-      <text class="lbl" x="${L}" y="58">${esc(fmt(lo))}</text><text class="lbl" x="${W - Rr}" y="58" text-anchor="end">${esc(fmt(hi))}</text>
-    </svg>
-    <div class="legend"><span><span class="tick"></span>${esc(o.n)}</span><span><span class="streep"></span>mediaan ${esc(KLNL[o.kl])}: ${esc(fmt(med))}</span><span>elk grijs streepje is een gemeente uit dezelfde grootteklasse</span></div>`;
+    const n = [0, 0, 0, 0, 0, 0]; ref.forEach(x => n[vakVan(x[key])]++);
+    const eigen = vakVan(o[key]);
+    const vak = (i) => `<div class="vak${i === eigen ? ' eigen' : ''}${n[i] ? '' : ' leeg'}" style="--sw:var(${VAKKLEUR[i]})">
+        <span class="n">${nf.format(n[i])} <small>${n[i] === 1 ? 'gemeente' : 'gemeenten'}</small></span>
+        <span class="w">${VAKWOORD[key][i]}</span><span class="r">${VAKRANGE[i]}</span>
+        ${i === eigen ? `<span class="ik">▸ ${esc(o.n)}</span>` : ''}</div>`;
+    return `<div class="vakken" role="img" aria-label="${esc(label)}: ${n.map((c, i) => c + ' ' + VAKWOORD[key][i]).join(', ')}; ${esc(o.n)}: ${VAKWOORD[key][eigen]}">${n.map((_, i) => vak(i)).join('')}</div>
+    <p class="small muted">Elk vak telt de ${ref.length} ${esc(KLNL[o.kl])}. De kleuren zijn die van de kaart onder Alle gemeenten. Mediaan: ${esc(fPct(KLMED[o.kl][key]))}.</p>`;
   }
 
   // ---------- kiezen ----------
@@ -834,7 +833,7 @@ main > * { min-width: 0; }
       : o.kl === 'K' ? 'Bij een kleine gemeente volgt het aandeel de eigen uitgaven van 2025: een verschuiving betekent dat die uitgaven anders veranderden dan bij de andere gemeenten.'
       : 'Bij een middelgrote gemeente is de verschuiving een mengsel van het verdeelmodel en de eigen uitgaven van 2025, in de verhouding van de wegingsfactor.';
     $('#aandeel').innerHTML = `<p><span class="kern">${fPct(o.d)}</span> &nbsp;Het aandeel van ${esc(o.n)} ging van ${fAand(o.a26)} in 2026 naar ${fAand(o.a27)} in 2027. Bij het landelijke budget van 2027 is dat ${esc(fMlnT(o.eur))}. Bij ${groter} van de ${n} ${esc(KLNL[o.kl])} steeg het aandeel.</p>
-      ${strook(o, 'd', fPct, 'Verschuiving van het aandeel van alle gemeenten in dezelfde grootteklasse')}
+      ${vakken(o, 'd', 'Verschuiving van het aandeel van alle gemeenten in dezelfde grootteklasse')}
       <p class="small muted">${esc(waarom)} Het landelijke budget zelf verandert ook: het te verdelen budget voorlopig 2027 ligt ${fPct(100 * (MACRO.C / som('deft26') - 1))} ${MACRO.C >= som('deft26') ? 'boven' : 'onder'} definitief 2026. Een verschuiving van het aandeel komt daar bovenop of gaat er vanaf.</p>`;
   }
 
@@ -853,7 +852,7 @@ main > * { min-width: 0; }
     const lees = `Het aandeel in het budget is ${nf1.format(Math.abs(o.u))}% ${o.u >= 0 ? 'groter' : 'kleiner'} dan het aandeel in de uitgaven. ${als}`;
     $('#uitgaven').innerHTML = `<p><span class="kern">${fPct(o.u)}</span> &nbsp;${lees}${o.kl === 'M' ? ` Bij een middelgrote gemeente is dit verschil kleiner dan het model alleen zou geven, omdat ${100 - Math.round(100 * o.m)}% van het budget de eigen uitgaven volgt.` : ''}</p>
       ${rijen}
-      ${strook(o, 'u', fPct, 'Budget naast eigen uitgaven van alle gemeenten in dezelfde grootteklasse')}
+      ${vakken(o, 'u', 'Budget naast eigen uitgaven van alle gemeenten in dezelfde grootteklasse')}
       ${bedragen}`;
   }
 
