@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Warmte per buurt · Open Data Atelier</title>
+<title>Gas en warmte per buurt · Open Data Atelier</title>
 <link rel="icon" type="image/svg+xml" href="beeldmerk/beeldmerk-stil.svg">
 <link rel="icon" type="image/png" sizes="32x32" href="beeldmerk/favicon-32.png">
 <link rel="apple-touch-icon" href="beeldmerk/apple-touch-icon.png">
 <meta name="author" content="Josephine Linders">
-<meta name="description" content="Warmte per buurt. Van het gas af: hoe elke buurt nu verwarmt. Aardgaswoningen, aardgasvrije woningen, gasverbruik, stadsverwarming en zonnestroom per Nederlandse gemeente, wijk en buurt, live uit CBS-open data.">
+<meta name="description" content="Gas en warmte per buurt. Van het gas af: hoe elke buurt nu verwarmt. Aardgaswoningen, aardgasvrije woningen, gasverbruik, stadsverwarming en zonnestroom per Nederlandse gemeente, wijk en buurt, live uit CBS-open data.">
 <link rel="stylesheet" href="fonts/fonts.css">
 <link rel="stylesheet" href="vendor/leaflet-1.9.4/leaflet.css">
 <script src="vendor/leaflet-1.9.4/leaflet.js"></script>
@@ -219,7 +219,7 @@ main > * { min-width: 0; }
 th .kolomknop, td .rijknop { all: unset; cursor: pointer; }
 th .kolomknop:focus-visible, td .rijknop:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 td .rijknop { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
-/* Warmte per buurt */
+/* Gas en warmte per buurt */
 :root { --gw: #8a96a0; --av: #0f5c66; --rest: #d3dcdc; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --gw: #6f7c84; --av: #5fb7c2; --rest: #2b3b3e; } }
 :root[data-theme="dark"] { --gw: #6f7c84; --av: #5fb7c2; --rest: #2b3b3e; }
@@ -250,7 +250,7 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
     <div class="brand">
       <a class="terug" href="./#producten">← Open Data Atelier · Gemeentebeeld</a>
       <span class="eyebrow">Energietransitie · open data</span>
-      <h1 id="title">Warmte per buurt</h1>
+      <h1 id="title">Gas en warmte per buurt</h1>
       <p class="ondertitel">Van het gas af: hoe elke buurt nu verwarmt</p>
       <span class="byline"><a href="./">Josephine Linders</a> · open data voor gemeentelijke vraagstukken</span>
     </div>
@@ -418,7 +418,7 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
   }
 
   const VERSIE = '1.1.1';
-  const PRODUCT = 'Warmte per buurt';
+  const PRODUCT = 'Gas en warmte per buurt';
   const CBS = 'https://opendata.cbs.nl/ODataApi/OData/';
   const CATALOGUS = "https://opendata.cbs.nl/ODataCatalog/Tables?$format=json&$select=Identifier,Title&$filter=substringof('Kerncijfers wijken en buurten',Title)";
   const TABELLEN0 = [{ j: 2026, id: '86358NED' }, { j: 2025, id: '86165NED' }, { j: 2024, id: '85984NED' }];
@@ -561,7 +561,7 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
   async function kies(g) {
     $('#intro').hidden = true; $('#result').hidden = false;
     $('#gmInput').value = g.n;
-    document.title = `Warmte per buurt ${g.n} · Open Data Atelier`;
+    document.title = `Gas en warmte per buurt ${g.n} · Open Data Atelier`;
     try { localStorage.setItem('jl-gemeente', g.c); } catch (e) {}
     S = { g, jaren: [], jaar: null, b: null, vorig: null, opgehaald: null };
     selCode = null; fouten.clear(); toonMelding(); $('#focusbar').hidden = true; toonInfo('');

@@ -506,7 +506,7 @@ main > * { min-width: 0; }
       meetbaar: j => `Het cijfer van ${j} stond de vorige keer pas in de tabel van het jaar erna. Reken voor eind ${j} op eind ${j + 1} of ${j + 2}.`,
       ritme: 'Een cijfer per jaar in de Kerncijfers wijken en buurten; de energiecijfers komen ruim een jaar na het tabeljaar.',
       bron: 'CBS, Kerncijfers wijken en buurten (per jaar een eigen tabel), aardgasvrije woningen in procenten van de woningvoorraad.',
-      ook: [['warmte.html', 'Warmte per buurt: hoe elke buurt nu verwarmt']] },
+      ook: [['warmte.html', 'Gas en warmte per buurt: hoe elke buurt nu verwarmt']] },
     { id: 'zon', naam: 'Zonnestroom', eenheid: 'MW', d: 1, std: 's',
       wat: 'Het opgestelde vermogen van zonnepanelen in de gemeente, op daken en op veld samen. De opbrengst in GWh en het aandeel daken met panelen geeft het CBS per gemeente niet.',
       laad: c => jaarReeks('85005NED', `${gmF(c)} and SectorEnVermogensklasse eq 'E007161'`, 'OpgesteldVermogenVanZonnepanelen_2', 'eind',

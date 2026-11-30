@@ -429,7 +429,7 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
     <p><b>Gebruik.</b> © Josephine Linders. Linken, citeren en screenshots gebruiken mag, met vermelding van de pagina en de bron van de cijfers. De pagina kopiëren, aanpassen of elders publiceren alleen na overleg, via <a href="./#samenwerken">Samenwerken</a>.</p>
     <p><b>Contact en correcties.</b> Fout gezien in een cijfer of een tekst? Meld het openbaar via een <a href="https://github.com/josephinal/josephinal.github.io/issues/new">GitHub-issue</a> (gratis account nodig, geen persoonsgegevens) of bekijk <a href="https://github.com/josephinal/josephinal.github.io/issues">eerdere meldingen</a>. Na de gemeentekeuze staat onder de kerncijfers het blok "Herken je je gemeente niet?", met een melding per e-mail waarin gemeente en versie al zijn ingevuld. <a href="colofon.html">Colofon en privacy</a>. Eigenaar van een gebouw op deze pagina? Zie <a href="colofon.html#gebouwen">Gegevens over gebouwen: een fout melden of bezwaar maken</a>.</p>
     <p class="terug-onder"><a class="terug naarLabelC" href="labelc.html">De eis die nu al geldt, per kantoorpand uitgezocht. Label C-kantoren →</a></p>
-    <p class="terug-onder"><a class="terug" href="warmte.html" id="naarWarmte">Dezelfde buurten: hoe de woningen nu verwarmd worden. Warmte per buurt →</a></p>
+    <p class="terug-onder"><a class="terug" href="warmte.html" id="naarWarmte">Dezelfde buurten: hoe de woningen nu verwarmd worden. Gas en warmte per buurt →</a></p>
     <p class="terug-onder"><a class="terug" href="woningen.html" id="naarWoningen">Dezelfde woningen naar eigendom en bouwjaar. Woningvoorraad en leegstand →</a></p>
     <p class="terug-onder"><a class="terug" href="./#producten">← Terug naar alle instrumenten</a></p>
   </section>
@@ -902,7 +902,7 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
         <dt>rijksmonument</dt><dd>${fmt(x.u_mon)} <span class="muted small">(uitgezonderd)</span></dd>
       </dl>
       <p class="small muted" style="margin:0">Percentages bij de labels: aandeel van de woningen of panden met een label. – = niet gepubliceerd door het CBS.</p>
-      ${o ? `<p class="small" style="margin:0"><span class="muted">${isBuurt ? 'De wijk van deze buurt' : 'Dezelfde wijk'} in:</span> <a href="warmte.html#gm=${S.g.c}&wijk=${isBuurt ? o.wijk : o.code}">Warmte per buurt</a> · <a href="woningen.html#gm=${S.g.c}&wijk=${isBuurt ? o.wijk : o.code}">Woningvoorraad</a></p>` : '<p class="small muted" style="margin:0">Klik een buurt of een pand op de kaart, of een rij in de tabel.</p>'}
+      ${o ? `<p class="small" style="margin:0"><span class="muted">${isBuurt ? 'De wijk van deze buurt' : 'Dezelfde wijk'} in:</span> <a href="warmte.html#gm=${S.g.c}&wijk=${isBuurt ? o.wijk : o.code}">Gas en warmte per buurt</a> · <a href="woningen.html#gm=${S.g.c}&wijk=${isBuurt ? o.wijk : o.code}">Woningvoorraad</a></p>` : '<p class="small muted" style="margin:0">Klik een buurt of een pand op de kaart, of een rij in de tabel.</p>'}
       ${pand}`;
     $('#dossier').querySelectorAll('[data-naar]').forEach(k => k.addEventListener('click', () => kiesBuurt(k.dataset.naar === 'gm' ? null : k.dataset.naar, true)));
     const pw = document.getElementById('pandWeg'); if (pw) pw.addEventListener('click', () => { selPand = null; renderDossier(); renderKaart(); });
