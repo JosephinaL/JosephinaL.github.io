@@ -381,7 +381,7 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
 <script>
 (function () {
   'use strict';
-  const VERSIE = '1.0';
+  const VERSIE = '1.0.1';
   const PRODUCT = 'Energie per buurt';
   const DATA = '/bag-werkbank/egp/';
   const LABEL = '/bag-werkbank/label/';
@@ -543,7 +543,7 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
     const W = 720, H = 230, L = 52, R = 12, T = 12, B = 28;
     const alle = reeksen.flatMap(r => r.v).filter(v => v != null);
     if (!alle.length) { el.innerHTML = '<p class="small muted" style="margin:0">Geen dagprofiel beschikbaar.</p>'; return; }
-    let max = Math.max(...alle); if (max <= 0) max = 1;
+    let max = Math.max(...alle, opts.max || 0); if (max <= 0) max = 1;
     const stap = Math.pow(10, Math.floor(Math.log10(max))); const top = Math.ceil(max / stap) * stap;
     const x = h => L + (W - L - R) * h / 23, y = v => T + (H - T - B) * (1 - v / top);
     let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(opts.aria)}">`;
@@ -565,6 +565,7 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
     const d = S.d; if (!d) return;
     const o = sel(); const p = o ? o.p : d.dag; const naam = o ? o.n : S.g.n;
     const a = p[seizoen + 'a'] || [], i = p[seizoen + 'i'] || [];
+    const beide = ['wa', 'wi', 'za', 'zi'].flatMap(k => p[k] || []).filter(v => v != null);
     $('#dagKop').textContent = `Een gemiddelde ${seizoen === 'w' ? 'winterdag' : 'zomerdag'} in ${naam}`;
     const piekA = a.reduce((m, v, h) => v != null && (m < 0 || v > a[m]) ? h : m, -1), piekI = i.reduce((m, v, h) => v != null && (m < 0 || v > i[m]) ? h : m, -1);
     const zin = [piekA >= 0 ? `Het meest wordt afgenomen tussen ${piekA}:00 en ${piekA + 1}:00 (gemiddeld ${fkW(a[piekA])})` : '',
@@ -573,8 +574,8 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
       { naam: 'Afname van het net', v: a, kleur: css('--af') },
       { naam: 'Teruglevering aan het net', v: i, kleur: css('--in') }
     ], {
-      aria: 'Gemiddeld vermogen per uur van de dag', f: fkW,
-      kop: `<div class="chart-kop"><span class="small muted">Gemiddeld vermogen per uur, ${seizoen === 'w' ? 'december tot en met februari' : 'juni tot en met augustus'}${o ? '' : ', alle buurten met een cijfer samen'}</span></div>`,
+      aria: 'Gemiddeld vermogen per uur van de dag', f: fkW, max: beide.length ? Math.max(...beide) : 0,
+      kop: `<div class="chart-kop"><span class="small muted">Gemiddeld vermogen per uur, ${seizoen === 'w' ? 'december tot en met februari' : 'juni tot en met augustus'}${o ? '' : ', alle buurten met een cijfer samen'}; winter en zomer op dezelfde schaal</span></div>`,
       noot: zin ? `<p class="noot">${esc(zin)}.${o ? '' : ' Kies een buurt op de kaart of in de tabel voor haar eigen dag.'}</p>` : ''
     });
   }
