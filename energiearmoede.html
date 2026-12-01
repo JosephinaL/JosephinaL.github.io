@@ -359,7 +359,7 @@ th.sep, td.sep { border-left: 1px solid var(--line); }
       <!-- regelingen (1.3) -->
       <div class="sectiekop">
         <div><span class="eyebrow">Wie de hulp bereikt</span><h2 id="regKop">Wat de regelingen bereiken</h2></div>
-        <p class="small muted">Woningen waarvoor een landelijke regeling voor isolatie of een installatie is toegekend: ISDE, de energiebespaarlening van het Warmtefonds, SEEH en SVVE, SVOH, SAH en de Lokale aanpak isolatie. Per gemeente, voor koop- en huurwoningen; per wijk of buurt en per soort verhuurder publiceert het CBS dit niet. De streep is Nederland.</p>
+        <p class="small muted">Woningen waarvoor een landelijke regeling voor isolatie of een installatie is toegekend: ISDE, de energiebespaarlening van het Warmtefonds, SEEH en SVVE, SVOH, SAH en de Lokale aanpak isolatie. Per gemeente, voor koop- en huurwoningen; per wijk of buurt en per soort verhuurder publiceert het CBS dit niet. De streep is Nederland. Alleen voor ISDE zijn er cijfers per buurt, per maatregel: in <a href="warmte.html" id="naarIsde">Gas en warmte per buurt</a>.</p>
       </div>
       <p class="eigenzin" id="regZin"></p>
       <div class="eigen twee" id="regelingen"></div>
@@ -458,7 +458,7 @@ th.sep, td.sep { border-left: 1px solid var(--line); }
             <li><a href="energielabelkalender.html" class="naarKal">Energielabelkalender</a>: dezelfde labels tegenover de eisen; huurwoningen moeten vanaf 2029 minimaal label D hebben (ontwerpbesluit).</li>
             <li><a href="labelregistratie.html" class="naarLabelReg">De energielabelregistratie</a>: welk deel van de woningen een label heeft, per bouwperiode.</li>
             <li><a href="schulden.html" id="naarSchulden">Schulden per wijk</a> en <a href="werkeninkomen.html" id="naarWerk">Werk en inkomen per wijk</a>: dezelfde wijken, vanuit het sociaal domein.</li>
-            <li><a href="warmte.html" id="naarWarmte">Gas en warmte per buurt</a>: hoe dezelfde buurten verwarmd worden en hoeveel gas ze verbruiken.</li>
+            <li><a href="warmte.html" id="naarWarmte">Gas en warmte per buurt</a>: hoe dezelfde buurten verwarmd worden, hoeveel gas ze verbruiken en hoeveel warmtepompen en isolatie er per buurt met ISDE-subsidie zijn aangebracht.</li>
             <li><a href="indicatoren.html#domein=earmoede">Indicatoren belicht, Energiearmoede</a>: welke cijfers er over energiearmoede zijn, en welke alleen de gemeente heeft.</li>
           </ul>
         </div>
@@ -501,7 +501,7 @@ th.sep, td.sep { border-left: 1px solid var(--line); }
     return gj;
   }
 
-  const VERSIE = '1.5.7';
+  const VERSIE = '1.5.8';
   // Sprong naar een blok vanuit een link van elders (#gm=…&deel=…), één keer bij het openen (sinds 1.5.7)
   const DEELKOP = { eigendom: 'eigKop', regelingen: 'regKop', noodfonds: 'nfKop' };
   let deelSprong = (location.hash.match(/[#&]deel=(\w+)/) || [])[1] || null;
@@ -1137,6 +1137,7 @@ th.sep, td.sep { border-left: 1px solid var(--line); }
     ['naarSchulden', 'naarSchulden2'].forEach(id => { const a = document.getElementById(id); if (a) a.href = 'schulden.html#gm=' + S.g.c + sfx; });
     const nw = document.getElementById('naarWerk'); if (nw) nw.href = 'werkeninkomen.html#gm=' + S.g.c + sfx;
     const nh = document.getElementById('naarWarmte'); if (nh) nh.href = 'warmte.html#gm=' + S.g.c + sfx;
+    const ni = document.getElementById('naarIsde'); if (ni) ni.href = 'warmte.html#gm=' + S.g.c + sfx;
   }
   function zetHash() {
     if (!S) return;
