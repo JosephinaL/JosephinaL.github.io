@@ -218,7 +218,7 @@ header.kop .brand{display:grid;gap:10px;min-width:0;flex:1 1 560px}
 .picker .pnote{flex-basis:100%;font-size:13px;color:var(--muted);margin:0}
 .picker .pnote:empty{display:none}
 .gm-verborgen{display:none!important}
-.titelrij{display:grid;justify-items:start;gap:12px}
+.titelrij{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-start;gap:10px 18px}
 .titelrij h2{margin:0}
 </style>
 
@@ -453,7 +453,7 @@ document.getElementById("j-2025").addEventListener("click",()=>zetJaar("2025"));
 /* ---------- het geheel ---------- */
 function render(){
   const g=G[gm]; INW=(jaar===PJ?g.i26:g.i)||1; const r=cur();
-  document.getElementById("wtitle").textContent = nm(gm)+" in "+jaar+(jaar===PJ?": het plan":"");
+  document.getElementById("wtitle").textContent = nm(gm);
   const miss=document.getElementById("missing");
   const mt=[];
   if(jaar!==PJ){
