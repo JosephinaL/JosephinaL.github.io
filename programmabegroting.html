@@ -208,7 +208,7 @@ footer p{margin:0}
 
 /* programmabegroting naast iv3 (sinds 29 nov 2026) */
 h1{width:auto;text-wrap:balance}
-@media (max-width:760px){h1::after{display:none}}
+h1::after{content:none}  /* de spiegeling hoort bij de Iv3-spiegel, niet hier (3 dec 2026) */
 .kol2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 40px}
 @media (max-width:760px){.kol2{grid-template-columns:minmax(0,1fr)}}
 .kol h3{font-family:var(--f-display);font-stretch:85%;font-size:19px;letter-spacing:0;text-transform:none;color:var(--fg);font-weight:700;margin:0}
@@ -257,7 +257,7 @@ header.kop .brand{display:grid;gap:10px;min-width:0;flex:1 1 560px}
     <div class="brand">
     <a class="terug" href="./#producten">← Open Data Atelier · Gemeentebeeld</a>
     <p class="eyebrow">Open data · begroting 2027 · CBS en de gemeente</p>
-    <h1 data-text="Programmabegroting versus IV3 begroting">Programmabegroting versus IV3 begroting</h1>
+    <h1>Programmabegroting versus IV3 begroting</h1>
     <p class="jaarlabel">Begroting 2027</p>
     <p class="lead">De raad stelt de begroting vast in programma's die elke gemeente zelf kiest. Het CBS krijgt dezelfde begroting in de vaste indeling van het Iv3, gelijk voor alle gemeenten. Hier staan de twee naast elkaar, met hetzelfde totaal.</p>
     </div>
