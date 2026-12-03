@@ -239,7 +239,9 @@ h1::after{content:none}  /* de spiegeling hoort bij de Iv3-spiegel, niet hier (3
 
 /* kop met gemeentekeuze rechtsboven, zoals de andere instrumenten (sinds 3 dec 2026) */
 header.kop{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px 32px}
-header.kop .brand{display:grid;gap:10px;min-width:0;flex:1 1 560px}
+header.kop .brand{display:grid;gap:10px;min-width:0;flex:1 1 0}
+header.kop .picker{flex:0 1 auto;max-width:460px;justify-content:flex-end}
+@media (max-width:1000px){header.kop .brand{flex-basis:100%}header.kop .picker{max-width:none;justify-content:flex-start}}
 .picker{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;max-width:100%}
 .picker .field{display:grid;gap:4px;min-width:0}
 .picker label{font-size:.8rem;color:var(--muted);font-weight:400}
