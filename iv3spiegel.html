@@ -434,7 +434,7 @@ function render(){
   const miss=document.getElementById("missing");
   const mt=[];
   if(jaar!==PJ){
-    if(!heeftP(gm)) mt.push(gm==="GM1696" ? "Wijdemeren is op 1 januari 2027 opgegaan in Hilversum; zijn begroting 2027 hoort bij die van Hilversum." : nm(gm)+" had de begroting "+PJ+" op "+PEILP+" nog niet bij het CBS aangeleverd. Daarom zie je 2025.");
+    if(!heeftP(gm)) mt.push(gm==="GM1696" ? "Wijdemeren is op 1 januari 2027 opgegaan in Hilversum; zijn begroting 2027 hoort bij die van Hilversum." : nm(gm)+" had de begroting "+PJ+" op "+PEILP+" nog niet bij het CBS aangeleverd. Daarom wordt alleen "+(g.J?"de jaarrekening 2025":"2025")+" zichtbaar.");
     if(!g.J) mt.push(nm(gm)+" heeft de jaarrekening 2025 nog niet bij het CBS aangeleverd. Je ziet hier daarom de begroting, het plan voor 2025.");
     else if(!g.B) mt.push(nm(gm)+" heeft geen begroting 2025 bij het CBS aangeleverd. De vraag of de gemeente deed wat ze van plan was, is daarom niet te beantwoorden.");
   }
