@@ -236,20 +236,42 @@ h1{width:auto;text-wrap:balance}
 .wissel button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 .aansluit{margin:0;font-size:14.5px;max-width:80ch}
 .story{margin:0;max-width:72ch;font-size:16.5px}
+
+/* kop met gemeentekeuze rechtsboven, zoals de andere instrumenten (sinds 3 dec 2026) */
+header.kop{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px 32px}
+header.kop .brand{display:grid;gap:10px;min-width:0;flex:1 1 560px}
+.picker{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;max-width:100%}
+.picker .field{display:grid;gap:4px;min-width:0}
+.picker label{font-size:.8rem;color:var(--muted);font-weight:400}
+.picker input{width:min(280px,100%);font:inherit;font-size:16px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:inherit}
+.picker .btn{font:inherit;font-size:.9rem;border:1px solid var(--line);background:var(--surface);color:inherit;padding:8px 14px;border-radius:8px;cursor:pointer}
+.picker .btn:hover{border-color:var(--accent)}
+.picker .btn.primary{background:var(--accent);color:var(--accent-ink,#fff);border-color:var(--accent);font-weight:600}
+.picker .pnote{flex-basis:100%;font-size:13px;color:var(--muted);margin:0}
+.picker .pnote:empty{display:none}
+.gm-verborgen{display:none!important}
 </style>
 
 <div class="wrap">
-  <header>
+  <header class="kop">
+    <div class="brand">
     <a class="terug" href="./#producten">← Open Data Atelier · Gemeentebeeld</a>
     <p class="eyebrow">Open data · begroting 2027 · CBS en de gemeente</p>
     <h1 data-text="Programmabegroting versus IV3 begroting">Programmabegroting versus IV3 begroting</h1>
     <p class="jaarlabel">Begroting 2027</p>
     <p class="lead">De raad stelt de begroting vast in programma's die elke gemeente zelf kiest. Het CBS krijgt dezelfde begroting in de vaste indeling van het Iv3, gelijk voor alle gemeenten. Hier staan de twee naast elkaar, met hetzelfde totaal.</p>
-    <div class="pick">
-      <label for="gm">Gemeente</label>
-      <select id="gm"><option value="" disabled selected>Kies een gemeente</option></select>
-      <span class="note" id="telling">Gemeenten worden bij het CBS opgehaald…</span>
     </div>
+    <form class="picker" id="pickForm" role="search" aria-label="Gemeente kiezen">
+      <div class="field">
+        <label for="gmInput">Gemeente</label>
+        <input id="gmInput" list="gmList" autocomplete="off" placeholder="Typ een gemeente">
+        <datalist id="gmList"></datalist>
+      </div>
+      <button class="btn primary" type="submit">Toon</button>
+      <button class="btn" id="themeBtn" type="button" title="Licht of donker" aria-label="Wissel tussen licht en donker">◐</button>
+      <p class="pnote" id="telling">Gemeenten worden bij het CBS opgehaald…</p>
+      <select id="gm" class="gm-verborgen" aria-hidden="true" tabindex="-1"><option value="" disabled selected>Kies een gemeente</option></select>
+    </form>
   </header>
 <main>
 <span id="inhoud" tabindex="-1"></span>
@@ -463,5 +485,41 @@ start();
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bouw); else bouw();
 })();
 </script>
+
+<script>
+/* gemeentekeuze rechtsboven: het veld stuurt de verborgen keuzelijst #gm (sinds 3 dec 2026) */
+(function(){
+  const sel=document.getElementById('gm'), inp=document.getElementById('gmInput'), dl=document.getElementById('gmList'), form=document.getElementById('pickForm');
+  const ALIAS={'den haag':"'s-gravenhage",'den bosch':"'s-hertogenbosch"};
+  const norm=t=>t.trim().toLowerCase();
+  const esc=t=>t.replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
+  let map=new Map(), laatste=null;
+  function bouw(){
+    const opts=[...sel.options].filter(o=>o.value!=='');
+    map=new Map(opts.map(o=>[norm(o.textContent),o.value]));
+    const extra=[]; for(const [a,n] of Object.entries(ALIAS)){ if(map.has(n)){ map.set(a,map.get(n)); extra.push(a.replace(/(^|\s)\S/g,c=>c.toUpperCase())); } }
+    dl.innerHTML=opts.map(o=>`<option value="${esc(o.textContent)}"></option>`).join('')+extra.map(a=>`<option value="${esc(a)}"></option>`).join('');
+    laatste=null; sync();
+  }
+  function sync(){ if(sel.value===laatste) return; laatste=sel.value; const o=sel.selectedOptions[0]; if(o&&o.value!==''&&document.activeElement!==inp) inp.value=o.textContent; }
+  function kies(v){ if(sel.value!==v){ sel.value=v; laatste=v; sel.dispatchEvent(new Event('change',{bubbles:true})); } }
+  form.addEventListener('submit',e=>{ e.preventDefault(); const v=map.get(norm(inp.value)); if(v!==undefined){ kies(v); inp.blur(); } else { inp.setCustomValidity('Kies een gemeente uit de lijst'); inp.reportValidity(); } });
+  inp.addEventListener('input',()=>{ inp.setCustomValidity(''); const v=map.get(norm(inp.value)); if(v!==undefined) kies(v); });
+  inp.addEventListener('blur',()=>{ laatste=null; sync(); });
+  new MutationObserver(bouw).observe(sel,{childList:true});
+  setInterval(sync,400);   /* de pagina zet #gm ook zelf (link, snelknoppen, vorige keuze) */
+  bouw();
+
+  try{ const t=localStorage.getItem('jl-theme'); if(t) document.documentElement.dataset.theme=t; }catch(e){}
+  document.getElementById('themeBtn').addEventListener('click',()=>{
+    const de=document.documentElement;
+    const dark = de.dataset.theme ? de.dataset.theme==='dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+    de.dataset.theme = dark ? 'light' : 'dark';
+    try{ localStorage.setItem('jl-theme', de.dataset.theme); }catch(e){}
+    try{ if(document.getElementById("gm").value) document.getElementById("gm").dispatchEvent(new Event("change")); }catch(e){}
+  });
+})();
+</script>
+
 </body>
 </html>

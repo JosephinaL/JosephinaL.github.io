@@ -808,16 +808,42 @@ footer a{color:var(--accent)}
 .terug { justify-self: start; font-size: .85rem; color: var(--muted); text-decoration: none; }
 .terug:hover, .terug:focus-visible { color: var(--fg); text-decoration: underline; }
 .terug-onder { margin: 16px 0 0; }
+
+/* kop met gemeentekeuze rechtsboven, zoals de andere instrumenten (sinds 3 dec 2026) */
+header.kop{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px 32px}
+header.kop .brand{display:grid;gap:10px;min-width:0;flex:1 1 560px}
+.picker{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;max-width:100%}
+.picker .field{display:grid;gap:4px;min-width:0}
+.picker label{font-size:.8rem;color:var(--muted);font-weight:400}
+.picker input{width:min(280px,100%);font:inherit;font-size:16px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:inherit}
+.picker .btn{font:inherit;font-size:.9rem;border:1px solid var(--line);background:var(--surface);color:inherit;padding:8px 14px;border-radius:8px;cursor:pointer}
+.picker .btn:hover{border-color:var(--accent)}
+.picker .btn.primary{background:var(--accent);color:var(--accent-ink,#fff);border-color:var(--accent);font-weight:600}
+.picker .pnote{flex-basis:100%;font-size:13px;color:var(--muted);margin:0}
+.picker .pnote:empty{display:none}
+.gm-verborgen{display:none!important}
 </style>
 
 <div class="wrap">
-  <header>
+  <header class="kop">
+    <div class="brand">
     <a class="terug" href="./#producten">← Open Data Atelier · Gemeentebeeld</a>
     <p class="eyebrow">Voor beleidsmedewerkers economie en ruimte · alle gemeenten</p>
     <h1>Bedrijvigheid per buurt</h1>
     <p class="lead">Drie vragen over werken in je gemeente, beantwoord met open data van het CBS, de BAG en de Iv3-jaarrekening. Kies een gemeente: per vraag krijg je eerst het antwoord, daarna de kaart en de buurten die eruit springen.</p>
-    <div class="pick"><label for="gm">Gemeente</label><select id="gm"><option value="" disabled selected>Kies een gemeente</option></select></div>
     <p class="snel" id="snel"><span>Of begin met</span><button type="button" data-gm="0518">Den Haag</button><button type="button" data-gm="1783">Westland</button><button type="button" data-gm="1926">Pijnacker-Nootdorp</button></p>
+    </div>
+    <form class="picker" id="pickForm" role="search" aria-label="Gemeente kiezen">
+      <div class="field">
+        <label for="gmInput">Gemeente</label>
+        <input id="gmInput" list="gmList" autocomplete="off" placeholder="Typ een gemeente">
+        <datalist id="gmList"></datalist>
+      </div>
+      <button class="btn primary" type="submit">Toon</button>
+      <button class="btn" id="themeBtn" type="button" title="Licht of donker" aria-label="Wissel tussen licht en donker">◐</button>
+      <p class="pnote" id="pnote"></p>
+      <select id="gm" class="gm-verborgen" aria-hidden="true" tabindex="-1"><option value="" disabled selected>Kies een gemeente</option></select>
+    </form>
   </header>
 <main>
 <span id="inhoud" tabindex="-1"></span>
@@ -1018,6 +1044,42 @@ function detail(){ const el=document.getElementById("detail"), b=selB;
    ${b.M>0?`<h3>Werkruimte naar functie</h3>${stack(b.m,FUNC,FC)}`:""}`; }
 readCols(); if(gi>=0) setGm(gi);
 matchMedia("(prefers-color-scheme: dark)").addEventListener("change",paint);
+</script>
+
+
+<script>
+/* gemeentekeuze rechtsboven: het veld stuurt de verborgen keuzelijst #gm (sinds 3 dec 2026) */
+(function(){
+  const sel=document.getElementById('gm'), inp=document.getElementById('gmInput'), dl=document.getElementById('gmList'), form=document.getElementById('pickForm');
+  const ALIAS={'den haag':"'s-gravenhage",'den bosch':"'s-hertogenbosch"};
+  const norm=t=>t.trim().toLowerCase();
+  const esc=t=>t.replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
+  let map=new Map(), laatste=null;
+  function bouw(){
+    const opts=[...sel.options].filter(o=>o.value!=='');
+    map=new Map(opts.map(o=>[norm(o.textContent),o.value]));
+    const extra=[]; for(const [a,n] of Object.entries(ALIAS)){ if(map.has(n)){ map.set(a,map.get(n)); extra.push(a.replace(/(^|\s)\S/g,c=>c.toUpperCase())); } }
+    dl.innerHTML=opts.map(o=>`<option value="${esc(o.textContent)}"></option>`).join('')+extra.map(a=>`<option value="${esc(a)}"></option>`).join('');
+    laatste=null; sync();
+  }
+  function sync(){ if(sel.value===laatste) return; laatste=sel.value; const o=sel.selectedOptions[0]; if(o&&o.value!==''&&document.activeElement!==inp) inp.value=o.textContent; }
+  function kies(v){ if(sel.value!==v){ sel.value=v; laatste=v; sel.dispatchEvent(new Event('change',{bubbles:true})); } }
+  form.addEventListener('submit',e=>{ e.preventDefault(); const v=map.get(norm(inp.value)); if(v!==undefined){ kies(v); inp.blur(); } else { inp.setCustomValidity('Kies een gemeente uit de lijst'); inp.reportValidity(); } });
+  inp.addEventListener('input',()=>{ inp.setCustomValidity(''); const v=map.get(norm(inp.value)); if(v!==undefined) kies(v); });
+  inp.addEventListener('blur',()=>{ laatste=null; sync(); });
+  new MutationObserver(bouw).observe(sel,{childList:true});
+  setInterval(sync,400);   /* de pagina zet #gm ook zelf (link, snelknoppen, vorige keuze) */
+  bouw();
+
+  try{ const t=localStorage.getItem('jl-theme'); if(t) document.documentElement.dataset.theme=t; }catch(e){}
+  document.getElementById('themeBtn').addEventListener('click',()=>{
+    const de=document.documentElement;
+    const dark = de.dataset.theme ? de.dataset.theme==='dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+    de.dataset.theme = dark ? 'light' : 'dark';
+    try{ localStorage.setItem('jl-theme', de.dataset.theme); }catch(e){}
+    try{ if(window.readCols) readCols(); if(window.paint) paint(); }catch(e){}
+  });
+})();
 </script>
 
 <!-- Bronvermelding: kant-en-klare verwijzing naar deze pagina -->
