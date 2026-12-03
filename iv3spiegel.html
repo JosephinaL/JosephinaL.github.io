@@ -493,7 +493,7 @@ function viewHeen(){
   const H=byHoofd(r);
   const top=Object.entries(r.t).filter(([t,v])=>v[0]>0).sort((a,b)=>b[1][0]-a[1][0]).slice(0,3);
   document.getElementById("finding").textContent =
-    `De drie grootste taakvelden zijn ${top.map(([t,v])=>`${tvName(t)} (${eur(v[0])})`).join(", ").replace(/, ([^,]*)$/," en $1")}. Klik op een blok om in te zoomen van hoofdgroep naar taakveld${Object.values(r.t).some(v=>v[2])?" en daarna naar het soort uitgave":""}.`;
+    `In de ${curLabel()} ${jaar} zijn de drie grootste taakvelden ${top.map(([t,v])=>`${tvName(t)} (${eur(v[0])})`).join(", ").replace(/, ([^,]*)$/," en $1")}. Klik op een blok om in te zoomen van hoofdgroep naar taakveld${Object.values(r.t).some(v=>v[2])?" en daarna naar het soort uitgave":""}.`;
   document.getElementById("caveat").textContent = "Blokgrootte is het bedrag aan uitgaven ("+curLabel()+" "+jaar+"). Overhead, de kosten van de eigen organisatie, staat apart en is niet over de andere onderdelen verdeeld.";
   const view=document.getElementById("view");
   view.innerHTML = `<div class="grid"><div class="box"><nav class="crumbs" id="crumbs" aria-label="Zoomniveau"></nav>
@@ -546,7 +546,7 @@ function panLink(){
 }
 function drawCrumbs(){
   const c=document.getElementById("crumbs"); c.innerHTML="";
-  const chain=[["",nm(gm)+" totaal"]]; if(tmPath[0]) chain.push([tmPath[0],HN[tmPath[0]]]); if(tmPath[1]) chain.push([tmPath[1],tvName(tmPath[1])]);
+  const chain=[["",nm(gm)+" · "+curLabel()+" "+jaar]]; if(tmPath[0]) chain.push([tmPath[0],HN[tmPath[0]]]); if(tmPath[1]) chain.push([tmPath[1],tvName(tmPath[1])]);
   chain.forEach(([id,l],i)=>{ if(i){const s=document.createElement("span");s.className="sep";s.textContent="›";c.appendChild(s);}
     const b=document.createElement("button"); b.className="crumb"; b.textContent=l;
     if(i===chain.length-1) b.setAttribute("aria-current","page"); else b.addEventListener("click",()=>{ tmPath=tmPath.slice(0,i); tmSel=null; drawTm(); drawCrumbs(); drawSide(); });
@@ -558,7 +558,7 @@ function drawSide(){
   const r=cur(), T=totals(r), side=document.getElementById("side"), nodes=tmNodes().sort((a,b)=>b.v-a.v);
   let title, sub, uit, amount;
   if(tmSel){ const n=nodes.find(x=>x.id===tmSel); title=n.name; amount=n.v; uit=n.tv?TU[n.tv]:""; sub=tmPath.length===2?`Deel van ${tvName(tmPath[1])}`:(n.tv?`Taakveld ${n.tv}`:""); }
-  else if(tmPath.length===0){ title=nm(gm)+" totaal"; amount=T.L; uit="Alle uitgaven van de gemeente, verdeeld over negen hoofdgroepen."; sub=""; }
+  else if(tmPath.length===0){ title=nm(gm)+" · "+curLabel()+" "+jaar; amount=T.L; uit="Alle uitgaven van de gemeente, verdeeld over negen hoofdgroepen."; sub=""; }
   else if(tmPath.length===1){ const h=tmPath[0]; title=HN[h]; amount=nodes.reduce((a,b)=>a+b.v,0); uit=HU[h]; sub=`Hoofdtaakveld ${h} · ${HO[h]}`; }
   else { const t=tmPath[1]; title=tvName(t); amount=r.t[t][0]; uit=TU[t]||""; sub=`Taakveld ${t}`; }
   const listMax=nodes.length?nodes[0].v:1, listTot=nodes.reduce((a,b)=>a+b.v,0);
