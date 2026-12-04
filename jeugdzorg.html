@@ -409,7 +409,7 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
           <h2>Let op bij het lezen</h2>
           <ul class="small">
             <li><b>Een wijk kiezen</b>: kerncijfers, kaart en dossier volgen je keuze, met de link mee. Gebruik door de jaren, het verloop van de hulp, kosten en regels bestaan alleen voor de hele gemeente.</li>
-            <li><b>Reeksbreuk</b>: tussen 2020 en 2021 is de CBS-reeks herzien. De lijnen lopen daar niet door.</li>
+            <li><b>Andere telling vanaf 2021</b>: het CBS telt sinds 2021 anders; de lijnen lopen daar niet door.</li>
             <li><b>Kleine aantallen</b>: het CBS rondt af op 5 en laat kleine aantallen weg (–). Woont er in een wijk of buurt minder dan 150 jongeren tot 23 jaar, dan toont deze pagina geen percentage. Een paar jongeren meer of minder verschuift het percentage dan al flink.</li>
             <li><b>Voorlopig</b>: de cijfers van het laatste jaar zijn voorlopig. Het CBS stelt ze later nog bij; definitief liggen ze meestal enkele procenten hoger. Trajecten zonder einddatum tellen pas later mee bij de afgesloten trajecten.</li>
             <li><b>Wijkteams</b>: gemeenten bepalen zelf wat zij als jeugdhulp van het wijkteam registreren. De aantallen zijn moeilijk te vergelijken tussen gemeenten en kunnen grillig bewegen. Dat geldt ook voor het verschil tussen wijkteam en andere hulp.</li>
@@ -435,7 +435,7 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
     <p><b>Licentie.</b> CBS: CC BY 4.0. CVDR (KOOP): CC0. Wijkgrenzen (CBS) en achtergrondkaart (BRT, Kadaster) via PDOK: CC BY 4.0.</p>
     <p><b>Methode.</b> Aantallen en percentages zoals het CBS ze publiceert, afgerond op vijftallen. Kosten per jongere, het aandeel per huishoudtype en de aandelen bij het verloop van de hulp rekent deze pagina zelf; percentages per wijk alleen bij minstens 150 jongeren. Nederland is het enige referentiepunt. De volledige uitleg staat na de gemeentekeuze onder "Zo is gerekend".</p>
     <p><b>Wat dit niet is.</b> Geen maat voor de kwaliteit of de uitkomst van jeugdhulp: "volgens plan" is een code van de aanbieder, geen oordeel over het resultaat. Ook geen ranglijst van gemeenten of wijken. Een wijk met veel eenoudergezinnen of armoede zegt iets over de wijk, niet over de gezinnen in de jeugdzorg. Een regel die tegelijk met een verandering inging, is geen bewezen oorzaak.</p>
-    <p><b>Bekende beperkingen.</b> Reeksbreuk 2020/2021. Geen jeugd-ggz apart. Kosten ontbreken bij gemeenten die niet aanleveren. Inkomenscijfers per wijk komen later dan de jeugdcijfers; de pagina toont dan het meest recente jaar.</p>
+    <p><b>Bekende beperkingen.</b> Andere telling vanaf 2021. Geen jeugd-ggz apart. Kosten ontbreken bij gemeenten die niet aanleveren. Inkomenscijfers per wijk komen later dan de jeugdcijfers; de pagina toont dan het meest recente jaar.</p>
     <p><b>Maker en status.</b> Gemaakt door Josephine Linders, op eigen titel. Een bewerking van open data, geen officiële publicatie van een gemeente of van de bronhouder.</p>
     <p><b>Gebruik.</b> © Josephine Linders. Linken, citeren en screenshots gebruiken mag, met vermelding van de pagina en de bron van de cijfers. De pagina kopiëren, aanpassen of elders publiceren alleen na overleg, via <a href="./#samenwerken">Samenwerken</a>.</p>
     <p><b>Contact en correcties.</b> Fout gezien in een cijfer of een tekst? Meld het openbaar via een <a href="https://github.com/josephinal/josephinal.github.io/issues/new">GitHub-issue</a> (gratis account nodig, geen persoonsgegevens) of bekijk <a href="https://github.com/josephinal/josephinal.github.io/issues">eerdere meldingen</a>. Na de gemeentekeuze staat onder de kerncijfers het blok "Herken je je gemeente niet?", met een melding per e-mail waarin gemeente en versie al zijn ingevuld. <a href="colofon.html">Colofon en privacy</a>.</p>
@@ -840,7 +840,7 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
     if (laatst && eerst && eerst < laatst) {
       const dp = tz[laatst].p != null && tz[eerst].p != null ? tz[laatst].p - tz[eerst].p : null;
       h += unit(`Sinds ${eerst}`, dp == null ? '–' : (dp > 0 ? '+' : dp < 0 ? '−' : '') + nf1.format(Math.abs(dp)) + ' procentpunt',
-        `${fP(tz[eerst].p)} → ${fP(tz[laatst].p)} van de jongeren, ${fmt(tz[eerst].n)} → ${fmt(tz[laatst].n)}.${eerst < BREUK ? ` Let op de reeksbreuk in ${BREUK}.` : ''}`);
+        `${fP(tz[eerst].p)} → ${fP(tz[laatst].p)} van de jongeren, ${fmt(tz[eerst].n)} → ${fmt(tz[laatst].n)}.${eerst < BREUK ? ` Let op: vanaf ${BREUK} een andere telling.` : ''}`);
     }
     const k = S.kosten, kj = k && k.jaren[k.jaren.length - 1];
     if (kj) {
@@ -898,7 +898,7 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
       jaren.forEach(j => { if (j % 5 === 0 || j === jaren[jaren.length - 1]) s += `<text class="lbl" x="${x(j)}" y="${H - 6}" text-anchor="middle">${j}</text>`; });
       if (jaren.includes(BREUK) && jaren[0] < BREUK) {
         const bx = x(BREUK - 0.5);
-        s += `<line class="ax" x1="${bx}" x2="${bx}" y1="${Tp}" y2="${H - B}" stroke-dasharray="2 3"/><text class="brk" x="${bx + 3}" y="${Tp + 8}">reeksbreuk</text>`;
+        s += `<line class="ax" x1="${bx}" x2="${bx}" y1="${Tp}" y2="${H - B}" stroke-dasharray="2 3"/><text class="brk" x="${bx + 3}" y="${Tp + 8}">andere telling</text>`;
       }
       // twee segmenten rond de reeksbreuk
       [[jaren[0], BREUK - 1], [BREUK, jaren[jaren.length - 1]]].forEach(([a, b]) => {
