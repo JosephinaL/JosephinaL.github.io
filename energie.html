@@ -321,7 +321,7 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
         <ol>
           <li><b>Een ander begrip.</b> Dit is alles wat via het regionale net in de buurt gaat: woningen, winkels, kantoren, kassen, bedrijventerreinen. Aansluitingen op het hoogspanningsnet van TenneT staan er niet in, onbemeten aansluitingen (zoals openbare verlichting) ook niet. Teruglevering is wat het net in gaat, niet wat er wordt opgewekt: wat zonnepanelen zelf in huis gebruiken, telt niet mee.</li>
           <li><b>Een andere periode of indeling.</b> De periode loopt van <span class="periode">1 november 2025 tot en met 31 oktober 2026</span>, niet het kalenderjaar; de netbeheerders schuiven haar elke maand een maand op. De netbeheerders noemen buurten bij naam; deze pagina koppelt die namen aan de CBS-buurtindeling 2026. Een buurt die alleen onder een oudere naam bekend is, staat onderaan de tabel zonder plek op de kaart.</li>
-          <li><b>Registratie bij de bron.</b> Grote aansluitingen zijn gemeten; kleine aansluitingen zijn berekend uit hun standaardjaarverbruik en een vast dagprofiel. Een buurt met minder dan tien aansluitingen, of die bij de toets op het standaardjaarverbruik is weggelaten, krijgt van de netbeheerders geen cijfer; bij elke buurt zonder cijfer staat welke van die redenen geldt. Buurten die om privacy of veiligheid niet getoond mogen worden, ontbreken.</li>
+          <li><b>Registratie bij de bron.</b> Grote aansluitingen zijn gemeten; kleine aansluitingen zijn berekend uit hun standaardjaarverbruik en een vast dagprofiel. Een buurt met minder dan tien aansluitingen, of met een verbruik dat sterk afwijkt van wat de netbeheerders verwachten, krijgt van hen geen cijfer; bij elke buurt zonder cijfer staat welke reden geldt. Buurten die om privacy of veiligheid niet getoond mogen worden, ontbreken.</li>
           <li><b>Een fout in deze bewerking.</b> De jaartotalen en pieken zijn hier uit de kwartierwaarden berekend, en de buurtnamen zijn hier gekoppeld. Wijkt een cijfer af van <a href="https://data.partnersinenergie.nl/producten/energiegebiedsprofielen" target="_blank" rel="noopener">de bron zelf</a>, dan zit de fout hier. Meld het hieronder.</li>
         </ol>
         <p class="small muted status">Deze pagina is een bewerking van open data van de gezamenlijke netbeheerders door Josephine Linders, op eigen titel. Het zijn geen officiële cijfers van een gemeente of een netbeheerder.</p>
@@ -379,7 +379,7 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
             <li><b>Balans</b>: teruglevering als percentage van de afname. Boven 100% levert de buurt over het jaar meer terug dan ze afneemt.</li>
             <li><b>Een gemiddelde dag</b>: per uur van de dag het gemiddelde vermogen over december, januari en februari (winter) of juni, juli en augustus (zomer).</li>
             <li><b>Wat er staat</b>: woningen en utiliteitspanden uit de BAG, en woningen met een energielabel E, F of G, uit dezelfde bestanden als de <a href="energielabelkalender.html">Energielabelkalender</a>. Ernaast gezet, niet mee gerekend.</li>
-            <li><b>Geen cijfer</b>: per buurt en per richting staat in de bron waarom. De netbeheerders geven alleen een cijfer als twee vlaggen op 1 staan: minstens tien aansluitingen, en de toets op het standaardjaarverbruik ("SJV outlier"). Hieruit volgen drie redenen: minder dan tien aansluitingen; beide vlaggen 0; weggelaten bij de toets. Op de kaart heeft elke reden een eigen arcering, in de tabel een korte aanduiding.</li>
+            <li><b>Geen cijfer</b>: de netbeheerders geven een buurt pas een cijfer na twee controles. Eén: zijn er minstens tien aansluitingen? Twee: past het cijfer bij het verbruik dat ze verwachten? Per buurt en per richting staat in de bron welke controle niet gehaald is. Daaruit volgen drie redenen: minder dan tien aansluitingen; afwijkend verbruik; reden niet bekend (beide controles op nee). Op de kaart heeft elke reden een eigen arcering, in de tabel een korte aanduiding.</li>
             <li><b>Kaartkleuren</b>: vijf klassen met elk ongeveer evenveel buurten van de gekozen gemeente.</li>
             <li><b>Gemeente</b>: de som van de buurten met een cijfer. Buurten zonder cijfer tellen niet mee; het totaal is dus een ondergrens.</li>
           </ul>
@@ -387,7 +387,7 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
         <div class="card">
           <h2>Let op bij het lezen</h2>
           <ul class="small">
-            <li><b>Geen cijfer is niet nul.</b> Een buurt zonder cijfer heeft er geen gekregen van de netbeheerders. Bij "weggelaten bij de toets" is er zeker afname of teruglevering; bij minder dan tien aansluitingen kan het nul tot negen aansluitingen zijn. Afname en teruglevering hebben elk hun eigen vlaggen; een buurt kan het ene wel hebben en het andere niet. Teruglevering is alleen wat het net in gaat: een bedrijf dat zijn zonnestroom overdag zelf gebruikt, levert niets terug.</li>
+            <li><b>Geen cijfer is niet nul.</b> Een buurt zonder cijfer heeft er geen gekregen van de netbeheerders. Bij "afwijkend verbruik" is er zeker afname of teruglevering; bij minder dan tien aansluitingen kunnen het er nul tot negen zijn. Afname en teruglevering worden elk apart gecontroleerd; een buurt kan het ene cijfer wel hebben en het andere niet. Teruglevering is alleen wat het net in gaat: een bedrijf dat zijn zonnestroom overdag zelf gebruikt, levert niets terug.</li>
             <li><b>Klein verbruik is berekend.</b> Voor woningen en kleine bedrijven gebruiken de netbeheerders het verwachte jaarverbruik en een standaardprofiel, geen meting per kwartier. De piek van een woonbuurt is dus een schatting; die van een buurt met grote aansluitingen is gemeten. Daarom vallen veel pieken op hetzelfde kwartier: landelijk hebben ruim 2.000 buurten hun hoogste afname op 11 januari 2026 om 17:45, en ruim 3.500 hun hoogste teruglevering op 30 april 2026 om 13:30.</li>
             <li><b>Tijd.</b> Het bronbestand noemt de tijden UTC, maar ze gedragen zich als Nederlandse tijd (de zonnepiek in de zomer valt rond 13 uur). Deze pagina toont ze zoals ze in de bron staan. Nagevraagd bij de netbeheerders.</li>
             <li><b>Gas staat er nog niet in.</b> De bron heeft ook gas per uur, maar bij buurten met grote aansluitingen zijn de waarden niet plausibel (landelijk ruim vier keer het Nederlandse gasverbruik). Gas komt erbij als de netbeheerders dat hebben verklaard.</li>
@@ -405,7 +405,7 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
     <p><b>Licentie.</b> Energiegebiedsprofielen: hergebruik toegestaan volgens de gebruiksvoorwaarden van het Energie Dataportaal, met vermelding "gezamenlijke netbeheerders, 2026"; de gezamenlijke regionale netbeheerders behouden hun intellectuele eigendomsrechten (zoals het databankenrecht). BAG: CC0. Energielabels (RIVM, afgeleid uit EP-Online van RVO): Public Domain Mark 1.0. Buurtgrenzen (CBS) en achtergrondkaart (BRT, Kadaster) via PDOK: CC BY 4.0.</p>
     <p><b>Methode.</b> Jaartotalen, pieken en dagprofielen zijn hier berekend uit de kwartierwaarden van de bron; alleen kwartieren met een waarde tellen mee. De buurtnamen van de netbeheerders zijn op naam gekoppeld aan de CBS-indeling 2026 (gemeente, wijk en buurt; daarna gemeente en buurt als die naam in de gemeente uniek is; daarna de indeling 2025). Landelijk koppelt 99,2% van de buurten. De volledige uitleg staat na de gemeentekeuze onder "Zo is gerekend".</p>
     <p><b>Wat dit niet is.</b> Geen meting per woning of per bedrijf, geen uitspraak over netcongestie of ruimte op het net, geen ranglijst tussen buurten of gemeenten, en geen oordeel over het verbruik van bewoners of bedrijven.</p>
-    <p><b>Bekende beperkingen.</b> Kleinverbruik is berekend uit standaardjaarverbruik en profielen, grootverbruik is gemeten. Buurten met minder dan tien aansluitingen, of die de netbeheerders bij hun toets op het standaardjaarverbruik hebben weggelaten, hebben geen cijfer; de pagina noemt per buurt de reden. Wat de vlag "SJV outlier" precies inhoudt, en waarom bij sommige buurten beide vlaggen op 0 staan, is nagevraagd bij de netbeheerders. De tijden in de bron heten UTC maar gedragen zich als Nederlandse tijd. Gas is weggelaten tot de netbeheerders de waarden bij grote aansluitingen hebben verklaard.</p>
+    <p><b>Bekende beperkingen.</b> Kleinverbruik is berekend uit standaardjaarverbruik en profielen, grootverbruik is gemeten. Buurten met minder dan tien aansluitingen, of met een verbruik dat sterk afwijkt van wat de netbeheerders verwachten, hebben geen cijfer; de pagina noemt per buurt de reden. In de bron heten die twee controles "Aantal aansluitingen => 10" en "SJV outlier" (SJV is het standaardjaarverbruik). Wat de tweede precies inhoudt, en waarom bij sommige buurten beide op nee staan, is nagevraagd bij de netbeheerders. De tijden in de bron heten UTC maar gedragen zich als Nederlandse tijd. Gas is weggelaten tot de netbeheerders de waarden bij grote aansluitingen hebben verklaard.</p>
     <p><b>Maker en status.</b> Gemaakt door Josephine Linders, op eigen titel. Een bewerking van open data, geen officiële publicatie van een gemeente of van de netbeheerders.</p>
     <p><b>Gebruik.</b> © Josephine Linders voor de bewerking. Linken, citeren en screenshots gebruiken mag, met vermelding van de pagina en van "gezamenlijke netbeheerders, 2026" als bron van de cijfers. De pagina kopiëren, aanpassen of elders publiceren alleen na overleg, via <a href="./#samenwerken">Samenwerken</a>.</p>
     <p><b>Contact en correcties.</b> Fout gezien in een cijfer of een tekst? Meld het openbaar via een <a href="https://github.com/josephinal/josephinal.github.io/issues/new">GitHub-issue</a> (gratis account nodig, geen persoonsgegevens) of bekijk <a href="https://github.com/josephinal/josephinal.github.io/issues">eerdere meldingen</a>. Na de gemeentekeuze staat onder de kerncijfers het blok "Herken je je gemeente niet?", met een melding per e-mail waarin gemeente en versie al zijn ingevuld. <a href="colofon.html">Colofon en privacy</a>.</p>
@@ -421,7 +421,7 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
 <script>
 (function () {
   'use strict';
-  const VERSIE = '1.3';
+  const VERSIE = '1.3.1';
   const PRODUCT = 'Elektriciteit per buurt';
   const DATA = '/bag-werkbank/egp/';
   const LABEL = '/bag-werkbank/label/';
@@ -442,14 +442,15 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
   const fMW = v => v == null ? '–' : nf1.format(v / 1000) + ' MW';
   const fP = v => v == null ? '–' : nf.format(Math.round(v)) + '%';
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  // Waarom een cijfer ontbreekt (sinds 1.3). De netbeheerders geven alleen een cijfer als twee vlaggen op 1 staan:
-  // minstens 10 aansluitingen, en de toets op het standaardjaarverbruik (vlag "SJV outlier"). Per buurt en richting
-  // staat de reden in de data (r_af, r_in): t = minder dan 10 aansluitingen, b = beide vlaggen 0, o = weggelaten bij de toets.
+  // Waarom een cijfer ontbreekt (sinds 1.3). In de bron twee kolommen per richting: "Aantal aansluitingen => 10" en
+  // "SJV outlier" (1 = in orde). Alleen als beide 1 zijn, staat er een cijfer. In de data (r_af, r_in):
+  // t = minder dan 10 aansluitingen (0/1), o = afwijkend verbruik (1/0), b = beide 0, reden niet bekend.
   const WW = { af: 'nemen af', in: 'leveren terug' };
+  // Sinds 1.3.1 zonder het woord vlag op de pagina (vraag Josephine 4 dec 2026: "ik haak af op dat woord"): twee controles, in gewone taal.
   const REDEN = {
-    t: { k: 'Minder dan 10 aansluitingen', kort: '< 10 aansl.', u: w => `Minder dan tien aansluitingen ${WW[w]}. De netbeheerders publiceren dan geen cijfer: het kunnen er nul tot negen zijn.` },
-    b: { k: 'Beide vlaggen 0', kort: 'vlaggen 0', u: w => `Beide controles van de netbeheerders staan op 0: het aantal aansluitingen dat ${w === 'in' ? 'teruglevert' : 'afneemt'}, en de toets op het standaardjaarverbruik. Waarom, staat niet in hun documentatie; vermoedelijk zijn het ook minder dan tien aansluitingen. Nagevraagd bij de netbeheerders.` },
-    o: { k: 'Weggelaten bij de toets', kort: 'weggelaten', u: w => `Tien of meer aansluitingen ${WW[w]}, maar de netbeheerders hebben het cijfer weggelaten na hun toets op het standaardjaarverbruik (vlag "SJV outlier"). Er is dus wel ${w === 'in' ? 'teruglevering' : 'afname'}; hoeveel, staat niet in de bron.` }
+    t: { k: 'Minder dan tien aansluitingen', kort: '< 10 aansl.', u: w => `Minder dan tien aansluitingen ${WW[w]}. Dan geven de netbeheerders geen cijfer: het kunnen er nul tot negen zijn.` },
+    b: { k: 'Reden niet bekend', kort: 'onbekend', u: w => `Bij beide controles van de netbeheerders staat nee. Waarschijnlijk zijn het te weinig aansluitingen en is de tweede controle daardoor niet gedaan. De netbeheerders zeggen het niet; nagevraagd.` },
+    o: { k: 'Afwijkend verbruik', kort: 'afwijkend', u: w => `Tien of meer aansluitingen ${WW[w]}, maar het cijfer week zo af van wat de netbeheerders verwachtten dat ze het hebben weggelaten. Er is dus wel ${w === 'in' ? 'teruglevering' : 'afname'}; hoeveel, staat niet in de bron.` }
   };
   const redenVoor = (o, k) => (k === 'af' || k === 'pa' ? o.r_af : k === 'in' || k === 'pi' ? o.r_in : (o.in == null ? o.r_in : o.r_af)) || null;
   const swPat = r => `<svg class="sw pat" width="12" height="12" aria-hidden="true"><rect width="12" height="12" rx="2" fill="url(#egp-${r})"/></svg>`;
@@ -611,18 +612,18 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
     else if (nul.length) p.push(`<p>In ${gm} ${nul.length === 1 ? 'heeft één buurt' : `hebben ${nul.length} buurten`} een teruglevering van nul: ${esc(nul.map(o => o.n).join(', '))}.</p>`);
     else p.push(`<p>In ${gm} levert elke buurt met een cijfer stroom terug. De laagste is ${esc(met[0].n)}, met <b>${fMWh(met[0].in)}</b> over het jaar.</p>`);
     p.push(leeg.length
-      ? `<p>Bij <b>${leeg.length}</b> van de ${N} buurten staat geen teruglevering in de bron. Dat is geen nul: de netbeheerders publiceren dan geen cijfer, om een van de redenen hieronder. Op de kaart hierboven, bij Teruglevering, zijn deze buurten gearceerd per reden.</p>`
+      ? `<p>Bij <b>${leeg.length}</b> van de ${N} buurten staat geen teruglevering in de bron. Dat is geen nul. De netbeheerders geven een buurt pas een cijfer na twee controles: zijn er minstens tien aansluitingen, en past het cijfer bij het verbruik dat ze verwachten? Valt een buurt op een van de twee af, dan blijft het vak leeg. Op de kaart hierboven, bij Teruglevering, zijn deze buurten gearceerd per reden.</p>`
       : `<p>Elke buurt van ${gm} in de bron heeft een cijfer voor teruglevering.</p>`);
     if (NL && NL.nl && NL.nl.r_in) {
       const n = NL.nl, r = n.r_in;
-      p.push(`<p class="small muted">Landelijk hebben ${nf.format(n.met_in)} van de ${nf.format(n.n)} buurten in de bron een cijfer voor teruglevering${n.laagste_in > 0 ? `, en is het laagste cijfer ${nf1.format(n.laagste_in)} MWh: een buurt met een cijfer levert altijd iets terug` : ''}. Zonder cijfer: ${nf.format(r.t)} met minder dan tien aansluitingen, ${nf.format(r.b)} met beide vlaggen op 0, ${nf.format(r.o)} weggelaten bij de toets.</p>`);
+      p.push(`<p class="small muted">Landelijk hebben ${nf.format(n.met_in)} van de ${nf.format(n.n)} buurten in de bron een cijfer voor teruglevering${n.laagste_in > 0 ? `, en is het laagste cijfer ${nf1.format(n.laagste_in)} MWh: een buurt met een cijfer levert altijd iets terug` : ''}. Zonder cijfer: ${nf.format(r.t)} met minder dan tien aansluitingen, ${nf.format(r.o)} met een afwijkend verbruik, ${nf.format(r.b)} met een onbekende reden.</p>`);
     }
     const kaart = r => {
       const l = leeg.filter(o => o.r_in === r).sort((a, b) => a.n.localeCompare(b.n, 'nl'));
       return `<div class="card geenlijst"><h3>${swPat(r)}${esc(REDEN[r].k)} <span class="muted">(${l.length})</span></h3><p class="small muted">${esc(REDEN[r].u('in'))}</p>
         <ul>${l.length ? l.map(o => `<li><button type="button" class="linkish" data-geen="${esc(o.key)}">${esc(o.n)}</button>${o.c ? '' : ' <span class="muted small">(niet op de kaart)</span>'} <span class="muted small">· afname ${o.af != null ? fMWh(o.af) : 'geen cijfer'}</span></li>`).join('') : '<li class="muted small">Geen</li>'}</ul></div>`;
     };
-    $('#geen').innerHTML = `<div class="geenzin">${p.join('')}</div>` + (leeg.length ? `<div class="cols geencols">${['t', 'b', 'o'].filter(r => leeg.some(o => o.r_in === r)).map(kaart).join('')}</div>` : '');
+    $('#geen').innerHTML = `<div class="geenzin">${p.join('')}</div>` + (leeg.length ? `<div class="cols geencols">${['t', 'o', 'b'].filter(r => leeg.some(o => o.r_in === r)).map(kaart).join('')}</div>` : '');
     $('#geen').querySelectorAll('[data-geen]').forEach(b => b.addEventListener('click', () => {
       maat = 'in'; renderMaten(); selCode = null; kiesBuurt(b.dataset.geen, false);
       document.getElementById('buurtKop').scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -779,7 +780,7 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
   function legLeeg() {
     const tel = { t: 0, b: 0, o: 0 }; let rest = 0;
     S.d.bu.forEach(o => { if (o.c && o[maat] == null) { const r = redenVoor(o, maat); if (r) tel[r]++; else rest++; } });
-    return ['t', 'b', 'o'].filter(r => tel[r]).map(r => `<span>${swPat(r)}${esc(REDEN[r].k)} (${tel[r]})</span>`).join('')
+    return ['t', 'o', 'b'].filter(r => tel[r]).map(r => `<span>${swPat(r)}${esc(REDEN[r].k)} (${tel[r]})</span>`).join('')
       + `<span><i class="sw" style="background:${css('--sunk')};border:1px dashed var(--muted)"></i>niet in de bron${rest ? ' of geen cijfer' : ''}</span>`;
   }
   function zoomSel() {
