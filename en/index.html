@@ -452,7 +452,7 @@ main > * { min-width: 0; }
         </div>
       </div>
       <div class="shelf">
-        <div class="shelf-head"><h3>2 · Traffic and transport</h3><span>Roads and road safety: where the recorded accidents happen</span></div>
+        <div class="shelf-head"><h3>2 · Traffic and transport</h3><span>Roads, road safety and public transport: where the recorded accidents happen, and which addresses have a stop within walking distance</span></div>
         <div class="rail">
       <article class="tile">
         <div class="vis" aria-hidden="true"><span class="spread"><i style="flex:1;background:#d6ecee"></i><i style="flex:1;background:#a7d3d8"></i><i style="flex:1;background:#6fb3bc"></i><i style="flex:1;background:#3a8f9a"></i><i style="flex:1;background:#0f5c66"></i></span></div>
@@ -460,6 +460,13 @@ main > * { min-width: 0; }
         <span class="meta">Map · per district · every municipality</span>
         <p>Where in the municipality the recorded injury accidents happen, who is involved and on what kind of road. No ranking and no individual accidents.</p>
         <div class="tile-links"><a class="btn btn-sm" href="../verkeersongevallen.html" hreflang="nl">Open the map <span aria-hidden="true">→</span></a><button class="more" type="button" aria-expanded="false" aria-controls="info-verkeer">Learn more?</button></div>
+      </article>
+      <article class="tile">
+        <div class="vis" aria-hidden="true"><span class="spread"><i style="flex:18;background:#cfc8bc"></i><i style="flex:13;background:#e3b35c"></i><i style="flex:20;background:#79b2b9"></i><i style="flex:49;background:#0f5c66"></i></span></div>
+        <h4>Public transport by neighbourhood</h4>
+        <span class="meta">Map · per neighbourhood · every municipality</span>
+        <p>What share of addresses has a bus, tram, metro or train stop within walking distance, and how often something runs there in the rush hour and in the evening. Departures, not passengers.</p>
+        <div class="tile-links"><a class="btn btn-sm" href="../ov.html" hreflang="nl">Open the map <span aria-hidden="true">→</span></a><button class="more" type="button" aria-expanded="false" aria-controls="info-ov">Learn more?</button></div>
       </article>
         </div>
       </div>
@@ -850,6 +857,31 @@ main > * { min-width: 0; }
           <li>Each accident is assigned to the district in which it happened.</li>
           <li>The map colours the districts by the number with injury or death.</li>
           <li>Click a district for who was involved, on which road, and the streets.</li>
+        </ol>
+        <button class="close" type="button" hidden>Close</button>
+      </div>
+    </article>
+    <article class="product" id="info-ov" aria-labelledby="h-ov">
+      <div class="product-body">
+        <h3 id="h-ov">Public transport by neighbourhood</h3>
+        <div class="spread" role="img" aria-label="Addresses in the Netherlands by trips per hour in the morning rush hour: 18% without a stop within walking distance, 13% fewer than 4, 20% 4 to 8, 49% 8 or more">
+          <i style="flex:18;background:#cfc8bc"></i><i style="flex:13;background:#e3b35c"></i><i style="flex:20;background:#79b2b9"></i><i style="flex:49;background:#0f5c66"></i>
+        </div>
+        <p>The timetable of all transport operators is open. This page sets it next to every address in the BAG (the national address and building register): is there a bus or tram stop within 400 metres, or a metro or train station within 800 metres, and how many trips depart there on an ordinary weekday in the morning rush hour and in the evening? Per neighbourhood the share of addresses, with the stops on the map and a button to set the walking distance to 600 metres. Departures show how often something runs, not how many people get on. No ranking. For policy officers in mobility, spatial planning and the social domain, council members and residents.</p>
+        <div class="facts">
+          <div><b>82%</b><span>of addresses in the Netherlands has a stop within walking distance</span></div>
+          <div><b>69%</b><span>has at least 4 trips per hour in the morning rush hour, both directions together</span></div>
+          <div><b>67%</b><span>has at least 2 trips per hour in the evening</span></div>
+        </div>
+        <a class="btn" href="../ov.html" hreflang="nl">Open the map <span aria-hidden="true">→</span></a>
+      </div>
+      <div class="product-aside">
+        <span class="eyebrow">How it works</span>
+        <ol>
+          <li>Choose a municipality; the timetable comes from OVapi, the addresses from the BAG.</li>
+          <li>For each address the trips of all stops within walking distance are counted, each trip once.</li>
+          <li>The map colours the neighbourhoods by the share of addresses; the dots are the stops.</li>
+          <li>Click a neighbourhood for the rush hour, the evening and the stops in the neighbourhood.</li>
         </ol>
         <button class="close" type="button" hidden>Close</button>
       </div>

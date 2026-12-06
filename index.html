@@ -454,7 +454,7 @@ main > * { min-width: 0; }
         </div>
       </div>
       <div class="shelf">
-        <div class="shelf-head"><h3>2 · Verkeer en vervoer</h3><span>Wegen en verkeersveiligheid: waar de geregistreerde ongevallen gebeuren</span></div>
+        <div class="shelf-head"><h3>2 · Verkeer en vervoer</h3><span>Wegen, verkeersveiligheid en openbaar vervoer: waar de geregistreerde ongevallen gebeuren, en welke adressen een halte op loopafstand hebben</span></div>
         <div class="rail">
       <article class="tile">
         <div class="vis" aria-hidden="true"><span class="spread"><i style="flex:1;background:#d6ecee"></i><i style="flex:1;background:#a7d3d8"></i><i style="flex:1;background:#6fb3bc"></i><i style="flex:1;background:#3a8f9a"></i><i style="flex:1;background:#0f5c66"></i></span></div>
@@ -462,6 +462,13 @@ main > * { min-width: 0; }
         <span class="meta">Kaart · per wijk · elke gemeente</span>
         <p>Waar in de gemeente de geregistreerde ongevallen met letsel gebeuren, wie erbij betrokken is en op wat voor weg. Geen ranglijst en geen losse ongevallen.</p>
         <div class="tile-links"><a class="btn btn-sm" href="verkeersongevallen.html">Open de kaart <span aria-hidden="true">→</span></a><button class="more" type="button" aria-expanded="false" aria-controls="info-verkeer">Meer weten?</button></div>
+      </article>
+      <article class="tile">
+        <div class="vis" aria-hidden="true"><span class="spread"><i style="flex:18;background:#cfc8bc"></i><i style="flex:13;background:#e3b35c"></i><i style="flex:20;background:#79b2b9"></i><i style="flex:49;background:#0f5c66"></i></span></div>
+        <h4>Ov per buurt</h4>
+        <span class="meta">Kaart · per buurt · elke gemeente</span>
+        <p>Welk deel van de adressen een halte van bus, tram, metro of trein op loopafstand heeft, en hoe vaak daar iets rijdt in de spits en 's avonds. Vertrekken, geen reizigers.</p>
+        <div class="tile-links"><a class="btn btn-sm" href="ov.html">Open de kaart <span aria-hidden="true">→</span></a><button class="more" type="button" aria-expanded="false" aria-controls="info-ov">Meer weten?</button></div>
       </article>
         </div>
       </div>
@@ -852,6 +859,31 @@ main > * { min-width: 0; }
           <li>Elk ongeval wordt toegewezen aan de wijk waarin het gebeurde.</li>
           <li>De kaart kleurt de wijken naar het aantal met letsel of dodelijk.</li>
           <li>Klik een wijk voor wie erbij betrokken is, op welke weg en de straten.</li>
+        </ol>
+        <button class="close" type="button" hidden>Sluiten</button>
+      </div>
+    </article>
+    <article class="product" id="info-ov" aria-labelledby="h-ov">
+      <div class="product-body">
+        <h3 id="h-ov">Ov per buurt</h3>
+        <div class="spread" role="img" aria-label="Adressen in Nederland naar ritten per uur in de ochtendspits: 18% zonder halte binnen loopafstand, 13% minder dan 4, 20% 4 tot 8, 49% 8 of meer">
+          <i style="flex:18;background:#cfc8bc"></i><i style="flex:13;background:#e3b35c"></i><i style="flex:20;background:#79b2b9"></i><i style="flex:49;background:#0f5c66"></i>
+        </div>
+        <p>De dienstregeling van alle vervoerders is open. Deze pagina zet die naast elk adres uit de BAG: ligt er een halte van bus of tram binnen 400 meter, of een metro- of treinstation binnen 800 meter, en hoeveel ritten vertrekken daar op een gewone werkdag in de ochtendspits en 's avonds? Per buurt het aandeel adressen, met de haltes op de kaart en een knop om de loopafstand op 600 meter te zetten. Vertrekken zeggen hoe vaak er iets rijdt, niet hoeveel mensen instappen. Geen ranglijst. Voor beleidsmedewerkers mobiliteit, ruimtelijke ordening en sociaal domein, raadsleden en inwoners.</p>
+        <div class="facts">
+          <div><b>82%</b><span>van de adressen in Nederland heeft een halte binnen loopafstand</span></div>
+          <div><b>69%</b><span>heeft minstens 4 ritten per uur in de ochtendspits, beide richtingen samen</span></div>
+          <div><b>67%</b><span>heeft 's avonds minstens 2 ritten per uur</span></div>
+        </div>
+        <a class="btn" href="ov.html">Open de kaart <span aria-hidden="true">→</span></a>
+      </div>
+      <div class="product-aside">
+        <span class="eyebrow">Zo werkt het</span>
+        <ol>
+          <li>Kies een gemeente; de dienstregeling komt van OVapi, de adressen uit de BAG.</li>
+          <li>Per adres tellen de ritten van alle haltes binnen loopafstand, elke rit één keer.</li>
+          <li>De kaart kleurt de buurten naar het aandeel adressen, de stippen zijn de haltes.</li>
+          <li>Klik een buurt voor de spits, de avond en de haltes in de buurt.</li>
         </ol>
         <button class="close" type="button" hidden>Sluiten</button>
       </div>
