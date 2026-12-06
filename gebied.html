@@ -248,6 +248,9 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
   --l-a: #0f5c66; --l-b: #3a8f9a; --l-c: #6fb3bc; --l-d: #e0a070; --l-efg: #b4492a; --l-geen: #aab6b8; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --f-woon: #3987e5; --f-ind: #e2734f; --f-kant: #c98500; --f-ond: #199e70; --f-wink: #a584d6; --f-ov: #4f5f62; --f-mix: #3f8790;
   --l-a: #a6dde3; --l-b: #62b0ba; --l-c: #3f8790; --l-d: #b9793f; --l-efg: #e2734f; --l-geen: #4f5f62; } }
+:root { --k0: #cfc8bc; --k1: #e3b35c; --k2: #79b2b9; --k3: #0f5c66; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --k0: #4a4740; --k1: #c99a45; --k2: #4d8f97; --k3: #7cc8d2; } }
+:root[data-theme="dark"] { --k0: #4a4740; --k1: #c99a45; --k2: #4d8f97; --k3: #7cc8d2; }
 :root[data-theme="dark"] { --f-woon: #3987e5; --f-ind: #e2734f; --f-kant: #c98500; --f-ond: #199e70; --f-wink: #a584d6; --f-ov: #4f5f62; --f-mix: #3f8790;
   --l-a: #a6dde3; --l-b: #62b0ba; --l-c: #3f8790; --l-d: #b9793f; --l-efg: #e2734f; --l-geen: #4f5f62; }
 #distLijst { display: grid; gap: 8px; }
@@ -386,6 +389,12 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
       </div>
       <div class="chart" id="labels"></div>
 
+      <div class="sectiekop">
+        <div><span class="eyebrow">Bereikbaarheid</span><h2 id="ovKop">Ov binnen loopafstand</h2></div>
+        <p class="small muted">Bus, tram of veerpont binnen 400 meter, metro of trein binnen 800 meter, hemelsbreed, en hoe vaak daar iets vertrekt op één gewone werkdag. Vertrekken zeggen hoe vaak er iets rijdt, niet hoeveel mensen instappen.</p>
+      </div>
+      <div id="ovBlok"></div>
+
       <div class="sectiekop" id="ibisKopWrap">
         <div><span class="eyebrow">Het register</span><h2 id="ibisKop">De gekozen bedrijventerreinen volgens IBIS</h2></div>
         <p class="small muted">Wat gemeenten en provincies zelf over het terrein hebben opgegeven. Het peiljaar verschilt per terrein.</p>
@@ -405,6 +414,7 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
             <li><b>Utiliteitspand en label</b>: dezelfde regels als de <a href="energielabelkalender.html" class="naarKal">Energielabelkalender</a>: een pand zonder woningen met minstens één van de acht utiliteitsfuncties, 50 m² of groter. Het label is het label dat in het pand het meest voorkomt. A tot en met A+++++ telt als A.</li>
             <li><b>Oppervlakte van het gebied</b>: uit de grenzen berekend, de delen opgeteld. Overlappen twee delen (een terrein en de buurt waarin het ligt), dan telt de overlap dubbel in de hectares, niet in de objecten.</li>
             <li><b>Innovatiedistrict</b>: de lijst van vijftien is die van Buck Consultants International (inventarisatie 2025). Elk district is samengesteld uit bedrijventerreinen uit het register en hele buurten van het CBS; naast de kaart staat uit welke. Je kunt een deel weghalen en de link opnieuw kopiëren.</li>
+            <li><b>Ov binnen loopafstand</b>: dezelfde regels als <a href="ov.html" class="naarOv">Ov per buurt</a>. Per adres (verblijfsobject in gebruik, ligplaats, standplaats) de haltes van bus, tram of veerpont binnen 400 of 600 meter en van metro of trein binnen 800 meter, hemelsbreed, en de ritten die daar op één gewone werkdag vertrekken; elke rit één keer, beide richtingen samen. Ochtendspits 7 tot 9 uur, avond 20 tot 23 uur. Vooraf berekend per adres in de BAG-werkbank; het blok staat uit als die berekening een andere BAG-stand heeft dan de adressen.</li>
             <li><b>Naast de gemeente</b>: dezelfde telling voor alle objecten van de gemeente (gemeente is de bronhouder in de BAG).</li>
           </ul>
         </div>
@@ -429,6 +439,7 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
             <li><a href="labelc.html" class="naarLabelC">Label C-kantoren</a>: de labelplicht voor kantoren, per pand uitgezocht.</li>
             <li><a href="energielabelkalender.html" class="naarKal">Energielabelkalender</a>: de eisen van 2029, 2030 en 2033, per buurt.</li>
             <li><a href="bedrijvigheid.html" class="naarBedr">Bedrijvigheid per buurt</a>: bedrijfsvestigingen naar sector, per buurt.</li>
+            <li><a href="ov.html" class="naarOv">Ov per buurt</a>: per buurt welk deel van de adressen een halte op loopafstand heeft, met de haltes op de kaart.</li>
             <li><a href="bagwerkbank.html" class="naarWerkbank">BAG-werkbank</a>: alle adressen van de gemeente, om zelf te koppelen.</li>
             <li><a href="indicatoren.html#domein=economie">Indicatoren belicht, Economie</a>: wat je over werklocaties kunt meten en wat alleen de gemeente weet.</li>
           </ul>
@@ -441,10 +452,10 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
 
   <section class="verantwoording" aria-labelledby="vh">
     <h2 id="vh">Verantwoording</h2>
-    <p><b>Bron en peildatum.</b> Adressen en gebouwen: Basisregistratie Adressen en Gebouwen (Kadaster, via PDOK), maandstand zoals in de BAG-werkbank en Bouwstroom; de stand staat na de gemeentekeuze onder de cijfers. Bedrijventerreinen: IBIS, het Integraal Bedrijventerreinen Informatie Systeem van de provincies (Interprovinciaal Overleg), opgevraagd bij de kaartdienst van de WarmteAtlas van RVO op het moment dat je de gemeente kiest; het peiljaar staat per terrein in de tabel. Buurtgrenzen: Wijk- en buurtkaart van het CBS, via PDOK. Lijst van innovatiedistricten: Buck Consultants International, "Innovatiedistricten: dit zijn de ontwikkelingen in Nederland" (2025); alleen de namen, plaatsen en fasen zijn overgenomen. Energielabels: RIVM, laag <i>rvo_energielabels</i> (afgeleid uit EP-Online van RVO), opgevraagd op het moment dat het gebied verandert.</p>
-    <p><b>Licentie.</b> BAG: zonder gebruiksbeperkingen. IBIS bedrijventerreinen: CC0. Wijk- en buurtkaart CBS: CC BY 4.0. De lijst van innovatiedistricten: geen licentie vermeld; overgenomen als feitelijke opsomming met bronvermelding. Energielabels RIVM: Public Domain Mark 1.0. Achtergrondkaart (BRT, Kadaster): CC BY 4.0.</p>
+    <p><b>Bron en peildatum.</b> Adressen en gebouwen: Basisregistratie Adressen en Gebouwen (Kadaster, via PDOK), maandstand zoals in de BAG-werkbank en Bouwstroom; de stand staat na de gemeentekeuze onder de cijfers. Bedrijventerreinen: IBIS, het Integraal Bedrijventerreinen Informatie Systeem van de provincies (Interprovinciaal Overleg), opgevraagd bij de kaartdienst van de WarmteAtlas van RVO op het moment dat je de gemeente kiest; het peiljaar staat per terrein in de tabel. Buurtgrenzen: Wijk- en buurtkaart van het CBS, via PDOK. Lijst van innovatiedistricten: Buck Consultants International, "Innovatiedistricten: dit zijn de ontwikkelingen in Nederland" (2025); alleen de namen, plaatsen en fasen zijn overgenomen. Energielabels: RIVM, laag <i>rvo_energielabels</i> (afgeleid uit EP-Online van RVO), opgevraagd op het moment dat het gebied verandert. Openbaar vervoer: dienstregeling van OVapi (GTFS), per adres vooraf berekend in de BAG-werkbank (map <code>ov/adres/</code>); de dag van de ritten en de versie staan onder het blok.</p>
+    <p><b>Licentie.</b> BAG: zonder gebruiksbeperkingen. IBIS bedrijventerreinen: CC0. Wijk- en buurtkaart CBS: CC BY 4.0. De lijst van innovatiedistricten: geen licentie vermeld; overgenomen als feitelijke opsomming met bronvermelding. Energielabels RIVM: Public Domain Mark 1.0. Dienstregeling OVapi: CC0 (alleen de CC0-bestanden gebruikt). Achtergrondkaart (BRT, Kadaster): CC BY 4.0.</p>
     <p><b>Methode.</b> Alles wat een punt in de BAG heeft en binnen het gekozen gebied ligt, telt mee, ingedeeld naar gebruik, oppervlakte, bouwjaar en status; dezelfde telling voor de hele gemeente staat ernaast. De volledige uitleg staat na de gemeentekeuze onder "Zo is gerekend".</p>
-    <p><b>Wat dit niet is.</b> Geen monitor van een gebiedsontwikkeling of programma, geen toets aan een plan, geen telling van banen of bedrijven, geen vaststelling van leegstand en geen vergelijking of ranglijst van gebieden of gemeenten. De grens van een terrein is de opgave in het register, geen juridische begrenzing. De afbakening van een innovatiedistrict is een eigen benadering van de maker van deze pagina, niet die van de gemeente, het samenwerkingsverband of het bureau dat de lijst maakte.</p>
+    <p><b>Wat dit niet is.</b> Geen monitor van een gebiedsontwikkeling of programma, geen toets aan een plan, geen telling van banen of bedrijven, geen telling van reizigers, geen vaststelling van leegstand en geen vergelijking of ranglijst van gebieden of gemeenten. De grens van een terrein is de opgave in het register, geen juridische begrenzing. De afbakening van een innovatiedistrict is een eigen benadering van de maker van deze pagina, niet die van de gemeente, het samenwerkingsverband of het bureau dat de lijst maakte.</p>
     <p><b>Bekende beperkingen.</b> Gebouwen zonder adres tellen niet mee. Gebruiksdoel en oppervlakte zijn zo goed als de registratie. Objecten op de rand van het gebied kunnen er net binnen of buiten vallen. De bedrijventerreinen komen van een kaartdienst die niet van de bronhouder zelf is; valt die weg, dan zijn er geen terreinen te kiezen en meldt de pagina dat. Labels ontbreken bij veel utiliteitspanden.</p>
     <p><b>Maker en status.</b> Gemaakt door Josephine Linders, op eigen titel. Een bewerking van open data, geen officiële publicatie van een gemeente, een provincie of een samenwerkingsverband.</p>
     <p><b>Gebruik.</b> © Josephine Linders. Linken, citeren en screenshots gebruiken mag, met vermelding van de pagina en de bron van de cijfers. De pagina kopiëren, aanpassen of elders publiceren alleen na overleg, via <a href="./#samenwerken">Samenwerken</a>.</p>
@@ -458,11 +469,12 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
 <script>
 (function () {
   'use strict';
-  const VERSIE = '1.2';
+  const VERSIE = '1.3';
   const PRODUCT = 'Gebied in beeld';
   // BAG-maandstand per gemeente uit de data van de BAG-werkbank (gm/) en Bouwstroom (bouw/).
   const WB = '/bag-werkbank/gm/';
   const BOUW = '/bag-werkbank/bouw/';
+  const OVA = '/bag-werkbank/ov/adres/';
   // IBIS bedrijventerreinen (IPO, CC0), kaartdienst van de WarmteAtlas (RVO). CORS open (getoetst 18 nov 2026).
   const IBIS = 'https://www.warmteatlas.nl/geoserver/WarmteAtlas/wfs';
   const IBIS_VELDEN = 'RIN_NUMMER,JAAR,PLAN_NAAM,KERN_NAAM,HA_BRUTO,HA_NETTO,HA_UITGEG,HA_UITGEM,HA_UITPAR,START_JAAR,VEROUDERD,the_geom';
@@ -757,7 +769,7 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
     $('#gmInput').value = g.n;
     document.title = `${PRODUCT} ${g.n} · Open Data Atelier`;
     try { localStorage.setItem('jl-gemeente', g.c); } catch (e) {}
-    S = { g, wb: null, bouw: null, ibis: null, gmTel: null, bu: new Map() };
+    S = { g, wb: null, bouw: null, ibis: null, gmTel: null, ov: null, bu: new Map() };
     const wens = uitLink ? leesHash() : { t: [], b: [], naam: '' };
     gekozen = new Set(wens.t); gekozenBu = new Set(wens.b); naam = wens.naam; $('#naamInput').value = naam;
     R = null; fouten.clear(); toonMelding();
@@ -767,11 +779,13 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
     renderKaart();
     const pIbis = getJSON(`${IBIS}?service=WFS&version=2.0.0&request=GetFeature&typeNames=WarmteAtlas:IBISbedrijventerreinen&outputFormat=application/json&srsName=EPSG:28992&propertyName=${IBIS_VELDEN}&cql_filter=${encodeURIComponent(`GEM_CODES LIKE '%GM${g.c}%'`)}`).catch(() => null);
     const pBouw = haalGzTekst(BOUW + g.c + '.json.gz').then(JSON.parse).catch(() => null);
+    const pOv = haalGzTekst(OVA + g.c + '.txt.gz').catch(() => null);
     let wb = null;
     try { wb = leesWerkbank(await haalGzTekst(WB + g.c + '.txt.gz'), g.c); } catch (e) { wb = null; }
     if (S.g !== g) return;
     if (!wb) { fouten.add('de adressen en gebouwen van deze gemeente (BAG-maandstand, Open Data Atelier)'); toonMelding(); voortgang(3, 3, ''); renderVoet(); return; }
     S.wb = wb; S.gmTel = telGemeente(wb);
+    pOv.then(t => { if (S.g !== g) return; S.ov = leesOv(t, wb); if (R) renderOv(); });
     voortgang(1, 3, 'Bedrijventerreinen ophalen (IBIS)…');
     const gj = await pIbis;
     if (S.g !== g) return;
@@ -985,7 +999,7 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
     $('#mapLegend').innerHTML = leg.join('');
   }
   // ---------- uitkomst ----------
-  function renderUitkomst() { if (!R) return; renderKern(); renderOpv(); renderMix(); renderLeeftijd(); renderTabel(); renderBouw(); renderLabels(); renderIbis(); }
+  function renderUitkomst() { if (!R) return; renderKern(); renderOpv(); renderMix(); renderLeeftijd(); renderTabel(); renderBouw(); renderLabels(); renderOv(); renderIbis(); }
   const fm = k => R.t.f[FIX.get(k)], gf = k => S.gmTel.f[FIX.get(k)];
   function renderKern() {
     const t = R.t, G = S.gmTel;
@@ -1109,6 +1123,57 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
       <div class="cijfers">${dn.map((d, i) => `<span><span class="sw" style="background:${css(d.kl)}"></span>${esc(d.n)} <b>${fmt(d.v)}</b> <span class="muted">(${fmt(dm[i].v)} m²)</span></span>`).join('')}</div>${R.labelVol ? '<p class="noot muted">Het gebied is te groot om alle labels in één keer op te halen; de verdeling kan onvolledig zijn.</p>' : ''}${voet}`;
     bindTips(el);
   }
+  // ---------- ov binnen loopafstand (bag-werkbank ov/adres, zelfde regels en volgorde als gm/) ----------
+  let ovAfst = 400;
+  function leesOv(txt, wb) {
+    if (!txt) return { fout: 'weg' };
+    const nl = txt.indexOf('\n'); let kop; try { kop = JSON.parse(txt.slice(0, nl)); } catch (e) { return { fout: 'weg' }; }
+    if (kop.bag !== wb.kop.peil || kop.rijen !== wb.n) return { fout: 'stand', kop };
+    const regels = txt.slice(nl + 1).split('\n');
+    const n = wb.n, IN = new Uint8Array(n), AF = new Int16Array(n), TR = new Uint8Array(n), SP = [new Int16Array(n), new Int16Array(n)], AV = [new Int16Array(n), new Int16Array(n)];
+    for (let i = 0; i < n; i++) {
+      const l = regels[i]; if (!l) continue;
+      const c = l.split('\t'); IN[i] = 1; AF[i] = +c[0]; TR[i] = c[5] === '1' ? 1 : 0;
+      for (let k = 0; k < 2; k++) { SP[k][i] = c[1 + 2 * k] === '' ? -1 : +c[1 + 2 * k]; AV[k][i] = c[2 + 2 * k] === '' ? -1 : +c[2 + 2 * k]; }
+    }
+    return { kop, IN, AF, TR, SP, AV };
+  }
+  function telOv(o, k, idx) {
+    const t = { n: 0, kl: [0, 0, 0, 0], s4: 0, av: 0, tr: 0, af: [] };
+    const tel = i => {
+      if (!o.IN[i]) return;
+      const sp = o.SP[k][i], av = o.AV[k][i]; t.n++; t.tr += o.TR[i]; t.af.push(o.AF[i]);
+      if (sp < 0) { t.kl[0]++; return; }
+      const ph = sp / 2; t.kl[ph < 4 ? 1 : ph < 8 ? 2 : 3]++; if (ph >= 4) t.s4++; if (av / 3 >= 2) t.av++;
+    };
+    if (idx) idx.forEach(tel); else for (let i = 0; i < o.IN.length; i++) tel(i);
+    t.af.sort((a, b) => a - b); t.med = t.af.length ? t.af[t.af.length >> 1] : null; t.af = null;
+    return t;
+  }
+  function renderOv() {
+    const el = $('#ovBlok'); if (!el || !R) return;
+    const o = S.ov, link = `<a href="ov.html#gm=${S.g.c}">Ov per buurt</a>`;
+    if (!o) { el.innerHTML = '<p class="small muted">Ov-gegevens ophalen…</p>'; return; }
+    if (o.fout === 'weg') { el.innerHTML = `<p class="noot">De ov-gegevens per adres konden niet worden opgehaald. Per buurt staan ze in ${link}.</p>`; return; }
+    if (o.fout === 'stand') { el.innerHTML = `<p class="noot">De ov-gegevens per adres zijn gerekend op een andere BAG-stand (${esc(datum(o.kop.bag))}) dan de adressen op deze pagina (${esc(datum(S.wb.kop.peil))}). Tot de volgende verversing staat dit blok uit; per buurt staan de cijfers in ${link}.</p>`; return; }
+    const k = ovAfst === 600 ? 1 : 0, a = telOv(o, k, R.idx);
+    if (!S.ovGm || S.ovGm.k !== k) S.ovGm = { k, t: telOv(o, k, null) };
+    const g = S.ovGm.t, d = o.kop.dag, dt = new Date(+d.slice(0, 4), +d.slice(4, 6) - 1, +d.slice(6, 8));
+    const dag = dt.toLocaleDateString('nl-NL', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+    const seg = `<div class="seg" role="group" aria-label="Loopafstand tot bus, tram of veerpont">${[400, 600].map(m => `<button type="button" data-m="${m}" aria-pressed="${m === ovAfst}">${m} m</button>`).join('')}</div>`;
+    if (!a.n) { el.innerHTML = `${seg}<p class="noot">In het gebied liggen geen adressen die in de ov-telling meetellen (verblijfsobjecten in gebruik, ligplaatsen en standplaatsen).</p>`; bindSeg(el); return; }
+    const u = (lab, v, gv, sub) => `<div class="unit"><span class="eyebrow">${lab}</span><span class="u-val">${fP0(v)}</span><span class="u-sub">${sub} · gemeente ${fP0(gv)}</span></div>`;
+    const KL = [['Geen halte binnen loopafstand', '--k0'], ['Minder dan 4 ritten per uur', '--k1'], ['4 tot 8 ritten per uur', '--k2'], ['8 of meer ritten per uur', '--k3']];
+    const da = KL.map((x, i) => ({ n: x[0], v: a.kl[i], kl: x[1] })), dg = KL.map((x, i) => ({ n: x[0], v: g.kl[i], kl: x[1] }));
+    el.innerHTML = `<div style="display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin-bottom:10px"><span class="small">Loopafstand tot bus, tram of veerpont</span>${seg}</div>
+      <div class="top4">${u('Halte binnen loopafstand', pct(a.n - a.kl[0], a.n), pct(g.n - g.kl[0], g.n), `${fmt(a.n)} adressen; helft binnen ${fmt(a.med)} m van een halte`)}${u('Minstens 4 ritten per uur, ochtendspits', pct(a.s4, a.n), pct(g.s4, g.n), '7 tot 9 uur, beide richtingen samen')}${u("Minstens 2 ritten per uur, 's avonds", pct(a.av, a.n), pct(g.av, g.n), '20 tot 23 uur')}${u('Metro of trein binnen 800 m', pct(a.tr, a.n), pct(g.tr, g.n), 'hemelsbreed, tot een metro- of treinstation')}</div>
+      <div class="chart" style="margin-top:12px"><div class="chart-kop"><h3>Adressen naar ritten per uur in de ochtendspits</h3><span class="noemer">bij ${ovAfst} m tot bus, tram of veerpont</span></div>
+      ${balkRij(esc(gebiedNaam()), da, a.n, 'adressen')}${balkRij('Heel ' + esc(S.g.n), dg, g.n, 'adressen')}
+      <div class="cijfers">${da.map((x, i) => `<span><span class="sw" style="background:${css(x.kl)}"></span>${esc(x.n)} <b>${fP0(pct(x.v, a.n))}</b> <span class="muted">(gemeente ${fP0(pct(dg[i].v, g.n))})</span></span>`).join('')}</div>
+      <p class="noot muted">Ritten van ${esc(dag)}; dienstregeling OVapi, versie ${esc(o.kop.versie)}; adressen BAG, stand ${esc(datum(o.kop.bag))}. Een rit die meer haltes binnen loopafstand aandoet, telt één keer. Belbussen tellen niet mee. Per buurt, met de haltes op de kaart: ${link}.</p></div>`;
+    bindTips(el); bindSeg(el);
+  }
+  function bindSeg(el) { el.querySelectorAll('.seg button').forEach(b => b.addEventListener('click', () => { ovAfst = +b.dataset.m; renderOv(); })); }
   function renderIbis() {
     const T = R.D.filter(d => d.soort === 'ibis').map(d => d.t);
     $('#ibisKopWrap').hidden = $('#ibisPanel').hidden = !T.length;
@@ -1159,10 +1224,10 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
   }
   function renderVoet() {
     renderHerken();
-    document.querySelectorAll('a.naarBouw, a.naarLabelC, a.naarKal, a.naarBedr, a.naarWerkbank').forEach(a => { if (S) a.href = a.getAttribute('href').split('#')[0] + '#gm=' + S.g.c; });
+    document.querySelectorAll('a.naarBouw, a.naarLabelC, a.naarKal, a.naarBedr, a.naarWerkbank, a.naarOv').forEach(a => { if (S) a.href = a.getAttribute('href').split('#')[0] + '#gm=' + S.g.c; });
     const wb = S && S.wb;
     const jaren = S && S.ibis && S.ibis.length ? [...new Set(S.ibis.map(t => t.jaar))].sort().join(' en ') : '';
-    $('#foot').innerHTML = wb ? `Bronnen: BAG (Kadaster, via PDOK), stand ${datum(wb.kop.peil)}${S.bouw ? '; bouwen en slopen uit dezelfde maandstand' : ''}. Bedrijventerreinen: IBIS (Interprovinciaal Overleg, CC0), via de kaartdienst van de WarmteAtlas (RVO)${jaren ? ', peiljaar ' + jaren : ''}. Energielabels: RIVM, laag rvo_energielabels (afgeleid uit EP-Online van RVO), live opgevraagd. Buurtgrenzen: CBS Wijk- en buurtkaart (via PDOK, CC BY 4.0). Lijst van innovatiedistricten: Buck Consultants International, 2025; afbakening eigen benadering. Achtergrondkaart: BRT (Kadaster, CC BY 4.0). Opgehaald op ${new Date().toLocaleString('nl-NL', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' })}. Josephine Linders · ${PRODUCT} · versie ${VERSIE}`
+    $('#foot').innerHTML = wb ? `Bronnen: BAG (Kadaster, via PDOK), stand ${datum(wb.kop.peil)}${S.bouw ? '; bouwen en slopen uit dezelfde maandstand' : ''}. Bedrijventerreinen: IBIS (Interprovinciaal Overleg, CC0), via de kaartdienst van de WarmteAtlas (RVO)${jaren ? ', peiljaar ' + jaren : ''}. Energielabels: RIVM, laag rvo_energielabels (afgeleid uit EP-Online van RVO), live opgevraagd.${S.ov && S.ov.kop ? ' Ov: dienstregeling OVapi (CC0), versie ' + esc(S.ov.kop.versie) + ', vooraf per adres berekend.' : ''} Buurtgrenzen: CBS Wijk- en buurtkaart (via PDOK, CC BY 4.0). Lijst van innovatiedistricten: Buck Consultants International, 2025; afbakening eigen benadering. Achtergrondkaart: BRT (Kadaster, CC BY 4.0). Opgehaald op ${new Date().toLocaleString('nl-NL', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' })}. Josephine Linders · ${PRODUCT} · versie ${VERSIE}`
       : `Josephine Linders · ${PRODUCT} · versie ${VERSIE}`;
   }
 
