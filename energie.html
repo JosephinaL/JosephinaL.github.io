@@ -223,6 +223,20 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
 :root { --af: #0f5c66; --in: #d08a00; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --af: #5fb7c2; --in: #e3a83a; } }
 :root[data-theme="dark"] { --af: #5fb7c2; --in: #e3a83a; }
+/* ruimte op het net (sinds 1.4): de vier kleuren van de capaciteitskaart; transparant als licht groen-grijs */
+:root { --n0: #d3e4da; --n1: #f0cd3c; --n2: #ec8a2b; --n3: #cc3b31; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --n0: #31493d; --n1: #cfae2c; --n2: #d9772a; --n3: #d8574c; } }
+:root[data-theme="dark"] { --n0: #31493d; --n1: #cfae2c; --n2: #d9772a; --n3: #d8574c; }
+.netzin { display: grid; gap: 6px; max-width: 92ch; }
+.netzin p { margin: 0; }
+.netrij { display: grid; grid-template-columns: 9.5em 1fr; gap: 8px 12px; align-items: center; max-width: 92ch; margin: 4px 0; }
+.netrij .stack { height: 20px; min-width: 0; }
+.netrij .stack i { min-width: 2px; }
+.netleg { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: .82rem; color: var(--muted); }
+.netleg .sw, .netsw { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -1px; margin-right: 6px; border: 1px solid var(--line); }
+.netvg { margin-top: 6px; }
+.netvg td.kl { white-space: nowrap; }
+.dossier .stack { height: 12px; min-width: 0; margin: 2px 0 0; }
 .plek { border-left: 3px solid var(--in); padding: 6px 12px; background: var(--surface); border-radius: 0 var(--r) var(--r) 0; }
 .plek p { margin: 0 0 4px; font-size: .88rem; }
 .plek p:last-child { margin: 0; }
@@ -300,8 +314,8 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
 
   <section class="intro" id="intro">
     <p>Hoeveel stroom neemt elke buurt van het net, hoeveel levert ze terug, en op welk moment is het het drukst? Kies een gemeente. Je ziet per buurt de afname en de teruglevering over een jaar, de hoogste piek in beide richtingen met datum en tijd, en een gemiddelde dag in de winter en in de zomer.</p>
-    <p>De cijfers zijn van de netbeheerders zelf: woningen en bedrijven samen, het hele net in de buurt. Daarmee is dit iets anders dan het gemiddelde verbruik per woning van het CBS in <a href="warmte.html">Gas en warmte per buurt</a>. Geen uitspraak over ruimte op het net; die staat op de capaciteitskaart van de netbeheerders.</p>
-    <p class="muted small">De cijfers zijn vooraf samengevat uit de Energiegebiedsprofielen (november 2026) en per gemeente opgehaald; de buurtgrenzen komen live van PDOK.</p>
+    <p>De cijfers zijn van de netbeheerders zelf: woningen en bedrijven samen, het hele net in de buurt. Daarmee is dit iets anders dan het gemiddelde verbruik per woning van het CBS in <a href="warmte.html">Gas en warmte per buurt</a>. Daarnaast zie je per buurt of er ruimte is op het net: hoeveel adressen liggen in een gebied waar de netbeheerder een tekort of een wachtrij meldt, voor afname en voor teruglevering.</p>
+    <p class="muted small">De cijfers zijn vooraf samengevat uit de Energiegebiedsprofielen (november 2026) en de capaciteitskaart van de netbeheerders (stand 4 december 2026), en per gemeente opgehaald; de buurtgrenzen komen live van PDOK.</p>
     <p class="snel" id="snel"><span class="muted">Of begin met</span><button class="btn linkish" type="button" data-gm="0518">Den Haag</button><button class="btn linkish" type="button" data-gm="1926">Pijnacker-Nootdorp</button><button class="btn linkish" type="button" data-gm="0394">Haarlemmermeer</button></p>
   </section>
 
@@ -360,6 +374,12 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
       </div>
       <div id="geen" aria-live="polite"></div>
 
+      <!-- ruimte op het net (sinds 1.4; bron: capaciteitskaart van de netbeheerders, besluit Josephine 7 dec 2026) -->
+      <div class="sectiekop">
+        <div><span class="eyebrow">Capaciteitskaart</span><h2 id="netKop">Ruimte op het net</h2></div>
+      </div>
+      <div id="net" aria-live="polite"></div>
+
       <div class="panel">
         <div class="tools">
           <input id="search" type="search" placeholder="Zoek buurt of wijk…" aria-label="Zoek buurt of wijk">
@@ -382,6 +402,7 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
             <li><b>Geen cijfer</b>: de netbeheerders geven een buurt pas een cijfer na twee controles. Eén: zijn er minstens tien aansluitingen? Twee: past het cijfer bij het verbruik dat ze verwachten? Per buurt en per richting staat in de bron welke controle niet gehaald is. Daaruit volgen drie redenen: minder dan tien aansluitingen; afwijkend verbruik; reden niet bekend (beide controles op nee). Op de kaart heeft elke reden een eigen arcering, in de tabel een korte aanduiding.</li>
             <li><b>Kaartkleuren</b>: vijf klassen met elk ongeveer evenveel buurten van de gekozen gemeente.</li>
             <li><b>Gemeente</b>: de som van de buurten met een cijfer. Buurten zonder cijfer tellen niet mee; het totaal is dus een ondergrens.</li>
+            <li><b>Ruimte op het net</b>: de netbeheerders geven elke postcode de kleur van het voedingsgebied waar ze onder valt, apart voor afname en teruglevering. Hier krijgt elk adres in de BAG (in gebruik, met een postcode) die kleur via zijn postcode; per buurt staat het aandeel adressen per kleur. Een postcode die bij twee voedingsgebieden staat, krijgt de zwaarste kleur. Op de kaart krijgt een buurt de kleur van de meeste adressen.</li>
           </ul>
         </div>
         <div class="card">
@@ -391,7 +412,9 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
             <li><b>Klein verbruik is berekend.</b> Voor woningen en kleine bedrijven gebruiken de netbeheerders het verwachte jaarverbruik en een standaardprofiel, geen meting per kwartier. De piek van een woonbuurt is dus een schatting; die van een buurt met grote aansluitingen is gemeten. Daarom vallen veel pieken op hetzelfde kwartier: landelijk hebben ruim 2.000 buurten hun hoogste afname op 11 januari 2026 om 17:45, en ruim 3.500 hun hoogste teruglevering op 30 april 2026 om 13:30.</li>
             <li><b>Tijd.</b> Het bronbestand noemt de tijden UTC, maar ze gedragen zich als Nederlandse tijd (de zonnepiek in de zomer valt rond 13 uur). Deze pagina toont ze zoals ze in de bron staan. Nagevraagd bij de netbeheerders.</li>
             <li><b>Gas staat er nog niet in.</b> De bron heeft ook gas per uur, maar bij buurten met grote aansluitingen zijn de waarden niet plausibel (landelijk ruim vier keer het Nederlandse gasverbruik). Gas komt erbij als de netbeheerders dat hebben verklaard.</li>
-            <li><b>Geen ranglijst</b> van buurten of gemeenten, en geen oordeel over ruimte op het net. Waar het net vol is, staat op de <a href="https://capaciteitskaart.netbeheernederland.nl/" target="_blank" rel="noopener">capaciteitskaart</a> van de netbeheerders.</li>
+            <li><b>Rood gaat over grote aansluitingen.</b> De kleuren gelden voor aansluitingen zwaarder dan 3×80 ampère: bedrijven, laadpleinen, zonneparken, batterijen. Een gewone huisaansluiting valt erbuiten. Ook daar kan het net op sommige plekken krap zijn, met langere wachttijden voor een nieuwe of zwaardere aansluiting; dat staat niet op deze kaart. Voor één aansluiting weet alleen de netbeheerder het.</li>
+            <li><b>Nieuwe postcodes ontbreken.</b> De capaciteitskaart loopt achter op de BAG: adressen met een nieuwe postcode, meestal nieuwbouw van de laatste jaren, hebben nog geen kleur. Ze staan apart als "nog niet in de kaart"; er wordt niets voor ingevuld.</li>
+            <li><b>Geen ranglijst</b> van buurten of gemeenten.</li>
           </ul>
         </div>
       </div>
@@ -401,11 +424,11 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
 
   <section class="verantwoording" aria-labelledby="vh">
     <h2 id="vh">Verantwoording</h2>
-    <p><b>Bron en peildatum.</b> Energiegebiedsprofielen van de gezamenlijke netbeheerders (Energie Dataportaal, beheer EDSN), stroom per buurt per kwartier, afname en teruglevering, periode 1 november 2025 tot en met 31 oktober 2026; gepubliceerd 17 november 2026, laatst bijgewerkt door de bron op 1 december 2026 (de periode schuift elke maand op). Per gemeente vooraf samengevat in de <a href="https://github.com/JosephinaL/bag-werkbank">BAG-werkbank</a> (map <code>egp/</code>). Woningen en utiliteitspanden: BAG en energielabels uit dezelfde werkbank (map <code>label/</code>). Buurtgrenzen 2026 live via PDOK. Uitleg bij teruglevering op een winteravond: <a href="https://cdn.nieuweoogst.nu/public/file/227864.pdf">Factsheet glastuinbouw en het elektriciteitssysteem</a> (Kas als Energiebron, uitgevoerd door BlueTerra, 3 juli 2023): ruim 1.000 warmtekrachtkoppelingen in de glastuinbouw, samen ca. 2,5 GW, leveren wat de kas niet gebruikt aan het net en draaien vooral op de dure uren. De zin verschijnt als de gemiddelde teruglevering tussen 17 en 20 uur in de winter boven 1 MW ligt; is de teruglevering 's nachts minstens 70% van die op de avond, dan noemt de zin wind en centrales op afval of biomassa. Bij vier buurten staat onder Wat hier staat een vermelding met eigen bron (Boekelermeer-Noord in Alkmaar, Oosterhorn in Eemsdelta, Maasvlakte in Rotterdam, de buitengebieden van Wieringerwerf en Middenmeer in Hollands Kroon): wat er op die plek staat, geen bevestiging van de netbeheerder.</p>
-    <p><b>Licentie.</b> Energiegebiedsprofielen: hergebruik toegestaan volgens de gebruiksvoorwaarden van het Energie Dataportaal, met vermelding "gezamenlijke netbeheerders, 2026"; de gezamenlijke regionale netbeheerders behouden hun intellectuele eigendomsrechten (zoals het databankenrecht). BAG: CC0. Energielabels (RIVM, afgeleid uit EP-Online van RVO): Public Domain Mark 1.0. Buurtgrenzen (CBS) en achtergrondkaart (BRT, Kadaster) via PDOK: CC BY 4.0.</p>
-    <p><b>Methode.</b> Jaartotalen, pieken en dagprofielen zijn hier berekend uit de kwartierwaarden van de bron; alleen kwartieren met een waarde tellen mee. De buurtnamen van de netbeheerders zijn op naam gekoppeld aan de CBS-indeling 2026 (gemeente, wijk en buurt; daarna gemeente en buurt als die naam in de gemeente uniek is; daarna de indeling 2025). Landelijk koppelt 99,2% van de buurten. De volledige uitleg staat na de gemeentekeuze onder "Zo is gerekend".</p>
-    <p><b>Wat dit niet is.</b> Geen meting per woning of per bedrijf, geen uitspraak over netcongestie of ruimte op het net, geen ranglijst tussen buurten of gemeenten, en geen oordeel over het verbruik van bewoners of bedrijven.</p>
-    <p><b>Bekende beperkingen.</b> Kleinverbruik is berekend uit standaardjaarverbruik en profielen, grootverbruik is gemeten. Buurten met minder dan tien aansluitingen, of met een verbruik dat sterk afwijkt van wat de netbeheerders verwachten, hebben geen cijfer; de pagina noemt per buurt de reden. In de bron heten die twee controles "Aantal aansluitingen => 10" en "SJV outlier" (SJV is het standaardjaarverbruik). Wat de tweede precies inhoudt, en waarom bij sommige buurten beide op nee staan, is nagevraagd bij de netbeheerders. De tijden in de bron heten UTC maar gedragen zich als Nederlandse tijd. Gas is weggelaten tot de netbeheerders de waarden bij grote aansluitingen hebben verklaard.</p>
+    <p><b>Bron en peildatum.</b> Energiegebiedsprofielen van de gezamenlijke netbeheerders (Energie Dataportaal, beheer EDSN), stroom per buurt per kwartier, afname en teruglevering, periode 1 november 2025 tot en met 31 oktober 2026; gepubliceerd 17 november 2026, laatst bijgewerkt door de bron op 1 december 2026 (de periode schuift elke maand op). Per gemeente vooraf samengevat in de <a href="https://github.com/JosephinaL/bag-werkbank">BAG-werkbank</a> (map <code>egp/</code>). Woningen en utiliteitspanden: BAG en energielabels uit dezelfde werkbank (map <code>label/</code>). Buurtgrenzen 2026 live via PDOK. Uitleg bij teruglevering op een winteravond: <a href="https://cdn.nieuweoogst.nu/public/file/227864.pdf">Factsheet glastuinbouw en het elektriciteitssysteem</a> (Kas als Energiebron, uitgevoerd door BlueTerra, 3 juli 2023): ruim 1.000 warmtekrachtkoppelingen in de glastuinbouw, samen ca. 2,5 GW, leveren wat de kas niet gebruikt aan het net en draaien vooral op de dure uren. De zin verschijnt als de gemiddelde teruglevering tussen 17 en 20 uur in de winter boven 1 MW ligt; is de teruglevering 's nachts minstens 70% van die op de avond, dan noemt de zin wind en centrales op afval of biomassa. Bij vier buurten staat onder Wat hier staat een vermelding met eigen bron (Boekelermeer-Noord in Alkmaar, Oosterhorn in Eemsdelta, Maasvlakte in Rotterdam, de buitengebieden van Wieringerwerf en Middenmeer in Hollands Kroon): wat er op die plek staat, geen bevestiging van de netbeheerder. Ruimte op het net: capaciteitskaart elektriciteitsnet van de gezamenlijke regionale netbeheerders (Energie Dataportaal, export van de brondata: kleur per postcode en gegevens per voedingsgebied, met de geplande netuitbreidingen), stand 4 december 2026 (datum van het bestand; de kaart wordt enkele keren per maand bijgewerkt); per gemeente vooraf samengevat in de BAG-werkbank (map <code>net/</code>). De gegevens van TenneT (hoogspanning) zijn niet gebruikt.</p>
+    <p><b>Licentie.</b> Energiegebiedsprofielen en capaciteitskaart: hergebruik toegestaan volgens de gebruiksvoorwaarden van het Energie Dataportaal, met vermelding "gezamenlijke netbeheerders, 2026"; de gezamenlijke regionale netbeheerders behouden hun intellectuele eigendomsrechten (zoals het databankenrecht). BAG: CC0. Energielabels (RIVM, afgeleid uit EP-Online van RVO): Public Domain Mark 1.0. Buurtgrenzen (CBS) en achtergrondkaart (BRT, Kadaster) via PDOK: CC BY 4.0.</p>
+    <p><b>Methode.</b> Jaartotalen, pieken en dagprofielen zijn hier berekend uit de kwartierwaarden van de bron; alleen kwartieren met een waarde tellen mee. De buurtnamen van de netbeheerders zijn op naam gekoppeld aan de CBS-indeling 2026 (gemeente, wijk en buurt; daarna gemeente en buurt als die naam in de gemeente uniek is; daarna de indeling 2025). Landelijk koppelt 99,2% van de buurten. Ruimte op het net: elk adres in de BAG (verblijfsobject in gebruik, ligplaats of standplaats, met een postcode) krijgt via zijn postcode de kleur van de capaciteitskaart; landelijk 9,3 miljoen adressen, waarvan 27.282 (0,3%) met een postcode die nog niet in de kaart staat. Adressen zonder postcode (vooral bergingen en garageboxen) tellen niet mee. De volledige uitleg staat na de gemeentekeuze onder "Zo is gerekend".</p>
+    <p><b>Wat dit niet is.</b> Geen meting per woning of per bedrijf, geen uitspraak over de ruimte voor één aansluiting (de kleuren zijn een status per voedingsgebied, bedoeld voor grote aansluitingen), geen ranglijst tussen buurten of gemeenten, en geen oordeel over het verbruik van bewoners of bedrijven.</p>
+    <p><b>Bekende beperkingen.</b> Kleinverbruik is berekend uit standaardjaarverbruik en profielen, grootverbruik is gemeten. Buurten met minder dan tien aansluitingen, of met een verbruik dat sterk afwijkt van wat de netbeheerders verwachten, hebben geen cijfer; de pagina noemt per buurt de reden. In de bron heten die twee controles "Aantal aansluitingen => 10" en "SJV outlier" (SJV is het standaardjaarverbruik). Wat de tweede precies inhoudt, en waarom bij sommige buurten beide op nee staan, is nagevraagd bij de netbeheerders. De tijden in de bron heten UTC maar gedragen zich als Nederlandse tijd. Gas is weggelaten tot de netbeheerders de waarden bij grote aansluitingen hebben verklaard. De capaciteitskaart loopt achter op de BAG: nieuwe postcodes hebben nog geen kleur. De bestanden van de capaciteitskaart hebben geen peildatum; de pagina noemt de datum van het bestand.</p>
     <p><b>Maker en status.</b> Gemaakt door Josephine Linders, op eigen titel. Een bewerking van open data, geen officiële publicatie van een gemeente of van de netbeheerders.</p>
     <p><b>Gebruik.</b> © Josephine Linders voor de bewerking. Linken, citeren en screenshots gebruiken mag, met vermelding van de pagina en van "gezamenlijke netbeheerders, 2026" als bron van de cijfers. De pagina kopiëren, aanpassen of elders publiceren alleen na overleg, via <a href="./#samenwerken">Samenwerken</a>.</p>
     <p><b>Contact en correcties.</b> Fout gezien in een cijfer of een tekst? Meld het openbaar via een <a href="https://github.com/josephinal/josephinal.github.io/issues/new">GitHub-issue</a> (gratis account nodig, geen persoonsgegevens) of bekijk <a href="https://github.com/josephinal/josephinal.github.io/issues">eerdere meldingen</a>. Na de gemeentekeuze staat onder de kerncijfers het blok "Herken je je gemeente niet?", met een melding per e-mail waarin gemeente en versie al zijn ingevuld. <a href="colofon.html">Colofon en privacy</a>.</p>
@@ -421,11 +444,23 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
 <script>
 (function () {
   'use strict';
-  const VERSIE = '1.3.1';
+  const VERSIE = '1.4';
   const PRODUCT = 'Elektriciteit per buurt';
   const DATA = '/bag-werkbank/egp/';
   const LABEL = '/bag-werkbank/label/';
-  const BRONREGEL = 'gezamenlijke netbeheerders, 2026 (Energiegebiedsprofielen)';
+  const NET = '/bag-werkbank/net/';
+  const BRONEGP = 'gezamenlijke netbeheerders, 2026 (Energiegebiedsprofielen)';
+  const BRONREGEL = 'gezamenlijke netbeheerders, 2026 (Energiegebiedsprofielen; capaciteitskaart elektriciteitsnet)';
+  // Ruimte op het net (sinds 1.4). Kleuren en omschrijvingen van de netbeheerders (informatiemodel Capaciteitskaart 2.1).
+  // Volgorde in de data: [transparant, geel, oranje, rood, niet in de kaart].
+  const NETK = [
+    { k: 'Transparant', u: 'transportcapaciteit beschikbaar, zonder wachtrij' },
+    { k: 'Geel', u: 'transportcapaciteit beperkt beschikbaar, zonder wachtrij' },
+    { k: 'Oranje', u: 'voedingsgebied in onderzoek, met wachtrij' },
+    { k: 'Rood', u: 'tekort aan transportcapaciteit, met wachtrij' },
+    { k: 'Nog niet in de kaart', u: 'nieuwe postcode, meestal nieuwbouw; geen kleur' }
+  ];
+  const FASE = { approved: 'initiatief', scheduled: 'ontwerp', inProgress: 'in uitvoering' };
   function wbUrl(c) {
     return 'https://api.pdok.nl/cbs/wijken-en-buurten-2026/ogc/v1/collections/buurten/items?f=json&limit=1000&filter=' + encodeURIComponent(`bu_code LIKE 'BU${c}%'`);
   }
@@ -527,7 +562,7 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
   }
 
   // ---------- staat ----------
-  let S = null, NL = null;
+  let S = null, NL = null, NLNET = null;
   let maat = 'af', seizoen = 'w', sortKey = null, sortDir = 1, selCode = null;
   let map = null, layer = null, gjLayer = null;
   const fouten = new Set();
@@ -555,12 +590,14 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
     selCode = hk ? decodeURIComponent(hk) : null; fouten.clear(); toonMelding();
     const km = (location.hash.match(/kaart=(\w+)/) || [])[1]; if (km && MATEN.some(x => x.k === km)) maat = km;
     $('#leadBig').textContent = g.n; $('#leadSub').textContent = 'cijfers ophalen…';
-    ['#top4', '#chDag', '#tblWrap', '#dossier', '#maten', '#mapLegend', '#geen'].forEach(s => { $(s).innerHTML = ''; });
+    ['#top4', '#chDag', '#tblWrap', '#dossier', '#maten', '#mapLegend', '#geen', '#net'].forEach(s => { $(s).innerHTML = ''; });
     voortgang(0, 2, 'Buurtcijfers, gebouwen en buurtgrenzen ophalen…');
     if (!NL) getJSON(DATA + 'index.json').then(x => { NL = x; if (S && S.d) renderGeen(); }).catch(() => {});
-    const [d, lab, geo] = await Promise.all([
+    if (!NLNET) getJSON(NET + 'index.json').then(x => { NLNET = x; if (S && S.d) renderNet(); }).catch(() => {});
+    const [d, lab, net, geo] = await Promise.all([
       haalGz(DATA + g.c + '.json.gz').catch(() => { fouten.add('energiecijfers'); return null; }),
       haalGz(LABEL + g.c + '.json.gz').catch(() => null),
+      haalGz(NET + g.c + '.json.gz').catch(() => { fouten.add('ruimte op het net'); return null; }),
       getJSON(wbUrl(g.c)).catch(() => { fouten.add('buurtgrenzen (PDOK)'); return null; })
     ]);
     if (S.g !== g) return;
@@ -577,13 +614,15 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
     // dagprofiel van de gemeente: som van de buurten met een profiel
     const som = k => { const r = Array(24).fill(null); d.bu.forEach(o => { const a = o.p && o.p[k]; if (a) a.forEach((v, h) => { if (v != null) r[h] = (r[h] || 0) + v; }); }); return r; };
     d.dag = { wa: som('wa'), wi: som('wi'), za: som('za'), zi: som('zi') };
-    S.d = d; S.lab = lab; S.geo = geo ? { type: 'FeatureCollection', features: geo.features.filter(f => f.properties.water !== 'JA') } : null;
+    const nb = new Map(((net && net.bu) || []).map(b => [b.c, b]));
+    d.bu.forEach(o => { const b = o.c ? nb.get(o.c) : null; o.net = b || null; o.nA = b ? dominant(b.af) : null; o.nI = b ? dominant(b.in) : null; });
+    S.d = d; S.lab = lab; S.net = net; S.netBy = nb; S.geo = geo ? { type: 'FeatureCollection', features: geo.features.filter(f => f.properties.water !== 'JA') } : null;
     toonMelding();
     if (selCode && !d.bu.some(o => o.key === selCode)) selCode = null;
     renderAlles();
     voortgang(2, 2, '');
   }
-  function renderAlles() { document.querySelectorAll('.periode').forEach(e => { e.textContent = periode(S.d); }); renderKern(); renderGeen(); renderDag(); renderMaten(); renderKaart(); renderDossier(sel()); renderTabel(); renderVoet(); }
+  function renderAlles() { document.querySelectorAll('.periode').forEach(e => { e.textContent = periode(S.d); }); renderKern(); renderGeen(); renderNet(); renderDag(); renderMaten(); renderKaart(); renderDossier(sel()); renderTabel(); renderVoet(); }
 
   // ---------- kern ----------
   function renderKern() {
@@ -626,6 +665,60 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
     $('#geen').innerHTML = `<div class="geenzin">${p.join('')}</div>` + (leeg.length ? `<div class="cols geencols">${['t', 'o', 'b'].filter(r => leeg.some(o => o.r_in === r)).map(kaart).join('')}</div>` : '');
     $('#geen').querySelectorAll('[data-geen]').forEach(b => b.addEventListener('click', () => {
       maat = 'in'; renderMaten(); selCode = null; kiesBuurt(b.dataset.geen, false);
+      document.getElementById('buurtKop').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }));
+  }
+
+  // ---------- ruimte op het net (sinds 1.4) ----------
+  // Kleur met de meeste adressen; "niet in de kaart" alleen als er niets anders is. Gelijk: de zwaarste.
+  function dominant(t) {
+    if (!t) return null;
+    let best = -1; for (let i = 0; i < 4; i++) if (t[i] > 0 && (best < 0 || t[i] >= t[best])) best = i;
+    return best >= 0 ? best : (t[4] > 0 ? 4 : null);
+  }
+  const nkleur = i => i === 4 ? css('--sunk') : css('--n' + i);
+  const pct = (x, n) => n ? 100 * x / n : 0;
+  const fPn = v => v > 0 && v < 1 ? '< 1%' : nf.format(Math.round(v)) + '%';
+  function stapel(t, titel) {
+    const n = t.reduce((a, b) => a + b, 0); if (!n) return '<span class="muted small">geen adressen</span>';
+    return `<span class="stack" role="img" aria-label="${esc(titel + ': ' + t.map((x, i) => x ? NETK[i].k.toLowerCase() + ' ' + fPn(pct(x, n)) : '').filter(Boolean).join(', '))}">` +
+      t.map((x, i) => x ? `<i style="flex:${x};background:${nkleur(i)}" data-tip="${esc(`<b>${NETK[i].k}</b>: ${fPn(pct(x, n))} (${nf.format(x)} adressen)<br>${NETK[i].u}`)}"></i>` : '').join('') + '</span>';
+  }
+  const netsw = i => `<i class="netsw" style="background:${nkleur(i)}"></i>`;
+  function netLegenda(alle) {
+    return `<div class="netleg">${NETK.map((x, i) => (i < 4 || alle) ? `<span>${netsw(i)}<b>${x.k}</b>: ${esc(x.u)}</span>` : '').join('')}</div>`;
+  }
+  function renderNet() {
+    const el = $('#net'); if (!el || !S || !S.d) return;
+    const n = S.net, gm = esc(S.g.n);
+    if (!n) { el.innerHTML = '<p class="small muted">De gegevens over ruimte op het net konden niet worden opgehaald.</p>'; return; }
+    const t = n.tot, A = t.a;
+    const p = [];
+    p.push(`<p>Van de <b>${nf.format(A)}</b> adressen in ${gm} ligt <b>${fPn(pct(t.af[3], A))}</b> in een gebied waar het net vol is voor <b>afname</b>: rood, tekort aan transportcapaciteit met een wachtrij. Voor <b>teruglevering</b> is dat <b>${fPn(pct(t.in[3], A))}</b>${t.in[2] ? `, en ligt nog ${fPn(pct(t.in[2], A))} in een gebied dat in onderzoek is, met een wachtrij (oranje)` : ''}.</p>`);
+    if (NLNET && NLNET.nl) { const l = NLNET.nl; p.push(`<p class="small muted">Landelijk: ${fPn(pct(l.af[3], l.n))} van de adressen rood voor afname, ${fPn(pct(l.in[3], l.n))} rood voor teruglevering.</p>`); }
+    const rijen = `<div class="netrij"><span class="small"><b>Afname</b></span>${stapel(t.af, 'Afname')}<span class="small"><b>Teruglevering</b></span>${stapel(t.in, 'Teruglevering')}</div>`;
+    const vgs = Object.entries(n.vg || {}).sort((a, b) => b[1].a - a[1].a);
+    const jaar = v => v == null ? '<span class="muted">–</span>' : v;
+    const kol = (k) => { const i = dominant(k); return i == null ? '–' : `${netsw(i)}${NETK[i].k}${k.filter((x, j) => x && j < 4).length > 1 ? ' <span class="muted small">(deels)</span>' : ''}`; };
+    const proj = v => {
+      if (!v.pr || !v.pr.length) return '<span class="muted">–</span>';
+      const tip = v.pr.map(q => `${esc(q[0])}: ${q[1] == null ? 'jaar onbekend' : esc(String(q[1]))}${q[2] ? ', kwartaal ' + q[2] : ''}${q[3] ? ' · ' + FASE[q[3]] : ''}`).join('<br>');
+      const js = v.pr.map(q => parseInt(String(q[1]).slice(0, 4), 10)).filter(x => x > 0);
+      return `<span data-tip="${esc(tip)}" tabindex="0" style="text-decoration:underline dotted">${v.pr.length}${js.length ? ` (${Math.min(...js)}${Math.max(...js) !== Math.min(...js) ? '–' + Math.max(...js) : ''})` : ''}</span>`;
+    };
+    const tabel = vgs.length ? `<div class="scroll netvg" tabindex="0" role="region" aria-label="Voedingsgebieden in de gemeente"><table><thead><tr><th>Voedingsgebied</th><th>Netbeheerder</th><th class="r">Adressen hier</th><th>Afname</th><th class="r">Opgelost</th><th>Teruglevering</th><th class="r">Opgelost</th><th class="r">Wachtrij afname</th><th class="r">Netuitbreidingen</th></tr></thead><tbody>` +
+      vgs.map(([id, v]) => `<tr><td>${esc(v.n)}${v.n !== id ? ` <span class="muted small">${esc(id)}</span>` : ''}</td><td>${esc(v.rnb)}</td><td class="r">${nf.format(v.a)}</td><td class="kl">${kol(v.ka)}</td><td class="r">${jaar(v.oa)}</td><td class="kl">${kol(v.ki)}</td><td class="r">${jaar(v.oi)}</td><td class="r">${v.wa ? nf1.format(v.wa) + ' MW' : '<span class="muted">–</span>'}</td><td class="r">${proj(v)}</td></tr>`).join('') +
+      '</tbody></table></div>' : '';
+    const nieuw = t.nieuw ? `<p class="small"><b>${nf.format(t.nieuw)}</b> adressen hebben een postcode die nog niet in de capaciteitskaart staat, meestal nieuwbouw. Die staan grijs in de balken; er wordt niets voor ingevuld.</p>` : '';
+    el.innerHTML = `<div class="netzin">${p.join('')}</div>${rijen}${netLegenda(t.nieuw > 0)}
+      <p class="leesregel"><b>Zo lees je dit.</b> De netbeheerders verdelen het net in voedingsgebieden en geven elk gebied een kleur, apart voor afname en voor teruglevering. Die kleuren gaan over grote aansluitingen, zwaarder dan 3×80 ampère: een bedrijf dat wil uitbreiden, een laadplein, een zonnepark. Een gewone huisaansluiting valt erbuiten; of daar plaatselijk een wachttijd is, staat niet op deze kaart. Wat het wel zegt: waar nieuwe bedrijvigheid, laadpleinen of grote opwek in de buurt op het net moeten wachten.</p>
+      ${nieuw}
+      <p class="small" style="margin:6px 0 0"><button class="btn linkish" type="button" data-netkaart="nA">Toon afname op de kaart ↑</button> <button class="btn linkish" type="button" data-netkaart="nI">Toon teruglevering op de kaart ↑</button></p>
+      ${vgs.length ? `<p class="small muted" style="margin:10px 0 2px">Per voedingsgebied: hoeveel adressen van ${gm} erin vallen, de kleur, het jaar waarin de netbeheerder verwacht dat het tekort is opgelost, de wachtrij in megawatt, en de netuitbreidingen die de netbeheerder noemt (beweeg over het getal voor de projecten). Een gebied loopt vaak over de gemeentegrens.</p>` : ''}
+      ${tabel}`;
+    bindTips(el);
+    el.querySelectorAll('[data-netkaart]').forEach(b => b.addEventListener('click', () => {
+      maat = b.dataset.netkaart; renderMaten(); renderKaart(); zetHash();
       document.getElementById('buurtKop').scrollIntoView({ behavior: 'smooth', block: 'start' });
     }));
   }
@@ -718,7 +811,9 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
     { k: 'in', t: 'Teruglevering', leg: 'Teruglevering over het jaar', f: fMWh },
     { k: 'bal', t: 'Teruglevering als % van afname', leg: 'Teruglevering als % van de afname', f: fP },
     { k: 'pa', t: 'Piek afname', leg: 'Hoogste kwartier afname', f: fkW },
-    { k: 'pi', t: 'Piek teruglevering', leg: 'Hoogste kwartier teruglevering', f: fkW }
+    { k: 'pi', t: 'Piek teruglevering', leg: 'Hoogste kwartier teruglevering', f: fkW },
+    { k: 'nA', t: 'Ruimte op het net: afname', leg: 'Ruimte op het net voor afname, kleur van de meeste adressen', net: 'af' },
+    { k: 'nI', t: 'Ruimte op het net: teruglevering', leg: 'Ruimte op het net voor teruglevering, kleur van de meeste adressen', net: 'in' }
   ];
   function renderMaten() {
     $('#maten').innerHTML = '<span class="muted small">Kaart</span>' + MATEN.map(m => `<button class="btn linkish${m.k === maat ? ' primary' : ''}" type="button" data-k="${m.k}" aria-pressed="${m.k === maat}">${esc(m.t)}</button>`).join('');
@@ -748,6 +843,7 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
     if (!S.geo) { $('#mapLegend').innerHTML = '<span>De buurtgrenzen konden niet worden opgehaald. De tabel werkt wel.</span>'; setTimeout(() => map.invalidateSize(), 50); return; }
     const m = MATEN.find(x => x.k === maat);
     const byCode = new Map(S.d.bu.filter(o => o.c).map(o => [o.c, o]));
+    if (m.net) { renderNetKaart(m, byCode); return; }
     const kl = klassen(maat);
     const lijn = css('--surface') || '#fff';
     layer = L.featureGroup().addTo(map);
@@ -777,6 +873,32 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
     const passen = !S.bounded; S.bounded = true;
     setTimeout(() => { map.invalidateSize(); if (passen && gjLayer && gjLayer.getLayers().length) { if (selCode) zoomSel(); else map.fitBounds(gjLayer.getBounds(), { padding: [16, 16] }); } }, 60);
   }
+  // Kaart voor ruimte op het net: elke buurt met adressen, ook als ze geen energiecijfer heeft.
+  function renderNetKaart(m, byCode) {
+    const lijn = css('--surface') || '#fff';
+    const nb = S.netBy || new Map();
+    layer = L.featureGroup().addTo(map);
+    gjLayer = L.geoJSON(S.geo, {
+      style: f => {
+        const b = nb.get(f.properties.bu_code), o = byCode.get(f.properties.bu_code), isSel = o && o.key === selCode;
+        const i = b ? dominant(b[m.net]) : null;
+        return { color: isSel ? css('--fg') : lijn, weight: isSel ? 3 : 1.2, fillColor: i == null ? css('--sunk') : nkleur(i), fillOpacity: 0.85, dashArray: i == null ? '3 3' : null };
+      },
+      onEachFeature: (f, ly) => {
+        const b = nb.get(f.properties.bu_code), o = byCode.get(f.properties.bu_code);
+        const t = b && b[m.net], n = t ? t.reduce((x, y) => x + y, 0) : 0;
+        const regels = n ? t.map((x, i) => x ? `<i class="netsw" style="background:${nkleur(i)}"></i>${NETK[i].k}: ${fPn(pct(x, n))}` : '').filter(Boolean).join('<br>') : 'geen adressen';
+        ly.bindTooltip(`<b>${esc(o ? o.n : f.properties.bu_naam)}</b><br>${esc(m.t)}${n ? ` (${nf.format(n)} adressen)` : ''}<br>${regels}`, { sticky: true });
+        if (o) ly.on('click', () => kiesBuurt(o.key, false));
+      }
+    }).addTo(layer);
+    if (selCode) gjLayer.getLayers().forEach(l => { const o = byCode.get(l.feature.properties.bu_code); if (o && o.key === selCode) l.bringToFront(); });
+    const tel = [0, 0, 0, 0, 0]; S.geo.features.forEach(f => { const b = nb.get(f.properties.bu_code); const i = b ? dominant(b[m.net]) : null; if (i != null) tel[i]++; });
+    $('#mapLegend').innerHTML = `<span>${esc(m.leg)}:</span>` + NETK.map((x, i) => tel[i] ? `<span><i class="sw" style="background:${nkleur(i)}"></i>${x.k} (${tel[i]})</span>` : '').join('') +
+      `<span><i class="sw" style="background:${css('--sunk')};border:1px dashed var(--muted)"></i>geen adressen</span>`;
+    const passen = !S.bounded; S.bounded = true;
+    setTimeout(() => { map.invalidateSize(); if (passen && gjLayer && gjLayer.getLayers().length) { if (selCode) zoomSel(); else map.fitBounds(gjLayer.getBounds(), { padding: [16, 16] }); } }, 60);
+  }
   function legLeeg() {
     const tel = { t: 0, b: 0, o: 0 }; let rest = 0;
     S.d.bu.forEach(o => { if (o.c && o[maat] == null) { const r = redenVoor(o, maat); if (r) tel[r]++; else rest++; } });
@@ -796,7 +918,7 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
     const sep = '<span class="sep" aria-hidden="true">›</span>';
     if (!o) {
       $('#dossier').innerHTML = `<nav class="kruimel" aria-label="Niveau"><span class="eyebrow">Hele gemeente</span></nav><h2>${esc(S.g.n)}</h2>
-        <dl><dt>Afname</dt><dd>${fGWh(d.tot.af)}</dd><dt>Teruglevering</dt><dd>${fGWh(d.tot.in)}</dd><dt>Buurten</dt><dd>${d.bu.length}, waarvan ${d.bu.filter(x => x.af != null).length} met een cijfer voor afname</dd></dl>
+        <dl><dt>Afname</dt><dd>${fGWh(d.tot.af)}</dd><dt>Teruglevering</dt><dd>${fGWh(d.tot.in)}</dd><dt>Buurten</dt><dd>${d.bu.length}, waarvan ${d.bu.filter(x => x.af != null).length} met een cijfer voor afname</dd>${S.net ? `<dt>Net vol voor afname</dt><dd>${fPn(pct(S.net.tot.af[3], S.net.tot.a))} van de adressen</dd>` : ''}</dl>
         <p class="small muted" style="margin:0">Klik een buurt op de kaart of in de tabel voor haar cijfers, piekmomenten en gemiddelde dag.</p>`;
       return;
     }
@@ -815,6 +937,7 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
         <dt>Piek afname</dt><dd>${o.pa == null ? leegd(o.r_af) : fkW(o.pa) + ` <span class="muted small">${moment(o.pa_t)}</span>`}</dd>
         <dt>Piek teruglevering</dt><dd>${o.pi == null ? leegd(o.r_in) : fkW(o.pi) + ` <span class="muted small">${moment(o.pi_t)}</span>`}</dd>
         ${gebouwen}
+        ${netDossier(o)}
       </dl>
       ${uitleg}
       <p class="small" style="margin:0"><a href="#dagKop" data-naardag>Bekijk de gemiddelde dag van deze buurt ↑</a></p>
@@ -823,6 +946,19 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
       ${o.c ? `<p class="small" style="margin:0"><span class="muted">Dezelfde buurt in:</span> <a href="energielabelkalender.html#gm=${S.g.c}&buurt=${o.c}">Energielabelkalender</a> · <a href="warmte.html#gm=${S.g.c}&buurt=${o.c}">Gas en warmte per buurt</a></p>` : ''}`;
     $('#dossier').querySelectorAll('[data-naar]').forEach(b => b.addEventListener('click', () => kiesBuurt(null, false)));
     $('#dossier').querySelectorAll('[data-naardag]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); document.getElementById('dagKop').scrollIntoView({ behavior: 'smooth', block: 'start' }); }));
+    bindTips($('#dossier'));
+  }
+  function netDossier(o) {
+    const b = o.net;
+    if (!b) return S.net ? '<dt>Ruimte op het net</dt><dd class="muted">niet gekoppeld</dd>' : '';
+    const n = b.a;
+    const kort = t => { const i = dominant(t); return i == null ? '–' : `${netsw(i)}${NETK[i].k}${t[i] < n ? ` <span class="muted small">${fPn(pct(t[i], n))} van de adressen</span>` : ''}`; };
+    const vg = (b.vg || []).map(([id]) => S.net.vg[id]).filter(Boolean);
+    const opg = w => { const j = vg.map(v => v[w]).filter(x => x); return j.length ? Math.max(...j) : null; };
+    const oa = opg('oa'), oi = opg('oi');
+    return `<dt>Net, afname</dt><dd>${kort(b.af)}${b.af[3] && oa ? ` <span class="muted small">· opgelost verwacht ${oa}</span>` : ''}${stapel(b.af, 'Afname')}</dd>
+        <dt>Net, teruglevering</dt><dd>${kort(b.in)}${(b.in[3] || b.in[2]) && oi ? ` <span class="muted small">· opgelost verwacht ${oi}</span>` : ''}${stapel(b.in, 'Teruglevering')}</dd>
+        <dt>Voedingsgebied</dt><dd>${vg.length ? esc(vg.map(v => v.n).join(', ')) : '–'} <span class="muted small">(${nf.format(n)} adressen${b.nieuw ? `, ${nf.format(b.nieuw)} nog niet in de kaart` : ''})</span></dd>`;
   }
   function kiesBuurt(key, vanTabel) {
     selCode = key && key !== selCode ? key : (vanTabel ? key : null);
@@ -841,7 +977,8 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
     { k: 'n', t: 'Buurt' }, { k: 'wn', t: 'Wijk' },
     { k: 'af', t: 'Afname', r: 1, f: fMWh }, { k: 'in', t: 'Teruglevering', r: 1, f: fMWh }, { k: 'bal', t: 'Terug / afname', r: 1, f: fBal },
     { k: 'pa', t: 'Piek afname', r: 1, f: fkW }, { k: 'pi', t: 'Piek terug', r: 1, f: fkW },
-    { k: 'won', t: 'Woningen', r: 1, f: fmt }, { k: 'util', t: 'Util.panden', r: 1, f: fmt }
+    { k: 'won', t: 'Woningen', r: 1, f: fmt }, { k: 'util', t: 'Util.panden', r: 1, f: fmt },
+    { k: 'nA', t: 'Net afname', f: i => i == null ? '–' : netsw(i) + NETK[i].k }, { k: 'nI', t: 'Net terug', f: i => i == null ? '–' : netsw(i) + NETK[i].k }
   ];
   function cel(o, c) {
     const v = o[c.k];
@@ -859,7 +996,7 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
     else rows = rows.slice().sort((a, b) => (!a.c - !b.c));
     $('#rowCount').textContent = `${rows.length} buurten`;
     const th = COLS.map(c => `<th data-k="${c.k}"${c.r ? ' class="r"' : ''}${sortKey === c.k ? ` aria-sort="${sortDir > 0 ? 'ascending' : 'descending'}"` : ''}>${esc(c.t)}</th>`).join('');
-    const tb = rows.map(o => `<tr class="klik${o.key === selCode ? ' sel' : ''}" data-key="${esc(o.key)}">` + COLS.map(c => c.r ? `<td class="r">${cel(o, c)}</td>` : `<td>${esc(o[c.k] || '')}${c.k === 'n' && !o.c ? ' <span class="muted small">(niet op de kaart)</span>' : ''}</td>`).join('') + '</tr>').join('');
+    const tb = rows.map(o => `<tr class="klik${o.key === selCode ? ' sel' : ''}" data-key="${esc(o.key)}">` + COLS.map(c => c.r ? `<td class="r">${cel(o, c)}</td>` : (c.f ? `<td class="kl">${c.f(o[c.k])}</td>` : `<td>${esc(o[c.k] || '')}${c.k === 'n' && !o.c ? ' <span class="muted small">(niet op de kaart)</span>' : ''}</td>`)).join('') + '</tr>').join('');
     $('#tblWrap').innerHTML = `<table><thead><tr>${th}</tr></thead><tbody>${tb}</tbody></table>`;
     $('#tblWrap').querySelectorAll('th').forEach(h => h.addEventListener('click', () => { const k = h.dataset.k; if (sortKey === k) sortDir = -sortDir; else { sortKey = k; sortDir = COLS.find(c => c.k === k).r ? -1 : 1; } renderTabel(); }));
     $('#tblWrap').querySelectorAll('tbody tr').forEach(r => r.addEventListener('click', () => kiesBuurt(r.dataset.key, true)));
@@ -879,9 +1016,11 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
   $('#csvBtn').addEventListener('click', () => {
     if (!S || !S.d) return;
     const bron = `${PRODUCT}, Open Data Atelier, ${location.href}, versie ${VERSIE}; bron: ${BRONREGEL}`;
-    const kop = ['gemeentecode', 'gemeente', 'buurtcode_2026', 'buurt_bron', 'wijk_bron', 'afname_mwh', 'teruglevering_mwh', 'teruglevering_pct_afname', 'piek_afname_kw', 'piek_afname_moment', 'piek_teruglevering_kw', 'piek_teruglevering_moment', 'woningen_bag', 'utiliteitspanden_bag', 'woningen_label_efg', 'afname_geen_cijfer_reden', 'teruglevering_geen_cijfer_reden', 'bron'];
+    const kop = ['gemeentecode', 'gemeente', 'buurtcode_2026', 'buurt_bron', 'wijk_bron', 'afname_mwh', 'teruglevering_mwh', 'teruglevering_pct_afname', 'piek_afname_kw', 'piek_afname_moment', 'piek_teruglevering_kw', 'piek_teruglevering_moment', 'woningen_bag', 'utiliteitspanden_bag', 'woningen_label_efg', 'afname_geen_cijfer_reden', 'teruglevering_geen_cijfer_reden',
+      'net_adressen', 'net_afname_transparant', 'net_afname_geel', 'net_afname_oranje', 'net_afname_rood', 'net_teruglevering_transparant', 'net_teruglevering_geel', 'net_teruglevering_oranje', 'net_teruglevering_rood', 'net_nog_niet_in_kaart', 'net_voedingsgebieden', 'bron'];
     const r1 = v => v == null ? '' : String(Math.round(v * 10) / 10).replace('.', ',');
-    const rows = S.d.bu.map(o => ['GM' + S.g.c, S.g.n, o.c || '', o.n, o.wn, r1(o.af), r1(o.in), o.bal == null ? '' : Math.round(o.bal), r1(o.pa), o.pa_t || '', r1(o.pi), o.pi_t || '', o.won, o.util, o.efg, o.af == null && o.r_af ? REDEN[o.r_af].k : '', o.in == null && o.r_in ? REDEN[o.r_in].k : '', bron]);
+    const rows = S.d.bu.map(o => ['GM' + S.g.c, S.g.n, o.c || '', o.n, o.wn, r1(o.af), r1(o.in), o.bal == null ? '' : Math.round(o.bal), r1(o.pa), o.pa_t || '', r1(o.pi), o.pi_t || '', o.won, o.util, o.efg, o.af == null && o.r_af ? REDEN[o.r_af].k : '', o.in == null && o.r_in ? REDEN[o.r_in].k : '',
+      ...(o.net ? [o.net.a, ...o.net.af.slice(0, 4), ...o.net.in.slice(0, 4), o.net.nieuw, o.net.vg.map(v => v[0]).join(' ')] : Array(11).fill('')), bron]);
     csvDownload(`open-data-atelier-energie-${S.g.n.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^\w-]+/g, '-').replace(/^-+|-+$/g, '').toLowerCase()}.csv`, kop, rows);
   });
 
@@ -899,7 +1038,7 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
     renderHerken();
     const t = S.opgehaald ? S.opgehaald.toLocaleString('nl-NL', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '–';
     const d = S.d;
-    $('#foot').innerHTML = `Bron: <a href="https://data.partnersinenergie.nl/producten/energiegebiedsprofielen">Energiegebiedsprofielen</a>, ${BRONREGEL}; de gezamenlijke regionale netbeheerders behouden hun intellectuele eigendomsrechten (zoals het databankenrecht). Periode ${periode(d)}${d ? `; samengevat ${esc(d.opgehaald)}` : ''}. Gebouwen: BAG (CC0) en energielabels RIVM (Public Domain Mark), BAG-werkbank. Buurtgrenzen 2026 via <a href="https://api.pdok.nl/cbs/wijken-en-buurten-2026/ogc/v1">PDOK</a> (CC BY 4.0). Achtergrondkaart: PDOK BRT. Opgehaald ${t}.<br>Josephine Linders · ${PRODUCT} · versie ${VERSIE}`;
+    $('#foot').innerHTML = `Bron: <a href="https://data.partnersinenergie.nl/producten/energiegebiedsprofielen">Energiegebiedsprofielen</a>, ${BRONEGP}; de gezamenlijke regionale netbeheerders behouden hun intellectuele eigendomsrechten (zoals het databankenrecht). Periode ${periode(d)}${d ? `; samengevat ${esc(d.opgehaald)}` : ''}. Ruimte op het net: capaciteitskaart elektriciteitsnet, gezamenlijke netbeheerders, 2026${S.net ? `, stand ${datum(S.net.stand)}, BAG-stand ${datum(S.net.bag)}` : ''}. Gebouwen: BAG (CC0) en energielabels RIVM (Public Domain Mark), BAG-werkbank. Buurtgrenzen 2026 via <a href="https://api.pdok.nl/cbs/wijken-en-buurten-2026/ogc/v1">PDOK</a> (CC BY 4.0). Achtergrondkaart: PDOK BRT. Opgehaald ${t}.<br>Josephine Linders · ${PRODUCT} · versie ${VERSIE}`;
   }
 
   $('#retryBtn').addEventListener('click', () => { if (S) kies(S.g); });
