@@ -229,8 +229,9 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
 :root[data-theme="dark"] { --n0: #31493d; --n1: #cfae2c; --n2: #d9772a; --n3: #d8574c; }
 .netzin { display: grid; gap: 6px; max-width: 92ch; }
 .netzin p { margin: 0; }
-.netrij { display: grid; grid-template-columns: 9.5em 1fr; gap: 8px 12px; align-items: center; max-width: 92ch; margin: 4px 0; }
+.netrij { display: grid; grid-template-columns: 11.5em 1fr; gap: 8px 12px; align-items: center; max-width: 92ch; margin: 4px 0; }
 .netrij .stack { height: 20px; min-width: 0; }
+@media (max-width: 520px) { .netrij { grid-template-columns: 1fr; gap: 2px; } .netrij .stack { margin-bottom: 6px; } }
 .netrij .stack i { min-width: 2px; }
 .netleg { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: .82rem; color: var(--muted); }
 .netleg .sw, .netsw { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -1px; margin-right: 6px; border: 1px solid var(--line); }
@@ -376,7 +377,7 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
 
       <!-- ruimte op het net (sinds 1.4; bron: capaciteitskaart van de netbeheerders, besluit Josephine 7 dec 2026) -->
       <div class="sectiekop">
-        <div><span class="eyebrow">Capaciteitskaart</span><h2 id="netKop">Ruimte op het net</h2></div>
+        <div><span class="eyebrow">Capaciteitskaart</span><h2 id="netKop">Ruimte op het net voor grote aansluitingen</h2></div>
       </div>
       <div id="net" aria-live="polite"></div>
 
@@ -444,7 +445,7 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
 <script>
 (function () {
   'use strict';
-  const VERSIE = '1.4.1';
+  const VERSIE = '1.4.2';
   const PRODUCT = 'Elektriciteit per buurt';
   const DATA = '/bag-werkbank/egp/';
   const LABEL = '/bag-werkbank/label/';
@@ -694,9 +695,9 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
     if (!n) { el.innerHTML = '<p class="small muted">De gegevens over ruimte op het net konden niet worden opgehaald.</p>'; return; }
     const t = n.tot, A = t.a;
     const p = [];
-    p.push(`<p>Van de <b>${nf.format(A)}</b> adressen in ${gm} ligt <b>${fPn(pct(t.af[3], A))}</b> in een gebied waar het net vol is voor <b>afname</b>: rood, tekort aan transportcapaciteit met een wachtrij. Voor <b>teruglevering</b> is dat <b>${fPn(pct(t.in[3], A))}</b>${t.in[2] ? `, en ligt nog ${fPn(pct(t.in[2], A))} in een gebied dat in onderzoek is, met een wachtrij (oranje)` : ''}.</p>`);
-    if (NLNET && NLNET.nl) { const l = NLNET.nl; p.push(`<p class="small muted">Landelijk: ${fPn(pct(l.af[3], l.n))} van de adressen rood voor afname, ${fPn(pct(l.in[3], l.n))} rood voor teruglevering.</p>`); }
-    const rijen = `<div class="netrij"><span class="small"><b>Afname</b></span>${stapel(t.af, 'Afname')}<span class="small"><b>Teruglevering</b></span>${stapel(t.in, 'Teruglevering')}</div>`;
+    p.push(`<p>Van de <b>${nf.format(A)}</b> adressen in ${gm} ligt <b>${fPn(pct(t.af[3], A))}</b> in een gebied waar het net vol is om <b>stroom af te nemen</b>: rood, tekort aan transportcapaciteit met een wachtrij. Om <b>stroom terug te leveren</b> is dat <b>${fPn(pct(t.in[3], A))}</b>${t.in[2] ? `, en ligt nog ${fPn(pct(t.in[2], A))} in een gebied dat in onderzoek is, met een wachtrij (oranje)` : ''}.</p>`);
+    if (NLNET && NLNET.nl) { const l = NLNET.nl; p.push(`<p class="small muted">Landelijk: ${fPn(pct(l.af[3], l.n))} van de adressen rood om stroom af te nemen, ${fPn(pct(l.in[3], l.n))} rood om stroom terug te leveren.</p>`); }
+    const rijen = `<div class="netrij"><span class="small"><b>Stroom afnemen</b></span>${stapel(t.af, 'Stroom afnemen')}<span class="small"><b>Stroom terugleveren</b></span>${stapel(t.in, 'Stroom terugleveren')}</div>`;
     const vgs = Object.entries(n.vg || {}).sort((a, b) => b[1].a - a[1].a);
     const jaar = v => v == null ? '<span class="muted">–</span>' : v;
     const kol = (k) => { const i = dominant(k); return i == null ? '–' : `${netsw(i)}${NETK[i].k}${k.filter((x, j) => x && j < 4).length > 1 ? ' <span class="muted small">(deels)</span>' : ''}`; };
@@ -715,14 +716,14 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
       const js = v.pr.flatMap(q => echt(q[1] || []));
       return `<span data-tip="${esc(tip)}" tabindex="0" style="text-decoration:underline dotted">${v.pr.length}${js.length ? ` (${Math.min(...js)}${Math.max(...js) !== Math.min(...js) ? '–' + Math.max(...js) : ''})` : ''}</span>`;
     };
-    const tabel = vgs.length ? `<div class="scroll netvg" tabindex="0" role="region" aria-label="Voedingsgebieden in de gemeente"><table><thead><tr><th>Voedingsgebied</th><th>Netbeheerder</th><th class="r">Adressen hier</th><th>Afname</th><th class="r">Opgelost verwacht</th><th>Teruglevering</th><th class="r">Opgelost verwacht</th><th class="r">Wachtrij afname</th><th class="r">Netuitbreidingen</th></tr></thead><tbody>` +
+    const tabel = vgs.length ? `<div class="scroll netvg" tabindex="0" role="region" aria-label="Voedingsgebieden in de gemeente"><table><thead><tr><th>Voedingsgebied</th><th>Netbeheerder</th><th class="r">Adressen hier</th><th>Afnemen</th><th class="r">Opgelost verwacht</th><th>Terugleveren</th><th class="r">Opgelost verwacht</th><th class="r">Wachtrij afnemen</th><th class="r">Netuitbreidingen</th></tr></thead><tbody>` +
       vgs.map(([id, v]) => `<tr><td>${esc(v.n)}${v.n !== id ? ` <span class="muted small">${esc(id)}</span>` : ''}</td><td>${esc(v.rnb)}</td><td class="r">${nf.format(v.a)}</td><td class="kl">${kol(v.ka)}</td><td class="r">${jaar(v.oa)}</td><td class="kl">${kol(v.ki)}</td><td class="r">${jaar(v.oi)}</td><td class="r">${v.wa ? nf1.format(v.wa) + ' MW' : '<span class="muted">–</span>'}</td><td class="r">${proj(v)}</td></tr>`).join('') +
       '</tbody></table></div>' : '';
     const nieuw = t.nieuw ? `<p class="small"><b>${nf.format(t.nieuw)}</b> adressen hebben een postcode die nog niet in de capaciteitskaart staat, meestal nieuwbouw. Die staan grijs in de balken; er wordt niets voor ingevuld.</p>` : '';
     el.innerHTML = `<div class="netzin">${p.join('')}</div>${rijen}${netLegenda(t.nieuw > 0)}
-      <p class="leesregel"><b>Zo lees je dit.</b> De netbeheerders verdelen het net in voedingsgebieden en geven elk gebied een kleur, apart voor afname en voor teruglevering. Die kleuren gaan over grote aansluitingen, zwaarder dan 3×80 ampère: een bedrijf dat wil uitbreiden, een laadplein, een zonnepark. Een gewone huisaansluiting valt erbuiten; of daar plaatselijk een wachttijd is, staat niet op deze kaart. Wat het wel zegt: waar nieuwe bedrijvigheid, laadpleinen of grote opwek in de buurt op het net moeten wachten.</p>
+      <p class="leesregel"><b>Zo lees je dit.</b> De netbeheerders verdelen het net in voedingsgebieden en geven elk gebied een kleur, apart voor stroom afnemen en stroom terugleveren. Die kleuren gaan over grote aansluitingen, zwaarder dan 3×80 ampère: een bedrijf dat wil uitbreiden, een laadplein, een zonnepark. Een gewone huisaansluiting valt erbuiten; of daar plaatselijk een wachttijd is, staat niet op deze kaart. Wat het wel zegt: waar nieuwe bedrijvigheid, laadpleinen of grote opwek in de buurt op het net moeten wachten.</p>
       ${nieuw}
-      <p class="small" style="margin:6px 0 0"><button class="btn linkish" type="button" data-netkaart="nA">Toon afname op de kaart ↑</button> <button class="btn linkish" type="button" data-netkaart="nI">Toon teruglevering op de kaart ↑</button></p>
+      <p class="small" style="margin:6px 0 0"><button class="btn linkish" type="button" data-netkaart="nA">Toon ruimte om stroom af te nemen op de kaart ↑</button> <button class="btn linkish" type="button" data-netkaart="nI">Toon ruimte om stroom terug te leveren op de kaart ↑</button></p>
       ${vgs.length ? `<p class="small muted" style="margin:10px 0 2px">Per voedingsgebied: hoeveel adressen van ${gm} erin vallen, de kleur, het jaar vanaf wanneer de netbeheerder verwacht dat het tekort is opgelost (een schatting, geen toezegging), de wachtrij in megawatt, en de netuitbreidingen die de netbeheerder noemt, met de jaren waarin ze klaar moeten zijn (beweeg over het getal voor de projecten). Een gebied loopt vaak over de gemeentegrens.</p>` : ''}
       ${tabel}`;
     bindTips(el);
@@ -821,8 +822,8 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
     { k: 'bal', t: 'Teruglevering als % van afname', leg: 'Teruglevering als % van de afname', f: fP },
     { k: 'pa', t: 'Piek afname', leg: 'Hoogste kwartier afname', f: fkW },
     { k: 'pi', t: 'Piek teruglevering', leg: 'Hoogste kwartier teruglevering', f: fkW },
-    { k: 'nA', t: 'Ruimte op het net: afname', leg: 'Ruimte op het net voor afname, kleur van de meeste adressen', net: 'af' },
-    { k: 'nI', t: 'Ruimte op het net: teruglevering', leg: 'Ruimte op het net voor teruglevering, kleur van de meeste adressen', net: 'in' }
+    { k: 'nA', t: 'Ruimte om stroom af te nemen', leg: 'Ruimte om stroom af te nemen (grote aansluitingen), kleur van de meeste adressen', net: 'af' },
+    { k: 'nI', t: 'Ruimte om stroom terug te leveren', leg: 'Ruimte om stroom terug te leveren (grote aansluitingen), kleur van de meeste adressen', net: 'in' }
   ];
   function renderMaten() {
     $('#maten').innerHTML = '<span class="muted small">Kaart</span>' + MATEN.map(m => `<button class="btn linkish${m.k === maat ? ' primary' : ''}" type="button" data-k="${m.k}" aria-pressed="${m.k === maat}">${esc(m.t)}</button>`).join('');
@@ -965,8 +966,8 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
     const vg = (b.vg || []).map(([id]) => S.net.vg[id]).filter(Boolean);
     const opg = w => { const j = vg.map(v => v[w]).filter(x => x); return j.length ? Math.max(...j) : null; };
     const oa = opg('oa'), oi = opg('oi');
-    return `<dt>Net, afname</dt><dd>${kort(b.af)}${b.af[3] && oa ? ` <span class="muted small">· opgelost verwacht vanaf ${oa} (schatting netbeheerder)</span>` : ''}${stapel(b.af, 'Afname')}</dd>
-        <dt>Net, teruglevering</dt><dd>${kort(b.in)}${(b.in[3] || b.in[2]) && oi ? ` <span class="muted small">· opgelost verwacht vanaf ${oi} (schatting netbeheerder)</span>` : ''}${stapel(b.in, 'Teruglevering')}</dd>
+    return `<dt>Ruimte om af te nemen</dt><dd>${kort(b.af)}${b.af[3] && oa ? ` <span class="muted small">· opgelost verwacht vanaf ${oa} (schatting netbeheerder)</span>` : ''}${stapel(b.af, 'Stroom afnemen')}</dd>
+        <dt>Ruimte om terug te leveren</dt><dd>${kort(b.in)}${(b.in[3] || b.in[2]) && oi ? ` <span class="muted small">· opgelost verwacht vanaf ${oi} (schatting netbeheerder)</span>` : ''}${stapel(b.in, 'Stroom terugleveren')}</dd>
         <dt>Voedingsgebied</dt><dd>${vg.length ? esc(vg.map(v => v.n).join(', ')) : '–'} <span class="muted small">(${nf.format(n)} adressen${b.nieuw ? `, ${nf.format(b.nieuw)} nog niet in de kaart` : ''})</span></dd>`;
   }
   function kiesBuurt(key, vanTabel) {
@@ -987,7 +988,7 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
     { k: 'af', t: 'Afname', r: 1, f: fMWh }, { k: 'in', t: 'Teruglevering', r: 1, f: fMWh }, { k: 'bal', t: 'Terug / afname', r: 1, f: fBal },
     { k: 'pa', t: 'Piek afname', r: 1, f: fkW }, { k: 'pi', t: 'Piek terug', r: 1, f: fkW },
     { k: 'won', t: 'Woningen', r: 1, f: fmt }, { k: 'util', t: 'Util.panden', r: 1, f: fmt },
-    { k: 'nA', t: 'Net afname', f: i => i == null ? '–' : netsw(i) + NETK[i].k }, { k: 'nI', t: 'Net terug', f: i => i == null ? '–' : netsw(i) + NETK[i].k }
+    { k: 'nA', t: 'Ruimte afnemen', f: i => i == null ? '–' : netsw(i) + NETK[i].k }, { k: 'nI', t: 'Ruimte terugleveren', f: i => i == null ? '–' : netsw(i) + NETK[i].k }
   ];
   function cel(o, c) {
     const v = o[c.k];
