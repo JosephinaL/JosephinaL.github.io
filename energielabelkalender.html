@@ -256,6 +256,14 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
 @media (max-width: 640px) { .regel { grid-template-columns: minmax(0, 1fr); } .regel .wanneer small { display: inline; margin-left: 8px; } }
 .pandinfo { border-top: 1px solid var(--line); padding-top: 8px; display: grid; gap: 4px; font-size: .9rem; }
 @media (max-width: 640px) { #chLijn { display: none; } }
+.mblok { display: grid; gap: 10px; }
+.mblok p { margin: 0; }
+.mtab { width: 100%; border-collapse: collapse; font-size: .9rem; }
+.mtab th, .mtab td { padding: 6px 8px; border-bottom: 1px solid var(--line); text-align: left; }
+.mtab th.r, .mtab td.r { text-align: right; font-variant-numeric: tabular-nums; }
+.mtab tr.klik { cursor: pointer; }
+.mtab tr.klik:hover, .mtab tr.sel { background: var(--sunk); }
+#mFilters select { font: inherit; padding: 4px 6px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); color: var(--fg); }
 </style>
 <script data-goatcounter="https://josephinel.goatcounter.com/count"
         async src="https://gc.zgo.at/count.js"></script>
@@ -336,6 +344,14 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
       <div class="kal" id="kal"></div>
       <div class="legend" id="kalLegend"></div>
 
+      <!-- maatschappelijke functies -->
+      <div class="sectiekop" id="maatsch">
+        <div><span class="eyebrow">Maatschappelijke functies</span><h2 id="mKop">Scholen, zorg, sport en bijeenkomst tegenover 2030</h2></div>
+        <p class="small muted">Panden met een onderwijs-, gezondheidszorg-, sport-, bijeenkomst- of celfunctie in de BAG, en panden met een schooladres van DUO.</p>
+      </div>
+      <p class="leesregel">De eis van 2030 is een voorstel. Een gebouw met label E, F of G kan volgens dat voorstel ook voldoen met een laag gemeten energiegebruik; dat staat niet in open data. Of een gebouw van de gemeente is, staat er ook niet in.</p>
+      <div class="mblok" id="mBlok"></div>
+
       <!-- tempo -->
       <div class="sectiekop">
         <div><span class="eyebrow">Tempo</span><h2 id="tempoKop">Wat er sinds juli 2022 met E, F en G gebeurde</h2></div>
@@ -354,7 +370,7 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
       <div class="sectiekop">
         <div><span class="eyebrow">Per buurt</span><h2 id="buurtKop">Per buurt</h2></div>
       </div>
-      <p class="leesregel">Woningen staan alleen per buurt op de kaart, niet per adres. Utiliteitspanden met label E, F, G of D staan er per pand op. De kaart is geen vaststelling dat een eigenaar in overtreding is of zal zijn.</p>
+      <p class="leesregel">Woningen staan alleen per buurt op de kaart, niet per adres. Utiliteitspanden met label E, F, G of D staan er per pand op, en op verzoek alle panden met een maatschappelijke functie. De kaart is geen vaststelling dat een eigenaar in overtreding is of zal zijn.</p>
       <div class="maten" id="maten" role="group" aria-label="Kies wat de kaart toont"></div>
       <div class="maten" id="punten" role="group" aria-label="Utiliteitspanden op de kaart"></div>
       <div class="split">
@@ -369,13 +385,16 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
           <button class="tab" role="tab" aria-selected="true" data-view="buurt">Buurten</button>
           <button class="tab" role="tab" aria-selected="false" data-view="wijk">Wijken</button>
           <button class="tab" role="tab" aria-selected="false" data-view="pand">Utiliteitspanden</button>
+          <button class="tab" role="tab" aria-selected="false" data-view="mpand">Maatschappelijke functies</button>
         </div>
         <div class="tools">
           <input id="search" type="search" placeholder="Zoek buurt, wijk of adres…" aria-label="Zoek buurt, wijk of adres">
+          <span id="mFilters" hidden><select id="mRij" aria-label="Soort maatschappelijke functie"></select> <select id="mLab" aria-label="Label"></select></span>
           <span class="muted small" id="rowCount"></span>
           <span style="flex:1"></span>
           <button class="btn" id="csvBtn" type="button">CSV buurten en wijken</button>
           <button class="btn" id="csvPand" type="button" title="Pand-ID, label, functie en buurt; zonder adres">CSV utiliteitspanden</button>
+          <button class="btn" id="csvM" type="button" title="Pand-ID, label, soort, school volgens DUO en buurt; zonder adres">CSV maatschappelijke functies</button>
         </div>
         <div class="scroll" id="tblWrap" tabindex="0" role="region" aria-label="Tabel met cijfers; scroll met de pijltjestoetsen"></div>
       </div>
@@ -396,6 +415,8 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
             <li><b>Rijksmonumenten</b>: uitgezonderd, zoals in Label C-kantoren, en niet meegeteld in het tempo. Een pand telt als rijksmonument als het registerpunt van de RCE in het pand ligt of een adres van het pand binnen een monumentvlak.</li>
             <li><b>Huur, rekenvoorbeeld</b>: per buurt de woningen met E, F of G maal het aandeel huurwoningen in die buurt (CBS), opgeteld. Dat veronderstelt dat huur en koop binnen een buurt even vaak een slecht label hebben. Het is een orde van grootte, geen telling.</li>
             <li><b>Tempo</b>: de panden die op 1 juli 2022 als dominant label E, F of G hadden en nu nog in gebruik zijn, ingedeeld naar hun label nu. Per jaar: het aantal dat naar D of beter ging, gedeeld door de jaren tussen 1 juli 2022 en de labelstand.</li>
+            <li><b>Maatschappelijke functies</b>: een pand met minstens één verblijfsobject met een onderwijs-, gezondheidszorg-, sport-, bijeenkomst- of celfunctie, of met een schooladres van DUO (basis-, speciaal en voortgezet onderwijs per vestiging; mbo en hoger onderwijs alleen het hoofdadres van de instelling), gekoppeld op postcode en huisnummer. Ingedeeld in: één maatschappelijke functie; meer maatschappelijke functies samen (zoals een brede school); samen met kantoor, winkel of logies; samen met woningen. Die laatste groep staat niet in de tabel: het label van zo'n pand gaat vooral over de woningen. Rijksmonumenten en panden kleiner dan 50 m² staan apart, zoals bij de utiliteitspanden.</li>
+            <li><b>School volgens DUO</b>: er ligt een vestigingsadres van DUO in het pand. Een pand met een onderwijsfunctie zonder DUO-adres kan een tweede gebouw of gymzaal van een school zijn, een gebouw van een mbo-instelling of hogeschool, of een andere opleiding.</li>
             <li><b>Kaartkleuren</b>: vijf klassen met elk ongeveer evenveel buurten van de gekozen gemeente. Een aandeel staat er pas bij twintig woningen met een label.</li>
           </ul>
         </div>
@@ -408,6 +429,7 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
             <li><b>Het label verandert in 2030.</b> Vanaf dan wordt de labelletter anders bepaald. De eisen van 2030 en later staan hier tegenover het huidige label; dat is een benadering.</li>
             <li><b>Verlopen labels</b>: een label is tien jaar geldig. Een pand dat in 2022 een label had en nu niet meer, heeft meestal een verlopen label. De datum van een label staat niet in de open laag.</li>
             <li><b>Utiliteitspanden per pand</b>: op de kaart en in de tabel met adres, zodat een toezichthouder het gebouw herkent. Het CSV-bestand bevat het pand-ID uit de BAG en het label, geen adres. Eigenaar van een pand op deze pagina, en klopt het niet of wil je het niet? Zie <a href="colofon.html#gebouwen">Gegevens over gebouwen</a>.</li>
+            <li><b>Maatschappelijke functies zijn geen maatschappelijk vastgoed.</b> De BAG zegt wat er in een gebouw gebeurt, niet van wie het is. Een huisartsenpraktijk of sportschool kan privé zijn; een wijkcentrum, kerk of café staan allemaal bij bijeenkomst. Gemeentelijk vastgoed met een kantoorfunctie, zoals het gemeentehuis, staat bij Label C-kantoren.</li>
             <li><b>Recreatiewoningen</b> staan in de BAG met een logiesfunctie en tellen hier als utiliteitspand, net als hotels. In gemeenten met veel vakantieparken is het aantal utiliteitspanden daardoor hoog.</li>
             <li><b>Kantoren</b> staan hier als utiliteitspand tussen de andere. De label C-plicht van 2023 heeft eigen regels (oppervlakte, aandeel kantoor); die zijn uitgewerkt in <a href="labelc.html" class="naarLabelC">Label C-kantoren</a>. De aantallen daar en hier zijn daarom niet gelijk.</li>
             <li><b>Geen label</b> is geen fout: een label is alleen verplicht bij verkoop, verhuur en oplevering. Welk deel van de gebouwen een label heeft, per bouwperiode en functie, staat in <a href="labelregistratie.html" class="naarLabelReg">De energielabelregistratie</a>.</li>
@@ -420,9 +442,9 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
 
   <section class="verantwoording" aria-labelledby="vh">
     <h2 id="vh">Verantwoording</h2>
-    <p><b>Bron en peildatum.</b> Gebouwen: Basisregistratie Adressen en Gebouwen (Kadaster, via PDOK), maandstand zoals in de BAG-werkbank. Energielabels: RIVM, laag <i>rvo_energielabels</i> (afgeleid uit EP-Online van RVO, per pand), en de stand van 1 juli 2022 uit dezelfde dienst. Rijksmonumenten: RCE via PDOK. Eigendom per buurt en wijk: CBS, Kerncijfers wijken en buurten 2025 (86165NED). Wijk- en buurtgrenzen: CBS via PDOK. Vooraf samengevat per gemeente; de BAG-stand en de datum waarop de labels zijn opgehaald staan na de gemeentekeuze onder de cijfers. Stand van de regelgeving: nagelopen op 11 november 2026.</p>
-    <p><b>Licentie.</b> BAG: zonder gebruiksbeperkingen. Energielabels RIVM: Public Domain Mark 1.0. Rijksmonumenten (RCE), CBS, wijk- en buurtgrenzen en achtergrondkaart (BRT, Kadaster): CC BY 4.0.</p>
-    <p><b>Methode.</b> Elk pand in gebruik is ingedeeld als woningen, utiliteit of gemengd op grond van het gebruiksdoel in de BAG, en gekoppeld aan het dominante energielabel van het pand. Per eis telt de pagina wat nu aan de labelgrens voldoet, wat niet, en waar geen label is. De volledige uitleg staat na de gemeentekeuze onder "Zo is gerekend".</p>
+    <p><b>Bron en peildatum.</b> Gebouwen: Basisregistratie Adressen en Gebouwen (Kadaster, via PDOK), maandstand zoals in de BAG-werkbank. Energielabels: RIVM, laag <i>rvo_energielabels</i> (afgeleid uit EP-Online van RVO, per pand), en de stand van 1 juli 2022 uit dezelfde dienst. Rijksmonumenten: RCE via PDOK. Eigendom per buurt en wijk: CBS, Kerncijfers wijken en buurten 2025 (86165NED). Schooladressen: DUO, Open Onderwijsdata (adressen van vestigingen en instellingen). Wijk- en buurtgrenzen: CBS via PDOK. Vooraf samengevat per gemeente; de BAG-stand en de datum waarop de labels zijn opgehaald staan na de gemeentekeuze onder de cijfers. Stand van de regelgeving: nagelopen op 8 december 2026.</p>
+    <p><b>Licentie.</b> BAG: zonder gebruiksbeperkingen. Energielabels RIVM: Public Domain Mark 1.0. Rijksmonumenten (RCE), CBS, DUO, wijk- en buurtgrenzen en achtergrondkaart (BRT, Kadaster): CC BY 4.0.</p>
+    <p><b>Methode.</b> Elk pand in gebruik is ingedeeld als woningen, utiliteit of gemengd op grond van het gebruiksdoel in de BAG, en gekoppeld aan het dominante energielabel van het pand. Per eis telt de pagina wat nu aan de labelgrens voldoet, wat niet, en waar geen label is. Panden met een maatschappelijke functie staan daarnaast apart, per functie, met de schooladressen van DUO als tweede bron voor onderwijs. De volledige uitleg staat na de gemeentekeuze onder "Zo is gerekend".</p>
     <p><b>Wat dit niet is.</b> Geen vaststelling dat een gebouw of eigenaar aan een eis voldoet of in overtreding is, geen handhavingslijst, geen ranglijst tussen buurten of gemeenten en geen voorspelling. De eisen na 2023 zijn nog niet allemaal vastgesteld; de pagina toont de stand van de voorstellen, geen geldend recht. Geen gegevens per woning.</p>
     <p><b>Bekende beperkingen.</b> Huur en koop zijn per woning niet te onderscheiden. Het label is per pand het meest voorkomende, niet het label per adres. Gemengde panden zijn niet ingedeeld. Gemeentelijke en provinciale monumenten, gebedshuizen en andere uitzonderingen zijn niet te herkennen en tellen mee. De labellaag heeft geen datum per label en loopt enkele weken achter op EP-Online. Vanaf 2030 verandert de labelmethode.</p>
     <p><b>Maker en status.</b> Gemaakt door Josephine Linders, op eigen titel. Een bewerking van open data, geen officiële publicatie van een gemeente of van de bronhouders.</p>
@@ -454,14 +476,14 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
     return gj;
   }
 
-  const VERSIE = '1.2';
+  const VERSIE = '1.3';
   const PRODUCT = 'Energielabelkalender';
   // Per gemeente vooraf samengevat (BAG-maandstand, RIVM-labels nu en 1 juli 2022, rijksmonumenten, CBS-eigendom),
   // in de data van de BAG-werkbank. Recept: recepten/energielabelkalender/.
   const DATA = '/bag-werkbank/label/';
   const STAND22 = new Date('2022-07-01');
   const ACHTER_DAGEN = 49; // de RIVM-laag liep in oktober 2026 ca. zeven weken achter op EP-Online
-  const REGELS_NAGELOPEN = '11 november 2026';
+  const REGELS_NAGELOPEN = '8 december 2026';
 
   const $ = s => document.querySelector(s);
   const nf = new Intl.NumberFormat('nl-NL');
@@ -543,11 +565,11 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
     { id: 'h2029', d: new Date('2029-01-01'), kort: '2029', dag: '1 januari 2029', titel: 'Huurwoningen: minimaal label D', status: 'ontwerp', chip: 'ontwerpbesluit',
       stand: 'Ontwerpbesluit tot wijziging van het Besluit bouwwerken leefomgeving (artikel 3.87): een huurwoning heeft label D of beter, of een primair fossiel energiegebruik van ten hoogste 290 kWh per m² per jaar. In juli 2026 aan de Tweede en Eerste Kamer voorgelegd; nog niet vastgesteld. Geen verhuurverbod: het college van burgemeester en wethouders houdt toezicht en kan handhaven met een last onder dwangsom, bestuursdwang of een bestuurlijke boete. Uitgezonderd in het ontwerp: rijks-, provinciale en gemeentelijke monumenten, gebouwen die voor sloop zijn aangemerkt of hoogstens twee jaar gebruikt worden, alleenstaande gebouwen kleiner dan 50 m², en verhuurders in een VvE die de instemming van eigenaar-bewoners nodig hebben (voor hen geldt een inspanningsverplichting).',
       bron: [['Ontwerpbesluit (officielebekendmakingen.nl)', 'https://zoek.officielebekendmakingen.nl/blg-1262698.pdf'], ['Uitwerking eisen huurwoningen en utiliteitsgebouwen (Volkshuisvesting Nederland)', 'https://www.volkshuisvestingnederland.nl/actueel/nieuws/2025/03/07/uitwerking-eisen-energieprestatie-huurwoningen-utiliteitsgebouwen']] },
-    { id: 'u2030', d: new Date('2030-01-01'), kort: '2030', dag: '1 januari 2030', titel: 'Utiliteitsgebouwen: minimaal label D', status: 'voorstel', chip: 'voorstel',
-      stand: 'Europese richtlijn EPBD IV: de 16% slechtst presterende utiliteitsgebouwen moeten in 2030 verbeterd zijn. Het Rijk werkt aan een norm vergelijkbaar met label D, in de derde tranche van de invoering (beoogd in het Besluit bouwwerken leefomgeving per 1 juli 2027). Nog geen vastgestelde tekst. Uitgezonderd: monumenten, gebedshuizen, bepaalde defensiegebouwen en gebouwen met een industriefunctie.',
-      bron: [['Minimum energieprestatie-eisen utiliteitsbouw (Volkshuisvesting Nederland)', 'https://www.volkshuisvestingnederland.nl/onderwerpen/verduurzamen-en-verbeteren/europese-richtlijn-energieprestatie-gebouwen/onderwerpen-epbd-iv/minimum-energieprestatie-eisen-utiliteitsbouw']] },
+    { id: 'u2030', d: new Date('2030-01-01'), kort: '2030', dag: '1 januari 2030', titel: 'Utiliteitsgebouwen: minimaal label D', status: 'voorstel', chip: 'voorstel in consultatie',
+      stand: 'Europese richtlijn EPBD IV: de 16% slechtst presterende utiliteitsgebouwen moeten in 2030 verbeterd zijn. Voorstel van het Rijk, in internetconsultatie van 17 november tot en met 15 december 2026: vanaf 1 januari 2030 heeft zo\'n gebouw minstens label D, of een gemeten energiegebruik onder een maximum per soort gebouw. Een gebouw met een slechter label kan dus toch voldoen. Daarna komt de eis in het Besluit bouwwerken leefomgeving; nog niet vastgesteld. Onder de eis vallen onder meer winkels, scholen, buurthuizen en sportaccommodaties. Uitgezonderd: monumenten, gebedshuizen, bepaalde defensiegebouwen en gebouwen met een industriefunctie.',
+      bron: [['Start internetconsultatie, 17 november 2026 (Volkshuisvesting Nederland)', 'https://www.volkshuisvestingnederland.nl/actueel/nieuws/2026/11/17/start-internetconsultatie-over-verbeteren-van-minst-energiezuinige-utiliteitsgebouwen-in-2030'], ['Minimum energieprestatie-eisen utiliteitsbouw (Volkshuisvesting Nederland)', 'https://www.volkshuisvestingnederland.nl/onderwerpen/verduurzamen-en-verbeteren/europese-richtlijn-energieprestatie-gebouwen/onderwerpen-epbd-iv/minimum-energieprestatie-eisen-utiliteitsbouw']] },
     { id: 'u2033', d: new Date('2033-01-01'), kort: '2033', dag: '1 januari 2033', titel: 'Utiliteitsgebouwen: minimaal label C', status: 'voorstel', chip: 'richtlijn, nog niet uitgewerkt',
-      stand: 'Europese richtlijn EPBD IV: de 26% slechtst presterende utiliteitsgebouwen moeten in 2033 verbeterd zijn. De tijdlijn van het Rijk noemt hiervoor minimaal label C. Nog niet uitgewerkt in Nederlandse regels.',
+      stand: 'Europese richtlijn EPBD IV: de 26% slechtst presterende utiliteitsgebouwen moeten in 2033 verbeterd zijn. Welke eis dan geldt, stelt het Rijk vast binnen het nieuwe labelstelsel dat rond 2030 ingaat. Volgens het Rijk voldoet een gebouw met nu label C ook in 2033. Nog niet uitgewerkt in Nederlandse regels.',
       bron: [['Tijdlijn EPBD IV (Volkshuisvesting Nederland)', 'https://www.volkshuisvestingnederland.nl/onderwerpen/verduurzamen-en-verbeteren/europese-richtlijn-energieprestatie-gebouwen/tijdlijn-epbd-iv']] },
     { id: 'h2040', d: new Date('2040-01-01'), kort: '2040', dag: '2040', titel: 'Huurwoningen: ook label C en D verdwijnen', status: 'voornemen', chip: 'voornemen',
       stand: 'Voornemen van het kabinet, gemeld in het voorjaar van 2026: labels C en D uiterlijk in 2040 uit de huursector. Geen regelgeving. Omdat de labelmethode in 2030 verandert, komen de huidige labels C en D niet één-op-één overeen met de labels van dan.',
@@ -559,7 +581,7 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
   // ---------- staat ----------
   let S = null, NLREF = null;
   const MAAT0 = 'pefg'; let maat = MAAT0, punten = 'efg';
-  let view = 'buurt', sortKey = null, sortDir = 1, selCode = null, selPand = null;
+  let view = 'buurt', sortKey = null, sortDir = 1, selCode = null, selPand = null, mFilter = '', mLabel = '';
   let map = null, layer = null, gjLayer = null, ptLayer = null;
   const fouten = new Set();
 
@@ -644,6 +666,7 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
       functies: d.functies.filter((f, i) => r[ix('functies')] & (1 << i)).map(f => f.replace('functie', '')), adres: r[ix('adres')], postcode: r[ix('postcode')],
       bu: (d.bu.find(b => b.i === r[ix('bu')]) || {}).c || '', lat: r[ix('lat')], lon: r[ix('lon')], bouwjaar: r[ix('bouwjaar')], ook: r[ix('ook_industrie_of_overig')] }));
     S.panden.forEach(p => { const b = buurten.find(x => x.code === p.bu); p.buurtnaam = b ? b.naam : ''; p.wijk = b ? b.wijk : ''; p.groep = p.label === 'D' ? 'd' : 'efg'; });
+    leesMaatsch(d, buurten);
     const hk = location.hash.match(/[#&](?:wijk|buurt)=((?:WK|BU)\w+)/);
     const wens = hk && hk[1].slice(2, 6) === g.c ? hk[1] : null;
     if (wens && (buurten.some(x => x.code === wens) || wijken.some(x => x.code === wens))) selCode = wens;
@@ -661,7 +684,7 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
     voortgang(2, 2, '');
   }
   function renderAlles() {
-    zetHash(); renderFocus(); renderKern(); renderLijn(); renderKal(); renderTempo(); renderOpv();
+    zetHash(); renderFocus(); renderKern(); renderLijn(); renderKal(); renderTempo(); renderMaatsch(); renderOpv();
     renderMaten(); renderKaart(); renderDossier(); renderTabel(); renderVoet();
   }
   function huidig() {
@@ -722,7 +745,7 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
       h2029: () => balk([{ t: 'Label D of beter', v: x.w_ab + x.w_c + x.w_d, c: '--ok' }, { t: 'Label E, F of G', v: x.w_efg, c: '--niet' }, { t: 'Geen label', v: x.w_geen, c: '--geen' }], 'woningen') +
         `<p>In ${esc(waar)} hebben <b>${fmt(x.w_efg)}</b> woningen label E, F of G, koop en huur samen. Alleen huurwoningen vallen onder de eis. ${hv != null ? `Rekenvoorbeeld: als huur en koop per buurt even vaak een slecht label hebben, gaat het om ca. <b>${fmt(rond(hv))}</b> huurwoningen.` : 'Een rekenvoorbeeld voor huur is hier niet te geven: het aandeel huur per buurt is niet gepubliceerd.'}${x.w_mon ? ` Niet meegeteld: ${fmt(x.w_mon)} woningen in een rijksmonument.` : ''}${x.gm_w ? ` Ook niet: ${fmt(x.gm_w)} woningen in panden met ook een winkel of andere utiliteit.` : ''}</p>`,
       u2030: () => balk([{ t: 'Label D of beter', v: x.u_ab + x.u_c + x.u_d, c: '--ok' }, { t: 'Label E, F of G', v: x.u_efg, c: '--niet' }, { t: 'Geen label', v: x.u_geen, c: '--geen' }], 'panden') +
-        `<p><b>${fmt(x.u_efg)}</b> utiliteitspanden hebben label E, F of G: scholen, winkels, zorggebouwen, kantoren, horeca, sport. Van <b>${fmt(x.u_geen)}</b> panden (${fP0(x.u_pgeen)}) is er geen label; daar is niet te zien of ze voldoen.${x.u_mon ? ` Niet meegeteld: ${fmt(x.u_mon)} rijksmonumenten` : ''}${x.u_klein ? `${x.u_mon ? ' en' : ' Niet meegeteld:'} ${fmt(x.u_klein)} panden kleiner dan 50 m²` : ''}${x.u_mon || x.u_klein ? '.' : ''}</p>`,
+        `<p><b>${fmt(x.u_efg)}</b> utiliteitspanden hebben label E, F of G: scholen, winkels, zorggebouwen, kantoren, horeca, sport. Van <b>${fmt(x.u_geen)}</b> panden (${fP0(x.u_pgeen)}) is er geen label; daar is niet te zien of ze voldoen. Volgens het voorstel kan een gebouw met een slechter label ook voldoen met een laag gemeten energiegebruik; dat staat niet in open data.${x.u_mon ? ` Niet meegeteld: ${fmt(x.u_mon)} rijksmonumenten` : ''}${x.u_klein ? `${x.u_mon ? ' en' : ' Niet meegeteld:'} ${fmt(x.u_klein)} panden kleiner dan 50 m²` : ''}${x.u_mon || x.u_klein ? '.' : ''}</p><p class="small"><a href="#maatsch">Scholen, zorg, sport en bijeenkomst apart ↓</a></p>`,
       u2033: () => balk([{ t: 'Label C of beter', v: x.u_ab + x.u_c, c: '--ok' }, { t: 'Label D', v: x.u_d, c: '--d' }, { t: 'Label E, F of G', v: x.u_efg, c: '--niet' }, { t: 'Geen label', v: x.u_geen, c: '--geen' }], 'panden') +
         `<p>Dezelfde panden tegenover label C: dan komen er <b>${fmt(x.u_d)}</b> panden met label D bij, samen <b>${fmt(x.u_d + x.u_efg)}</b>.</p>`,
       h2040: () => balk([{ t: 'Label A of B', v: x.w_ab, c: '--ok' }, { t: 'Label C of D', v: x.w_cd, c: '--d' }, { t: 'Label E, F of G', v: x.w_efg, c: '--niet' }, { t: 'Geen label', v: x.w_geen, c: '--geen' }], 'woningen') +
@@ -755,6 +778,62 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
     bindTips($('#tempo'));
   }
 
+  // ---------- maatschappelijke functies ----------
+  // Blok 'm' in label/<code>.json.gz (maatschappelijk.py). Rijen van de tabel; 'apart' telt mee buiten de lijst per pand.
+  const MRIJEN = [['o_duo', 'Onderwijs: school volgens DUO'], ['o_rest', 'Onderwijs: geen schooladres bij DUO'], ['g', 'Gezondheidszorg'], ['s', 'Sport'], ['b', 'Bijeenkomst *'], ['cel', 'Cel'], ['c', 'Meer maatschappelijke functies'], ['u', 'Met kantoor, winkel of logies']];
+  const MNAAM = Object.fromEntries(MRIJEN.map(([k, t]) => [k, t.replace(' *', '')]));
+  const MLAB = [['efg', 'E, F of G'], ['d', 'D'], ['cp', 'C of beter'], ['geen', 'geen label']];
+  const DUOSOORT = { po: 'basisonderwijs', so: 'speciaal onderwijs', vo: 'voortgezet onderwijs', mbo: 'mbo (hoofdadres)', ho: 'hoger onderwijs (hoofdadres)' };
+  const mgVan = l => !l ? 'geen' : 'ABC'.includes(l) ? 'cp' : l === 'D' ? 'd' : 'efg';
+  function mRij(groep, fb, duo) {
+    if (groep === 'c' || groep === 'u') return groep;
+    if (fb & 4) return duo ? 'o_duo' : 'o_rest';
+    if (fb & 8) return 'g';
+    if (fb & 64) return 's';
+    if (fb & 16) return 'b';
+    return 'cel';
+  }
+  function leesMaatsch(d, buurten) {
+    S.mp = []; S.mapart = []; S.m = d.m || null;
+    if (!S.m) return;
+    const K = S.m.kop, j = k => K.indexOf(k), A = S.m.apartkop, a = k => A.indexOf(k);
+    const buOf = i => buurten.find(x => x.i === i) || null;
+    S.mp = S.m.p.map(r => {
+      const fb = r[j('functies')], b = buOf(r[j('bu')]), duo = r[j('duo')];
+      return { m: 1, id: r[j('pand')], label: r[j('label')] || '', mg: mgVan(r[j('label')]), groep: r[j('groep')], fb, functies: d.functies.filter((f, i) => fb & (1 << i)).map(f => f.replace('functie', '')),
+        duo, duonaam: r[j('duonaam')], opp: r[j('opp')], vbo: r[j('vbo')], adres: r[j('adres')], postcode: r[j('postcode')], bu: b ? b.code : '', buurtnaam: b ? b.naam : '', wijk: b ? b.wijk : '',
+        lat: r[j('lat')], lon: r[j('lon')], bouwjaar: r[j('bouwjaar')], duoExtra: r[j('duo_zonder_bag_onderwijs')], rij: mRij(r[j('groep')], fb, !!duo) };
+    });
+    S.mapart = S.m.apart.map(r => { const b = buOf(r[a('bu')]); return { bu: b ? b.code : '', wijk: b ? b.wijk : '', fb: r[a('functies')], reden: r[a('reden')], mg: r[a('labelgroep')], groep: r[a('groep')], rij: mRij(r[a('groep')], r[a('functies')], !!r[a('duo')]) }; });
+  }
+  const inFocus = (lijst, fo) => fo ? lijst.filter(p => p.bu === fo.code || p.wijk === fo.code) : lijst;
+  function renderMaatsch() {
+    const el = $('#mBlok'); if (!el) return;
+    if (!S.m) { el.innerHTML = '<p class="small muted">Voor deze gemeente zijn de maatschappelijke functies nog niet samengesteld.</p>'; return; }
+    const fo = huidig(), waar = fo ? fo.naam : S.g.n;
+    const lijst = inFocus(S.mp, fo), apart = inFocus(S.mapart, fo);
+    const tel = {}; MRIJEN.forEach(([k]) => { tel[k] = { n: 0, cp: 0, d: 0, efg: 0, geen: 0 }; });
+    lijst.concat(apart.filter(x => x.reden === 'uit')).forEach(p => { const t = tel[p.rij]; t.n++; t[p.mg]++; });
+    const nl = NLREF && NLREF.m ? NLREF.m.nl : null;
+    const nlGeen = k => nl && nl[k] ? fP0(pct(nl[k + '_geen'] || 0, nl[k])) : '–';
+    const tot = Object.values(tel).reduce((s, t) => ({ n: s.n + t.n, efg: s.efg + t.efg, geen: s.geen + t.geen, d: s.d + t.d, cp: s.cp + t.cp }), { n: 0, efg: 0, geen: 0, d: 0, cp: 0 });
+    const ap = r => apart.filter(x => x.reden === r).length;
+    const extra = lijst.filter(p => p.duoExtra).length;
+    const rijen = MRIJEN.filter(([k]) => k !== 'cel' || tel.cel.n);
+    $('#mKop').textContent = `Scholen, zorg, sport en bijeenkomst tegenover 2030${fo ? ' · ' + waar : ''}`;
+    el.innerHTML = `<p>In ${esc(waar)} staan <b>${fmt(tot.n)}</b> panden met een maatschappelijke functie in de tabel. Van <b>${fP0(pct(tot.geen, tot.n))}</b> is er geen label; <b>${fmt(tot.efg)}</b> hebben label E, F of G, ${fmt(tot.d)} label D.</p>
+      ${balk([{ t: 'Label C of beter', v: tot.cp, c: '--ok' }, { t: 'Label D', v: tot.d, c: '--d' }, { t: 'Label E, F of G', v: tot.efg, c: '--niet' }, { t: 'Geen label', v: tot.geen, c: '--geen' }], 'panden')}
+      <div class="scroll"><table class="mtab"><thead><tr><th>Functie</th><th class="r">Panden</th><th class="r">C of beter</th><th class="r">D</th><th class="r">E, F, G</th><th class="r">Geen label</th><th class="r">% zonder label</th><th class="r" title="Aandeel zonder label in heel Nederland">Nederland, % zonder</th></tr></thead>
+      <tbody>${rijen.map(([k, t]) => { const x = tel[k]; return `<tr class="klik ${mFilter === k ? 'sel' : ''}" data-rij="${k}"><td>${esc(t)}</td><td class="r">${fmt(x.n)}</td><td class="r">${fmt(x.cp)}</td><td class="r">${fmt(x.d)}</td><td class="r">${fmt(x.efg)}</td><td class="r">${fmt(x.geen)}</td><td class="r">${x.n ? fP0(pct(x.geen, x.n)) : '–'}</td><td class="r muted">${nlGeen(k)}</td></tr>`; }).join('')}</tbody></table></div>
+      <p class="small muted">Klik een rij voor de panden in de lijst onderaan. * Bijeenkomst is ook horeca, theater, kinderopvang en gebedshuis; gebedshuizen zijn uitgezonderd van de eis, maar zijn in de BAG niet te herkennen.
+      Niet in de tabel: ${fmt(ap('w'))} ${mv(ap('w'), 'pand', 'panden')} met ook woningen (het label van zo'n pand gaat vooral over de woningen), ${fmt(ap('mon'))} ${mv(ap('mon'), 'rijksmonument', 'rijksmonumenten')} (uitgezonderd) en ${fmt(ap('klein'))} ${mv(ap('klein'), 'pand', 'panden')} kleiner dan 50 m².${extra ? ` ${fmt(extra)} ${mv(extra, 'pand met een schooladres van DUO heeft', 'panden met een schooladres van DUO hebben')} in de BAG geen onderwijsfunctie; ze tellen hier als school.` : ''}</p>`;
+    bindTips(el);
+    el.querySelectorAll('tr[data-rij]').forEach(tr => tr.addEventListener('click', () => {
+      mFilter = mFilter === tr.dataset.rij ? '' : tr.dataset.rij; zetView('mpand'); renderMaatsch();
+      $('#tblWrap').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }));
+  }
+
   // ---------- opvallend ----------
   function renderOpv() {
     const gm = S.gm, bs = S.buurten;
@@ -778,12 +857,12 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
     { k: 'part', t: 'Particuliere verhuur (%)', leg: '% woningen van overige verhuurders (CBS 2025)', f: fP0 },
     { k: 'u_pgeen', t: 'Utiliteit zonder label (%)', leg: '% utiliteitspanden zonder label', f: fP0 }
   ];
-  const PUNTEN = [['efg', 'E, F, G (eis 2030)'], ['d', 'ook D (eis 2033)'], ['uit', 'geen']];
+  const PUNTEN = [['efg', 'E, F, G (eis 2030)'], ['d', 'ook D (eis 2033)'], ['m', 'maatschappelijke functies'], ['uit', 'geen']];
   function renderMaten() {
     $('#maten').innerHTML = '<span class="muted small">Buurten gekleurd naar</span>' + MATEN.map(m => `<button class="btn linkish ${m.k === maat ? 'primary' : ''}" type="button" data-k="${m.k}" aria-pressed="${m.k === maat}">${esc(m.t)}</button>`).join('');
     $('#maten').querySelectorAll('button').forEach(b => b.addEventListener('click', () => { maat = b.dataset.k; zetHash(); renderMaten(); renderKaart(); renderDossier(); }));
     $('#punten').innerHTML = '<span class="muted small">Utiliteitspanden als punt</span>' + PUNTEN.map(([k, t]) => `<button class="btn linkish ${k === punten ? 'primary' : ''}" type="button" data-k="${k}" aria-pressed="${k === punten}">${esc(t)}</button>`).join('');
-    $('#punten').querySelectorAll('button').forEach(b => b.addEventListener('click', () => { punten = b.dataset.k; renderMaten(); renderKaart(); if (view === 'pand') renderTabel(); }));
+    $('#punten').querySelectorAll('button').forEach(b => b.addEventListener('click', () => { punten = b.dataset.k; renderMaten(); renderKaart(); if (view === 'pand' || view === 'mpand') renderTabel(); }));
   }
   function klassen(k) {
     const v = S.buurten.map(o => o[k]).filter(x => x != null).sort((a, b) => a - b);
@@ -799,7 +878,8 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
     const stap = kl.n === 5 ? i + 1 : Math.round(1 + i * 4 / Math.max(1, kl.n - 1));
     return css('--seq-' + stap);
   }
-  const zichtbarePanden = () => punten === 'uit' ? [] : S.panden.filter(p => punten === 'd' || p.groep === 'efg');
+  const MKLEUR = { efg: '--niet', d: '--d', cp: '--ok', geen: '--geen' };
+  const zichtbarePanden = () => punten === 'uit' ? [] : punten === 'm' ? S.mp.filter(p => (!mFilter || p.rij === mFilter) && (!mLabel || p.mg === mLabel)) : S.panden.filter(p => punten === 'd' || p.groep === 'efg');
   function renderKaart() {
     if (typeof L === 'undefined') { $('#map').innerHTML = '<p class="small muted" style="padding:12px">De kaartbibliotheek kon niet laden. De tabel werkt wel.</p>'; return; }
     if (!map) {
@@ -838,8 +918,9 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
       ptLayer = L.featureGroup().addTo(layer);
       pp.forEach(p => {
         const efg = p.groep === 'efg';
-        const mk = L.circleMarker([p.lat, p.lon], { radius: selPand === p.id ? 9 : 5.5, color: css('--fg'), weight: selPand === p.id ? 2.5 : 1, fillColor: css(efg ? '--niet' : '--d'), fillOpacity: 0.95, bubblingMouseEvents: false });
-        mk.bindTooltip(`<b>${esc(p.adres)}</b><br>Label ${esc(p.label)} · ${esc(p.functies.join(', '))}${p.opp ? '<br>' + fmt(p.opp) + ' m²' : ''}`, { sticky: true });
+        const kl = p.m ? MKLEUR[p.mg] : efg ? '--niet' : '--d';
+        const mk = L.circleMarker([p.lat, p.lon], { radius: selPand === p.id ? 9 : p.m ? 4.5 : 5.5, color: css('--fg'), weight: selPand === p.id ? 2.5 : 1, fillColor: css(kl), fillOpacity: 0.95, bubblingMouseEvents: false });
+        mk.bindTooltip(`<b>${esc(p.adres)}</b><br>${p.label ? 'Label ' + esc(p.label) : 'Geen label'} · ${esc(p.functies.join(', '))}${p.m && p.duonaam ? '<br>' + esc(p.duonaam) : ''}${p.opp ? '<br>' + fmt(p.opp) + ' m²' : ''}`, { sticky: true });
         mk.on('click', () => { selPand = p.id; renderDossier(); renderKaart(); });
         mk.addTo(ptLayer);
       });
@@ -851,7 +932,8 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
       else for (let i = 0; i < kl.n; i++) h += `<span><i class="sw" style="background:${kleurVoor(kl.g[i], kl)}"></i>${m.f(kl.g[i])}${i === kl.n - 1 ? '–' + m.f(kl.g[i + 1]) : ' tot ' + m.f(kl.g[i + 1])}</span>`;
       h += `<span><i class="sw" style="background:${css('--sunk')};border-style:dashed"></i>te weinig om te tonen</span>`;
     } else if (maat !== 'alles') h += '<span>Voor deze maat zijn er in deze gemeente geen buurtcijfers.</span>';
-    if (punten !== 'uit') h += `<span><i class="sw" style="background:var(--niet);border-radius:50%"></i>utiliteitspand met E, F of G (${fmt(S.panden.filter(p => p.groep === 'efg').length)})</span>` + (punten === 'd' ? `<span><i class="sw" style="background:var(--d);border-radius:50%"></i>met label D (${fmt(S.panden.filter(p => p.groep === 'd').length)})</span>` : '');
+    if (punten === 'm') h += MLAB.map(([k, t]) => `<span><i class="sw" style="background:var(${MKLEUR[k]});border-radius:50%"></i>${esc(t)} (${fmt(pp.filter(p => p.mg === k).length)})</span>`).join('') + `<span>${mFilter ? esc(MNAAM[mFilter]) : 'alle maatschappelijke functies'}</span>`;
+    else if (punten !== 'uit') h += `<span><i class="sw" style="background:var(--niet);border-radius:50%"></i>utiliteitspand met E, F of G (${fmt(S.panden.filter(p => p.groep === 'efg').length)})</span>` + (punten === 'd' ? `<span><i class="sw" style="background:var(--d);border-radius:50%"></i>met label D (${fmt(S.panden.filter(p => p.groep === 'd').length)})</span>` : '');
     if (!S.geo) h += '<span>De buurtgrenzen zijn nog niet geladen.</span>';
     $('#mapLegend').innerHTML = h;
     const passen = !S.bounded && (S.geo || pp.length); if (S.geo) S.bounded = true;
@@ -872,8 +954,15 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
     const focus = maat === 'alles' ? '' : `<div class="focus"><span class="fl">${esc(m.t)}</span><span class="fv">${x[maat] == null ? '–' : m.f(x[maat])}</span>${vgl ? `<span class="fc">${vgl}</span>` : ''}</div>`;
     const u = k => maat === k ? ' class="uit"' : '';
     const np = (n, tot) => `${fmt(n)}${tot ? ` <span class="muted small">(${fP0(pct(n, tot))})</span>` : ''}`;
-    const p = selPand && S.panden.find(y => y.id === selPand);
-    const pand = p ? `<div class="pandinfo"><span class="eyebrow">Utiliteitspand</span><b>${esc(p.adres)}${p.vbo > 1 ? ` <span class="muted small">en ${p.vbo - 1} ${mv(p.vbo - 1, 'ander adres', 'andere adressen')}</span>` : ''}</b>
+    const eerstM = view === 'mpand' || punten === 'm';
+    const p = selPand && (eerstM ? (S.mp.find(y => y.id === selPand) || S.panden.find(y => y.id === selPand)) : (S.panden.find(y => y.id === selPand) || S.mp.find(y => y.id === selPand)));
+    const MOORDEEL = { efg: 'Label onder de voorgestelde grens van 2030 (label D). Volgens het voorstel kan het gebouw ook voldoen met een laag gemeten energiegebruik.', d: 'Voldoet aan label D (2030), niet aan label C (2033).', cp: 'Voldoet aan label D (2030) en aan label C (2033).', geen: 'Geen label: niet te zien of het gebouw aan de eis voldoet.' };
+    const pand = p && p.m ? `<div class="pandinfo"><span class="eyebrow">Gebouw met een maatschappelijke functie</span><b>${esc(p.adres)}${p.vbo > 1 ? ` <span class="muted small">en ${p.vbo - 1} ${mv(p.vbo - 1, 'ander adres', 'andere adressen')}</span>` : ''}</b>
+      <span>${p.label ? 'Label ' + esc(p.label) : 'Geen label'} · ${esc(p.functies.join(', '))}</span>
+      ${p.duo ? `<span class="small">School volgens DUO: ${esc(p.duonaam || '')} <span class="muted">(${esc(p.duo.split(' ').map(x => DUOSOORT[x] || x).join(', '))})</span></span>` : ''}
+      <span class="muted small">${esc(MNAAM[p.rij])} · ${p.opp ? fmt(p.opp) + ' m² · ' : ''}${p.bouwjaar ? 'bouwjaar ' + esc(p.bouwjaar) + ' · ' : ''}${esc(p.buurtnaam)}</span>
+      <span class="small">${MOORDEEL[p.mg]} <a href="https://bagviewer.kadaster.nl/lvbag/bag-viewer/?objectId=${p.id}" target="_blank" rel="noopener">Pand in de BAG-viewer</a></span>
+      <button class="btn linkish" type="button" id="pandWeg" style="justify-self:start">Sluit pand</button></div>` : p ? `<div class="pandinfo"><span class="eyebrow">Utiliteitspand</span><b>${esc(p.adres)}${p.vbo > 1 ? ` <span class="muted small">en ${p.vbo - 1} ${mv(p.vbo - 1, 'ander adres', 'andere adressen')}</span>` : ''}</b>
       <span>Label ${esc(p.label)}${p.laagste !== p.hoogste ? ` <span class="muted small">(in het pand van ${esc(p.hoogste)} tot ${esc(p.laagste)}, ${p.labels} labels)</span>` : ''} · ${esc(p.functies.join(', '))}</span>
       <span class="muted small">${p.opp ? fmt(p.opp) + ' m² · ' : ''}${p.bouwjaar ? 'bouwjaar ' + esc(p.bouwjaar) + ' · ' : ''}${esc(p.buurtnaam)}${p.ook ? ' · ook industrie- of overige functie in het pand' : ''}</span>
       <span class="small">${p.groep === 'efg' ? 'Onder de voorgestelde grens van 2030 (label D).' : 'Voldoet aan label D (2030), niet aan label C (2033).'} <a href="https://bagviewer.kadaster.nl/lvbag/bag-viewer/?objectId=${p.id}" target="_blank" rel="noopener">Pand in de BAG-viewer</a>${p.functies.includes('kantoor') ? ` · <a href="labelc.html#gm=${S.g.c}">Label C-kantoren</a>` : ''}</span>
@@ -939,7 +1028,8 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
   function kiesBuurt(code, vanTabel) {
     selCode = code || null;
     toonInfo(''); zetHash();
-    renderDossier(); renderFocus(); renderKern(); renderKal(); renderTempo();
+    renderDossier(); renderFocus(); renderKern(); renderKal(); renderTempo(); renderMaatsch();
+    if (view === 'mpand' || view === 'pand') renderTabel();
     if (gjLayer) {
       gjLayer.setStyle(gjLayer.options.style);
       gjLayer.getLayers().forEach(l => { const p = l.feature.properties; if (selCode && (p.buurtcode === selCode || p.wijkcode === selCode)) l.bringToFront(); });
@@ -959,24 +1049,38 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
     { k: 'huur', t: '% huur', r: 1, f: fP0 }, { k: 'corp', t: '% corporatie', r: 1, f: fP0 }, { k: 'part', t: '% overige verh.', r: 1, f: fP0 },
     { k: 'u_p', t: 'Util.panden', r: 1, f: fmt }, { k: 'u_efg', t: 'Util. E, F, G', r: 1, f: fmt }, { k: 'u_d', t: 'Util. D', r: 1, f: fmt }, { k: 'u_pgeen', t: 'Util. % zonder label', r: 1, f: fP0 }
   ];
+  const MCOLS = [
+    { k: 'adres', t: 'Adres' }, { k: 'labelTxt', t: 'Label' }, { k: 'rijTxt', t: 'Soort' }, { k: 'functiesTxt', t: 'Functies in het pand' }, { k: 'duonaam', t: 'School volgens DUO' },
+    { k: 'opp', t: 'm²', r: 1, f: fmt }, { k: 'bouwjaar', t: 'Bouwjaar', r: 1, f: v => v || '–' }, { k: 'buurtnaam', t: 'Buurt' }
+  ];
   const PCOLS = [
     { k: 'adres', t: 'Adres' }, { k: 'postcode', t: 'Postcode' }, { k: 'label', t: 'Label' }, { k: 'functiesTxt', t: 'Functie' },
     { k: 'opp', t: 'm²', r: 1, f: fmt }, { k: 'vbo', t: 'Adressen', r: 1, f: fmt }, { k: 'bouwjaar', t: 'Bouwjaar', r: 1, f: v => v || '–' }, { k: 'buurtnaam', t: 'Buurt' }
   ];
   function zetView(v) {
     view = v; sortKey = null;
+    $('#mFilters').hidden = v !== 'mpand';
     document.querySelectorAll('.tab').forEach(x => x.setAttribute('aria-selected', x.dataset.view === v));
     renderTabel();
   }
   document.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => zetView(b.dataset.view)));
+  $('#mRij').innerHTML = '<option value="">Alle maatschappelijke functies</option>' + MRIJEN.map(([k, t]) => `<option value="${k}">${esc(t.replace(' *', ''))}</option>`).join('');
+  $('#mLab').innerHTML = '<option value="">Alle labels</option>' + MLAB.map(([k, t]) => `<option value="${k}">${esc(t)}</option>`).join('');
+  $('#mRij').addEventListener('change', e => { mFilter = e.target.value; renderTabel(); renderMaatsch(); if (punten === 'm') renderKaart(); });
+  $('#mLab').addEventListener('change', e => { mLabel = e.target.value; renderTabel(); if (punten === 'm') renderKaart(); });
   $('#search').addEventListener('input', renderTabel);
   function renderTabel() {
+    if ($('#mRij')) { $('#mRij').value = mFilter; $('#mLab').value = mLabel; }
     if (!S || !S.d) { $('#tblWrap').innerHTML = ''; $('#rowCount').textContent = ''; return; }
     const q = $('#search').value.trim().toLowerCase();
-    const isP = view === 'pand';
-    const cols = isP ? PCOLS : COLS.filter(c => view === 'buurt' || !c.alleenBuurt);
+    const isM = view === 'mpand', isP = view === 'pand' || isM;
+    const cols = isM ? MCOLS : isP ? PCOLS : COLS.filter(c => view === 'buurt' || !c.alleenBuurt);
     let rest;
-    if (isP) {
+    if (isM) {
+      rest = inFocus(S.mp, huidig()).filter(p => (!mFilter || p.rij === mFilter) && (!mLabel || p.mg === mLabel));
+      rest.forEach(p => { p.functiesTxt = p.functies.join(', '); p.code = p.id; p.labelTxt = p.label || 'geen'; p.rijTxt = MNAAM[p.rij]; });
+      if (q) rest = rest.filter(r => [r.adres, r.postcode, r.buurtnaam, r.functiesTxt, r.duonaam].join(' ').toLowerCase().includes(q));
+    } else if (isP) {
       rest = S.panden.filter(p => punten === 'uit' ? true : (punten === 'd' || p.groep === 'efg'));
       const fo = huidig(); if (fo) rest = rest.filter(p => p.bu === fo.code || p.wijk === fo.code);
       rest.forEach(p => { p.functiesTxt = p.functies.join(', '); p.code = p.id; });
@@ -991,16 +1095,16 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
     const cel = (r, c) => c.f ? c.f(r[c.k]) : esc(r[c.k]);
     $('#tblWrap').innerHTML = rs.length ? `<table><thead><tr>${cols.map(c => `<th class="${c.r ? 'r' : ''}" data-k="${c.k}" ${c.k === sortKey ? `aria-sort="${sortDir > 0 ? 'ascending' : 'descending'}"` : ''}>${c.t}</th>`).join('')}</tr></thead>
       <tbody>${rs.map(r => `<tr class="${r.isGm ? 'gm' : 'klik'} ${(isP ? r.id === selPand : r.code === selCode) ? 'sel' : ''}" data-code="${esc(r.code)}">${cols.map(c => `<td class="${c.r ? 'r' : ''}">${cel(r, c)}</td>`).join('')}</tr>`).join('')}</tbody></table>`
-      : '<p class="small muted" style="padding:0 12px">Geen utiliteitspanden met deze labels in dit gebied.</p>';
+      : `<p class="small muted" style="padding:0 12px">${isM ? 'Geen panden met deze keuze in dit gebied.' : 'Geen utiliteitspanden met deze labels in dit gebied.'}</p>`;
     const fo = huidig();
-    $('#rowCount').textContent = isP ? `${rest.length} ${mv(rest.length, 'pand', 'panden')} met label ${punten === 'efg' ? 'E, F of G' : 'D, E, F of G'}${fo ? ' in ' + fo.naam : ''} · zonder rijksmonumenten` : `${rest.length} ${view === 'buurt' ? 'buurten' : 'wijken'} · – = te weinig om te tonen of niet gepubliceerd`;
+    $('#rowCount').textContent = isM ? `${rest.length} ${mv(rest.length, 'pand', 'panden')}${mFilter ? ' · ' + MNAAM[mFilter] : ''}${fo ? ' in ' + fo.naam : ''} · zonder rijksmonumenten en panden met woningen` : isP ? `${rest.length} ${mv(rest.length, 'pand', 'panden')} met label ${punten === 'efg' ? 'E, F of G' : 'D, E, F of G'}${fo ? ' in ' + fo.naam : ''} · zonder rijksmonumenten` : `${rest.length} ${view === 'buurt' ? 'buurten' : 'wijken'} · – = te weinig om te tonen of niet gepubliceerd`;
     $('#tblWrap').querySelectorAll('th').forEach(th => th.addEventListener('click', () => {
       const k = th.dataset.k;
       if (sortKey === k) sortDir = -sortDir; else { sortKey = k; sortDir = ['naam', 'wijknaam', 'adres', 'postcode', 'label', 'functiesTxt', 'buurtnaam'].includes(k) ? 1 : -1; }
       renderTabel();
     }));
     $('#tblWrap').querySelectorAll('tbody tr.klik').forEach(tr => tr.addEventListener('click', () => {
-      if (isP) { selPand = tr.dataset.code; const p = S.panden.find(y => y.id === selPand); renderDossier(); renderKaart(); if (p && map) map.setView([p.lat, p.lon], Math.max(map.getZoom(), 16)); document.querySelectorAll('#tblWrap tbody tr').forEach(t2 => t2.classList.toggle('sel', t2.dataset.code === selPand)); }
+      if (isP) { selPand = tr.dataset.code; const p = (isM ? S.mp : S.panden).find(y => y.id === selPand); renderDossier(); renderKaart(); if (p && map) map.setView([p.lat, p.lon], Math.max(map.getZoom(), 16)); document.querySelectorAll('#tblWrap tbody tr').forEach(t2 => t2.classList.toggle('sel', t2.dataset.code === selPand)); }
       else kiesBuurt(tr.dataset.code, true);
     }));
   }
@@ -1032,6 +1136,14 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
     csvDownload(`open-data-atelier-energielabelkalender-utiliteitspanden-${slug()}.csv`, kop, S.panden.map(p => ['GM' + S.g.c, S.g.n, p.id, p.label, p.hoogste, p.laagste, p.labels, p.vbo, p.opp, p.functies.join(', '), p.bouwjaar, p.bu, p.buurtnaam, bron]));
   });
 
+  $('#csvM').addEventListener('click', () => {
+    if (!S || !S.d || !S.m) return;
+    const bron = `${PRODUCT}, Open Data Atelier, ${location.href}, versie ${VERSIE}; BAG ${S.d.peil_bag} (Kadaster), energielabels RIVM opgehaald ${S.m.opgehaald}, schooladressen DUO (CC BY 4.0), rijksmonumenten RCE`;
+    // Zonder adres en postcode, zoals de CSV met utiliteitspanden (besluit 11 nov 2026).
+    const kop = ['gemeentecode', 'gemeente', 'pand_identificatie', 'dominant_label', 'soort', 'functies_in_pand', 'school_volgens_duo', 'oppervlakte_m2', 'bouwjaar', 'buurtcode', 'buurt', 'bron'];
+    csvDownload(`open-data-atelier-energielabelkalender-maatschappelijk-${slug()}.csv`, kop, S.mp.map(p => ['GM' + S.g.c, S.g.n, p.id, p.label, MNAAM[p.rij], p.functies.join(', '), p.duo ? p.duo.split(' ').map(x => DUOSOORT[x] || x).join(', ') : '', p.opp, p.bouwjaar, p.bu, p.buurtnaam, bron]));
+  });
+
   // ---------- herken je je gemeente niet? ----------
   function renderHerken() {
     const m = document.getElementById('herkenMail'), gh = document.getElementById('herkenGh'); if (!m || !gh) return;
@@ -1047,7 +1159,7 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
   function renderVoet() {
     renderHerken();
     const d = S.d;
-    $('#foot').innerHTML = d ? `Bronnen: BAG (Kadaster, via PDOK), stand ${datum(d.peil_bag)}. Energielabels: RIVM, laag rvo_energielabels (afgeleid uit EP-Online van RVO), opgehaald ${datum(d.opgehaald)}; de laag loopt enkele weken achter op EP-Online. Vergelijking: dezelfde laag, stand 1 juli 2022. Rijksmonumenten: RCE via PDOK. Eigendom: CBS, <a href="https://opendata.cbs.nl/statline/#/CBS/nl/dataset/86165NED/table">Kerncijfers wijken en buurten ${d.kwbjaar}</a>. Buurtindeling ${esc(d.buurtjaar)} (CBS, PDOK). Achtergrondkaart: PDOK BRT. Stand van de regels: ${REGELS_NAGELOPEN}.${S.zonder ? ' Een klein aantal adressen ligt in geen enkele buurt; die tellen mee in de gemeente, niet in een buurt.' : ''}<br>Josephine Linders · ${PRODUCT} · versie ${VERSIE}`
+    $('#foot').innerHTML = d ? `Bronnen: BAG (Kadaster, via PDOK), stand ${datum(d.peil_bag)}. Energielabels: RIVM, laag rvo_energielabels (afgeleid uit EP-Online van RVO), opgehaald ${datum(d.opgehaald)}; de laag loopt enkele weken achter op EP-Online. Vergelijking: dezelfde laag, stand 1 juli 2022. Rijksmonumenten: RCE via PDOK. Eigendom: CBS, <a href="https://opendata.cbs.nl/statline/#/CBS/nl/dataset/86165NED/table">Kerncijfers wijken en buurten ${d.kwbjaar}</a>. Buurtindeling ${esc(d.buurtjaar)} (CBS, PDOK). Maatschappelijke functies: labels opgehaald ${S.m ? datum(S.m.opgehaald) : '–'}; schooladressen DUO (Open Onderwijsdata), stand ${S.m ? datum(S.m.duo_stand) : '–'}. Achtergrondkaart: PDOK BRT. Stand van de regels: ${REGELS_NAGELOPEN}.${S.zonder ? ' Een klein aantal adressen ligt in geen enkele buurt; die tellen mee in de gemeente, niet in een buurt.' : ''}<br>Josephine Linders · ${PRODUCT} · versie ${VERSIE}`
       : `Josephine Linders · ${PRODUCT} · versie ${VERSIE}`;
   }
 
