@@ -246,6 +246,10 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
 .chip.geldt { border-color: var(--accent); color: var(--accent); }
 .balk { display: flex; height: 22px; border-radius: 3px; overflow: hidden; background: var(--sunk); gap: 2px; }
 .balk i { display: block; height: 100%; min-width: 2px; }
+.balk i[data-lab] { cursor: pointer; }
+.balk i.uit { opacity: .3; }
+.labknop { font: inherit; color: inherit; background: none; border: 0; border-bottom: 1px dotted var(--muted); padding: 0; cursor: pointer; text-align: left; }
+.labknop:hover, .labknop[aria-pressed="true"] { border-bottom: 2px solid var(--fg); }
 .balkrij { display: grid; gap: 3px; }
 .balkrij .cijfers { display: flex; flex-wrap: wrap; gap: 2px 16px; font-size: .86rem; font-variant-numeric: tabular-nums; }
 .balkrij .cijfers b { font-weight: 700; }
@@ -477,7 +481,7 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
     return gj;
   }
 
-  const VERSIE = '1.3.5';
+  const VERSIE = '1.3.6';
   const PRODUCT = 'Energielabelkalender';
   // Per gemeente vooraf samengevat (BAG-maandstand, RIVM-labels nu en 1 juli 2022, rijksmonumenten, CBS-eigendom),
   // in de data van de BAG-werkbank. Recept: recepten/energielabelkalender/.
@@ -734,8 +738,9 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
   function balk(delen, eenheid) {
     const tot = delen.reduce((a, d) => a + d.v, 0);
     if (!tot) return `<p class="muted small">Geen ${eenheid} in dit gebied.</p>`;
-    return `<div class="balkrij"><div class="balk" role="img" aria-label="${delen.map(d => d.t + ': ' + fmt(d.v)).join(', ')}">${delen.filter(d => d.v > 0).map(d => `<i style="flex:${d.v} 0 0;background:var(${d.c})" data-tip="<b>${esc(d.t)}</b><br>${fmt(d.v)} ${eenheid} · ${fP0(pct(d.v, tot))}"></i>`).join('')}</div>
-      <div class="cijfers">${delen.map(d => `<span><i class="sw" style="background:var(${d.c})"></i>${esc(d.t)}: <b>${fmt(d.v)}</b> <span class="muted">(${fP0(pct(d.v, tot))})</span></span>`).join('')}</div></div>`;
+    return `<div class="balkrij"><div class="balk" role="img" aria-label="${delen.map(d => d.t + ': ' + fmt(d.v)).join(', ')}">${delen.filter(d => d.v > 0).map(d => `<i style="flex:${d.v} 0 0;background:var(${d.c})"${d.k ? ` data-lab="${d.k}" class="${d.uit ? 'uit' : ''}"` : ''} data-tip="<b>${esc(d.t)}</b><br>${fmt(d.v)} ${eenheid} · ${fP0(pct(d.v, tot))}"></i>`).join('')}</div>
+      <div class="cijfers">${delen.map(d => { const binnen = `<i class="sw" style="background:var(${d.c})"></i>${esc(d.t)}: <b>${fmt(d.v)}</b> <span class="muted">(${fP0(pct(d.v, tot))})</span>`;
+        return d.k ? `<button type="button" class="labknop" data-lab="${d.k}" aria-pressed="${!!d.aan}" title="Toon deze panden in de lijst en op de kaart">${binnen}</button>` : `<span>${binnen}</span>`; }).join('')}</div></div>`;
   }
   function renderKal() {
     const fo = huidig(), x = fo || S.gm, c = S.g.c;
@@ -834,12 +839,18 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
     const rijen = MRIJEN.filter(([k]) => k !== 'cel' || tel.cel.n);
     $('#mKop').textContent = `Scholen, zorg, sport en bijeenkomst tegenover 2030${fo ? ' · ' + waar : ''}`;
     el.innerHTML = `<p>In ${esc(waar)} staan <b>${fmt(tot.n)}</b> panden met een maatschappelijke functie in de tabel. <b>${fmt(tot.dp)}</b> hebben label D of beter en halen daarmee de voorgestelde grens van 2030; <b>${fmt(tot.efg)}</b> hebben label E, F of G. Van <b>${fP0(pct(tot.geen, tot.n))}</b> is er geen label.</p>
-      ${balk([{ t: 'Label D of beter', v: tot.dp, c: '--ok' }, { t: 'Label E, F of G', v: tot.efg, c: '--niet' }, { t: 'Geen label', v: tot.geen, c: '--geen' }], 'panden')}
+      ${balk([['dp', 'Label D of beter', '--ok'], ['efg', 'Label E, F of G', '--niet'], ['geen', 'Geen label', '--geen']].map(([k, t, c]) => ({ t, v: tot[k], c, k, aan: mLabel === k, uit: mLabel && mLabel !== k })), 'panden')}
       <div class="scroll"><table class="mtab"><thead><tr><th>Functie</th><th class="r">Panden</th><th class="r">D of beter</th><th class="r">E, F, G</th><th class="r">Geen label</th><th class="r">% zonder label</th><th class="r" title="Aandeel zonder label in heel Nederland">Nederland, % zonder</th></tr></thead>
       <tbody>${rijen.map(([k, t]) => { const x = tel[k]; return `<tr class="klik ${mFilter === k ? 'sel' : ''}" data-rij="${k}"><td>${esc(t)}</td><td class="r">${fmt(x.n)}</td><td class="r">${fmt(x.dp)}</td><td class="r">${fmt(x.efg)}</td><td class="r">${fmt(x.geen)}</td><td class="r">${x.n ? fP0(pct(x.geen, x.n)) : '–'}</td><td class="r muted">${nlGeen(k)}</td></tr>`; }).join('')}</tbody></table></div>
-      <p class="small muted">Klik een rij voor de panden op de kaart en in de lijst onderaan. * Bijeenkomst is ook horeca, theater, kinderopvang en gebedshuis; gebedshuizen zijn uitgezonderd van de eis, maar zijn in de BAG niet te herkennen.
+      <p class="small muted">Klik een rij, of een kleur in de balk, voor de panden op de kaart en in de lijst onderaan. * Bijeenkomst is ook horeca, theater, kinderopvang en gebedshuis; gebedshuizen zijn uitgezonderd van de eis, maar zijn in de BAG niet te herkennen.
       Niet in de tabel: ${fmt(ap('w'))} ${mv(ap('w'), 'pand', 'panden')} met ook woningen (het label van zo'n pand gaat vooral over de woningen), ${fmt(ap('mon'))} ${mv(ap('mon'), 'rijksmonument', 'rijksmonumenten')} (uitgezonderd) en ${fmt(ap('klein'))} ${mv(ap('klein'), 'pand', 'panden')} kleiner dan 50 m².${extra ? ` ${fmt(extra)} ${mv(extra, 'pand met een schooladres van DUO heeft', 'panden met een schooladres van DUO hebben')} in de BAG geen onderwijsfunctie; ze tellen hier als school.` : ''}</p>`;
     bindTips(el);
+    // Balk en legenda doorklikbaar (1.3.6): kiest het label in de lijst en op de kaart; nog een keer klikken zet het filter uit.
+    el.querySelectorAll('[data-lab]').forEach(x => x.addEventListener('click', () => {
+      mLabel = mLabel === x.dataset.lab ? '' : x.dataset.lab; zetView('mpand'); renderMaatsch();
+      if (punten === 'm') renderKaart();
+      $('#tblWrap').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }));
     el.querySelectorAll('tr[data-rij]').forEach(tr => tr.addEventListener('click', () => {
       mFilter = mFilter === tr.dataset.rij ? '' : tr.dataset.rij; zetView('mpand'); renderMaatsch();
       if (punten === 'm') renderKaart();
