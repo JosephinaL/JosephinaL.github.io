@@ -953,6 +953,7 @@ footer { font-size: .8rem; color: var(--muted); }
         <div class="stack" id="stack" aria-hidden="true"></div>
         <div class="chips" id="chips"></div>
         <div class="annrij" id="annRij" role="group" aria-label="Filter op aantekening van de gemeente" hidden></div>
+        <div class="annrij" id="ctlRij" role="group" aria-label="Filter op controle in de BAG" hidden></div>
         <div class="chiphint muted"><span id="chipHint">Klik een status om alleen die te tonen op kaart en in tabel. Klik daarna andere statussen om ze toe te voegen of weg te halen.</span> <button class="btn linkish" id="allBtn" type="button" hidden>Alles tonen</button></div>
       </div>
       <div class="split">
@@ -1030,6 +1031,7 @@ footer { font-size: .8rem; color: var(--muted); }
             <li><b>Grenst aan rijksmonument</b>: het pand raakt een monumentpand. Vormen beide samen één kantoorgebouw, dan geldt de uitzondering voor het geheel. Dat is uit de BAG niet vast te stellen; het pand houdt zijn status en krijgt een vermelding.</li>
             <li><b>Eigen uitzondering</b>: het pand staat als vrijgesteld op de lijst die je zelf invoert bij <a href="#eigenKaart">Eigen gegevens</a>, rechtstreeks of via een adres in het pand. Alleen panden die plichtig of onzeker zijn en geen rijksmonument zijn, krijgen deze status. Geen open data: de voet van de pagina vermeldt het aantal.</li>
             <li><b>Voldoet volgens gemeente</b>: een plichtig pand zonder voldoende label in open data staat op je lijst als voldoet. Het telt mee als plichtig, niet in het percentage label C of beter. Bij een onzeker pand blijft de status staan en komt het als aantekening in de redenering.</li>
+            <li><b>Controle: kantoor zo groot als het hele pand</b>: het pand is in de BAG één verblijfsobject met alleen kantoorfunctie, van minstens 1.000 m², en dat object is ongeveer even groot als het grondvlak (hooguit 15% groter). Dat kan een kantoor van één bouwlaag zijn, maar ook een bedrijfshal of werkplaats die in de BAG als kantoor staat. Het pand houdt zijn status; ga het gebruik na voordat je de eigenaar aanschrijft, en meld een afwijking terug bij de BAG.</li>
           </ul>
         </div>
         <div class="card">
@@ -1051,7 +1053,7 @@ footer { font-size: .8rem; color: var(--muted); }
             <li>Tijdelijk gebruik (maximaal 2 jaar) en de terugverdientijd-uitzondering staan niet in open data.</li>
             <li>Geen label betekent niet dat het pand niet voldoet; het label is alleen niet geregistreerd.</li>
             <li>Een BAG-pand is niet altijd een gebouw in de zin van het Bbl. Labels per pand zijn een benadering bij gemengde panden.</li>
-            <li>BAG-gebruiksdoelen wijken soms af van het werkelijke gebruik. Opvallende gevallen verdienen een terugmelding.</li>
+            <li>BAG-gebruiksdoelen wijken soms af van het werkelijke gebruik. Opvallende gevallen verdienen een terugmelding. Waar dat het meest voor de hand ligt, staat bij de panden met de controle Kantoor zo groot als het hele pand.</li>
           </ul>
         </div>
       </div>
@@ -1489,6 +1491,29 @@ footer { font-size: .8rem; color: var(--muted); }
   function addGrens(p, ref) { if (!p.grenst.some(g => g.nr === ref.nr)) p.grenst.push(ref); }
   const KOPPELING = { bag: 'pand staat bij het monument in het register', pand: 'punt ligt in het pand', vlak: 'adres ligt binnen de monumentcontour', afstand: 'punt ligt naast het pand' };
   const sum = a => a.reduce((s, v) => s + v, 0);
+  // grondvlak van het pand in m² uit de contour (graden naar meters rond de eerste hoek; voor panden ruim nauwkeurig genoeg)
+  function grondvlak(geom) {
+    if (!geom) return 0;
+    const polys = geom.type === 'Polygon' ? [geom.coordinates] : geom.coordinates;
+    let a = 0;
+    for (const poly of polys) poly.forEach((ring, i) => {
+      if (!ring.length) return;
+      const kx = 111320 * Math.cos(ring[0][1] * Math.PI / 180), ky = 110540;
+      let s2 = 0;
+      for (let j = 0; j < ring.length; j++) { const [x1, y1] = ring[j], [x2, y2] = ring[(j + 1) % ring.length]; s2 += x1 * kx * y2 * ky - x2 * kx * y1 * ky; }
+      a += (i === 0 ? 1 : -1) * Math.abs(s2) / 2;
+    });
+    return a;
+  }
+  // Controle BAG (sinds 1.8.7): het hele pand is één verblijfsobject met alleen kantoorfunctie, van minstens 1.000 m²,
+  // en dat object is ongeveer even groot als het grondvlak. Past bij een kantoor van één bouwlaag, maar ook bij een
+  // bedrijfshal die in de BAG als kantoor staat. Verandert de status niet.
+  const CTL_MIN = 1000, CTL_MARGE = 1.15;
+  function bagControle(p) {
+    if (p.kvbo.length !== 1 || !p.overig || p.overig.length || p.kvbo[0].gd !== 'kantoorfunctie' || p.offMin < CTL_MIN) return null;
+    const g = grondvlak(p.geom);
+    return g > 0 && p.offMin <= g * CTL_MARGE ? { grond: g } : null;
+  }
 
   // ---------- classificatie ----------
   const STATUS = {
@@ -1521,7 +1546,7 @@ footer { font-size: .8rem; color: var(--muted); }
   }
   function deelIn(p, e) {
     const r = [];
-    p.eigen = null;
+    p.eigen = null; p.controle = null;
     const amb = p.kvbo.filter(v => v.gd !== 'kantoorfunctie');
     const otherOpp = p.overig ? sum(p.overig.map(v => v.opp)) : null;
     p.totaal = otherOpp == null ? null : p.offMax + otherOpp;
@@ -1563,6 +1588,8 @@ footer { font-size: .8rem; color: var(--muted); }
         r.push('De BAG verdeelt de oppervlakte van objecten met meerdere functies niet; of de drempels worden gehaald is uit open data niet vast te stellen.');
       }
     }
+    p.controle = bagControle(p);
+    if (p.controle) r.push(`Het hele pand is één verblijfsobject met alleen kantoorfunctie, ${fmt(p.offMin)} m², ongeveer even groot als het grondvlak van het pand (${fmt(p.controle.grond)} m²). Dat past bij een kantoor van één bouwlaag, maar ook bij een bedrijfshal of werkplaats die in de BAG als kantoor staat. Controleer het werkelijke gebruik; wijkt het af, dan is een terugmelding bij de BAG nodig. De status verandert hierdoor niet.`);
     if (p.monument) {
       p.status = 'monument';
       const m = p.monument;
@@ -1849,7 +1876,7 @@ footer { font-size: .8rem; color: var(--muted); }
 (function () {
   const $ = s => document.querySelector(s);
   const ST = LabelC.STATUS;
-  const VERSIE = '1.8.6';
+  const VERSIE = '1.8.7';
   const ES = LabelC.EIGEN_STATUS, ANN = ['in_behandeling', 'aangeschreven', 'niet_beoordeeld'];
   const ORDER = ['voldoet_niet', 'geen_label', 'label_onbekend', 'label_uiteen', 'voldoet_eigen', 'voldoet', 'onzeker_bedrijf', 'onzeker_gemengd', 'monument', 'eigen', 'buiten'];
   const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
@@ -1953,7 +1980,7 @@ footer { font-size: .8rem; color: var(--muted); }
 
   // ---------- tonen ----------
   function show(res) {
-    state.res = res; state.sel = null; state.limit = 400; state.ann = '';
+    state.res = res; state.sel = null; state.limit = 400; state.ann = ''; state.ctl = false;
     state.eigenLijst = leesEigen(store.get('labelc-eigen-' + res.gm.code) || '');
     $('#eigen').value = store.get('labelc-eigen-' + res.gm.code) || '';
     applyEigen(false);
@@ -2084,7 +2111,7 @@ footer { font-size: .8rem; color: var(--muted); }
   const NOG = ['voldoet_niet', 'geen_label', 'label_onbekend', 'label_uiteen'];
   const annGelijk = p => p.egEffect === 'aant' && (!state.ann || state.ann === 'geen' || p.eg.status === state.ann);
   const annOK = p => !state.ann || (state.ann === 'geen' ? p.egEffect !== 'aant' : annGelijk(p));
-  const zicht = p => state.on.has(p.status) && annOK(p);
+  const zicht = p => state.on.has(p.status) && annOK(p) && (!state.ctl || !!p.controle);
 
   function counts() {
     const c = Object.fromEntries(ORDER.map(k => [k, 0]));
@@ -2137,6 +2164,7 @@ footer { font-size: .8rem; color: var(--muted); }
     $('#chips').innerHTML = ORDER.filter(k => c[k] || (k !== 'eigen' && k !== 'voldoet_eigen' && k !== 'label_onbekend' && k !== 'label_uiteen' && !(c.label_onbekend && ['voldoet', 'voldoet_niet', 'geen_label', 'label_uiteen'].includes(k)))).map(k => `<button class="chip" type="button" data-k="${k}" aria-pressed="${state.on.has(k)}"><span class="sw" style="background:${col(k)}"></span>${ST[k]}<span class="n">${fmt(c[k])}</span></button>`).join('');
     $('#chips').querySelectorAll('.chip').forEach(b => b.onclick = () => toggle(b.dataset.k));
     renderAnn();
+    renderCtl();
     const alles = ORDER.every(k => state.on.has(k));
     $('#allBtn').hidden = alles;
     $('#chipHint').textContent = alles
@@ -2151,6 +2179,14 @@ footer { font-size: .8rem; color: var(--muted); }
     rij.innerHTML = '<span class="muted">Aantekening van de gemeente:</span>' + ANN.filter(k => R.some(p => p.eg.status === k)).map(k => knop(k, ES[k], R.filter(p => p.eg.status === k).length)).join('') + knop('geen', 'Geen aantekening', state.res.panden.length - R.length);
     rij.querySelectorAll('.chip').forEach(b => b.onclick = () => { state.ann = state.ann === b.dataset.a ? '' : b.dataset.a; refreshFilter(true); const n = rij.querySelector(`[data-a="${b.dataset.a}"]`); if (n) n.focus(); });
   }
+  function renderCtl() {
+    const n = state.res.panden.filter(p => p.controle).length;
+    const rij = $('#ctlRij'); rij.hidden = !n;
+    if (!n) { rij.innerHTML = ''; state.ctl = false; return; }
+    rij.innerHTML = `<span class="muted">Controle:</span><button class="chip" type="button" aria-pressed="${!!state.ctl}" title="Eén kantoorobject van minstens 1.000 m², ongeveer zo groot als het hele pand: gebruik nagaan in de BAG">Kantoor zo groot als het hele pand<span class="n">${fmt(n)}</span></button>`;
+    const b = rij.querySelector('.chip');
+    b.onclick = () => { state.ctl = !state.ctl; refreshFilter(true); const x = $('#ctlRij .chip'); if (x) x.focus(); };
+  }
   function toggle(k) {
     const alles = ORDER.every(x => state.on.has(x));
     if (alles) state.on = new Set([k]);
@@ -2162,7 +2198,7 @@ footer { font-size: .8rem; color: var(--muted); }
   function refreshFilter(zoom) { state.limit = 400; renderChips(); styleLayer(); renderTable(); if (zoom) zoomToVisible(); }
   function zoomToVisible() {
     const ls = [...byId].filter(([id]) => zicht(pand(id))).map(([, l]) => l);
-    if (ls.length && (state.ann || !ORDER.every(k => state.on.has(k)))) map.flyToBounds(L.featureGroup(ls).getBounds(), { padding: [20, 20], maxZoom: 17, duration: .5 });
+    if (ls.length && (state.ann || state.ctl || !ORDER.every(k => state.on.has(k)))) map.flyToBounds(L.featureGroup(ls).getBounds(), { padding: [20, 20], maxZoom: 17, duration: .5 });
     else if (outline) map.flyToBounds(outline.getBounds(), { padding: [10, 10], duration: .5 });
   }
 
@@ -2222,6 +2258,7 @@ footer { font-size: .8rem; color: var(--muted); }
         <dt>Wijk</dt><dd>${esc(p.wijk || '–')}</dd>
         ${p.eg ? `<dt>Eigen gegevens</dt><dd>${esc(ES[p.eg.status])}${p.eg.redenen.length ? ': ' + esc(p.eg.redenen.join('; ')) : ''}${p.eg.peil ? ` <span class="muted small">(peildatum ${esc(p.eg.peil)})</span>` : ''}${p.eg.via.length ? ` <span class="muted small">(via verblijfsobject ${esc(p.eg.via.join(', '))})</span>` : ''}</dd>` : ''}
         ${p.monument ? `<dt>Monument</dt><dd><a href="${esc(p.monument.url)}" target="_blank" rel="noopener">Rijksmonument ${esc(p.monument.nr)}</a>${p.monument.how ? ` <span class="muted small">(${esc(LabelC.KOPPELING[p.monument.how])}${p.monument.how === 'afstand' ? ', ' + String(p.monument.afstand).replace('.', ',') + ' m' : ''})</span>` : ''}</dd>` : ''}
+        ${p.controle ? `<dt>Controle</dt><dd>Kantoor zo groot als het hele pand (grondvlak ${fmt(p.controle.grond)} m²): gebruik nagaan, zo nodig terugmelden bij de BAG</dd>` : ''}
         ${p.grenst && p.grenst.length ? `<dt>Grenst aan</dt><dd>${p.grenst.map(g => `<a href="${esc(g.url)}" target="_blank" rel="noopener">Rijksmonument ${esc(g.nr)}</a>`).join(', ')}</dd>` : ''}
       </dl>
       <div><span class="eyebrow">Redenering</span><ol class="reason">${p.redenering.map(r => `<li>${esc(r)}</li>`).join('')}</ol></div>
@@ -2280,10 +2317,10 @@ footer { font-size: .8rem; color: var(--muted); }
 
   // ---------- CSV ----------
   $('#csvBtn').onclick = () => {
-    const head = ['pand_id', 'aantal_kantooradressen', 'adres', 'woonplaats', 'wijk', 'bouwjaar', 'kantoor_m2_min', 'kantoor_m2_max', 'pand_totaal_m2', 'status', 'label_dominant', 'label_hoogste', 'label_laagste', 'rijksmonument', 'monument_koppeling', 'grenst_aan_rijksmonument', 'eigen_uitzondering', 'eigen_status', 'eigen_toelichting', 'eigen_peildatum', 'redenering', 'bron'];
+    const head = ['pand_id', 'aantal_kantooradressen', 'adres', 'woonplaats', 'wijk', 'bouwjaar', 'kantoor_m2_min', 'kantoor_m2_max', 'pand_totaal_m2', 'status', 'label_dominant', 'label_hoogste', 'label_laagste', 'rijksmonument', 'monument_koppeling', 'grenst_aan_rijksmonument', 'controle_bag', 'eigen_uitzondering', 'eigen_status', 'eigen_toelichting', 'eigen_peildatum', 'redenering', 'bron'];
     const q = v => { const s = String(v ?? ''); return /[";\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
     const bron = `Josephine Linders, Open Data Atelier, josephinelinders.nl/labelc.html#${state.res.gm.code}, versie ${VERSIE}`;
-    const lines = [head.join(';')].concat(state.res.panden.map(p => [p.id, p.kvbo.length, p.adres, p.wp, p.wijk, p.bouwjaar, p.offMin, p.offMax, p.totaal, ST[p.status], p.label?.dominant_label, p.label?.hoogste_label, p.label?.laagste_label, p.monument?.nr, p.monument?.how ? LabelC.KOPPELING[p.monument.how] : '', (p.grenst || []).map(g => g.nr).join(', '), p.eigen ? (p.eigen.redenen.join('; ') || 'ja') : '', p.eg ? ES[p.eg.status] : '', p.eg ? p.eg.redenen.join('; ') : '', p.eg ? p.eg.peil : '', p.redenering.join(' '), bron].map(q).join(';')));
+    const lines = [head.join(';')].concat(state.res.panden.map(p => [p.id, p.kvbo.length, p.adres, p.wp, p.wijk, p.bouwjaar, p.offMin, p.offMax, p.totaal, ST[p.status], p.label?.dominant_label, p.label?.hoogste_label, p.label?.laagste_label, p.monument?.nr, p.monument?.how ? LabelC.KOPPELING[p.monument.how] : '', (p.grenst || []).map(g => g.nr).join(', '), p.controle ? 'kantoor zo groot als het hele pand' : '', p.eigen ? (p.eigen.redenen.join('; ') || 'ja') : '', p.eg ? ES[p.eg.status] : '', p.eg ? p.eg.redenen.join('; ') : '', p.eg ? p.eg.peil : '', p.redenering.join(' '), bron].map(q).join(';')));
     const blob = new Blob(['﻿' + lines.join('\n')], { type: 'text/csv;charset=utf-8' });
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
     a.download = `open-data-atelier-label-c-kantoren-${state.res.gm.naam.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.csv`;
