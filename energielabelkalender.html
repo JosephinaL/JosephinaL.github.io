@@ -269,6 +269,9 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
 .mtab th.r, .mtab td.r { text-align: right; font-variant-numeric: tabular-nums; }
 .mtab tr.klik { cursor: pointer; }
 .mtab tr.klik:hover, .mtab tr.sel { background: var(--sunk); }
+.mtab tr.klik td:first-child { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
+.mtab tr.klik:hover td:first-child, .mtab tr.sel td:first-child { text-decoration-thickness: 2px; }
+.mtab tr.sel td:first-child { font-weight: 600; }
 #mFilters select { font: inherit; padding: 4px 6px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); color: var(--fg); }
 </style>
 <script data-goatcounter="https://josephinel.goatcounter.com/count"
@@ -483,7 +486,7 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
     return gj;
   }
 
-  const VERSIE = '1.3.7';
+  const VERSIE = '1.3.8';
   const PRODUCT = 'Energielabelkalender';
   // Per gemeente vooraf samengevat (BAG-maandstand, RIVM-labels nu en 1 juli 2022, rijksmonumenten, CBS-eigendom),
   // in de data van de BAG-werkbank. Recept: recepten/energielabelkalender/.
