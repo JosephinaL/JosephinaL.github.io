@@ -1031,7 +1031,7 @@ footer { font-size: .8rem; color: var(--muted); }
             <li><b>Grenst aan rijksmonument</b>: het pand raakt een monumentpand. Vormen beide samen één kantoorgebouw, dan geldt de uitzondering voor het geheel. Dat is uit de BAG niet vast te stellen; het pand houdt zijn status en krijgt een vermelding.</li>
             <li><b>Eigen uitzondering</b>: het pand staat als vrijgesteld op de lijst die je zelf invoert bij <a href="#eigenKaart">Eigen gegevens</a>, rechtstreeks of via een adres in het pand. Alleen panden die plichtig of onzeker zijn en geen rijksmonument zijn, krijgen deze status. Geen open data: de voet van de pagina vermeldt het aantal.</li>
             <li><b>Voldoet volgens gemeente</b>: een plichtig pand zonder voldoende label in open data staat op je lijst als voldoet. Het telt mee als plichtig, niet in het percentage label C of beter. Bij een onzeker pand blijft de status staan en komt het als aantekening in de redenering.</li>
-            <li><b>Controle: kantoor zo groot als het hele pand</b>: het pand is in de BAG één verblijfsobject met alleen kantoorfunctie, van minstens 1.000 m², en dat object is ongeveer even groot als het grondvlak (hooguit 15% groter). Dat kan een kantoor van één bouwlaag zijn, maar ook een bedrijfshal of werkplaats die in de BAG als kantoor staat. Het pand houdt zijn status; ga het gebruik na voordat je de eigenaar aanschrijft, en meld een afwijking terug bij de BAG.</li>
+            <li><b>Controle: kantoor zo groot als het hele pand</b>: het pand is in de BAG één verblijfsobject met alleen kantoorfunctie, van minstens 1.000 m², en dat object is ongeveer even groot als het grondvlak (hooguit 15% groter). Alleen bij panden die nog niet voldoen: bij een pand dat voldoet, verandert een fout in de BAG niets aan de uitkomst. Dat kan een kantoor van één bouwlaag zijn, maar ook een bedrijfshal of werkplaats die in de BAG als kantoor staat. Het pand houdt zijn status; ga het gebruik na voordat je de eigenaar aanschrijft, en meld een afwijking terug bij de BAG.</li>
           </ul>
         </div>
         <div class="card">
@@ -1506,7 +1506,7 @@ footer { font-size: .8rem; color: var(--muted); }
     return a;
   }
   // Controle BAG (sinds 1.8.7): het hele pand is één verblijfsobject met alleen kantoorfunctie, van minstens 1.000 m²,
-  // en dat object is ongeveer even groot als het grondvlak. Past bij een kantoor van één bouwlaag, maar ook bij een
+  // en dat object is ongeveer even groot als het grondvlak; alleen bij panden die nog niet voldoen (sinds 1.8.8). Past bij een kantoor van één bouwlaag, maar ook bij een
   // bedrijfshal die in de BAG als kantoor staat. Verandert de status niet.
   const CTL_MIN = 1000, CTL_MARGE = 1.15;
   function bagControle(p) {
@@ -1588,8 +1588,7 @@ footer { font-size: .8rem; color: var(--muted); }
         r.push('De BAG verdeelt de oppervlakte van objecten met meerdere functies niet; of de drempels worden gehaald is uit open data niet vast te stellen.');
       }
     }
-    p.controle = bagControle(p);
-    if (p.controle) r.push(`Het hele pand is één verblijfsobject met alleen kantoorfunctie, ${fmt(p.offMin)} m², ongeveer even groot als het grondvlak van het pand (${fmt(p.controle.grond)} m²). Dat past bij een kantoor van één bouwlaag, maar ook bij een bedrijfshal of werkplaats die in de BAG als kantoor staat. Controleer het werkelijke gebruik; wijkt het af, dan is een terugmelding bij de BAG nodig. De status verandert hierdoor niet.`);
+    const ctl = bagControle(p);
     if (p.monument) {
       p.status = 'monument';
       const m = p.monument;
@@ -1614,6 +1613,12 @@ footer { font-size: .8rem; color: var(--muted); }
     } else if (L) r.push(`Label: dominant ${L.dominant_label}.`);
     if (L && L.hoogste_label !== L.laagste_label) r.push(`Labels in dit pand lopen uiteen van ${L.hoogste_label} tot ${L.laagste_label} (${L.aant_labels} labels).`);
     if (e && e.status === 'voldoet' && p.plicht === 'ja' && NOG_NIET_OK.includes(p.status)) p.status = 'voldoet_eigen';
+    // Controle BAG alleen bij panden die nog niet voldoen: bij een pand dat voldoet verandert een fout gebruiksdoel
+    // niets aan de uitkomst (sinds 1.8.8).
+    if (ctl && NOG_NIET_OK.includes(p.status)) {
+      p.controle = ctl;
+      r.push(`Het hele pand is één verblijfsobject met alleen kantoorfunctie, ${fmt(p.offMin)} m², ongeveer even groot als het grondvlak van het pand (${fmt(ctl.grond)} m²). Dat past bij een kantoor van één bouwlaag, maar ook bij een bedrijfshal of werkplaats die in de BAG als kantoor staat. Controleer het werkelijke gebruik; wijkt het af, dan is een terugmelding bij de BAG nodig. De status verandert hierdoor niet.`);
+    }
     if (p.grenst && p.grenst.length) r.push(`Grenst aan rijksmonument ${p.grenst.map(g => g.nr).join(', ')}. Vormen dit pand en het monument samen één kantoorgebouw, dan geldt de uitzondering voor het geheel. Controleren.`);
     p.redenering = r; return p;
   }
@@ -1876,7 +1881,7 @@ footer { font-size: .8rem; color: var(--muted); }
 (function () {
   const $ = s => document.querySelector(s);
   const ST = LabelC.STATUS;
-  const VERSIE = '1.8.7';
+  const VERSIE = '1.8.8';
   const ES = LabelC.EIGEN_STATUS, ANN = ['in_behandeling', 'aangeschreven', 'niet_beoordeeld'];
   const ORDER = ['voldoet_niet', 'geen_label', 'label_onbekend', 'label_uiteen', 'voldoet_eigen', 'voldoet', 'onzeker_bedrijf', 'onzeker_gemengd', 'monument', 'eigen', 'buiten'];
   const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
