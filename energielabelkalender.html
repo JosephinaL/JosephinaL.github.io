@@ -415,8 +415,8 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
             <li><b>Rijksmonumenten</b>: uitgezonderd, zoals in Label C-kantoren, en niet meegeteld in het tempo. Een pand telt als rijksmonument als het registerpunt van de RCE in het pand ligt of een adres van het pand binnen een monumentvlak.</li>
             <li><b>Huur, rekenvoorbeeld</b>: per buurt de woningen met E, F of G maal het aandeel huurwoningen in die buurt (CBS), opgeteld. Dat veronderstelt dat huur en koop binnen een buurt even vaak een slecht label hebben. Het is een orde van grootte, geen telling.</li>
             <li><b>Tempo</b>: de panden die op 1 juli 2022 als dominant label E, F of G hadden en nu nog in gebruik zijn, ingedeeld naar hun label nu. Per jaar: het aantal dat naar D of beter ging, gedeeld door de jaren tussen 1 juli 2022 en de labelstand.</li>
-            <li><b>Maatschappelijke functies</b>: een pand met minstens één verblijfsobject met een onderwijs-, gezondheidszorg-, sport-, bijeenkomst- of celfunctie, of met een schooladres van DUO (basis-, speciaal en voortgezet onderwijs per vestiging; mbo en hoger onderwijs alleen het hoofdadres van de instelling), gekoppeld op postcode en huisnummer. Ingedeeld in: één maatschappelijke functie; meer maatschappelijke functies samen (zoals een brede school); samen met kantoor, winkel of logies; samen met woningen. Die laatste groep staat niet in de tabel: het label van zo'n pand gaat vooral over de woningen. Rijksmonumenten en panden kleiner dan 50 m² staan apart, zoals bij de utiliteitspanden.</li>
-            <li><b>School volgens DUO</b>: er ligt een vestigingsadres van DUO in het pand. Een pand met een onderwijsfunctie zonder DUO-adres kan een tweede gebouw of gymzaal van een school zijn, een gebouw van een mbo-instelling of hogeschool, of een andere opleiding.</li>
+            <li><b>Maatschappelijke functies</b>: een pand met minstens één verblijfsobject met een onderwijs-, gezondheidszorg-, sport-, bijeenkomst- of celfunctie, of met een schooladres van DUO (basis-, speciaal en voortgezet onderwijs per vestiging; mbo per onderwijslocatie met inschrijvingen op 1 oktober; hoger onderwijs alleen het hoofdadres van de instelling), gekoppeld op postcode en huisnummer. Ingedeeld in: één maatschappelijke functie; meer maatschappelijke functies samen (zoals een brede school); samen met kantoor, winkel of logies; samen met woningen. Die laatste groep staat niet in de tabel: het label van zo'n pand gaat vooral over de woningen. Rijksmonumenten en panden kleiner dan 50 m² staan apart, zoals bij de utiliteitspanden.</li>
+            <li><b>School volgens DUO</b>: er ligt een vestigingsadres van DUO in het pand. Een pand met een onderwijsfunctie zonder DUO-adres kan een tweede gebouw of gymzaal van een school zijn, een gebouw van een hogeschool of universiteit, of een andere opleiding.</li>
             <li><b>Kaartkleuren</b>: vijf klassen met elk ongeveer evenveel buurten van de gekozen gemeente. Een aandeel staat er pas bij twintig woningen met een label.</li>
           </ul>
         </div>
@@ -429,6 +429,7 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
             <li><b>Het label verandert in 2030.</b> Vanaf dan wordt de labelletter anders bepaald. De eisen van 2030 en later staan hier tegenover het huidige label; dat is een benadering.</li>
             <li><b>Verlopen labels</b>: een label is tien jaar geldig. Een pand dat in 2022 een label had en nu niet meer, heeft meestal een verlopen label. De datum van een label staat niet in de open laag.</li>
             <li><b>Utiliteitspanden per pand</b>: op de kaart en in de tabel met adres, zodat een toezichthouder het gebouw herkent. Het CSV-bestand bevat het pand-ID uit de BAG en het label, geen adres. Eigenaar van een pand op deze pagina, en klopt het niet of wil je het niet? Zie <a href="colofon.html#gebouwen">Gegevens over gebouwen</a>.</li>
+            <li><b>Hogescholen en universiteiten</b> staan bijna allemaal bij "geen schooladres bij DUO": DUO publiceert daarvan alleen het hoofdadres van de instelling, niet elk gebouw.</li>
             <li><b>Maatschappelijke functies zijn geen maatschappelijk vastgoed.</b> De BAG zegt wat er in een gebouw gebeurt, niet van wie het is. Een huisartsenpraktijk of sportschool kan privé zijn; een wijkcentrum, kerk of café staan allemaal bij bijeenkomst. Gemeentelijk vastgoed met een kantoorfunctie, zoals het gemeentehuis, staat bij Label C-kantoren.</li>
             <li><b>Recreatiewoningen</b> staan in de BAG met een logiesfunctie en tellen hier als utiliteitspand, net als hotels. In gemeenten met veel vakantieparken is het aantal utiliteitspanden daardoor hoog.</li>
             <li><b>Kantoren</b> staan hier als utiliteitspand tussen de andere. De label C-plicht van 2023 heeft eigen regels (oppervlakte, aandeel kantoor); die zijn uitgewerkt in <a href="labelc.html" class="naarLabelC">Label C-kantoren</a>. De aantallen daar en hier zijn daarom niet gelijk.</li>
@@ -476,7 +477,7 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
     return gj;
   }
 
-  const VERSIE = '1.3';
+  const VERSIE = '1.3.1';
   const PRODUCT = 'Energielabelkalender';
   // Per gemeente vooraf samengevat (BAG-maandstand, RIVM-labels nu en 1 juli 2022, rijksmonumenten, CBS-eigendom),
   // in de data van de BAG-werkbank. Recept: recepten/energielabelkalender/.
@@ -783,7 +784,7 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
   const MRIJEN = [['o_duo', 'Onderwijs: school volgens DUO'], ['o_rest', 'Onderwijs: geen schooladres bij DUO'], ['g', 'Gezondheidszorg'], ['s', 'Sport'], ['b', 'Bijeenkomst *'], ['cel', 'Cel'], ['c', 'Meer maatschappelijke functies'], ['u', 'Met kantoor, winkel of logies']];
   const MNAAM = Object.fromEntries(MRIJEN.map(([k, t]) => [k, t.replace(' *', '')]));
   const MLAB = [['efg', 'E, F of G'], ['d', 'D'], ['cp', 'C of beter'], ['geen', 'geen label']];
-  const DUOSOORT = { po: 'basisonderwijs', so: 'speciaal onderwijs', vo: 'voortgezet onderwijs', mbo: 'mbo (hoofdadres)', ho: 'hoger onderwijs (hoofdadres)' };
+  const DUOSOORT = { po: 'basisonderwijs', so: 'speciaal onderwijs', vo: 'voortgezet onderwijs', mbo: 'mbo', ho: 'hoger onderwijs (hoofdadres)' };
   const mgVan = l => !l ? 'geen' : 'ABC'.includes(l) ? 'cp' : l === 'D' ? 'd' : 'efg';
   function mRij(groep, fb, duo) {
     if (groep === 'c' || groep === 'u') return groep;
@@ -1159,7 +1160,7 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
   function renderVoet() {
     renderHerken();
     const d = S.d;
-    $('#foot').innerHTML = d ? `Bronnen: BAG (Kadaster, via PDOK), stand ${datum(d.peil_bag)}. Energielabels: RIVM, laag rvo_energielabels (afgeleid uit EP-Online van RVO), opgehaald ${datum(d.opgehaald)}; de laag loopt enkele weken achter op EP-Online. Vergelijking: dezelfde laag, stand 1 juli 2022. Rijksmonumenten: RCE via PDOK. Eigendom: CBS, <a href="https://opendata.cbs.nl/statline/#/CBS/nl/dataset/86165NED/table">Kerncijfers wijken en buurten ${d.kwbjaar}</a>. Buurtindeling ${esc(d.buurtjaar)} (CBS, PDOK). Maatschappelijke functies: labels opgehaald ${S.m ? datum(S.m.opgehaald) : '–'}; schooladressen DUO (Open Onderwijsdata), stand ${S.m ? datum(S.m.duo_stand) : '–'}. Achtergrondkaart: PDOK BRT. Stand van de regels: ${REGELS_NAGELOPEN}.${S.zonder ? ' Een klein aantal adressen ligt in geen enkele buurt; die tellen mee in de gemeente, niet in een buurt.' : ''}<br>Josephine Linders · ${PRODUCT} · versie ${VERSIE}`
+    $('#foot').innerHTML = d ? `Bronnen: BAG (Kadaster, via PDOK), stand ${datum(d.peil_bag)}. Energielabels: RIVM, laag rvo_energielabels (afgeleid uit EP-Online van RVO), opgehaald ${datum(d.opgehaald)}; de laag loopt enkele weken achter op EP-Online. Vergelijking: dezelfde laag, stand 1 juli 2022. Rijksmonumenten: RCE via PDOK. Eigendom: CBS, <a href="https://opendata.cbs.nl/statline/#/CBS/nl/dataset/86165NED/table">Kerncijfers wijken en buurten ${d.kwbjaar}</a>. Buurtindeling ${esc(d.buurtjaar)} (CBS, PDOK). Maatschappelijke functies: labels opgehaald ${S.m ? datum(S.m.opgehaald) : '–'}; schooladressen DUO (Open Onderwijsdata), stand ${S.m ? datum(S.m.duo_stand) : '–'}${S.m && S.m.mbo_locaties_peil ? ', onderwijslocaties mbo per ' + datum(S.m.mbo_locaties_peil) : ''}. Achtergrondkaart: PDOK BRT. Stand van de regels: ${REGELS_NAGELOPEN}.${S.zonder ? ' Een klein aantal adressen ligt in geen enkele buurt; die tellen mee in de gemeente, niet in een buurt.' : ''}<br>Josephine Linders · ${PRODUCT} · versie ${VERSIE}`
       : `Josephine Linders · ${PRODUCT} · versie ${VERSIE}`;
   }
 
