@@ -268,6 +268,8 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
 .mtab th, .mtab td { padding: 6px 8px; border-bottom: 1px solid var(--line); text-align: left; }
 .mtab th.r, .mtab td.r { text-align: right; font-variant-numeric: tabular-nums; }
 .mtab tr.klik { cursor: pointer; }
+.lblk { display: inline-block; min-width: 2.2em; text-align: center; font: 600 .78rem/1.5 var(--f-mono); color: #fff; padding: 0 5px; border-radius: 3px; }
+.lblk.geen { background: transparent; color: var(--muted); border: 1px dashed var(--line); }
 .mtab tr.klik:hover, .mtab tr.sel { background: var(--sunk); }
 .mtab tr.klik td:first-child { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
 .mtab tr.klik:hover td:first-child, .mtab tr.sel td:first-child { text-decoration-thickness: 2px; }
@@ -486,7 +488,7 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
     return gj;
   }
 
-  const VERSIE = '1.3.8';
+  const VERSIE = '1.3.9';
   const PRODUCT = 'Energielabelkalender';
   // Per gemeente vooraf samengevat (BAG-maandstand, RIVM-labels nu en 1 juli 2022, rijksmonumenten, CBS-eigendom),
   // in de data van de BAG-werkbank. Recept: recepten/energielabelkalender/.
@@ -1078,12 +1080,15 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
     { k: 'huur', t: '% huur', r: 1, f: fP0 }, { k: 'corp', t: '% corporatie', r: 1, f: fP0 }, { k: 'part', t: '% overige verh.', r: 1, f: fP0 },
     { k: 'u_p', t: 'Util.panden', r: 1, f: fmt }, { k: 'u_efg', t: 'Util. E, F, G', r: 1, f: fmt }, { k: 'u_d', t: 'Util. D', r: 1, f: fmt }, { k: 'u_pgeen', t: 'Util. % zonder label', r: 1, f: fP0 }
   ];
+  // Label als gekleurd blokje in de lijsten, zelfde kleuren als Label C-kantoren (1.3.9).
+  const LBLKLEUR = { A: '#1a8a3f', B: '#57a83a', C: '#b3c72a', D: '#f2d01c', E: '#f0a018', F: '#e4642a', G: '#d22a2a' };
+  const lblBlok = l => l && LBLKLEUR[l[0]] ? `<span class="lblk" style="background:${LBLKLEUR[l[0]]};${/^[CD]/.test(l) ? 'color:#222' : ''}">${esc(l)}</span>` : '<span class="lblk geen">–</span>';
   const MCOLS = [
-    { k: 'adres', t: 'Adres' }, { k: 'labelTxt', t: 'Label' }, { k: 'rijTxt', t: 'Soort' }, { k: 'functiesTxt', t: 'Functies in het pand' }, { k: 'duonaam', t: 'School volgens DUO' },
+    { k: 'adres', t: 'Adres' }, { k: 'labelTxt', t: 'Label', f: lblBlok }, { k: 'rijTxt', t: 'Soort' }, { k: 'functiesTxt', t: 'Functies in het pand' }, { k: 'duonaam', t: 'School volgens DUO' },
     { k: 'opp', t: 'm²', r: 1, f: fmt }, { k: 'bouwjaar', t: 'Bouwjaar', r: 1, f: v => v || '–' }, { k: 'buurtnaam', t: 'Buurt' }
   ];
   const PCOLS = [
-    { k: 'adres', t: 'Adres' }, { k: 'postcode', t: 'Postcode' }, { k: 'label', t: 'Label' }, { k: 'functiesTxt', t: 'Functie' },
+    { k: 'adres', t: 'Adres' }, { k: 'postcode', t: 'Postcode' }, { k: 'label', t: 'Label', f: lblBlok }, { k: 'functiesTxt', t: 'Functie' },
     { k: 'opp', t: 'm²', r: 1, f: fmt }, { k: 'vbo', t: 'Adressen', r: 1, f: fmt }, { k: 'bouwjaar', t: 'Bouwjaar', r: 1, f: v => v || '–' }, { k: 'buurtnaam', t: 'Buurt' }
   ];
   function zetView(v) {
