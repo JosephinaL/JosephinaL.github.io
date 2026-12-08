@@ -838,7 +838,8 @@ details[open] > summary .dicht, details:not([open]) > summary .open { display: n
 aside.dossier { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 16px; display: grid; gap: 12px; align-content: start; min-width: 0; max-height: 560px; overflow: auto; }
 .pill { display: inline-flex; align-items: center; gap: 6px; font-size: .8rem; font-weight: 600; padding: 2px 8px; border-radius: 999px; color: #fff; }
 .lbl { display: inline-block; min-width: 2.2em; text-align: center; font: 600 .78rem/1.5 var(--f-mono); color: #fff; padding: 0 5px; border-radius: 3px; }
-.lbl.none { background: transparent; color: var(--muted); border: 1px dashed var(--line); }
+/* Geen label: gevuld grijs, gelijk aan de Energielabelkalender (1.8.9) */
+.lbl.none { background: #aab6b8; color: #222; }
 dl.kv { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; margin: 0; font-size: .9rem; }
 dl.kv dt { color: var(--muted); }
 dl.kv dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
@@ -1881,7 +1882,7 @@ footer { font-size: .8rem; color: var(--muted); }
 (function () {
   const $ = s => document.querySelector(s);
   const ST = LabelC.STATUS;
-  const VERSIE = '1.8.8';
+  const VERSIE = '1.8.9';
   const ES = LabelC.EIGEN_STATUS, ANN = ['in_behandeling', 'aangeschreven', 'niet_beoordeeld'];
   const ORDER = ['voldoet_niet', 'geen_label', 'label_onbekend', 'label_uiteen', 'voldoet_eigen', 'voldoet', 'onzeker_bedrijf', 'onzeker_gemengd', 'monument', 'eigen', 'buiten'];
   const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
@@ -2279,7 +2280,7 @@ footer { font-size: .8rem; color: var(--muted); }
     { k: 'wijk', t: 'Wijk', v: p => p.wijk },
     { k: 'offMax', t: 'Kantoor m²', r: 1, v: p => p.offMax, f: p => fmt(p.offMin) + (p.offMax !== p.offMin ? '–' + fmt(p.offMax) : '') },
     { k: 'aandeel', t: 'Aandeel', r: 1, v: p => p.totaal ? p.offMin / p.totaal : -1, f: p => p.totaal ? Math.round(p.offMin / p.totaal * 100) + (p.offMax !== p.offMin ? '–' + Math.round(p.offMax / p.totaal * 100) : '') + '%' : '–' },
-    { k: 'label', t: 'Label', v: p => p.label ? p.label.dominant_label : 'Z', f: p => p.label ? `<span class="lbl" style="background:${lblCol(p.label.dominant_label)};${/^D/.test(p.label.dominant_label) ? 'color:#222' : ''}">${esc(p.label.dominant_label)}</span>` : '<span class="lbl none">–</span>', html: 1 },
+    { k: 'label', t: 'Label', v: p => p.label ? p.label.dominant_label : 'Z', f: p => p.label ? `<span class="lbl" style="background:${lblCol(p.label.dominant_label)};${/^D/.test(p.label.dominant_label) ? 'color:#222' : ''}">${esc(p.label.dominant_label)}</span>` : '<span class="lbl none">geen</span>', html: 1 },
     { k: 'status', t: 'Status', v: p => ORDER.indexOf(p.status), f: p => `<span class="dot" style="background:${col(p.status)}"></span>${ST[p.status]}`, html: 1 },
     { k: 'eigen', t: 'Eigen gegevens', v: p => p.eg ? Object.keys(ES).indexOf(p.eg.status) : 99, f: p => p.eg ? ES[p.eg.status] : '' },
     { k: 'bouwjaar', t: 'Bouwjaar', r: 1, v: p => p.bouwjaar || 0, f: p => p.bouwjaar || '–' },
