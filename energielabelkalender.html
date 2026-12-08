@@ -477,7 +477,7 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
     return gj;
   }
 
-  const VERSIE = '1.3.4';
+  const VERSIE = '1.3.5';
   const PRODUCT = 'Energielabelkalender';
   // Per gemeente vooraf samengevat (BAG-maandstand, RIVM-labels nu en 1 juli 2022, rijksmonumenten, CBS-eigendom),
   // in de data van de BAG-werkbank. Recept: recepten/energielabelkalender/.
@@ -783,9 +783,10 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
   // Blok 'm' in label/<code>.json.gz (maatschappelijk.py). Rijen van de tabel; 'apart' telt mee buiten de lijst per pand.
   const MRIJEN = [['o_duo', 'Onderwijs: school volgens DUO'], ['o_rest', 'Onderwijs: geen schooladres bij DUO'], ['g', 'Gezondheidszorg'], ['s', 'Sport'], ['b', 'Bijeenkomst *'], ['cel', 'Cel'], ['c', 'Meer maatschappelijke functies'], ['u', 'Met kantoor, winkel of logies']];
   const MNAAM = Object.fromEntries(MRIJEN.map(([k, t]) => [k, t.replace(' *', '')]));
-  const MLAB = [['efg', 'E, F of G'], ['d', 'D'], ['cp', 'C of beter'], ['geen', 'geen label']];
+  const MLAB = [['dp', 'D of beter'], ['efg', 'E, F of G'], ['geen', 'geen label']];
   const DUOSOORT = { po: 'basisonderwijs', so: 'speciaal onderwijs', vo: 'voortgezet onderwijs', mbo: 'mbo', ho: 'hoger onderwijs (hoofdadres)' };
-  const mgVan = l => !l ? 'geen' : 'ABC'.includes(l) ? 'cp' : l === 'D' ? 'd' : 'efg';
+  // D is de grens van 2030 voor deze gebouwen (1.3.5): A tot en met D samen als 'dp'; de letter zelf blijft in lijst, dossier en CSV.
+  const mgVan = l => !l ? 'geen' : 'ABCD'.includes(l) ? 'dp' : 'efg';
   function mRij(groep, fb, duo) {
     if (groep === 'c' || groep === 'u') return groep;
     if (fb & 4) return duo ? 'o_duo' : 'o_rest';
@@ -805,7 +806,7 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
         duo, duonaam: r[j('duonaam')], opp: r[j('opp')], vbo: r[j('vbo')], adres: r[j('adres')], postcode: r[j('postcode')], bu: b ? b.code : '', buurtnaam: b ? b.naam : '', wijk: b ? b.wijk : '',
         lat: r[j('lat')], lon: r[j('lon')], bouwjaar: r[j('bouwjaar')], duoExtra: r[j('duo_zonder_bag_onderwijs')], rij: mRij(r[j('groep')], fb, !!duo) };
     });
-    S.mapart = S.m.apart.map(r => { const b = buOf(r[a('bu')]); return { bu: b ? b.code : '', wijk: b ? b.wijk : '', fb: r[a('functies')], reden: r[a('reden')], mg: r[a('labelgroep')], groep: r[a('groep')], rij: mRij(r[a('groep')], r[a('functies')], !!r[a('duo')]) }; });
+    S.mapart = S.m.apart.map(r => { const b = buOf(r[a('bu')]); return { bu: b ? b.code : '', wijk: b ? b.wijk : '', fb: r[a('functies')], reden: r[a('reden')], mg: ['cp', 'd'].includes(r[a('labelgroep')]) ? 'dp' : r[a('labelgroep')], groep: r[a('groep')], rij: mRij(r[a('groep')], r[a('functies')], !!r[a('duo')]) }; });
   }
   // Kaart op maatschappelijke functies, buurten neutraal (1.3.3): vanaf de link in de kalender, een rij of het tabblad.
   function kaartMaatsch() {
@@ -823,19 +824,19 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
     if (!S.m) { el.innerHTML = '<p class="small muted">Voor deze gemeente zijn de maatschappelijke functies nog niet samengesteld.</p>'; return; }
     const fo = huidig(), waar = fo ? fo.naam : S.g.n;
     const lijst = inFocus(S.mp, fo), apart = inFocus(S.mapart, fo);
-    const tel = {}; MRIJEN.forEach(([k]) => { tel[k] = { n: 0, cp: 0, d: 0, efg: 0, geen: 0 }; });
+    const tel = {}; MRIJEN.forEach(([k]) => { tel[k] = { n: 0, dp: 0, efg: 0, geen: 0 }; });
     lijst.concat(apart.filter(x => x.reden === 'uit')).forEach(p => { const t = tel[p.rij]; t.n++; t[p.mg]++; });
     const nl = NLREF && NLREF.m ? NLREF.m.nl : null;
     const nlGeen = k => nl && nl[k] ? fP0(pct(nl[k + '_geen'] || 0, nl[k])) : '–';
-    const tot = Object.values(tel).reduce((s, t) => ({ n: s.n + t.n, efg: s.efg + t.efg, geen: s.geen + t.geen, d: s.d + t.d, cp: s.cp + t.cp }), { n: 0, efg: 0, geen: 0, d: 0, cp: 0 });
+    const tot = Object.values(tel).reduce((s, t) => ({ n: s.n + t.n, dp: s.dp + t.dp, efg: s.efg + t.efg, geen: s.geen + t.geen }), { n: 0, dp: 0, efg: 0, geen: 0 });
     const ap = r => apart.filter(x => x.reden === r).length;
     const extra = lijst.filter(p => p.duoExtra).length;
     const rijen = MRIJEN.filter(([k]) => k !== 'cel' || tel.cel.n);
     $('#mKop').textContent = `Scholen, zorg, sport en bijeenkomst tegenover 2030${fo ? ' · ' + waar : ''}`;
-    el.innerHTML = `<p>In ${esc(waar)} staan <b>${fmt(tot.n)}</b> panden met een maatschappelijke functie in de tabel. Van <b>${fP0(pct(tot.geen, tot.n))}</b> is er geen label; <b>${fmt(tot.efg)}</b> hebben label E, F of G, ${fmt(tot.d)} label D.</p>
-      ${balk([{ t: 'Label C of beter', v: tot.cp, c: '--ok' }, { t: 'Label D', v: tot.d, c: '--d' }, { t: 'Label E, F of G', v: tot.efg, c: '--niet' }, { t: 'Geen label', v: tot.geen, c: '--geen' }], 'panden')}
-      <div class="scroll"><table class="mtab"><thead><tr><th>Functie</th><th class="r">Panden</th><th class="r">C of beter</th><th class="r">D</th><th class="r">E, F, G</th><th class="r">Geen label</th><th class="r">% zonder label</th><th class="r" title="Aandeel zonder label in heel Nederland">Nederland, % zonder</th></tr></thead>
-      <tbody>${rijen.map(([k, t]) => { const x = tel[k]; return `<tr class="klik ${mFilter === k ? 'sel' : ''}" data-rij="${k}"><td>${esc(t)}</td><td class="r">${fmt(x.n)}</td><td class="r">${fmt(x.cp)}</td><td class="r">${fmt(x.d)}</td><td class="r">${fmt(x.efg)}</td><td class="r">${fmt(x.geen)}</td><td class="r">${x.n ? fP0(pct(x.geen, x.n)) : '–'}</td><td class="r muted">${nlGeen(k)}</td></tr>`; }).join('')}</tbody></table></div>
+    el.innerHTML = `<p>In ${esc(waar)} staan <b>${fmt(tot.n)}</b> panden met een maatschappelijke functie in de tabel. <b>${fmt(tot.dp)}</b> hebben label D of beter en halen daarmee de voorgestelde grens van 2030; <b>${fmt(tot.efg)}</b> hebben label E, F of G. Van <b>${fP0(pct(tot.geen, tot.n))}</b> is er geen label.</p>
+      ${balk([{ t: 'Label D of beter', v: tot.dp, c: '--ok' }, { t: 'Label E, F of G', v: tot.efg, c: '--niet' }, { t: 'Geen label', v: tot.geen, c: '--geen' }], 'panden')}
+      <div class="scroll"><table class="mtab"><thead><tr><th>Functie</th><th class="r">Panden</th><th class="r">D of beter</th><th class="r">E, F, G</th><th class="r">Geen label</th><th class="r">% zonder label</th><th class="r" title="Aandeel zonder label in heel Nederland">Nederland, % zonder</th></tr></thead>
+      <tbody>${rijen.map(([k, t]) => { const x = tel[k]; return `<tr class="klik ${mFilter === k ? 'sel' : ''}" data-rij="${k}"><td>${esc(t)}</td><td class="r">${fmt(x.n)}</td><td class="r">${fmt(x.dp)}</td><td class="r">${fmt(x.efg)}</td><td class="r">${fmt(x.geen)}</td><td class="r">${x.n ? fP0(pct(x.geen, x.n)) : '–'}</td><td class="r muted">${nlGeen(k)}</td></tr>`; }).join('')}</tbody></table></div>
       <p class="small muted">Klik een rij voor de panden op de kaart en in de lijst onderaan. * Bijeenkomst is ook horeca, theater, kinderopvang en gebedshuis; gebedshuizen zijn uitgezonderd van de eis, maar zijn in de BAG niet te herkennen.
       Niet in de tabel: ${fmt(ap('w'))} ${mv(ap('w'), 'pand', 'panden')} met ook woningen (het label van zo'n pand gaat vooral over de woningen), ${fmt(ap('mon'))} ${mv(ap('mon'), 'rijksmonument', 'rijksmonumenten')} (uitgezonderd) en ${fmt(ap('klein'))} ${mv(ap('klein'), 'pand', 'panden')} kleiner dan 50 m².${extra ? ` ${fmt(extra)} ${mv(extra, 'pand met een schooladres van DUO heeft', 'panden met een schooladres van DUO hebben')} in de BAG geen onderwijsfunctie; ze tellen hier als school.` : ''}</p>`;
     bindTips(el);
@@ -890,7 +891,7 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
     const stap = kl.n === 5 ? i + 1 : Math.round(1 + i * 4 / Math.max(1, kl.n - 1));
     return css('--seq-' + stap);
   }
-  const MKLEUR = { efg: '--niet', d: '--d', cp: '--ok', geen: '--geen' };
+  const MKLEUR = { efg: '--niet', dp: '--ok', geen: '--geen' };
   const zichtbarePanden = () => punten === 'uit' ? [] : punten === 'm' ? S.mp.filter(p => (!mFilter || p.rij === mFilter) && (!mLabel || p.mg === mLabel)) : S.panden.filter(p => punten === 'd' || p.groep === 'efg');
   function renderKaart() {
     if (typeof L === 'undefined') { $('#map').innerHTML = '<p class="small muted" style="padding:12px">De kaartbibliotheek kon niet laden. De tabel werkt wel.</p>'; return; }
@@ -968,7 +969,7 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
     const np = (n, tot) => `${fmt(n)}${tot ? ` <span class="muted small">(${fP0(pct(n, tot))})</span>` : ''}`;
     const eerstM = view === 'mpand' || punten === 'm';
     const p = selPand && (eerstM ? (S.mp.find(y => y.id === selPand) || S.panden.find(y => y.id === selPand)) : (S.panden.find(y => y.id === selPand) || S.mp.find(y => y.id === selPand)));
-    const MOORDEEL = { efg: 'Label onder de voorgestelde grens van 2030 (label D). Volgens het voorstel kan het gebouw ook voldoen met een laag gemeten energiegebruik.', d: 'Voldoet aan label D (2030), niet aan label C (2033).', cp: 'Voldoet aan label D (2030) en aan label C (2033).', geen: 'Geen label: niet te zien of het gebouw aan de eis voldoet.' };
+    const MOORDEEL = { efg: 'Label onder de voorgestelde grens van 2030 (label D). Volgens het voorstel kan het gebouw ook voldoen met een laag gemeten energiegebruik.', dp: 'Voldoet aan de voorgestelde grens van 2030 (label D).', geen: 'Geen label: niet te zien of het gebouw aan de eis voldoet.' };
     const pand = p && p.m ? `<div class="pandinfo"><span class="eyebrow">Gebouw met een maatschappelijke functie</span><b>${esc(p.adres)}${p.vbo > 1 ? ` <span class="muted small">en ${p.vbo - 1} ${mv(p.vbo - 1, 'ander adres', 'andere adressen')}</span>` : ''}</b>
       <span>${p.label ? 'Label ' + esc(p.label) : 'Geen label'} · ${esc(p.functies.join(', '))}</span>
       ${p.duo ? `<span class="small">School volgens DUO: ${esc(p.duonaam || '')} <span class="muted">(${esc(p.duo.split(' ').map(x => DUOSOORT[x] || x).join(', '))})</span></span>` : ''}
