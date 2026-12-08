@@ -178,6 +178,12 @@ tbody tr.voorl td { color: var(--muted); }
 .stack { display: flex; gap: 2px; height: 14px; min-width: 140px; border-radius: 3px; overflow: hidden; }
 .stack i { display: block; height: 100%; }
 
+.sde-zin { margin: 0; max-width: 85ch; }
+.sde-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+@media (min-width: 980px) { .sde-grid { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); } }
+.sde-grid table td:first-child { min-width: 12ch; }
+#sdeNog td.wat { min-width: 18ch; }
+#sdeBlok .tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; }
 .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 14px 16px; display: grid; gap: 8px; align-content: start; }
 .card ul { margin: 0; padding-left: 1.1em; display: grid; gap: 4px; }
@@ -261,8 +267,8 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
 <span id="inhoud" tabindex="-1"></span>
 
   <section class="intro" id="intro">
-    <p>Hoeveel zonnepanelen liggen er in je gemeente, en waar? Kies een gemeente. Je ziet het opgestelde vermogen sinds 2019, verdeeld over woningen, bedrijven, landbouw en energiebedrijven, en over kleine installaties, grote daken en zonnevelden. En hoe de gemeente ervoor staat binnen haar Regionale Energiestrategie (RES).</p>
-    <p class="muted small">De cijfers komen live van het CBS op het moment dat je een gemeente kiest. Het gaat om vermogen, niet om opgewekte stroom: die publiceert het CBS niet per gemeente.</p>
+    <p>Hoeveel zonnepanelen liggen er in je gemeente, en waar? Kies een gemeente. Je ziet het opgestelde vermogen sinds 2019, verdeeld over woningen, bedrijven, landbouw en energiebedrijven, en over kleine installaties, grote daken en zonnevelden. En hoe de gemeente ervoor staat binnen haar Regionale Energiestrategie (RES). Onderaan: welke projecten met SDE-subsidie er al staan en welke nog gebouwd moeten worden, ook voor wind, groen gas en warmte.</p>
+    <p class="muted small">De cijfers over zonnestroom komen live van het CBS op het moment dat je een gemeente kiest; de SDE-projecten komen uit het bestand van RVO, elk kwartaal ververst. Het gaat om vermogen, niet om opgewekte stroom: die publiceert het CBS niet per gemeente.</p>
     <p class="snel" id="snel"><span class="muted">Of begin met</span><button class="btn linkish" type="button" data-gm="0518">Den Haag</button><button class="btn linkish" type="button" data-gm="1783">Westland</button><button class="btn linkish" type="button" data-gm="1926">Pijnacker-Nootdorp</button></p>
   </section>
 
@@ -333,6 +339,12 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
         </div>
       </div>
 
+      <div class="sectiekop" id="sde">
+        <div><span class="eyebrow">Projecten met rijkssubsidie</span><h2 id="sdeKop">Projecten met SDE-subsidie: gebouwd en nog te bouwen</h2></div>
+        <p class="small muted">Middelgrote en grote installaties met subsidie van het Rijk (SDE, SDE+ en SDE++): zonnepanelen, maar ook wind, groen gas, warmte en CO2-arme productie. Het gaat om aantallen projecten, niet om vermogen.</p>
+      </div>
+      <div id="sdeBlok"><p class="small muted">Projecten ophalen…</p></div>
+
       <div class="cols">
         <div class="card">
           <h2>Zo is gerekend</h2>
@@ -343,6 +355,7 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
             <li><b>Naar plek</b>: klein (tot en met 15 kWp), groot op een dak, groot op een veld. Staat het veld niet in de tabel maar het dak wel, dan is al het grote vermogen dak en is er geen veld. Staan beide niet in de tabel, dan heeft het CBS de splitsing niet gepubliceerd: de pagina toont dan "groot, plek niet gepubliceerd".</li>
             <li><b>Groei</b>: vermogen eind laatste jaar gedeeld door vermogen eind 2019 (of het eerste jaar waarin de gemeente in deze indeling bestaat).</li>
             <li><b>RES-regio</b>: de indeling van het CBS (Gebieden in Nederland). Kaartkleuren: vijf klassen over de gemeenten van die regio, naar vermogen per inwoner.</li>
+            <li><b>SDE-projecten</b>: elk project dat RVO in beheer heeft, uit alle rondes sinds 2008, in de gemeente die RVO erbij noemt. Gebouwd of nog niet gebouwd zoals RVO het registreert; het jaar is het jaar van ingebruikname. Maximale subsidie: het bedrag dat RVO over de hele looptijd hoogstens betaalt, opgeteld en afgerond op miljoenen euro's.</li>
           </ul>
         </div>
         <div class="card">
@@ -355,6 +368,9 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
             <li><b>Dak of veld per jaar</b>: het CBS publiceert de splitsing in het ene jaar wel en in het andere niet. Een zonneveld dat in een jaar "verschijnt" en daarna "verdwijnt", is dan geen afbraak maar een niet gepubliceerde splitsing.</li>
             <li><b>Wind</b> staat bij het CBS alleen per RES-regio, niet per gemeente.</li>
             <li><b>Netcapaciteit</b>: of er op het stroomnet ruimte is voor meer opwek, staat niet op deze pagina.</li>
+            <li><b>SDE is niet alles</b>: kleine installaties en projecten zonder rijkssubsidie staan er niet in. De zonnepanelen met SDE tellen ook mee in het vermogen van het CBS hierboven; tel ze niet op.</li>
+            <li><b>Nog niet gebouwd</b> wil zeggen: subsidie toegekend, installatie nog niet in gebruik. Een deel wordt nooit gebouwd; dan trekt RVO de subsidie later in.</li>
+            <li><b>Maximale subsidie is geen uitgave</b>: wat er werkelijk wordt betaald, hangt af van de energieprijs en is vaak lager.</li>
           </ul>
         </div>
       </div>
@@ -364,11 +380,11 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
 
   <section class="verantwoording" aria-labelledby="vh">
     <h2 id="vh">Verantwoording</h2>
-    <p><b>Bron en peildatum.</b> CBS: Zonnestroom; vermogen en vermogensklasse, bedrijven en woningen, regio (85005NED, stand 31 december, 2019 tot nu; 2024 en 2025 nader voorlopig). Hernieuwbare energie; zonnestroom, windenergie, RES-regio (85004NED). Gebieden in Nederland (indeling van gemeenten in RES-regio's). Regionale kerncijfers Nederland (70072ned, inwoners). Kerncijfers wijken en buurten (aandeel woningen met zonnepanelen). Gemeentegrenzen: CBS-gebiedsindelingen via PDOK. Alles live opgehaald bij de gemeentekeuze; het tijdstip staat onder de cijfers.</p>
-    <p><b>Licentie.</b> CBS: CC BY 4.0. Gemeentegrenzen (CBS) en achtergrondkaart (BRT, Kadaster) via PDOK: CC BY 4.0.</p>
-    <p><b>Methode.</b> Vermogen en installaties zoals het CBS ze publiceert. Deze pagina rekent alleen uit: overige bedrijven (alle bedrijven min landbouw min energiebedrijven), het vermogen per inwoner, de groei sinds 2019 en of er een zonneveld is als alleen het dak gepubliceerd is. De volledige uitleg staat na de gemeentekeuze onder "Zo is gerekend".</p>
+    <p><b>Bron en peildatum.</b> CBS: Zonnestroom; vermogen en vermogensklasse, bedrijven en woningen, regio (85005NED, stand 31 december, 2019 tot nu; 2024 en 2025 nader voorlopig). Hernieuwbare energie; zonnestroom, windenergie, RES-regio (85004NED). Gebieden in Nederland (indeling van gemeenten in RES-regio's). Regionale kerncijfers Nederland (70072ned, inwoners). Kerncijfers wijken en buurten (aandeel woningen met zonnepanelen). Gemeentegrenzen: CBS-gebiedsindelingen via PDOK. Alles live opgehaald bij de gemeentekeuze; het tijdstip staat onder de cijfers. SDE-projecten: RVO, SDE(+)(+) Projecten in beheer (peildatum in de voet onder de cijfers), elk kwartaal vooraf verwerkt in de BAG-werkbank van deze site.</p>
+    <p><b>Licentie.</b> CBS: CC BY 4.0. Gemeentegrenzen (CBS) en achtergrondkaart (BRT, Kadaster) via PDOK: CC BY 4.0. RVO: openbare informatie die volgens RVO hergebruikt mag worden; geen licentienaam.</p>
+    <p><b>Methode.</b> Vermogen en installaties zoals het CBS ze publiceert. Deze pagina rekent alleen uit: overige bedrijven (alle bedrijven min landbouw min energiebedrijven), het vermogen per inwoner, de groei sinds 2019 en of er een zonneveld is als alleen het dak gepubliceerd is. Bij de SDE-projecten: per gemeente geteld en de maximale subsidie opgeteld, zonder adressen en postcodes; projecten van particulieren en eenmanszaken zijn bij RVO al zonder naam. De volledige uitleg staat na de gemeentekeuze onder "Zo is gerekend".</p>
     <p><b>Wat dit niet is.</b> Geen opgewekte stroom, geen toets aan een RES-bod of klimaatdoel, geen oordeel over de plaats of omvang van zonnevelden, geen netcapaciteit en geen ranglijst tussen gemeenten. Nederland en de RES-regio staan er alleen als referentie.</p>
-    <p><b>Bekende beperkingen.</b> Productie niet per gemeente; wind alleen per RES-regio. De splitsing dak en veld is voor ruim een derde van de gemeenten niet gepubliceerd. Gemeenten na een herindeling hebben een kortere reeks. 2024 en 2025 voorlopig.</p>
+    <p><b>Bekende beperkingen.</b> Productie niet per gemeente; wind alleen per RES-regio. De splitsing dak en veld is voor ruim een derde van de gemeenten niet gepubliceerd. Gemeenten na een herindeling hebben een kortere reeks. 2024 en 2025 voorlopig. Het bestand van RVO noemt geen vermogen per project; de SDE-projecten zijn daarom aantallen, niet per buurt.</p>
     <p><b>Maker en status.</b> Gemaakt door Josephine Linders, op eigen titel. Een bewerking van open data, geen officiële publicatie van een gemeente of van de bronhouder.</p>
     <p><b>Gebruik.</b> © Josephine Linders. Linken, citeren en screenshots gebruiken mag, met vermelding van de pagina en de bron van de cijfers. De pagina kopiëren, aanpassen of elders publiceren alleen na overleg, via <a href="./#samenwerken">Samenwerken</a>.</p>
     <p><b>Contact en correcties.</b> Fout gezien in een cijfer of een tekst? Meld het openbaar via een <a href="https://github.com/josephinal/josephinal.github.io/issues/new">GitHub-issue</a> (gratis account nodig, geen persoonsgegevens) of bekijk <a href="https://github.com/josephinal/josephinal.github.io/issues">eerdere meldingen</a>. Na de gemeentekeuze staat onder de kerncijfers het blok "Herken je je gemeente niet?", met een melding per e-mail waarin gemeente en versie al zijn ingevuld. <a href="colofon.html">Colofon en privacy</a>.</p>
@@ -383,7 +399,7 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
 <script>
 (function () {
   'use strict';
-  const VERSIE = '1.0.2';
+  const VERSIE = '1.1';
   const PRODUCT = 'Zonnestroom per gemeente';
   const CBS = 'https://opendata.cbs.nl/ODataApi/OData/';
   const T_ZON = '85005NED', T_RESW = '85004NED', T_BEV = '70072ned';
@@ -393,6 +409,7 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
   const SEC = { tot: 'E007161', won: 'E007037', bed: 'T001081', lb: '301000', ev: '346600', klein: 'A050176', groot: 'A050177', veld: 'A050178', dak: 'A050179' };
   const WIND = 'E006637';
   const VOORLOPIG = [2024, 2025];
+  const SDE = '/bag-werkbank/sde/';
 
   const $ = s => document.querySelector(s);
   const nf = new Intl.NumberFormat('nl-NL');
@@ -422,7 +439,7 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
     const dark = document.documentElement.dataset.theme ? document.documentElement.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
     document.documentElement.dataset.theme = dark ? 'light' : 'dark';
     try { localStorage.setItem('jl-theme', document.documentElement.dataset.theme); } catch (e) {}
-    if (S) { renderJaren(); renderRes(); }
+    if (S) { renderJaren(); renderRes(); renderSde(); }
   });
   const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
 
@@ -581,7 +598,9 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
     try { localStorage.setItem('jl-gemeente', g.c); } catch (e) {}
     try { history.replaceState(null, '', '#gm=' + g.c); } catch (e) {}
     $('#naarWarmte').href = 'warmte.html#gm=' + g.c;
-    S = { g, z: null, nl: null, bev: null, bevNl: null, res: null, kwb: null, opgehaald: null };
+    S = { g, z: null, nl: null, bev: null, bevNl: null, res: null, kwb: null, sde: undefined, opgehaald: null };
+    $('#sdeBlok').innerHTML = '<p class="small muted">Projecten ophalen…</p>';
+    laadSde(g);
     fouten.clear(); toonMelding();
     $('#leadBig').textContent = g.n; $('#leadSub').textContent = 'cijfers ophalen…';
     ['#top4', '#chWie', '#chPlek', '#chJaren', '#jaarTabel', '#tblWrap', '#mapLegend', '#wind'].forEach(s => { $(s).innerHTML = ''; });
@@ -764,6 +783,94 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
     setTimeout(() => { map.invalidateSize(); if (feats.length) map.fitBounds(layer.getBounds(), { padding: [12, 12] }); }, 60);
   }
 
+  // ---------- SDE-projecten (RVO, via de BAG-werkbank) ----------
+  async function haalGz(u) {
+    const r = await fetch(u);
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const buf = await r.arrayBuffer();
+    if (typeof DecompressionStream === 'undefined') throw new Error('deze browser kan het bestand niet uitpakken');
+    return JSON.parse(await new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'))).text());
+  }
+  let SDE_NL = null;
+  const SOORT = {
+    'Zon': ['Zonnepanelen', ''], 'Zon warmte': ['Zonnewarmte', 'zonnecollectoren voor warmte'], 'Wind op land': ['Wind op land', ''],
+    'Groen gas': ['Groen gas', 'vergisting of vergassing tot gas van aardgaskwaliteit'], 'Biomassa': ['Biomassa', 'stroom en warmte uit biomassa'],
+    'Biomassa warmte': ['Biomassa, warmte', 'ketels op biomassa'], 'Biomassa groot': ['Biomassa, grote centrale', 'bijstook in kolencentrales'],
+    'CO2-arme warmte': ['CO2-arme warmte', 'onder meer grote warmtepompen, elektrische boilers en restwarmte'], 'CO2-arme productie': ['CO2-arme productie', 'onder meer CO2-afvang en -gebruik, en waterstof met stroom'],
+    'Geothermie warmte': ['Aardwarmte', 'warmte uit diepe aardlagen'], 'Geothermie': ['Aardwarmte, stroom', ''], 'Waterkracht': ['Waterkracht', ''], 'Afval': ['Afvalverbranding', ''],
+    'Waterstof': ['Waterstof', 'waterstof gemaakt met stroom'], 'Hernieuwbare brandstof': ['Hernieuwbare brandstof', ''], 'Wind op zee': ['Wind op zee', '']
+  };
+  const soort = c => (SOORT[c] || [c, ''])[0];
+  const fMln = v => v == null ? '–' : v === 0 ? '0' : v < 5e5 ? 'minder dan 1' : nf.format(Math.round(v / 1e6));
+  async function laadSde(g) {
+    try {
+      if (!SDE_NL) SDE_NL = await getJSON(SDE + 'index.json', 2);
+      const o = await haalGz(SDE + g.c + '.json.gz');
+      if (S && S.g === g) { S.sde = o; renderSde(); renderVoet(); }
+    } catch (e) {
+      if (S && S.g === g) { S.sde = null; fouten.add('SDE-projecten (RVO, via deze site)'); toonMelding(); $('#sdeBlok').innerHTML = '<p class="small muted">De SDE-projecten konden niet worden opgehaald. De rest van de pagina werkt wel.</p>'; }
+    }
+  }
+  function renderSde() {
+    const o = S && S.sde; if (!o) return;
+    const cats = Object.entries(o.cat).map(([c, v]) => ({ c, g: v[0], n: v[1], sg: v[2], sn: v[3] }))
+      .sort((a, b) => (b.g + b.n) - (a.g + a.n) || a.c.localeCompare(b.c, 'nl'));
+    const tot = cats.reduce((t, x) => t + x.g + x.n, 0), nog = cats.reduce((t, x) => t + x.n, 0), gb = tot - nog;
+    const nietZon = cats.filter(x => x.c !== 'Zon');
+    const peil = o.meta.peildatum_bron || o.meta.versie_bron;
+    const nl = SDE_NL ? SDE_NL.nl : null;
+    $('#sdeKop').textContent = `Projecten met SDE-subsidie in ${S.g.n}: gebouwd en nog te bouwen`;
+    let zin = `<p class="sde-zin">${esc(S.g.n)} heeft <b>${fmt(tot)} projecten</b> met SDE-subsidie: ${fmt(gb)} gebouwd en <b>${nog ? fmt(nog) + ' nog niet gebouwd' : 'geen nog te bouwen'}</b>. `;
+    zin += nietZon.length ? `Naast zonnepanelen: ${nietZon.map(x => `${soort(x.c).replace(/^([A-Z])(?=[a-z])/, k => k.toLowerCase())} ${fmt(x.g + x.n)}`).join(', ')}.` : `Het zijn allemaal zonnepanelen.`;
+    zin += ` <span class="muted">Stand RVO, ${esc(peil)}.${nl ? ` Nederland: ${fmt(nl.n)} projecten, ${fmt(nl.nog)} nog niet gebouwd.` : ''}</span></p>`;
+    // tabel per soort
+    const th = `<thead><tr><th>Soort</th><th class="r">Gebouwd</th><th class="r">Nog niet gebouwd</th><th class="r">Max. subsidie nog niet gebouwd</th></tr></thead>`;
+    const rij = x => `<tr><td>${esc(soort(x.c))}${SOORT[x.c] && SOORT[x.c][1] ? `<br><span class="small muted">${esc(SOORT[x.c][1])}</span>` : ''}</td><td class="r">${fmt(x.g)}</td><td class="r">${x.n ? fmt(x.n) : '–'}</td><td class="r">${x.n ? fMln(x.sn) : '–'}</td></tr>`;
+    const somRij = `<tr class="gm"><td>Totaal</td><td class="r">${fmt(gb)}</td><td class="r">${fmt(nog)}</td><td class="r">${nog ? fMln(cats.reduce((t, x) => t + x.sn, 0)) : '–'}</td></tr>`;
+    const zon = o.zon || {};
+    const zonZin = o.cat['Zon'] ? `Zonnepanelen met SDE: ${[['dak', 'op een dak'], ['veld', 'op een veld'], ['water', 'op water']].filter(([k]) => zon[k] && (zon[k][0] + zon[k][1])).map(([k, t]) => `${fmt(zon[k][0] + zon[k][1])} ${t}`).join(', ') || 'opstelling niet vermeld'}${zon[''] && (zon[''][0] + zon[''][1]) ? `, ${fmt(zon[''][0] + zon[''][1])} zonder vermelde opstelling` : ''}.` : '';
+    const soortKaart = `<div class="chart"><div class="chart-kop"><h3>Per soort</h3></div><span class="noemer">aantal projecten; subsidie in miljoen euro, over de hele looptijd</span><div class="scroll"><table>${th}<tbody>${cats.map(rij).join('')}${cats.length > 1 ? somRij : ''}</tbody></table></div>${zonZin ? `<p class="noot muted">${zonZin}</p>` : ''}</div>`;
+    // per jaar van ingebruikname
+    const jj = Object.keys(o.jaar || {}).map(Number).sort((a, b) => a - b);
+    let jaarKaart = '';
+    if (jj.length) {
+      const W = 520, H = 200, Lm = 34, R = 8, Tp = 10, B = 24;
+      const hi = Math.max(...jj.map(j => o.jaar[j][0] + o.jaar[j][1])) || 1, stap = nice(hi / 4), top = Math.ceil(hi / stap) * stap;
+      const y = v => Tp + (H - Tp - B) * (1 - v / top), bw = (W - Lm - R) / jj.length, gap = Math.min(8, bw * .25);
+      let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Projecten met SDE-subsidie in gebruik genomen per jaar">`;
+      for (let t = 0; t <= top; t += stap) s += `<line class="ax" x1="${Lm}" x2="${W - R}" y1="${y(t)}" y2="${y(t)}"/><text class="lbl" x="${Lm - 5}" y="${y(t) + 4}" text-anchor="end">${nf.format(t)}</text>`;
+      const elk = Math.ceil(jj.length / 9);
+      jj.forEach((j, i) => {
+        const [z, ov] = o.jaar[j], x0 = Lm + i * bw + gap / 2, w = bw - gap;
+        if (z) s += `<rect x="${x0}" y="${y(z)}" width="${w}" height="${y(0) - y(z)}" fill="${css('--seq-4')}"/>`;
+        if (ov) s += `<rect x="${x0}" y="${y(z + ov)}" width="${w}" height="${y(z) - y(z + ov)}" fill="${css('--hh-2')}"/>`;
+        if (i % elk === 0 || i === jj.length - 1) s += `<text class="lbl" x="${x0 + w / 2}" y="${H - 7}" text-anchor="middle">${j}</text>`;
+        s += `<rect class="hb" data-j="${j}" x="${Lm + i * bw}" y="0" width="${bw}" height="${H - B}" fill="transparent"/>`;
+      });
+      s += `<line class="ax0" x1="${Lm}" x2="${W - R}" y1="${y(0)}" y2="${y(0)}"/></svg>`;
+      jaarKaart = `<div class="chart" id="sdeJaren"><div class="chart-kop"><h3>In gebruik genomen per jaar</h3></div><span class="noemer">aantal gebouwde projecten</span>${s}<div class="legend"><span><i class="sw" style="background:var(--seq-4)"></i>zonnepanelen</span><span><i class="sw" style="background:var(--hh-2)"></i>andere soorten</span></div></div>`;
+    }
+    // nog niet gebouwd
+    const nogP = o.p.filter(p => !p[7]);
+    let nogKaart = '';
+    if (nogP.length) {
+      const rijP = p => `<tr><td>${esc(soort(p[1]))}</td><td class="wat">${esc(p[2])}</td><td>${esc(p[4])}</td><td>${p[3] ? esc(p[3]) : '<span class="muted">zonder naam</span>'}</td><td class="mono">${esc(p[0].replace(/^SDE\+*\s*/, ''))}</td><td class="r">${p[5] == null ? '–' : fMln(p[5])}</td></tr>`;
+      const kopP = `<thead><tr><th>Soort</th><th>Wat (omschrijving RVO)</th><th>Plaats</th><th>Aanvrager</th><th>Ronde</th><th class="r">Max. subsidie</th></tr></thead>`;
+      const N = 10;
+      nogKaart = `<div class="chart"><div class="chart-kop"><h3>Nog niet gebouwd: ${fmt(nogP.length)} ${nogP.length === 1 ? 'project' : 'projecten'}</h3></div><span class="noemer">op volgorde van maximale subsidie (miljoen euro, over de hele looptijd); zonder naam: een particulier of eenmanszaak, door RVO zo gepubliceerd</span><div class="scroll"><table id="sdeNog">${kopP}<tbody>${nogP.slice(0, N).map(rijP).join('')}</tbody></table></div>${nogP.length > N ? `<details class="tabelview"><summary>Toon de andere ${fmt(nogP.length - N)}</summary><div class="scroll"><table>${kopP}<tbody>${nogP.slice(N).map(rijP).join('')}</tbody></table></div></details>` : ''}</div>`;
+    }
+    $('#sdeBlok').innerHTML = `${zin}<div class="sde-grid">${soortKaart}${jaarKaart}</div>${nogKaart}<div class="tools"><span class="small muted">${fmt(tot)} projecten in de download, ook de gebouwde, zonder adressen.</span><span style="flex:1"></span><button class="btn" id="sdeCsv" type="button">CSV SDE-projecten</button></div>`;
+    $('#sdeBlok').style.display = 'grid'; $('#sdeBlok').style.gap = '12px';
+    const jc = $('#sdeJaren');
+    if (jc) jc.querySelectorAll('.hb').forEach(hb => { const j = +hb.dataset.j, [z, ov] = o.jaar[j]; const html = `<b>In gebruik genomen in ${j}</b><br>Zonnepanelen: <span class="num">${fmt(z)}</span><br>Andere soorten: <span class="num">${fmt(ov)}</span>`; hb.addEventListener('pointermove', e => toonTip(e, html)); hb.addEventListener('pointerdown', e => toonTip(e, html)); hb.addEventListener('pointerleave', verbergTip); });
+    $('#sdeCsv').addEventListener('click', () => {
+      const bron = `${PRODUCT}, Open Data Atelier, ${location.href}, versie ${VERSIE}; ${o.meta.bron}, ${peil}`;
+      const kop = ['gemeentecode', 'gemeente', 'referentie', 'ronde', 'soort_rvo', 'thema', 'plaats', 'aanvrager', 'max_subsidie_euro', 'opstelling_zon', 'gebouwd', 'jaar_ingebruikname', 'bron'];
+      const rows = o.p.map(p => ['GM' + o.c, S.g.n, p[9], p[0], p[1], p[2], p[4], p[3] || 'zonder naam (particulier of eenmanszaak)', p[5], p[6], p[7] ? 'ja' : 'nee', p[8] == null ? '' : p[8], bron]);
+      csvDownload(`open-data-atelier-sde-projecten-${S.g.n.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^\w-]+/g, '-').replace(/^-+|-+$/g, '').toLowerCase()}.csv`, kop, rows);
+    });
+  }
+
   // ---------- CSV ----------
   function csvDownload(naam, kop, rows) {
     const qq = v => { const s = v == null ? '' : String(v); return /[;"\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
@@ -796,7 +903,7 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
     renderHerken();
     const t = S.opgehaald ? S.opgehaald.toLocaleString('nl-NL', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '–';
     const z = S.z;
-    $('#foot').innerHTML = `Bronnen: CBS (CC BY 4.0). <a href="https://opendata.cbs.nl/statline/#/CBS/nl/dataset/${T_ZON}/table">Zonnestroom; vermogen en vermogensklasse, bedrijven en woningen, regio</a> (${T_ZON}${z ? `, ${z[0].j}–${z[z.length - 1].j}` : ''}, stand 31 december). Inwoners: Regionale kerncijfers Nederland (${T_BEV}). RES-regio: Gebieden in Nederland${S.res ? ` (${S.res.tabel})` : ''}; wind: ${T_RESW}.${S.kwb ? ` Woningen met zonnepanelen: Kerncijfers wijken en buurten (${S.kwb.tabel}).` : ''} Gemeentegrenzen via PDOK. Achtergrondkaart: PDOK BRT. Opgehaald ${t}.<br>Josephine Linders · ${PRODUCT} · versie ${VERSIE}`;
+    $('#foot').innerHTML = `Bronnen: CBS (CC BY 4.0). <a href="https://opendata.cbs.nl/statline/#/CBS/nl/dataset/${T_ZON}/table">Zonnestroom; vermogen en vermogensklasse, bedrijven en woningen, regio</a> (${T_ZON}${z ? `, ${z[0].j}–${z[z.length - 1].j}` : ''}, stand 31 december). Inwoners: Regionale kerncijfers Nederland (${T_BEV}). RES-regio: Gebieden in Nederland${S.res ? ` (${S.res.tabel})` : ''}; wind: ${T_RESW}.${S.kwb ? ` Woningen met zonnepanelen: Kerncijfers wijken en buurten (${S.kwb.tabel}).` : ''} Gemeentegrenzen via PDOK. Achtergrondkaart: PDOK BRT. Opgehaald ${t}.${S.sde ? ` SDE-projecten: RVO, <a href="${esc(S.sde.meta.url)}">${esc(S.sde.meta.bron.replace(/^RVO,\s*/, ''))}</a>, peildatum ${esc(S.sde.meta.peildatum_bron || S.sde.meta.versie_bron)}; verwerkt ${new Date(S.sde.meta.opgehaald).toLocaleDateString('nl-NL', { day: 'numeric', month: 'long', year: 'numeric' })}.` : ''}<br>Josephine Linders · ${PRODUCT} · versie ${VERSIE}`;
   }
 
   $('#retryBtn').addEventListener('click', () => { if (S) { Object.keys(cache).forEach(k => delete cache[k]); kies(S.g); } });
