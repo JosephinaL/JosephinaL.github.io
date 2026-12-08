@@ -366,6 +366,9 @@ main > * { min-width: 0; }
               <option value="hm">Hulpmiddelen en diensten</option>
               <option value="vo">Verblijf en opvang</option>
               <option value="ov">Overig</option>
+              <optgroup label="Financiering">
+                <option value="pgb">Met een pgb</option>
+              </optgroup>
             </select>
           </div>
           <div id="map" role="region" aria-label="Kaart van de wijken; dezelfde wijken staan in de tabel hieronder"></div>
@@ -395,6 +398,7 @@ main > * { min-width: 0; }
             <li><b>Lasten</b>: alle lasten op de Iv3-taakvelden voor Wmo-maatwerk, uit de jaarrekening; voor een jaar zonder jaarrekening de begroting. <i>Thuis</i> = hulpmiddelen en diensten plus maatwerkdienstverlening 18+ (huishoudelijke hulp, begeleiding, dagbesteding, overig, pgb). <i>Beschermd wonen en opvang</i> = geëscaleerde zorg 18+. Toegang en wijkteams (6.2, 6.21) tellen niet mee.</li>
             <li><b>Type per wijk</b>: kies je een type voor de kaart, dan kleurt elke wijk naar het aandeel van dat type in de Wmo-cliënten van de wijk (aantal met dat type gedeeld door alle cliënten). Per 1.000 inwoners bestaat per wijk alleen voor het totaal. Omdat een cliënt bij meer typen kan meetellen, tellen de aandelen op tot meer dan 100%.</li>
             <li><b>Regels</b>: alle regelingen van de gemeente in lokaleregelgeving.overheid.nl die de Wet maatschappelijke ondersteuning noemen, of in de titel over Wmo, beschermd wonen, opvang, hulpmiddelen, mantelzorg, pgb of eigen bijdrage gaan. Organisatieregelingen (toezicht, mandaat, adviesraad, cliëntenraad) en regelingen alleen over jeugd tellen niet mee, net als regels onder de Wmo van vóór 2015. De indeling (verordening, beleidsregels, nadere regels, bedragen, beschermd wonen en opvang) volgt de titel. Een regeling gold in een jaar als een versie dat jaar of eerder inging en niet vóór 1 januari eindigde. Lokaleregelgeving.overheid.nl vult de einddatum niet altijd in; daarom geldt een regeling ook als vervangen zodra een nieuwere met dezelfde naam (zonder jaartal), of een nieuwe Wmo-verordening, ingaat.</li>
+            <li><b>Met een pgb</b>: cliënten die hun ondersteuning (deels) als persoonsgebonden budget krijgen: alleen pgb plus pgb naast zorg in natura, gedeeld door alle cliënten in de wijk. Het CBS deelt elke cliënt in één groep in: alleen pgb, alleen zorg in natura, beide, of anders. Ontbreekt een van de twee pgb-groepen omdat het aantal klein is, dan geeft de pagina geen percentage.</li>
             <li><b>Per cliënt</b>: lasten thuis gedeeld door de cliënten zonder verblijf en opvang. Per 65-plusser: lasten thuis gedeeld door de inwoners van 65 jaar of ouder op 1 januari.</li>
           </ul>
         </div>
@@ -404,6 +408,8 @@ main > * { min-width: 0; }
             <li><b>Leeftijd verklaart veel</b>: Wmo-gebruik stijgt sterk met de leeftijd. Een wijk met veel ouderen heeft vanzelf meer cliënten per 1.000 inwoners. Kijk daarom naar de kaart van 65-plussers en de spreiding naast elkaar.</li>
             <li><b>Registratie</b>: gemeenten delen hun voorzieningen niet allemaal op dezelfde manier in. Een plotselinge sprong in één type (en een daling in een ander) is meestal een andere registratie, geen echte verandering. Het totaal is betrouwbaarder dan de typen.</li>
             <li><b>Vijf jaar</b>: de pagina toont de laatste vijf jaar met cijfers. De lasten tonen daarnaast het lopende jaar als het alleen een begroting heeft.</li>
+            <li><b>Anders geregeld</b>: sommige gemeenten registreren een deel van de cliënten als “anders” (niet pgb, niet natura). Die tellen bij het pgb-aandeel niet mee; is die groep groot, dan zegt de pagina dat bij de kaart.</li>
+            <li><b>Halfjaar</b>: een nieuwe wijktabel van het CBS heeft soms eerst alleen het eerste halfjaar. De pagina toont per wijk hele jaren en neemt zo'n jaar pas op als het jaarcijfer er is.</li>
             <li><b>Kleine aantallen</b>: het CBS rondt af op 5 en laat kleine aantallen weg (–). Per wijk is daardoor vaak alleen het totaal bekend.</li>
             <li><b>Voorlopig</b>: de cijfers van het laatste jaar zijn voorlopig. Alle jaren zijn volgens de verbeterde CBS-methode van december 2025 en dus onderling vergelijkbaar; oudere publicaties wijken af.</li>
             <li><b>Beschermd wonen</b>: de lasten liggen vaak bij een centrumgemeente die het voor de regio regelt. Daarom staan ze in de grafiek apart en tellen ze niet mee in de kerncijfers per inwoner, per 65-plusser en per cliënt.</li>
@@ -451,7 +457,7 @@ main > * { min-width: 0; }
     return gj;
   }
 
-  const VERSIE = '1.6.1';
+  const VERSIE = '1.7';
   const PRODUCT = 'Wmo per wijk';
   const CBS = 'https://opendata.cbs.nl/ODataApi/OData/';
   const DD = 'https://dataderden.cbs.nl/ODataApi/OData/';
@@ -460,6 +466,9 @@ main > * { min-width: 0; }
   const T = { trend: '85896NED', bev: '70072ned' };
   // terugval als de catalogus niet antwoordt; bij het laden aangevuld met nieuwere tabellen
   const WIJK = { 2025: '86158NED', 2024: '85996NED', 2023: '86190NED', 2022: '86189NED', 2021: '86188NED', 2020: '86187NED', 2019: '86186NED', 2018: '86185NED', 2017: '86183NED' };
+  const FIN = { 2025: '86157NED', 2024: '85995NED', 2023: '86182NED', 2022: '86181NED', 2021: '86180NED', 2020: '86179NED', 2019: '86178NED', 2018: '86177NED', 2017: '86176NED' };
+  const BASISJAAR = 2025; // nieuwer dan dit: eerst nagaan of de tabel al een heel jaar heeft
+  let HALFJAAR = null; // jaar waarvan het CBS per wijk alleen een halfjaar heeft
   const IV3 = { 2026: '45078NED', 2025: '45071NED', 2024: '45067NED', 2023: '45063NED', 2022: '45059NED', 2021: '45054NED', 2020: '45050NED', 2019: '45046NED', 2018: '45042NED', 2017: '45038NED' };
   const EERSTE = 2017;
   const AANTAL_JAREN = 5; // de pagina toont de laatste vijf jaar met cijfers
@@ -535,8 +544,18 @@ main > * { min-width: 0; }
     };
     await Promise.all([
       pak(CAT, "substringof('Wmo-cliënten; type maatwerkvoorziening, wijken',Title)", /wijken,?\s*(\d{4})\s*$/, WIJK),
+      pak(CAT, "substringof('Wmo-cliënten; financieringsvorm, wijken',Title)", /wijken,?\s*(\d{4})\s*$/, FIN),
       pak(CATDD, "substringof('Gemeenten 20',Title) and substringof('onbewerkte Iv3-data',Title)", /^Gemeenten\s+(\d{4})\s+onbewerkte/, IV3)
     ]);
+    // een nieuwe wijktabel kan eerst alleen het eerste halfjaar hebben; de pagina toont per wijk hele jaren
+    const heelJaar = async (t, j) => {
+      try { return (await getJSON(CBS + t + '/Perioden?$format=json', 1)).value.some(x => tr(x.Key) === j + 'JJ00'); } catch (e) { return false; }
+    };
+    for (const doel of [WIJK, FIN]) {
+      for (const j of Object.keys(doel).map(Number).filter(j => j > BASISJAAR)) {
+        if (!(await heelJaar(doel[j], j))) { delete doel[j]; if (doel === WIJK) HALFJAAR = j; }
+      }
+    }
   }
 
   // ---------- staat ----------
@@ -1226,6 +1245,7 @@ main > * { min-width: 0; }
     S.w = w; S.opgehaald = new Date();
     toonMelding();
     const info = [];
+    if (HALFJAAR && j === Math.max(...S.wJaren)) info.push(`Het CBS heeft voor ${HALFJAAR} per wijk alleen het eerste halfjaar (voorlopig). De pagina vergelijkt per wijk hele jaren; ${HALFJAAR} komt erbij zodra het jaarcijfer er is.`);
     if (!w.geo) info.push(`Voor ${j} zijn er geen wijkgrenzen bij PDOK (alleen 2023 en later). De tabel werkt wel, met de wijkindeling van ${j}.`);
     else if (!w.heeftOud) info.push(`Voor ${j} staat het aandeel 65-plussers per wijk nog niet bij PDOK.`);
     // de gekozen wijk blijft gekozen, als ze in dit jaar bestaat
@@ -1239,6 +1259,8 @@ main > * { min-width: 0; }
     renderFocus(); renderKern(); renderTrend(); renderNoten(); renderRegels();
     renderKaart(); renderDossier(focusWijk()); renderSpreiding(); renderTabel(); renderVoet();
   }
+  // financieringsvorm: ft totaal, pu alleen pgb, zin alleen zorg in natura, pb pgb en natura, an alleen anders, ac anders samen met natura of pgb
+  const FTYPE = { T001029: 'ft', A019510: 'pu', A019511: 'zin', A019512: 'pb', A051807: 'an', A051810: 'ac' };
   const WTYPE = { T001024: 'n', A048188: 'zv', A019507: 'hh', A019506: 'ot', A019509: 'hm', A019508: 'vo', A050370: 'ov' };
   async function laadWijk(c, j) {
     const t = WIJK[j];
@@ -1253,6 +1275,17 @@ main > * { min-width: 0; }
         if (k === 'n') o.p = geldig(r.WmoClientenPer1000Inwoners_6) ? r.WmoClientenPer1000Inwoners_6 : null;
         per.set(code, o);
       });
+      if (FIN[j]) {
+        try {
+          const fr = await odata(CBS, FIN[j], `TypedDataSet?$filter=${q(`(startswith(Wijken,'GM${c}') or startswith(Wijken,'WK${c}')) and Perioden eq '${j}JJ00'`)}&$select=Financieringsvorm,Wijken,WmoClienten_5`);
+          fr.forEach(r => {
+            const o = per.get(tr(r.Wijken)), k = FTYPE[tr(r.Financieringsvorm)]; if (!o || !k) return;
+            o[k] = geldig(r.WmoClienten_5) ? r.WmoClienten_5 : null;
+          });
+          per.forEach(o => { o.pgb = o.pu != null && o.pb != null ? o.pu + o.pb : null; });
+          res.fin = FIN[j];
+        } catch (e) { res.finFout = true; }
+      }
       per.forEach(o => { if (/^GM/.test(o.code)) { o.naam = S.g.n; res.gm = o; } else res.wijken.push(o); });
     } catch (e) { res.fout = true; }
     if (j >= 2023 && !res.fout) {
@@ -1284,9 +1317,9 @@ main > * { min-width: 0; }
   // ---------- kaart ----------
   // kaartmaten: totaal per 1.000, 65-plussers, of één type als aandeel van de cliënten in de wijk
   const KTYPE = { hh: 'A019507', ot: 'A019506', hm: 'A019509', vo: 'A019508', ov: 'A050370' };
-  const isType = k => !!KTYPE[k];
-  const typeNaam = k => (TYPES.find(t => t.k === KTYPE[k]) || {}).t || k;
-  const aandeelType = (o, k) => o && o[k] != null && o.n ? 100 * o[k] / o.n : null;
+  const isType = k => !!KTYPE[k] || k === 'pgb';
+  const typeNaam = k => k === 'pgb' ? 'Met een pgb' : (TYPES.find(t => t.k === KTYPE[k]) || {}).t || k;
+  const aandeelType = (o, k) => k === 'pgb' ? (o && o.pgb != null && o.ft ? 100 * o.pgb / o.ft : null) : o && o[k] != null && o.n ? 100 * o[k] / o.n : null;
   function kiesKaartMaat(k, opt) {
     opt = opt || {};
     kaartMaat = k;
@@ -1364,7 +1397,11 @@ main > * { min-width: 0; }
       if (kl.n === 1) h += `<span><i class="sw" style="background:${css('--seq-3')}"></i>${fm(kl.grenzen[0])}</span>`;
       else for (let i = 0; i < kl.n; i++) h += `<span><i class="sw" style="background:${kleurVoor(kl.grenzen[i] + 1e-9, kl)}"></i>${fm(kl.grenzen[i])}–${fm(kl.grenzen[i + 1])}</span>`;
       h += `<span><i class="sw" style="background:${css('--sunk')};border-style:dashed"></i>geen cijfer</span>`;
-      if (isType(kaartMaat)) {
+      if (kaartMaat === 'pgb') {
+        const zonder = w.wijken.filter(o => aandeelType(o, 'pgb') == null).length;
+        const an = x => (x.an || 0) + (x.ac || 0);
+        h += `<span class="regwaarsch" style="color:var(--muted)">Cliënten met een persoonsgebonden budget, alleen of naast zorg in natura.${zonder ? ` ${zonder} van de ${w.wijken.length} wijken zonder cijfer: het CBS laat kleine aantallen weg.` : ''}${w.gm && w.gm.ft && an(w.gm) / w.gm.ft > 0.05 ? ` Let op: ${esc(S.g.n)} registreert ${nf.format(Math.round(100 * an(w.gm) / w.gm.ft))}% van de cliënten als “anders”; die tellen hier niet als pgb.` : ''}</span>`;
+      } else if (isType(kaartMaat)) {
         const spr = sprongType(kaartMaat);
         const zonder = w.wijken.filter(o => aandeelType(o, kaartMaat) == null).length;
         h += spr
@@ -1372,6 +1409,9 @@ main > * { min-width: 0; }
           : `<span class="regwaarsch" style="color:var(--muted)">De kaart toont wat de gemeente als dit type registreert.${zonder ? ` ${zonder} van de ${w.wijken.length} wijken zonder cijfer: kleine aantallen laat het CBS weg.` : ''}</span>`;
       }
       $('#mapLegend').innerHTML = h;
+    } else if (kaartMaat === 'pgb') {
+      const g = w.gm, an = g ? (g.an || 0) + (g.ac || 0) : 0;
+      $('#mapLegend').innerHTML = `<span>Geen pgb-aandeel per wijk in dit jaar: het CBS laat kleine aantallen weg.${g && g.ft && an / g.ft > 0.05 ? ` ${esc(S.g.n)} registreert ${nf.format(Math.round(100 * an / g.ft))}% van de cliënten als “anders” (niet pgb, niet natura).` : ''}</span>`;
     } else $('#mapLegend').innerHTML = `<span>Geen cijfers voor ${isType(kaartMaat) ? esc(typeNaam(kaartMaat).toLowerCase()) + ' per wijk' : 'deze maat'} in dit jaar${isType(kaartMaat) ? ': het CBS laat kleine aantallen weg, of de gemeente registreert dit type niet apart' : ''}.</span>`;
     setTimeout(() => { map.invalidateSize(); if (passen) map.fitBounds(gjLayer.getBounds(), { padding: [16, 16] }); }, 60);
   }
@@ -1448,8 +1488,11 @@ main > * { min-width: 0; }
         ${rij('Hulpmiddelen en diensten', metAandeel('hm'), 'hm')}
         ${rij('Verblijf en opvang', metAandeel('vo'), 'vo')}
         ${rij('Overig', metAandeel('ov'), 'ov')}
+        ${x.ft != null ? `${rij('Met een pgb', x.pgb == null ? '–' : fmt(x.pgb) + (aandeelType(x, 'pgb') != null ? ` <span class="muted">· ${nf.format(Math.round(aandeelType(x, 'pgb')))}%</span>` : ''), 'pgb')}
+        ${rij('Alleen zorg in natura', x.zin == null ? '–' : fmt(x.zin) + ` <span class="muted">· ${nf.format(Math.round(100 * x.zin / x.ft))}%</span>`)}
+        ${x.an != null || x.ac != null ? rij('Anders geregeld', fmt((x.an || 0) + (x.ac || 0))) : ''}` : ''}
       </dl>
-      <p class="small muted" style="margin:0">Achter een type het aandeel van de cliënten. Een cliënt met meer typen telt bij elk type mee. – = weggelaten vanwege kleine aantallen.</p>
+      <p class="small muted" style="margin:0">Achter een type het aandeel van de cliënten. Een cliënt met meer typen telt bij elk type mee. Pgb, natura en anders sluiten elkaar uit. – = weggelaten vanwege kleine aantallen.</p>
       ${o ? `<button class="btn linkish" type="button" id="dosTerug">← Terug naar ${esc(S.g.n)}</button>` : '<p class="small muted" style="margin:0">Klik een wijk op de kaart, in de spreiding of in de tabel.</p>'}`;
     const tb = document.getElementById('dosTerug'); if (tb) tb.addEventListener('click', () => kiesWijk(null));
     zelfdeWijk(o);
@@ -1487,7 +1530,7 @@ main > * { min-width: 0; }
   // ---------- tabel ----------
   const COLS0 = [
     { k: 'naam', t: 'Wijk' }, { k: 'n', t: 'Wmo-cliënten', r: 1 }, { k: 'p', t: 'Per 1.000', r: 1 }, { k: 'oud', t: '65+ (%)', r: 1 }, { k: 'inw', t: 'Inwoners', r: 1 },
-    { k: 'hh', t: 'Huishouden', r: 1 }, { k: 'ot', t: 'Ondersteuning thuis', r: 1 }, { k: 'hm', t: 'Hulpmiddelen', r: 1 }, { k: 'vo', t: 'Verblijf en opvang', r: 1 }, { k: 'ov', t: 'Overig', r: 1 }
+    { k: 'hh', t: 'Huishouden', r: 1 }, { k: 'ot', t: 'Ondersteuning thuis', r: 1 }, { k: 'hm', t: 'Hulpmiddelen', r: 1 }, { k: 'vo', t: 'Verblijf en opvang', r: 1 }, { k: 'ov', t: 'Overig', r: 1 }, { k: 'pgb', t: 'Met pgb', r: 1 }
   ];
   $('#search').addEventListener('input', renderTabel);
   function renderTabel() {
@@ -1496,7 +1539,7 @@ main > * { min-width: 0; }
     const zoek = $('#search').value.trim().toLowerCase();
     // bij een type op de kaart: kolom met het aandeel van dat type, direct na de naam
     const tk = isType(kaartMaat) ? kaartMaat : null;
-    const COLS = tk ? [COLS0[0], { k: '_a', t: `${TYPES.find(t => t.k === KTYPE[tk]).kort} (% cliënten)`, r: 1, uit: 1 }, ...COLS0.slice(1).map(c => c.k === tk ? { ...c, uit: 1 } : c)] : COLS0;
+    const COLS = tk ? [COLS0[0], { k: '_a', t: `${tk === 'pgb' ? 'Met pgb' : TYPES.find(t => t.k === KTYPE[tk]).kort} (% cliënten)`, r: 1, uit: 1 }, ...COLS0.slice(1).map(c => c.k === tk ? { ...c, uit: 1 } : c)] : COLS0;
     const metA = r => tk ? { ...r, _a: aandeelType(r, tk) } : r;
     let rest = w.wijken.map(metA);
     if (zoek) rest = rest.filter(r => [r.naam, r.code].join(' ').toLowerCase().includes(zoek));
@@ -1531,8 +1574,8 @@ main > * { min-width: 0; }
   $('#csvWijk').addEventListener('click', () => {
     if (!S || !S.w) return;
     const w = S.w;
-    const kop = ['jaar', 'gemeentecode', 'gemeente', 'niveau', 'code', 'naam', 'wmo_clienten', 'per_1000_inwoners', 'inwoners', 'pct_65_plus', 'zonder_verblijf_opvang', 'hulp_huishouden', 'ondersteuning_thuis', 'hulpmiddelen_diensten', 'verblijf_opvang', 'overig'];
-    const rij = (niv, o) => [w.jaar, 'GM' + S.g.c, S.g.n, niv, o.code, o.naam, o.n, o.p, o.inw, o.oud, o.zv, o.hh, o.ot, o.hm, o.vo, o.ov];
+    const kop = ['jaar', 'gemeentecode', 'gemeente', 'niveau', 'code', 'naam', 'wmo_clienten', 'per_1000_inwoners', 'inwoners', 'pct_65_plus', 'zonder_verblijf_opvang', 'hulp_huishouden', 'ondersteuning_thuis', 'hulpmiddelen_diensten', 'verblijf_opvang', 'overig', 'fin_totaal', 'alleen_pgb', 'pgb_en_natura', 'alleen_natura', 'alleen_anders', 'anders_gecombineerd'];
+    const rij = (niv, o) => [w.jaar, 'GM' + S.g.c, S.g.n, niv, o.code, o.naam, o.n, o.p, o.inw, o.oud, o.zv, o.hh, o.ot, o.hm, o.vo, o.ov, o.ft, o.pu, o.pb, o.zin, o.an, o.ac];
     const rows = (w.gm ? [rij('gemeente', w.gm)] : []).concat(w.wijken.map(o => rij('wijk', o)));
     csvDownload(`wmo_wijken_${w.jaar}_${S.g.n.replace(/[^\w-]+/g, '_').toLowerCase()}.csv`, kop, rows);
   });
@@ -1555,7 +1598,7 @@ main > * { min-width: 0; }
     const link = id => `<a href="https://opendata.cbs.nl/statline/#/CBS/nl/dataset/${id}/table">${id}</a>`;
     const ivj = S.geld ? S.geld.jaren : [];
     const w = S.w || {};
-    $('#foot').innerHTML = `Bronnen: CBS, Gemeentelijke Monitor Sociaal Domein, Wmo (CC-BY 4.0): cliënten naar type en persoonskenmerken ${link(T.trend)}, per wijk ${w.tabel ? link(w.tabel) : '–'}. Inwoners en 65-plussers per gemeente: CBS ${link(T.bev)} (1 januari). Lasten: CBS, onbewerkte Iv3-data gemeenten ${ivj.length ? ivj[0] + '–' + ivj[ivj.length - 1] : ''} (<a href="https://dataderden.cbs.nl">dataderden.cbs.nl</a>), jaarrekening, anders begroting; tweede plaatsing waar die er is. Wijkgrenzen, inwoners en 65-plussers per wijk: CBS Wijken en buurten ${w.geo ? w.jaar : ''} via <a href="https://www.pdok.nl">PDOK</a>. Regels: Centrale Voorziening Decentrale Regelgeving (KOOP, CC0) via <a href="https://lokaleregelgeving.overheid.nl">lokaleregelgeving.overheid.nl</a>${S.regels && S.regels.naam ? `, uitgever "${esc(S.regels.naam)}"` : ''}${S.regelsOp ? ', opgehaald ' + S.regelsOp.toLocaleString('nl-NL', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : ''}. Achtergrondkaart: PDOK BRT. Opgehaald ${t}.<br>Josephine Linders · Wmo per wijk · versie ${VERSIE}`;
+    $('#foot').innerHTML = `Bronnen: CBS, Gemeentelijke Monitor Sociaal Domein, Wmo (CC-BY 4.0): cliënten naar type en persoonskenmerken ${link(T.trend)}, per wijk ${w.tabel ? link(w.tabel) : '–'}${w.fin ? `, financieringsvorm per wijk ${link(w.fin)}` : ''}. Inwoners en 65-plussers per gemeente: CBS ${link(T.bev)} (1 januari). Lasten: CBS, onbewerkte Iv3-data gemeenten ${ivj.length ? ivj[0] + '–' + ivj[ivj.length - 1] : ''} (<a href="https://dataderden.cbs.nl">dataderden.cbs.nl</a>), jaarrekening, anders begroting; tweede plaatsing waar die er is. Wijkgrenzen, inwoners en 65-plussers per wijk: CBS Wijken en buurten ${w.geo ? w.jaar : ''} via <a href="https://www.pdok.nl">PDOK</a>. Regels: Centrale Voorziening Decentrale Regelgeving (KOOP, CC0) via <a href="https://lokaleregelgeving.overheid.nl">lokaleregelgeving.overheid.nl</a>${S.regels && S.regels.naam ? `, uitgever "${esc(S.regels.naam)}"` : ''}${S.regelsOp ? ', opgehaald ' + S.regelsOp.toLocaleString('nl-NL', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : ''}. Achtergrondkaart: PDOK BRT. Opgehaald ${t}.<br>Josephine Linders · Wmo per wijk · versie ${VERSIE}`;
   }
 
   // ---------- opnieuw proberen ----------
