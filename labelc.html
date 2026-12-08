@@ -1060,7 +1060,7 @@ footer { font-size: .8rem; color: var(--muted); }
   </section>
   <div class="verantwoording" aria-label="Verantwoording">
       <p><b>Bron en peildatum.</b> Kantoorpanden, verblijfsobjecten en oppervlakte uit de BAG (Kadaster, landelijke GeoPackage via PDOK) en energielabels per pand van het RIVM (afgeleid uit EP-Online van RVO). Beide worden elke maand per gemeente vooraf verwerkt in de <a href="bagwerkbank.html">BAG-werkbank</a>; de voet van de analyse noemt de stand van de BAG en de datum waarop de labels zijn opgehaald. Rijksmonumenten (RCE), wijk- en gemeentegrenzen (CBS) worden bij elke analyse live opgehaald. Tot en met versie 1.7.4 kwamen ook BAG en labels live; dat duurde bij een middelgrote gemeente ruim een minuut en hing af van de snelheid van de labeldienst.</p>
-      <p><b>Wat dit niet is.</b> Een indicatie uit open data, geen juridische vaststelling en geen handhavingsbesluit. De status van een pand is een aanleiding om te controleren, geen oordeel over de eigenaar. Voor toezicht gelden de registratie in EP-Online en de situatie ter plaatse.</p>
+      <p><b>Wat dit niet is.</b> Een indicatie uit open data, geen juridische vaststelling en geen handhavingsbesluit. De status van een pand is een aanleiding om te controleren, geen oordeel over de eigenaar. De GIS-viewer van RVO gebruikt naast de BAG ook de WOZ en kan per pand anders uitkomen; ook dat is een inschatting. Of de plicht geldt, hangt af van het feitelijke gebruik. Voor toezicht gelden de registratie in EP-Online en de situatie ter plaatse.</p>
       <p><b>Licenties van de brondata.</b> BAG (Kadaster): zonder gebruiksbeperkingen. Energielabels (RIVM, afgeleid uit EP-Online van RVO): Public Domain Mark 1.0. Rijksmonumenten (RCE): CC BY 4.0. Wijk- en gemeentegrenzen (CBS) en achtergrondkaart (BRT, Kadaster): CC BY 4.0.</p>
       <p><b>Eigen gegevens en GGM.</b> Wat je bij Eigen gegevens invoert, blijft in deze browser en is geen open data. Het GGM-invoercontract (sinds versie 1.7) neemt alleen kolomnamen over uit het Gemeentelijk Gegevensmodel v2.5.1 (Gemeente Delft, EUPL-1.2); het is geen toetsing aan het GGM. Een zaak wordt naar een status vertaald op de woorden in uitkomst en laatste stap; een tekst die de pagina niet herkent, wordt een aantekening, nooit een uitzondering.</p>
       <p>Gemaakt door Josephine Linders. Een verkenning met openbare gegevens, geen officiële publicatie van een gemeente.</p>
@@ -1849,7 +1849,7 @@ footer { font-size: .8rem; color: var(--muted); }
 (function () {
   const $ = s => document.querySelector(s);
   const ST = LabelC.STATUS;
-  const VERSIE = '1.8.5';
+  const VERSIE = '1.8.6';
   const ES = LabelC.EIGEN_STATUS, ANN = ['in_behandeling', 'aangeschreven', 'niet_beoordeeld'];
   const ORDER = ['voldoet_niet', 'geen_label', 'label_onbekend', 'label_uiteen', 'voldoet_eigen', 'voldoet', 'onzeker_bedrijf', 'onzeker_gemengd', 'monument', 'eigen', 'buiten'];
   const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
