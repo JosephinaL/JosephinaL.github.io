@@ -163,6 +163,22 @@ button.prow:hover{background:var(--soft)}
 .lg-r{width:22px;height:8px;border-radius:2px;background:var(--fg);opacity:.78}
 @media (max-width:620px){.prow{grid-template-columns:minmax(0,1fr) 8em}.prow .track{grid-column:1/-1;grid-row:2}}
 
+.bal{display:grid;gap:16px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:22px}
+.bal h2{margin:0}
+.bal .eyebrow{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.bal-rij{display:grid;grid-template-columns:4.2em minmax(0,1fr) 13em;gap:10px;align-items:center;font-size:13.5px;font-variant-numeric:tabular-nums}
+.bal-rij .jr{color:var(--muted)}
+.bal-rij .rt{text-align:right;color:var(--muted);white-space:nowrap}
+.bal-bar{display:flex;height:18px;border-radius:3px;overflow:hidden;background:var(--soft)}
+.bal-bar i{display:block;height:100%}
+.bal-bar .ev{background:var(--k6)}.bal-bar .vs{background:var(--k4)}.bal-bar .ov{background:var(--k9)}
+.bal-leg{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--muted)}
+.bal-leg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.bal ul{margin:0;padding-left:18px;font-size:14px;color:var(--muted);max-width:80ch;display:grid;gap:4px}
+.bal table{border-collapse:collapse;font-size:13.5px;font-variant-numeric:tabular-nums;width:100%}
+.bal th,.bal td{padding:4px 8px;border-bottom:1px solid var(--line);text-align:right}
+.bal th:first-child,.bal td:first-child{text-align:left}
+@media (max-width:640px){.bal-rij{grid-template-columns:3.4em minmax(0,1fr);}.bal-rij .rt{grid-column:2;text-align:left}}
 .caveat{margin:0;font-size:13.5px;color:var(--muted);max-width:80ch}
 .notice{margin:0;padding:10px 14px;border:1px solid var(--line);border-left:3px solid var(--k4);border-radius:6px;background:var(--surface);font-size:14.5px}
 details{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 18px}
@@ -287,6 +303,21 @@ header.kop .picker{flex:0 1 auto;max-width:460px;justify-content:flex-end}
     <p class="caveat" id="caveat"></p>
   </section>
 
+  <section class="bal" id="balans" aria-labelledby="baltitel" data-na-keuze hidden>
+    <span class="eyebrow" id="baleyebrow">Balans aan het eind van het jaar, uit de jaarrekening</span>
+    <h2 id="baltitel">Bezit en schuld</h2>
+    <p class="story" id="balstory">Balans ophalen bij het CBS…</p>
+    <div class="figs" id="balfigs"></div>
+    <div id="balrijen" style="display:grid;gap:6px"></div>
+    <div class="bal-leg"><span><i style="background:var(--k6)"></i>Eigen geld (reserves)</span><span><i style="background:var(--k4)"></i>Geleend voor langer dan een jaar</span><span><i style="background:var(--k9)"></i>De rest: voorzieningen, kortlopende schulden, vooruit ontvangen</span></div>
+    <ul>
+      <li><b>Bezit staat op boekwaarde,</b> niet op wat het nu waard is. Een oud gebouw staat er laag in, een nieuwe weg hoog.</li>
+      <li><b>Minder eigen geld is niet vanzelf slecht.</b> Een gemeente die veel bouwt, leent meer. Dat is een keuze, geen tekort.</li>
+      <li><b>Eigen geld is vaak al ergens voor bestemd.</b> Een groot deel van de reserves heeft de raad al aan iets toegewezen; het is niet allemaal vrij te besteden.</li>
+    </ul>
+    <details><summary>Toon als tabel</summary><div style="overflow-x:auto" id="baltabel"></div></details>
+  </section>
+
   <details>
     <summary>Begrippen in gewone taal</summary>
     <div class="terms">
@@ -297,6 +328,9 @@ header.kop .picker{flex:0 1 auto;max-width:460px;justify-content:flex-end}
       <div><b>Reserves</b><span>De spaarpotten van de gemeente. Geld dat overblijft kan erin, en voor grote uitgaven kan ze eruit putten.</span></div>
       <div><b>Taakveld</b><span>Een van de ruim zestig vaste onderdelen waarin elke gemeente haar geld indeelt, zoals Riolering of Jeugdhulp.</span></div>
       <div><b>Overhead</b><span>De kosten van de eigen organisatie: huisvesting, ICT, personeelszaken en financiën. In het Iv3 staan die apart.</span></div>
+      <div><b>Bezit</b><span>Alles wat de gemeente op haar balans heeft staan: gebouwen, wegen, riolering, grond, geld op de bank en leningen aan anderen.</span></div>
+      <div><b>Eigen geld</b><span>Het deel van het bezit dat niet geleend is: de reserves en het saldo van het jaar. In de boekhouding heet het eigen vermogen.</span></div>
+      <div><b>Geleend voor langer dan een jaar</b><span>Leningen die de gemeente heeft afgesloten bij banken en andere overheden, met een looptijd van meer dan een jaar.</span></div>
       <div><b>Iv3</b><span>Informatie voor derden: het vaste schema waarin gemeenten hun begroting en jaarrekening aan het CBS leveren.</span></div>
     </div>
   </details>
@@ -308,10 +342,11 @@ header.kop .picker{flex:0 1 auto;max-width:460px;justify-content:flex-end}
   <section class="verantwoording" aria-labelledby="vh">
     <h2 id="vh">Verantwoording</h2>
     <p><b>Bron en peildatum.</b> CBS, onbewerkte Iv3-data: Gemeenten 2027 (<a href="https://dataderden.cbs.nl/ODataApi/OData/45086NED">45086NED</a>), begroting, eerste plaatsing, opgehaald op <span data-peilp>3 december 2026</span>; Gemeenten 2025 (<a href="https://dataderden.cbs.nl/ODataApi/OData/45071NED">45071NED</a>), jaarrekening en begroting, opgehaald op 21 oktober 2026; beide in deze pagina opgenomen. Inwoners op 1 januari van het jaar, bij de begroting 2027 de nieuwste stand: 1 januari 2026 (CBS, <a href="https://opendata.cbs.nl/statline/#/CBS/nl/dataset/70072ned/table">70072ned</a>). Hilversum telt bij de begroting 2027 met de inwoners van Wijdemeren erbij: Wijdemeren is op 1 januari 2027 opgegaan in Hilversum. Standaard de begroting 2027; met de knop de jaarrekening 2025, en waar die ontbreekt de begroting 2025. Een jaarrekening 2026 bestaat nog niet: gemeenten stellen die in 2027 vast. Gemeenten die hun begroting 2027 nog niet hadden aangeleverd, zie je met 2025. Tot 3 december 2026 stond hier de begroting 2026.</p>
+    <p><b>Bezit en schuld.</b> Balansstand aan het eind van het jaar (categorie Ultimo) uit de jaarrekening, per balanspost, uit dezelfde CBS-tabellen voor de jaren 2018 tot en met 2025 (onder meer <a href="https://dataderden.cbs.nl/ODataApi/OData/45071NED">45071NED</a> en <a href="https://dataderden.cbs.nl/ODataApi/OData/45067NED">45067NED</a>), live opgehaald; de tweede plaatsing waar die er is. Eigen geld: algemene reserve, bestemmingsreserves en saldo van de rekening (P111, P112, P114), gedeeld door alle passiva (gelijk aan het totaal bezit). Dit heet in de begroting solvabiliteit; de pagina rekent zonder de BBV-correcties. Geleend voor langer dan een jaar: de vaste schuld (P131 tot en met P139), gedeeld door de inwoners op 1 januari van het jaar erna (CBS 70072ned). Nederland: CBS, Gemeenterekeningen; balans naar regio en grootteklasse (<a href="https://opendata.cbs.nl/ODataApi/OData/71231ned">71231ned</a>), live; dat jaar loopt achter op de gemeentecijfers. De begroting bevat geen balans.</p>
     <p><b>Licentie.</b> CBS: CC BY 4.0.</p>
     <p><b>Methode.</b> Bedragen per taakveld, eerst per inwoner, miljoenen ernaast. Het CBS publiceert de cijfers twee keer; de tweede keer konden gemeenten een verbeterde versie aanleveren. Deze pagina gebruikt die verbeterde versie waar die er is, anders de eerste. Mutaties in reserves (taakveld 0.10) en het resultaat (0.11) zijn apart gehouden van de lasten en baten. Overhead staat op taakveld 0.4 en is niet over de andere taakvelden verdeeld. De begroting die de raad vaststelt, is ingedeeld in programma's die elke gemeente zelf kiest. De Iv3 deelt dezelfde bedragen in naar vaste taakvelden, gelijk voor alle gemeenten. Een programma uit de begroting en een onderdeel op deze pagina dekken daarom niet altijd hetzelfde.</p>
     <p><b>Wat dit niet is.</b> Geen vergelijking met andere gemeenten en geen oordeel over beleid: de spiegel laat één gemeente zien zoals zij zichzelf in het Iv3 vastlegt. Een opvallend bedrag is een vraag, geen conclusie. Wie gemeenten naast elkaar wil zien, gebruikt het <a href="iv3panorama.html">Iv3-panorama</a>.</p>
-    <p><b>Bekende beperkingen.</b> Gemeenten boeken soms anders: de ene zet kosten van de eigen organisatie op overhead, de andere op de taak zelf. Werk dat via een samenwerkingsverband loopt, staat als bijdrage op het taakveld van dat werk. Twee jaren: de begroting 2027 en de jaarrekening 2025. De vraag of de gemeente deed wat ze van plan was, gaat over 2025.</p>
+    <p><b>Bekende beperkingen.</b> Gemeenten boeken soms anders: de ene zet kosten van de eigen organisatie op overhead, de andere op de taak zelf. Werk dat via een samenwerkingsverband loopt, staat als bijdrage op het taakveld van dat werk. Twee jaren: de begroting 2027 en de jaarrekening 2025. De vraag of de gemeente deed wat ze van plan was, gaat over 2025. Bezit en schuld: alleen gemeenten die hun jaarrekening hebben aangeleverd; een gemeente die na 2018 is ontstaan of samengevoegd heeft minder jaren.</p>
     <p><b>Maker en status.</b> Gemaakt door Josephine Linders, op eigen titel. Een bewerking van open data, geen officiële publicatie van een gemeente of van het CBS.</p>
     <p><b>Gebruik.</b> © Josephine Linders. Linken, citeren en screenshots gebruiken mag, met vermelding van de pagina en de bron van de cijfers. De pagina kopiëren, aanpassen of elders publiceren alleen na overleg, via <a href="./#samenwerken">Samenwerken</a>.</p>
     <p><b>Contact en correcties.</b> Fout gezien in een bedrag of een tekst? Gebruik het blok "Herken je je gemeente niet?" bovenaan, met de gemeente al ingevuld, of meld het openbaar via een <a href="https://github.com/josephinal/josephinal.github.io/issues/new">GitHub-issue</a> (gratis account nodig, geen persoonsgegevens) of bekijk <a href="https://github.com/josephinal/josephinal.github.io/issues">eerdere meldingen</a>. <a href="colofon.html">Colofon en privacy</a>.</p>
@@ -420,6 +455,70 @@ function startGemeente(){
   if (b && /^\d{4}$/.test(b) && G["GM"+b]) return "GM"+b;
   return null;
 }
+
+/* ---------- bezit en schuld (balans, live van het CBS) ---------- */
+const BALT = {2018:"45042NED",2019:"45046NED",2020:"45050NED",2021:"45054NED",2022:"45059NED",2023:"45063NED",2024:"45067NED",2025:"45071NED"};
+const BALNL = {};
+let balReq = 0;
+const nfc = new Intl.NumberFormat("nl-NL",{maximumFractionDigits:0});
+async function balJaar(j,code){
+  const k=("GM"+code).padEnd(9," ");
+  const f=encodeURIComponent(`Gemeenten eq '${k}' and Verslagsoort eq '${j}X005' and Categorie eq 'Ultimo  '`);
+  const r=await fetch(`https://dataderden.cbs.nl/ODataApi/odata/${BALT[j]}/TypedDataSet?$format=json&$filter=${f}`);
+  if(!r.ok) throw new Error("HTTP "+r.status);
+  const d=(await r.json()).value; let P=0,EV=0,VS=0;
+  d.forEach(x=>{const b=x.TaakveldBalanspost.trim(); const w=(x.k_2ePlaatsing_2!=null?x.k_2ePlaatsing_2:x.k_1ePlaatsing_1)||0;
+    if(b[0]==="P"){P+=w; if(/^P11/.test(b)) EV+=w; if(/^P13/.test(b)) VS+=w;}});
+  return P>0?{j:+j,P,EV,VS}:null;
+}
+async function balNL(){
+  if(BALNL.klaar) return;
+  try{
+    const f=encodeURIComponent("Regiokenmerken eq 'NL01   ' and (BalanspostenGemeenten eq 'A048032' or BalanspostenGemeenten eq 'A048056' or BalanspostenGemeenten eq 'A048061')");
+    const d=(await (await fetch("https://opendata.cbs.nl/ODataApi/odata/71231ned/TypedDataSet?$format=json&$filter="+f)).json()).value;
+    d.forEach(x=>{const j=+x.Perioden.slice(0,4); (BALNL[j]=BALNL[j]||{}); BALNL[j][x.BalanspostenGemeenten.trim()]=[x.BalansstandenUltimoInMlnEuro_1,x.BalansstandenUltimoInEuroInwoner_2]; BALNL[j].st=x.Perioden;});
+    try{ (await (await fetch("https://opendata.cbs.nl/ODataApi/odata/71231ned/Perioden?$format=json")).json()).value.forEach(x=>{ const j=+x.Key.slice(0,4); if(BALNL[j]) BALNL[j].vl=x.Status==="Voorlopig"; }); }catch(e){}
+    BALNL.klaar=true;
+  }catch(e){}
+}
+async function balInw(code){
+  try{
+    const d=(await (await fetch(`https://opendata.cbs.nl/ODataApi/odata/70072ned/TypedDataSet?$format=json&$filter=RegioS eq 'GM${code}' and substringof('JJ00',Perioden)&$select=Perioden,TotaleBevolking_1`)).json()).value;
+    const o={}; d.forEach(x=>{ if(x.TotaleBevolking_1) o[+x.Perioden.slice(0,4)]=x.TotaleBevolking_1; }); return o;
+  }catch(e){ return {}; }
+}
+async function renderBal(){
+  const mijn=++balReq, code=gm.slice(2), naam=nm(gm);
+  const st=document.getElementById("balstory"), figs=document.getElementById("balfigs"), rij=document.getElementById("balrijen"), tab=document.getElementById("baltabel");
+  st.textContent="Balans ophalen bij het CBS…"; figs.innerHTML=""; rij.innerHTML=""; tab.innerHTML="";
+  let rows=[];
+  try{
+    const [res,inw]=await Promise.all([Promise.all(Object.keys(BALT).map(j=>balJaar(j,code).catch(()=>null))), balInw(code), balNL()]);
+    if(mijn!==balReq) return;
+    rows=res.filter(Boolean).map(r=>({...r,inw:inw[r.j+1]||null}));
+  }catch(e){ if(mijn!==balReq) return; }
+  if(!rows.length){ st.textContent=`De balans van ${naam} kon niet worden opgehaald, of de gemeente heeft sinds 2018 geen jaarrekening met balans aangeleverd. De rest van de pagina werkt wel.`; return; }
+  const l=rows[rows.length-1], ct=Math.round(100*l.EV/l.P), pi=l.inw?Math.round(l.VS*1000/l.inw):null;
+  const nlj=[...Object.keys(BALNL)].filter(k=>/^\d+$/.test(k)).map(Number).filter(j=>BALNL[j].A048032&&BALNL[j].A048032[0]).sort().pop();
+  const nl=nlj?BALNL[nlj]:null, nlct=nl?Math.round(100*nl.A048056[0]/nl.A048032[0]):null, nlpi=nl?nl.A048061[1]:null;
+  const voorl=nl&&nl.vl?" (voorlopig)":"";
+  document.getElementById("baleyebrow").textContent=`Balans op 31 december ${l.j}, uit de jaarrekening`;
+  let s=`Van elke euro aan bezit van ${naam} is ${ct} cent eigen geld. `;
+  if(pi!==null) s+=`De gemeente heeft € ${nfc.format(pi)} per inwoner geleend voor langer dan een jaar. `;
+  if(l.j<2025) s+=`Dit is ${l.j}: een jaarrekening met balans over 2025 heeft ${naam} niet bij het CBS aangeleverd. `;
+  st.textContent=s;
+  const ff=(a,b,c)=>`<div class="fig"><span class="lbl">${a}</span><span class="big">${b}</span><span class="sm">${c}</span></div>`;
+  figs.innerHTML=
+    ff("Eigen geld per euro bezit",`${ct} cent`,nl?`Nederland ${nlj}${voorl}: ${nlct} cent`:"Nederland: niet opgehaald")+
+    ff("Geleend voor langer dan een jaar",pi!==null?`€ ${nfc.format(pi)}`:"–",(pi!==null?"per inwoner. ":"")+(nl?`Nederland ${nlj}${voorl}: € ${nfc.format(nlpi)}`:""))+
+    ff("Bezit in totaal",eur(l.P),l.inw?`€ ${nfc.format(Math.round(l.P*1000/l.inw))} per inwoner`:"");
+  rij.innerHTML=rows.map(r=>{const e=100*r.EV/r.P, w=100*r.VS/r.P, o=Math.max(0,100-e-w), p=r.inw?Math.round(r.VS*1000/r.inw):null;
+    return `<div class="bal-rij"><span class="jr">${r.j}</span><span class="bal-bar" role="img" aria-label="${r.j}: ${Math.round(e)} procent eigen geld, ${Math.round(w)} procent langlopend geleend, ${Math.round(o)} procent de rest"><i class="ev" style="width:${e}%"></i><i class="vs" style="width:${w}%"></i><i class="ov" style="width:${o}%"></i></span><span class="rt">${Math.round(e)} cent eigen${p!==null?` · € ${nfc.format(p)} geleend`:""}</span></div>`;}).join("");
+  tab.innerHTML=`<table><thead><tr><th>Jaar</th><th>Bezit (mln)</th><th>Eigen geld (mln)</th><th>Cent per euro</th><th>Langlopend geleend (mln)</th><th>Per inwoner</th></tr></thead><tbody>`+
+    rows.map(r=>`<tr><td>${r.j}</td><td>${nf1.format(r.P/1000)}</td><td>${nf1.format(r.EV/1000)}</td><td>${Math.round(100*r.EV/r.P)}</td><td>${nf1.format(r.VS/1000)}</td><td>${r.inw?"€ "+nfc.format(Math.round(r.VS*1000/r.inw)):"–"}</td></tr>`).join("")+
+    (nl?`<tr><td>Nederland ${nlj}${voorl}</td><td>${nfc.format(nl.A048032[0])}</td><td>${nfc.format(nl.A048056[0])}</td><td>${nlct}</td><td>${nfc.format(nl.A048061[0])}</td><td>€ ${nfc.format(nlpi)}</td></tr>`:"")+`</tbody></table>`;
+}
+
 function kies(k){
   if (!G[k]) return;
   gm = k; tmPath=[]; tmSel=null; planPath=[]; sel.value = k;
@@ -429,6 +528,7 @@ function kies(k){
   try{ localStorage.setItem("jl-gemeente", c); }catch(e){}
   if(!heeftP(k)) jaar="2025";
   zetJaar(jaar);
+  renderBal();
 }
 sel.addEventListener("change",()=>kies(sel.value));
 document.querySelectorAll("#snel [data-gm]").forEach(b=>b.addEventListener("click",()=>kies("GM"+b.dataset.gm)));
