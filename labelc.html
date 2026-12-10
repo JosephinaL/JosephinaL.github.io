@@ -700,7 +700,7 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
   --bg: #f3f5f5; --surface: #ffffff; --sunk: #e8eded; --line: #d3dcdc;
   --fg: #172426; --muted: #5a6b6e; --accent: #0f5c66; --accent-fg: #ffffff;
   --st-voldoet: #2f8f46; --st-voldoet_niet: #d2462c; --st-geen_label: #d99a12; --st-label_onbekend: #5b6b86; --st-label_uiteen: #2a8a8a;
-  --st-onzeker_bedrijf: #7656b0; --st-onzeker_gemengd: #3f74c4; --st-monument: #8a6634;
+  --st-onzeker_bedrijf: #7656b0; --st-onzeker_gemengd: #3f74c4; --st-monument: #8a6634; --st-onzeker_monument: #b5651d;
   --st-eigen: #b04d78; --st-voldoet_eigen: #4f7d2a; --st-buiten: #9aa7aa;
   --lbl-A: #1a8a3f; --lbl-B: #57a83a; --lbl-C: #b3c72a; --lbl-D: #f2d01c; --lbl-E: #f0a018; --lbl-F: #e4642a; --lbl-G: #d22a2a;
   --f-display: "Archivo", "Arial Narrow", system-ui, sans-serif;
@@ -713,13 +713,13 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
   --bg: #0f1719; --surface: #162123; --sunk: #1d2a2d; --line: #2b3b3e;
   --fg: #e4ecec; --muted: #93a6a9; --accent: #5fb7c2; --accent-fg: #0b1416;
   --st-voldoet: #4cb865; --st-voldoet_niet: #ef6a4f; --st-geen_label: #e8b13a; --st-label_onbekend: #8fa0c2; --st-label_uiteen: #4fbcbc;
-  --st-onzeker_bedrijf: #9d82d6; --st-onzeker_gemengd: #6b9be0; --st-monument: #b58d55;
+  --st-onzeker_bedrijf: #9d82d6; --st-onzeker_gemengd: #6b9be0; --st-monument: #b58d55; --st-onzeker_monument: #f09a63;
   --st-eigen: #d57aa0; --st-voldoet_eigen: #9ac46a; --st-buiten: #6d7b7e; color-scheme: dark; } }
 :root[data-theme="dark"] {
   --bg: #0f1719; --surface: #162123; --sunk: #1d2a2d; --line: #2b3b3e;
   --fg: #e4ecec; --muted: #93a6a9; --accent: #5fb7c2; --accent-fg: #0b1416;
   --st-voldoet: #4cb865; --st-voldoet_niet: #ef6a4f; --st-geen_label: #e8b13a; --st-label_onbekend: #8fa0c2; --st-label_uiteen: #4fbcbc;
-  --st-onzeker_bedrijf: #9d82d6; --st-onzeker_gemengd: #6b9be0; --st-monument: #b58d55;
+  --st-onzeker_bedrijf: #9d82d6; --st-onzeker_gemengd: #6b9be0; --st-monument: #b58d55; --st-onzeker_monument: #f09a63;
   --st-eigen: #d57aa0; --st-voldoet_eigen: #9ac46a; --st-buiten: #6d7b7e; color-scheme: dark; }
 
 * { box-sizing: border-box; }
@@ -916,7 +916,7 @@ footer { font-size: .8rem; color: var(--muted); }
 <span id="inhoud" tabindex="-1"></span>
 
   <section class="intro" id="intro">
-    <p>Welke kantoren in je gemeente voldoen aan de energielabel C-plicht? Kies een gemeente. De pagina laadt dan elk kantoorpand met zijn energielabel uit de maandstand van BAG en RIVM, haalt de rijksmonumenten op bij de RCE en deelt elk pand in; dat duurt enkele seconden. Wat open data niet weet, zoals gemeentelijke monumenten, voeg je daarna zelf toe. Die lijst blijft in je browser.</p>
+    <p>Welke kantoren in je gemeente voldoen aan de energielabel C-plicht? Kies een gemeente. De pagina laadt dan elk kantoorpand met zijn energielabel uit de maandstand van BAG en RIVM, haalt de rijksmonumenten op bij de RCE, neemt de gemeentelijke monumenten uit de Publiekrechtelijke Beperkingen van het Kadaster mee en deelt elk pand in; dat duurt enkele seconden. Wat open data niet weet, zoals monumenten die daar niet in staan, voeg je daarna zelf toe. Die lijst blijft in je browser.</p>
     <p class="snel" id="snel"><span class="muted">Of begin met</span><button class="btn linkish" type="button" data-gm="0518">Den Haag</button><button class="btn linkish" type="button" data-gm="1783">Westland</button><button class="btn linkish" type="button" data-gm="1926">Pijnacker-Nootdorp</button></p>
     <details class="film">
       <summary>Bekijk eerst hoe het werkt <span class="muted">· 1:17, ondertiteld, zonder geluid</span></summary>
@@ -940,7 +940,7 @@ footer { font-size: .8rem; color: var(--muted); }
       </div>
       <ol class="werk" aria-label="Zo werkt deze kaart">
         <li><b>1</b><span>BAG levert de kantoren en hun oppervlakte.</span></li>
-        <li><b>2</b><span>RCE levert de rijksmonumenten, RIVM de energielabels.</span></li>
+        <li><b>2</b><span>RCE levert de rijksmonumenten, het Kadaster (Wkpb) de gemeentelijke monumenten, RIVM de energielabels.</span></li>
         <li><b>3</b><span>Jij voegt toe wat alleen de gemeente weet: <a href="#eigenKaart" id="eigenLink">eigen gegevens</a>.</span></li>
         <li><b>4</b><span>Elk pand krijgt een status met redenering. Klik een pand.</span></li>
       </ol>
@@ -1028,9 +1028,10 @@ footer { font-size: .8rem; color: var(--muted); }
             <li><b>Onzeker</b>: uit open data niet vast te stellen, in drie gevallen. (1) Een verblijfsobject heeft kantoor plus een andere functie; de BAG splitst die oppervlakte niet, dus de 50%- en 100 m²-toets zijn niet te maken. (2) Het pand heeft minstens 100 m² en 50% kantoor, maar ook een verblijfsobject met industriefunctie. Dient het kantoor dat bedrijf, dan is het geen kantoorgebouw. (3) Minder dan 100 m² kantoor, maar samen met andere functies in het pand (geen wonen of industrie) minstens 100 m². Is dat een nevenfunctie van het kantoor (bedrijfsrestaurant, archief), dan telt die mee. "Bedrijf" als industriefunctie meedoet, anders "gemengd". Bij twijfel kiest deze pagina onzeker, niet plichtig.</li>
             <li><b>Label</b>: dominant label van het pand bij RIVM (afgeleid uit EP-Online). A t/m C voldoet.</li>
             <li><b>Onzeker: labels uiteen</b>: het dominante label is D of slechter, maar minstens één verblijfsobject in het pand heeft C of beter. Welk label voor het gebouw geldt, is uit open data niet vast te stellen. Deze panden tellen wel als plichtig, niet als voldoet.</li>
-            <li><b>Monument</b>: rijksmonument volgens RCE. Rijks-, provinciale en gemeentelijke monumenten zijn uitgezonderd (Bbl art. 3.87 lid 4 met art. 6.28); een beschermd stads- of dorpsgezicht niet. Koppeling, van sterk naar zwak: het monumentenregister noemt het BAG-pand zelf (RCE linked data; vooral recente inschrijvingen), het registerpunt ligt in het pand, of een adres ligt binnen de monumentcontour, of het punt ligt binnen 3 m naast het pand en in geen ander pand. Die laatste koppeling staat in de redenering; controleer haar.</li>
+            <li><b>Monument</b>: rijksmonument volgens RCE, of gemeentelijk monument volgens de Publiekrechtelijke Beperkingen (Wkpb) van het Kadaster. Rijks-, provinciale en gemeentelijke monumenten zijn uitgezonderd (Bbl art. 3.87 lid 4 met art. 6.28); een beschermd stads- of dorpsgezicht niet. Rijksmonument, koppeling van sterk naar zwak: het monumentenregister noemt het BAG-pand zelf (RCE linked data; vooral recente inschrijvingen), het registerpunt ligt in het pand, of een adres ligt binnen de monumentcontour, of het punt ligt binnen 3 m naast het pand en in geen ander pand. Die laatste koppeling staat in de redenering; controleer haar. Gemeentelijk monument: een adres in het pand ligt in het gebied dat de gemeente heeft ingeschreven, dat gebied bestaat uit BAG-pandcontouren, en het pand ligt er voor minstens 80% in. Is een pand rijksmonument, dan gaat dat voor.</li>
+            <li><b>Onzeker: monument op perceel</b>: een pand dat anders plichtig zou zijn, met een adres op een perceel of in een ingetekend vlak waarop de gemeente een gemeentelijk monument heeft ingeschreven, of in de contour van een ander pand dat gemeentelijk monument is. Het perceel of vlak kan groter zijn dan het monument; of dit pand zelf het monument is, staat niet in de registratie. Is het pand al onzeker om een andere reden, dan houdt het die status en komt de vermelding in de redenering. Staat het pand op je <a href="#eigenKaart">eigen gegevens</a> als vrijgesteld, voldoet, aangeschreven of in behandeling, dan gaat de gemeente voor.</li>
             <li><b>Grenst aan rijksmonument</b>: het pand raakt een monumentpand. Vormen beide samen één kantoorgebouw, dan geldt de uitzondering voor het geheel. Dat is uit de BAG niet vast te stellen; het pand houdt zijn status en krijgt een vermelding.</li>
-            <li><b>Eigen uitzondering</b>: het pand staat als vrijgesteld op de lijst die je zelf invoert bij <a href="#eigenKaart">Eigen gegevens</a>, rechtstreeks of via een adres in het pand. Alleen panden die plichtig of onzeker zijn en geen rijksmonument zijn, krijgen deze status. Geen open data: de voet van de pagina vermeldt het aantal.</li>
+            <li><b>Eigen uitzondering</b>: het pand staat als vrijgesteld op de lijst die je zelf invoert bij <a href="#eigenKaart">Eigen gegevens</a>, rechtstreeks of via een adres in het pand. Alleen panden die plichtig of onzeker zijn en geen monument zijn, krijgen deze status. Geen open data: de voet van de pagina vermeldt het aantal.</li>
             <li><b>Voldoet volgens gemeente</b>: een plichtig pand zonder voldoende label in open data staat op je lijst als voldoet. Het telt mee als plichtig, niet in het percentage label C of beter. Bij een onzeker pand blijft de status staan en komt het als aantekening in de redenering.</li>
             <li><b>Controle: kantoor zo groot als het hele pand</b>: het pand is in de BAG één verblijfsobject met alleen kantoorfunctie, van minstens 1.000 m², en dat object is ongeveer even groot als het grondvlak (hooguit 15% groter). Alleen bij panden die nog niet voldoen: bij een pand dat voldoet, verandert een fout in de BAG niets aan de uitkomst. Dat kan een kantoor van één bouwlaag zijn, maar ook een bedrijfshal of werkplaats die in de BAG als kantoor staat. Het pand houdt zijn status; ga het gebruik na voordat je de eigenaar aanschrijft, en meld een afwijking terug bij de BAG.</li>
           </ul>
@@ -1048,7 +1049,7 @@ footer { font-size: .8rem; color: var(--muted); }
         <div class="card">
           <h2>Grenzen van open data</h2>
           <ul class="plain small">
-            <li>Gemeentelijke en provinciale monumenten ontbreken, tenzij je ze toevoegt bij <a href="#eigenKaart">Eigen gegevens</a>. Dat geldt ook voor panden waarvan de aanwijzing als monument nog in procedure is; die zijn al uitgezonderd.</li>
+            <li>Gemeentelijke monumenten komen uit de Publiekrechtelijke Beperkingen (Wkpb). Sinds de Omgevingswet kan een gemeente nieuwe gemeentelijke monumenten ook alleen in het omgevingsplan vastleggen; die ontbreken dan hier. Een pand dat hier niet als monument staat, kan dus toch een monument zijn. Provinciale monumenten staan niet in de Wkpb en ontbreken. Voeg ontbrekende monumenten toe bij <a href="#eigenKaart">Eigen gegevens</a>.</li>
             <li>Alleen een klein deel van de rijksmonumenten (in Delft circa 1 op 10) is in het register aan BAG-panden gekoppeld. Voor de rest geldt één punt per monument, zonder type. Een punt in een groot pand kan een onderdeel zijn (poort, gevel); het hele pand wordt dan uitgezonderd.</li>
             <li>Maandstand: een kantoor of label dat na de stand in de voet in de BAG of bij het RIVM is gekomen, staat er nog niet in.</li>
             <li>Tijdelijk gebruik (maximaal 2 jaar) en de terugverdientijd-uitzondering staan niet in open data.</li>
@@ -1062,9 +1063,9 @@ footer { font-size: .8rem; color: var(--muted); }
     </div>
   </section>
   <div class="verantwoording" aria-label="Verantwoording">
-      <p><b>Bron en peildatum.</b> Kantoorpanden, verblijfsobjecten en oppervlakte uit de BAG (Kadaster, landelijke GeoPackage via PDOK) en energielabels per pand van het RIVM (afgeleid uit EP-Online van RVO). Beide worden elke maand per gemeente vooraf verwerkt in de <a href="bagwerkbank.html">BAG-werkbank</a>; de voet van de analyse noemt de stand van de BAG en de datum waarop de labels zijn opgehaald. Rijksmonumenten (RCE), wijk- en gemeentegrenzen (CBS) worden bij elke analyse live opgehaald. Tot en met versie 1.7.4 kwamen ook BAG en labels live; dat duurde bij een middelgrote gemeente ruim een minuut en hing af van de snelheid van de labeldienst.</p>
+      <p><b>Bron en peildatum.</b> Kantoorpanden, verblijfsobjecten en oppervlakte uit de BAG (Kadaster, landelijke GeoPackage via PDOK) en energielabels per pand van het RIVM (afgeleid uit EP-Online van RVO). Beide worden elke maand per gemeente vooraf verwerkt in de <a href="bagwerkbank.html">BAG-werkbank</a>; de voet van de analyse noemt de stand van de BAG en de datum waarop de labels zijn opgehaald. Gemeentelijke monumenten komen uit de Publiekrechtelijke Beperkingen (Wkpb) van het Kadaster, via PDOK, en worden ook elke maand vooraf verwerkt; de voet noemt de stand. Rijksmonumenten (RCE), wijk- en gemeentegrenzen (CBS) worden bij elke analyse live opgehaald. Tot en met versie 1.7.4 kwamen ook BAG en labels live; dat duurde bij een middelgrote gemeente ruim een minuut en hing af van de snelheid van de labeldienst.</p>
       <p><b>Wat dit niet is.</b> Een indicatie uit open data, geen juridische vaststelling en geen handhavingsbesluit. De status van een pand is een aanleiding om te controleren, geen oordeel over de eigenaar. De GIS-viewer van RVO gebruikt naast de BAG ook de WOZ en kan per pand anders uitkomen; ook dat is een inschatting. Of de plicht geldt, hangt af van het feitelijke gebruik. Voor toezicht gelden de registratie in EP-Online en de situatie ter plaatse.</p>
-      <p><b>Licenties van de brondata.</b> BAG (Kadaster): zonder gebruiksbeperkingen. Energielabels (RIVM, afgeleid uit EP-Online van RVO): Public Domain Mark 1.0. Rijksmonumenten (RCE): CC BY 4.0. Wijk- en gemeentegrenzen (CBS) en achtergrondkaart (BRT, Kadaster): CC BY 4.0.</p>
+      <p><b>Licenties van de brondata.</b> BAG (Kadaster): zonder gebruiksbeperkingen. Energielabels (RIVM, afgeleid uit EP-Online van RVO): Public Domain Mark 1.0. Rijksmonumenten (RCE): CC BY 4.0. Publiekrechtelijke Beperkingen Wkpb (Kadaster): CC BY 4.0. Wijk- en gemeentegrenzen (CBS) en achtergrondkaart (BRT, Kadaster): CC BY 4.0.</p>
       <p><b>Eigen gegevens en GGM.</b> Wat je bij Eigen gegevens invoert, blijft in deze browser en is geen open data. Het GGM-invoercontract (sinds versie 1.7) neemt alleen kolomnamen over uit het Gemeentelijk Gegevensmodel v2.5.1 (Gemeente Delft, EUPL-1.2); het is geen toetsing aan het GGM. Een zaak wordt naar een status vertaald op de woorden in uitkomst en laatste stap; een tekst die de pagina niet herkent, wordt een aantekening, nooit een uitzondering.</p>
       <p>Gemaakt door Josephine Linders. Een verkenning met openbare gegevens, geen officiële publicatie van een gemeente.</p>
       <p>© Josephine Linders. Linken, citeren en screenshots gebruiken mag, met vermelding van de pagina en de bron van de cijfers. De pagina kopiëren, aanpassen of elders publiceren alleen na overleg, via <a href="./#samenwerken">Samenwerken</a>.</p>
@@ -1349,7 +1350,10 @@ footer { font-size: .8rem; color: var(--muted); }
       const geometry = !polys.length ? null : polys.length === 1 ? { type: 'Polygon', coordinates: polys[0] } : { type: 'MultiPolygon', coordinates: polys };
       return [id, pand ? { properties: { identificatie: pand }, geometry } : null];
     }));
-    return { peil: d.peil, labels: d.labels, panden, mon, woonplaatsen: [...wps].filter(Boolean).sort().map(naam => ({ id: naam, naam })) };
+    // gemeentelijke monumenten uit de Publiekrechtelijke Beperkingen (Wkpb), vooraf gekoppeld (sinds 1.9)
+    const gmon = new Map((d.g || []).map(([id, soort, wkpb, datum, gezag]) => [lang(id, '10'), { soort, wkpb, datum, gezag }]));
+    for (const p of panden) p.gmon = gmon.get(p.id) || null;
+    return { peil: d.peil, labels: d.labels, wkpb: d.wkpb || null, panden, mon, woonplaatsen: [...wps].filter(Boolean).sort().map(naam => ({ id: naam, naam })) };
   }
 
   // ---------- hoofdanalyse ----------
@@ -1365,7 +1369,7 @@ footer { font-size: .8rem; color: var(--muted); }
     const wps = W.woonplaatsen;
     const P = new Map();
     for (const p of W.panden) P.set(p.id, p);
-    log(`${P.size} panden met kantoorfunctie, ${sum(W.panden.map(p => p.kvbo.length))} verblijfsobjecten; BAG-stand ${W.peil}, labels ${W.labels}`);
+    log(`${P.size} panden met kantoorfunctie, ${sum(W.panden.map(p => p.kvbo.length))} verblijfsobjecten, ${W.panden.filter(p => p.gmon).length} in een gemeentelijk monument; BAG-stand ${W.peil}, labels ${W.labels}`);
     opts.progress && opts.progress(1);
 
     step('monumenten', 'Rijksmonumenten ophalen');
@@ -1476,7 +1480,7 @@ footer { font-size: .8rem; color: var(--muted); }
       classify(p);
     }
     step('klaar', 'Klaar');
-    return { gm: { code: gm.code, naam: gm.naam }, wijkJaar: wk.jaar, woonplaatsen: wps, panden: lijst, opgehaald: new Date().toISOString(), peil: W.peil, labelsPeil: W.labels, labelsFout };
+    return { gm: { code: gm.code, naam: gm.naam }, wijkJaar: wk.jaar, woonplaatsen: wps, panden: lijst, opgehaald: new Date().toISOString(), peil: W.peil, labelsPeil: W.labels, wkpbPeil: W.wkpb, labelsFout };
   }
 
   // drempels voor de monumentkoppeling, in meters
@@ -1521,6 +1525,7 @@ footer { font-size: .8rem; color: var(--muted); }
     voldoet: 'Voldoet', voldoet_niet: 'Voldoet niet', geen_label: 'Geen label', label_onbekend: 'Label onbekend',
     label_uiteen: 'Onzeker: labels uiteen',
     onzeker_bedrijf: 'Onzeker: bedrijf', onzeker_gemengd: 'Onzeker: gemengd',
+    onzeker_monument: 'Onzeker: monument op perceel',
     monument: 'Monument', eigen: 'Eigen uitzondering', voldoet_eigen: 'Voldoet volgens gemeente', buiten: 'Buiten de plicht'
   };
   // Eigen gegevens: de eerste twee wijzigen de uitkomst, de rest is alleen een aantekening. Volgorde = rang bij dubbele regels.
@@ -1541,7 +1546,7 @@ footer { font-size: .8rem; color: var(--muted); }
     if (p.status === 'eigen') p.egEffect = 'uit';
     else if (p.status === 'voldoet_eigen') { p.egEffect = 'voldoet'; p.redenering.push(`Voldoet volgens de gemeente${tekst}.${peil}${via}${herkomst}`); }
     else if (e.status === 'vrijgesteld' || e.status === 'voldoet') { p.egEffect = 'geen'; p.redenering.push(`Op de eigen lijst als ${EIGEN_STATUS[e.status].toLowerCase()}${tekst}. Dit wijzigt de status niet.${peil}${via}${herkomst}`); }
-    else if (p.status === 'buiten' || p.status === 'monument') { p.egEffect = 'geen'; p.redenering.push(`Op de eigen lijst als ${EIGEN_STATUS[e.status].toLowerCase()}${tekst}, maar dit pand valt al buiten de plicht of is rijksmonument.${peil}${via}${herkomst}`); }
+    else if (p.status === 'buiten' || p.status === 'monument') { p.egEffect = 'geen'; p.redenering.push(`Op de eigen lijst als ${EIGEN_STATUS[e.status].toLowerCase()}${tekst}, maar dit pand valt al buiten de plicht of is ${p.monument ? 'rijksmonument' : 'gemeentelijk monument volgens de Wkpb; nagaan welke van de twee klopt'}.${peil}${via}${herkomst}`); }
     else { p.egEffect = 'aant'; p.redenering.push(`Aantekening van de gemeente: ${EIGEN_STATUS[e.status].toLowerCase()}${tekst}. De status blijft: ${STATUS[p.status]}.${peil}${via}${herkomst}`); }
     return p;
   }
@@ -1599,12 +1604,30 @@ footer { font-size: .8rem; color: var(--muted); }
       else r.push(`Rijksmonument ${m.nr} ligt in dit pand: uitgezonderd.`);
       p.redenering = r; return p;
     }
+    const gm = p.gmon;
+    if (gm && gm.soort === 'p') {
+      // gemeentelijk monument, gebied is de pandcontour: uitgezonderd zoals een rijksmonument (sinds 1.9)
+      p.status = 'monument';
+      r.push(`Gemeentelijk monument volgens de Publiekrechtelijke Beperkingen (Wkpb ${gm.wkpb}), ingeschreven door ${gezagTekst(gm.gezag)}${gm.datum ? `, in werking sinds ${datumTekst(gm.datum)}` : ''}: uitgezonderd.`);
+      p.redenering = r; return p;
+    }
     if (e && e.status === 'vrijgesteld') {
       p.status = 'eigen'; p.eigen = e;
       r.push(`Eigen uitzondering${e.redenen.length ? ': ' + e.redenen.join('; ') : ' (geen reden opgegeven)'}.` + (e.via.length ? ` Op de lijst via verblijfsobject ${e.via.join(', ')} in dit pand.` : '') + ' Geen open data: komt uit de lijst die in deze browser is ingevoerd.');
       p.redenering = r; return p;
     }
     const L = p.label;
+    // gemeentelijk monument op een perceel of ingetekend vlak (sinds 1.9): alleen bij een pand dat anders plichtig is,
+    // en niet als de gemeente het pand zelf al heeft beoordeeld op de eigen lijst (die weet het beter)
+    const plek = gm && { k: `op een perceel waarop ${gezagTekst(gm.gezag)} een gemeentelijk monument heeft ingeschreven`, i: `in een vlak waarvoor ${gezagTekst(gm.gezag)} een gemeentelijk monument heeft ingeschreven`, b: `in de contour van een ander pand dat ${gezagTekst(gm.gezag)} als gemeentelijk monument heeft ingeschreven; dit pand ligt er grotendeels buiten` }[gm.soort];
+    const opPerceel = plek ? `Een adres in dit pand ligt ${plek} (Publiekrechtelijke Beperkingen, Wkpb ${gm.wkpb}${gm.datum ? `, in werking sinds ${datumTekst(gm.datum)}` : ''}). Of dit pand zelf het monument is, staat niet in de registratie. Controleren.` : '';
+    if (opPerceel && p.plicht === 'ja' && !(e && GEMEENTE_BEOORDEELD.includes(e.status))) {
+      p.plicht = 'onzeker'; p.status = 'onzeker_monument';
+      r.push(opPerceel + ' Is het pand het monument of een deel ervan, dan is het uitgezonderd; staat het alleen op hetzelfde perceel, dan valt het onder de verplichting. Daarom onzeker, niet plichtig.');
+      if (L) r.push(`Label: dominant ${L.dominant_label}.`);
+      if (p.grenst && p.grenst.length) r.push(`Grenst aan rijksmonument ${p.grenst.map(g => g.nr).join(', ')}. Vormen dit pand en het monument samen één kantoorgebouw, dan geldt de uitzondering voor het geheel. Controleren.`);
+      p.redenering = r; return p;
+    }
     if (p.plicht === 'ja') {
       if (p.labelOnbekend) { p.status = 'label_onbekend'; r.push('De energielabels konden niet worden opgehaald bij RIVM (bron tijdelijk niet bereikbaar). Of dit pand een label heeft, is nu onbekend.'); }
       else if (!L) { p.status = 'geen_label'; r.push('Geen geregistreerd energielabel bij RIVM/EP-Online.'); }
@@ -1621,8 +1644,14 @@ footer { font-size: .8rem; color: var(--muted); }
       r.push(`Het hele pand is één verblijfsobject met alleen kantoorfunctie, ${fmt(p.offMin)} m², ongeveer even groot als het grondvlak van het pand (${fmt(ctl.grond)} m²). Dat past bij een kantoor van één bouwlaag, maar ook bij een bedrijfshal of werkplaats die in de BAG als kantoor staat. Controleer het werkelijke gebruik; wijkt het af, dan is een terugmelding bij de BAG nodig. De status verandert hierdoor niet.`);
     }
     if (p.grenst && p.grenst.length) r.push(`Grenst aan rijksmonument ${p.grenst.map(g => g.nr).join(', ')}. Vormen dit pand en het monument samen één kantoorgebouw, dan geldt de uitzondering voor het geheel. Controleren.`);
+    if (opPerceel) r.push(opPerceel + (p.plicht === 'ja' ? ' De gemeente heeft dit pand op de eigen lijst; daarom blijft de status.' : ''));
     p.redenering = r; return p;
   }
+  // Wkpb: statussen op de eigen lijst waarmee de gemeente het pand zelf heeft beoordeeld; die gaan voor "monument op perceel"
+  const GEMEENTE_BEOORDEELD = ['vrijgesteld', 'voldoet', 'in_behandeling', 'aangeschreven'];
+  const gezagTekst = g => g ? g.replace(/^Gemeente /, 'gemeente ') : 'de gemeente';
+  const datumTekst = d => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(d || ''); return m ? new Date(+m[1], m[2] - 1, +m[3]).toLocaleDateString('nl-NL', { dateStyle: 'long' }) : String(d || ''); };
+  const SOORT_GEBIED = { p: 'pandcontour', k: 'perceel', i: 'ingetekend vlak', b: 'pandcontour van een ander pand' };
   const fmt = n => Math.round(n).toLocaleString('nl-NL');
   const pct = s => Math.round(s * 100) + '%';
   const uniq = a => [...new Set(a)];
@@ -1874,7 +1903,7 @@ footer { font-size: .8rem; color: var(--muted); }
     return { lijst: g.stop.length ? [] : g.lijst, ggm: g };
   }
 
-  root.LabelC = { analyse, laadWerkbank, gemeenten, classify, leesLijst, leesInvoer, herkenGGM, leesGGM, zaakWoord, ZAAK_WOORDEN, koppelLijst, GGM, STATUS, EIGEN_STATUS, KOPPELING, inGeom, bboxOf, distPtGeom, distGeomGeom };
+  root.LabelC = { analyse, laadWerkbank, gemeenten, classify, leesLijst, leesInvoer, herkenGGM, leesGGM, zaakWoord, ZAAK_WOORDEN, koppelLijst, GGM, STATUS, EIGEN_STATUS, KOPPELING, SOORT_GEBIED, gezagTekst, datumTekst, inGeom, bboxOf, distPtGeom, distGeomGeom };
 })(typeof window !== 'undefined' ? window : globalThis);
 
 </script>
@@ -1882,9 +1911,9 @@ footer { font-size: .8rem; color: var(--muted); }
 (function () {
   const $ = s => document.querySelector(s);
   const ST = LabelC.STATUS;
-  const VERSIE = '1.8.9';
+  const VERSIE = '1.9';
   const ES = LabelC.EIGEN_STATUS, ANN = ['in_behandeling', 'aangeschreven', 'niet_beoordeeld'];
-  const ORDER = ['voldoet_niet', 'geen_label', 'label_onbekend', 'label_uiteen', 'voldoet_eigen', 'voldoet', 'onzeker_bedrijf', 'onzeker_gemengd', 'monument', 'eigen', 'buiten'];
+  const ORDER = ['voldoet_niet', 'geen_label', 'label_onbekend', 'label_uiteen', 'voldoet_eigen', 'voldoet', 'onzeker_bedrijf', 'onzeker_gemengd', 'onzeker_monument', 'monument', 'eigen', 'buiten'];
   const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
   const col = s => css('--st-' + s);
   const lblCol = l => l ? css('--lbl-' + l[0]) : null;
@@ -1997,7 +2026,7 @@ footer { font-size: .8rem; color: var(--muted); }
     $('#dossier').innerHTML = '<span class="eyebrow">Pand</span><p class="muted" style="margin:0">Klik een pand op de kaart of in de tabel om te zien waarom het zo is ingedeeld.</p>';
     const d = new Date(res.opgehaald);
     const dl = v => v ? new Date(v).toLocaleDateString('nl-NL', { dateStyle: 'long' }) : '–';
-    $('#foot').innerHTML = `Geladen ${d.toLocaleString('nl-NL', { dateStyle: 'long', timeStyle: 'short' })}${res.duur ? ` in ${res.duur} s` : ''} · Bronnen: BAG (Kadaster, landelijke GeoPackage via PDOK, stand ${dl(res.peil)}), energielabels (RIVM Atlas Leefomgeving, afgeleid uit EP-Online van RVO; opgehaald ${dl(res.labelsPeil)}, loopt doorgaans enkele weken achter op EP-Online), beide vooraf per gemeente verwerkt in de <a href="bagwerkbank.html">BAG-werkbank</a>; rijksmonumenten (RCE, via PDOK en monumentenregister, live), wijkgrenzen ${res.wijkJaar || '–'} en gemeentegrenzen ${state.gemeenten.jaar} (CBS, via PDOK, live). Indicatief: geen juridische vaststelling.<span id="footEigen"></span><br><a href="./">Josephine Linders</a> · Label C-kantoren · versie ${VERSIE}`;
+    $('#foot').innerHTML = `Geladen ${d.toLocaleString('nl-NL', { dateStyle: 'long', timeStyle: 'short' })}${res.duur ? ` in ${res.duur} s` : ''} · Bronnen: BAG (Kadaster, landelijke GeoPackage via PDOK, stand ${dl(res.peil)}), energielabels (RIVM Atlas Leefomgeving, afgeleid uit EP-Online van RVO; opgehaald ${dl(res.labelsPeil)}, loopt doorgaans enkele weken achter op EP-Online), beide vooraf per gemeente verwerkt in de <a href="bagwerkbank.html">BAG-werkbank</a>; gemeentelijke monumenten (Kadaster, Publiekrechtelijke Beperkingen Wkpb, via PDOK, stand ${dl(res.wkpbPeil)}, vooraf verwerkt); rijksmonumenten (RCE, via PDOK en monumentenregister, live), wijkgrenzen ${res.wijkJaar || '–'} en gemeentegrenzen ${state.gemeenten.jaar} (CBS, via PDOK, live). Indicatief: geen juridische vaststelling.<span id="footEigen"></span><br><a href="./">Josephine Linders</a> · Label C-kantoren · versie ${VERSIE}`;
     eigenTekstElders();
   }
 
@@ -2131,12 +2160,13 @@ footer { font-size: .8rem; color: var(--muted); }
     const c = counts();
     const pl = c.voldoet + c.voldoet_eigen + c.voldoet_niet + c.geen_label + c.label_onbekend + c.label_uiteen;
     const on = c.onzeker_bedrijf + c.onzeker_gemengd;
+    const onM = c.onzeker_monument ? `, ${fmt(c.onzeker_monument)} onzeker door een gemeentelijk monument op het perceel` : '';
     if (c.label_onbekend) {
       $('#leadBig').textContent = `${fmt(pl)} panden vallen onder de plicht; energielabels zijn nu niet beschikbaar.`;
-      $('#leadSub').textContent = `${fmt(on)} panden onzeker door gemengde functies, ${fmt(state.res.panden.length)} panden met kantoorfunctie in totaal.`;
+      $('#leadSub').textContent = `${fmt(on)} panden onzeker door gemengde functies${onM}, ${fmt(state.res.panden.length)} panden met kantoorfunctie in totaal.`;
     } else {
       $('#leadBig').textContent = pl ? `${fmt(pl)} panden vallen onder de plicht; ${Math.round(c.voldoet / pl * 100)}% heeft label C of beter.` : 'Geen panden die zeker onder de plicht vallen.';
-      $('#leadSub').textContent = `${fmt(c.voldoet_niet)} met label D–G, ${fmt(c.geen_label)} zonder label${c.label_uiteen ? `, ${fmt(c.label_uiteen)} met uiteenlopende labels rond C` : ''}${c.voldoet_eigen ? `, ${fmt(c.voldoet_eigen)} voldoet volgens de gemeente (niet in het percentage)` : ''}. ${fmt(on)} panden onzeker door gemengde functies, ${fmt(state.res.panden.length)} panden met kantoorfunctie in totaal.`;
+      $('#leadSub').textContent = `${fmt(c.voldoet_niet)} met label D–G, ${fmt(c.geen_label)} zonder label${c.label_uiteen ? `, ${fmt(c.label_uiteen)} met uiteenlopende labels rond C` : ''}${c.voldoet_eigen ? `, ${fmt(c.voldoet_eigen)} voldoet volgens de gemeente (niet in het percentage)` : ''}. ${fmt(on)} panden onzeker door gemengde functies${onM}, ${fmt(state.res.panden.length)} panden met kantoorfunctie in totaal.`;
     }
     renderUnits();
   }
@@ -2167,7 +2197,7 @@ footer { font-size: .8rem; color: var(--muted); }
   function renderChips() {
     const c = counts(); const tot = state.res.panden.length || 1;
     $('#stack').innerHTML = ORDER.filter(k => c[k]).map(k => `<i style="width:${c[k] / tot * 100}%;background:${col(k)};opacity:${state.on.has(k) ? 1 : .25}" title="${ST[k]}: ${c[k]}"></i>`).join('');
-    $('#chips').innerHTML = ORDER.filter(k => c[k] || (k !== 'eigen' && k !== 'voldoet_eigen' && k !== 'label_onbekend' && k !== 'label_uiteen' && !(c.label_onbekend && ['voldoet', 'voldoet_niet', 'geen_label', 'label_uiteen'].includes(k)))).map(k => `<button class="chip" type="button" data-k="${k}" aria-pressed="${state.on.has(k)}"><span class="sw" style="background:${col(k)}"></span>${ST[k]}<span class="n">${fmt(c[k])}</span></button>`).join('');
+    $('#chips').innerHTML = ORDER.filter(k => c[k] || (k !== 'eigen' && k !== 'voldoet_eigen' && k !== 'label_onbekend' && k !== 'label_uiteen' && k !== 'onzeker_monument' && !(c.label_onbekend && ['voldoet', 'voldoet_niet', 'geen_label', 'label_uiteen'].includes(k)))).map(k => `<button class="chip" type="button" data-k="${k}" aria-pressed="${state.on.has(k)}"><span class="sw" style="background:${col(k)}"></span>${ST[k]}<span class="n">${fmt(c[k])}</span></button>`).join('');
     $('#chips').querySelectorAll('.chip').forEach(b => b.onclick = () => toggle(b.dataset.k));
     renderAnn();
     renderCtl();
@@ -2263,12 +2293,20 @@ footer { font-size: .8rem; color: var(--muted); }
         <dt>Label</dt><dd>${lab}</dd>
         <dt>Wijk</dt><dd>${esc(p.wijk || '–')}</dd>
         ${p.eg ? `<dt>Eigen gegevens</dt><dd>${esc(ES[p.eg.status])}${p.eg.redenen.length ? ': ' + esc(p.eg.redenen.join('; ')) : ''}${p.eg.peil ? ` <span class="muted small">(peildatum ${esc(p.eg.peil)})</span>` : ''}${p.eg.via.length ? ` <span class="muted small">(via verblijfsobject ${esc(p.eg.via.join(', '))})</span>` : ''}</dd>` : ''}
-        ${p.monument ? `<dt>Monument</dt><dd><a href="${esc(p.monument.url)}" target="_blank" rel="noopener">Rijksmonument ${esc(p.monument.nr)}</a>${p.monument.how ? ` <span class="muted small">(${esc(LabelC.KOPPELING[p.monument.how])}${p.monument.how === 'afstand' ? ', ' + String(p.monument.afstand).replace('.', ',') + ' m' : ''})</span>` : ''}</dd>` : ''}
+        ${p.monument || p.gmon ? `<dt>Monument</dt><dd>${monDossier(p)}</dd>` : ''}
         ${p.controle ? `<dt>Controle</dt><dd>Kantoor zo groot als het hele pand (grondvlak ${fmt(p.controle.grond)} m²): gebruik nagaan, zo nodig terugmelden bij de BAG</dd>` : ''}
         ${p.grenst && p.grenst.length ? `<dt>Grenst aan</dt><dd>${p.grenst.map(g => `<a href="${esc(g.url)}" target="_blank" rel="noopener">Rijksmonument ${esc(g.nr)}</a>`).join(', ')}</dd>` : ''}
       </dl>
       <div><span class="eyebrow">Redenering</span><ol class="reason">${p.redenering.map(r => `<li>${esc(r)}</li>`).join('')}</ol></div>
       <div class="small"><span class="eyebrow">Verblijfsobjecten met kantoor</span><ul class="plain">${p.kvbo.map(v => `<li><span class="mono">${fmt(v.opp)} m²</span> ${esc(v.adres)} <span class="muted">(${esc(v.gd)})</span></li>`).join('')}</ul></div>`;
+  }
+
+  function monDossier(p) {
+    const d = [];
+    if (p.monument) d.push(`<a href="${esc(p.monument.url)}" target="_blank" rel="noopener">Rijksmonument ${esc(p.monument.nr)}</a> <span class="muted small">(RCE${p.monument.how ? '; ' + esc(LabelC.KOPPELING[p.monument.how]) + (p.monument.how === 'afstand' ? ', ' + String(p.monument.afstand).replace('.', ',') + ' m' : '') : ''})</span>`);
+    const g = p.gmon;
+    if (g) d.push(`${g.soort === 'p' ? 'Gemeentelijk monument' : 'Gemeentelijk monument op ' + ({ k: 'het perceel', i: 'een ingetekend vlak', b: 'een ander pand' }[g.soort] || 'een vlak')}, Wkpb ${esc(g.wkpb)}, ${esc(LabelC.gezagTekst(g.gezag))}${g.datum ? ', in werking sinds ' + esc(LabelC.datumTekst(g.datum)) : ''} <span class="muted small">(Kadaster, Publiekrechtelijke Beperkingen; gebied: ${esc(LabelC.SOORT_GEBIED[g.soort])})</span>`);
+    return d.join('<br>');
   }
 
   // ---------- tabellen ----------
@@ -2322,11 +2360,12 @@ footer { font-size: .8rem; color: var(--muted); }
   }
 
   // ---------- CSV ----------
+  const WKPB_KOPPELING = { p: 'wkpb_pand', k: 'wkpb_perceel', i: 'wkpb_ingetekend', b: 'wkpb_ander_pand' };
   $('#csvBtn').onclick = () => {
-    const head = ['pand_id', 'aantal_kantooradressen', 'adres', 'woonplaats', 'wijk', 'bouwjaar', 'kantoor_m2_min', 'kantoor_m2_max', 'pand_totaal_m2', 'status', 'label_dominant', 'label_hoogste', 'label_laagste', 'rijksmonument', 'monument_koppeling', 'grenst_aan_rijksmonument', 'controle_bag', 'eigen_uitzondering', 'eigen_status', 'eigen_toelichting', 'eigen_peildatum', 'redenering', 'bron'];
+    const head = ['pand_id', 'aantal_kantooradressen', 'adres', 'woonplaats', 'wijk', 'bouwjaar', 'kantoor_m2_min', 'kantoor_m2_max', 'pand_totaal_m2', 'status', 'label_dominant', 'label_hoogste', 'label_laagste', 'rijksmonument', 'monument_soort', 'monument_bron', 'monument_koppeling', 'grenst_aan_rijksmonument', 'controle_bag', 'eigen_uitzondering', 'eigen_status', 'eigen_toelichting', 'eigen_peildatum', 'redenering', 'bron'];
     const q = v => { const s = String(v ?? ''); return /[";\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
     const bron = `Josephine Linders, Open Data Atelier, josephinelinders.nl/labelc.html#${state.res.gm.code}, versie ${VERSIE}`;
-    const lines = [head.join(';')].concat(state.res.panden.map(p => [p.id, p.kvbo.length, p.adres, p.wp, p.wijk, p.bouwjaar, p.offMin, p.offMax, p.totaal, ST[p.status], p.label?.dominant_label, p.label?.hoogste_label, p.label?.laagste_label, p.monument?.nr, p.monument?.how ? LabelC.KOPPELING[p.monument.how] : '', (p.grenst || []).map(g => g.nr).join(', '), p.controle ? 'kantoor zo groot als het hele pand' : '', p.eigen ? (p.eigen.redenen.join('; ') || 'ja') : '', p.eg ? ES[p.eg.status] : '', p.eg ? p.eg.redenen.join('; ') : '', p.eg ? p.eg.peil : '', p.redenering.join(' '), bron].map(q).join(';')));
+    const lines = [head.join(';')].concat(state.res.panden.map(p => [p.id, p.kvbo.length, p.adres, p.wp, p.wijk, p.bouwjaar, p.offMin, p.offMax, p.totaal, ST[p.status], p.label?.dominant_label, p.label?.hoogste_label, p.label?.laagste_label, p.monument?.nr, p.monument ? 'rijks' : p.gmon ? 'gemeentelijk' : '', p.monument ? 'RCE' : p.gmon ? 'Kadaster Wkpb ' + p.gmon.wkpb : '', p.monument ? (p.monument.how ? LabelC.KOPPELING[p.monument.how] : '') : p.gmon ? WKPB_KOPPELING[p.gmon.soort] : '', (p.grenst || []).map(g => g.nr).join(', '), p.controle ? 'kantoor zo groot als het hele pand' : '', p.eigen ? (p.eigen.redenen.join('; ') || 'ja') : '', p.eg ? ES[p.eg.status] : '', p.eg ? p.eg.redenen.join('; ') : '', p.eg ? p.eg.peil : '', p.redenering.join(' '), bron].map(q).join(';')));
     const blob = new Blob(['﻿' + lines.join('\n')], { type: 'text/csv;charset=utf-8' });
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
     a.download = `open-data-atelier-label-c-kantoren-${state.res.gm.naam.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.csv`;

@@ -252,7 +252,7 @@ main > * { min-width: 0; }
       </nav>
       <svg class="strata" viewBox="0 0 490 498" role="img" aria-labelledby="strata-t strata-d">
         <title id="strata-t">Werkwijze in vier lagen</title>
-        <desc id="strata-d">Bovenaan BAG en CBS-buurten en -wijken als skelet. Daaronder open domeindata: energie (EP-Online van RVO, via RIVM; verbruik en verwarming per buurt, CBS), erfgoed (RCE), onderwijs (DUO), financiën (Iv3, Rijksfinanciën), jeugd (CBS), Veilig Thuis (CBS), Wmo (CBS), schulden (CBS), inburgering (DUO), bevolking (CBS), wonen (CBS), vergunningen (KOOP) en werklocaties (IBIS, het register van bedrijventerreinen van de provincies). Dan wat alleen de gemeente en haar uitvoeringspartners, zoals de omgevingsdienst, weten. Onderaan een navolgbaar antwoord per object.</desc>
+        <desc id="strata-d">Bovenaan BAG en CBS-buurten en -wijken als skelet. Daaronder open domeindata: energie (EP-Online van RVO, via RIVM; verbruik en verwarming per buurt, CBS), erfgoed (RCE; gemeentelijke monumenten uit de Publiekrechtelijke Beperkingen, Kadaster), onderwijs (DUO), financiën (Iv3, Rijksfinanciën), jeugd (CBS), Veilig Thuis (CBS), Wmo (CBS), schulden (CBS), inburgering (DUO), bevolking (CBS), wonen (CBS), vergunningen (KOOP) en werklocaties (IBIS, het register van bedrijventerreinen van de provincies). Dan wat alleen de gemeente en haar uitvoeringspartners, zoals de omgevingsdienst, weten. Onderaan een navolgbaar antwoord per object.</desc>
         <line x1="360" y1="82" x2="360" y2="426" stroke="var(--muted)" stroke-dasharray="3 4"/>
         <g class="layer l1">
           <polygon points="240,50 360,82 480,50 360,18" fill="var(--layer-1)"/>
@@ -263,7 +263,7 @@ main > * { min-width: 0; }
           <polygon points="240,135 360,167 480,135 360,103" fill="var(--layer-2)"/>
           <text x="4" y="105" class="t-strong">2 · open domeindata</text>
           <text x="4" y="122">energie</text><text x="112" y="122" class="t-src">RVO · RIVM · CBS</text>
-          <text x="4" y="139">erfgoed</text><text x="112" y="139" class="t-src">RCE</text>
+          <text x="4" y="139">erfgoed</text><text x="112" y="139" class="t-src">RCE · Kadaster</text>
           <text x="4" y="156">onderwijs</text><text x="112" y="156" class="t-src">DUO</text>
           <text x="4" y="173">financiën</text><text x="112" y="173" class="t-src">Iv3 · Rijk</text>
           <text x="4" y="190">jeugd</text><text x="112" y="190" class="t-src">CBS</text>
@@ -649,9 +649,9 @@ main > * { min-width: 0; }
         <span class="eyebrow">Zo werkt het</span>
         <ol>
           <li>BAG levert de kantoren en hun oppervlakte; samen met de labels van het RIVM elke maand vooraf verwerkt, zodat de kaart binnen enkele seconden staat.</li>
-          <li>RCE levert de rijksmonumenten, RIVM de labels.</li>
+          <li>RCE levert de rijksmonumenten, het Kadaster (Wkpb) de gemeentelijke monumenten, RIVM de labels.</li>
           <li>De toets: minstens 100 m² en minstens 50% kantoor.</li>
-          <li>Wat alleen de gemeente weet, voeg je zelf toe: gemeentelijke monumenten, of welke panden zijn aangeschreven of in behandeling. Een extract uit een datawarehouse op het GGM, van gemeente of omgevingsdienst, wordt herkend aan de kolomnamen. Het blijft in je browser.</li>
+          <li>Wat alleen de gemeente weet, voeg je zelf toe: monumenten die niet in de registratie staan, of welke panden zijn aangeschreven of in behandeling. Een extract uit een datawarehouse op het GGM, van gemeente of omgevingsdienst, wordt herkend aan de kolomnamen. Het blijft in je browser.</li>
         </ol>
         <figure class="film">
           <video controls preload="none" playsinline poster="film/labelc-poster.jpg" aria-label="Instructiefilm Label C-kantoren, 1 minuut 17, met ondertitels en zonder geluid">
