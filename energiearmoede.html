@@ -272,13 +272,9 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
 @media (min-width: 900px) { .eigen.drie { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 .isodrie { max-width: 92ch; overflow-x: auto; }
 .wozvraag { display: grid; gap: 8px; }
-.wozvraag > p, .wozstap { max-width: 92ch; }
-#wozUit { max-width: none; }
+.wozvraag > p { max-width: 92ch; }
 .wozvraag h3 { font-size: 1rem; margin: 0; }
 .wozvraag p { margin: 0; }
-.wozstap { margin: 0; padding-left: 0; list-style: none; display: grid; gap: 10px; }
-.wozstap li { display: grid; gap: 4px; justify-items: start; }
-.wozstap label.btn { cursor: pointer; }
 .isodrie table { width: 100%; border-collapse: collapse; font-size: .88rem; font-variant-numeric: tabular-nums; }
 .isodrie caption { text-align: left; font-size: .8rem; color: var(--muted); padding-bottom: 4px; }
 .isodrie th, .isodrie td { padding: 4px 6px; text-align: left; border-bottom: 1px solid var(--line); vertical-align: top; }
@@ -383,19 +379,13 @@ th.sep, td.sep { border-left: 1px solid var(--line); }
       <p class="small muted regniet"><b>Wat niet in open data staat.</b> De WOZ-waarde van elke woning, of de eigenaar er zelf woont, en hoe dak, gevel, vloer en glas geïsoleerd zijn. Per woning koop of huur staat er ook niet in: alleen het aandeel per buurt. Die gegevens heeft de gemeente zelf, in de WOZ-administratie. Daarvoor is het blok hieronder.</p>
       <div class="tools"><button class="btn" id="csvIso" type="button">CSV isolatiesubsidie (tellingen per buurt)</button></div>
 
-      <!-- WOZ-uitvraag (1.7) -->
+      <!-- WOZ-uitvraag (1.8) -->
       <div class="card wozvraag" id="wozVraag">
-        <h3>WOZ-uitvraag voor je eigen gemeente</h3>
-        <p class="small">Twee knoppen. De eerste maakt een lijst van alle woningen in <span class="wozGm">de gemeente</span>, met lege kolommen voor de WOZ-administratie. De tweede leest de ingevulde lijst weer in en telt per buurt hoeveel woningen onder de WOZ-grens liggen en door de eigenaar zelf bewoond worden.</p>
-        <ol class="wozstap">
-          <li><button class="btn primary" id="wozLijst" type="button">1. Download de lijst voor de WOZ-administratie</button>
-            <span class="small muted" id="wozLijstInfo">Een regel per woning: BAG-nummer, adres, bouwjaar, wijk en buurt. Drie kolommen zijn leeg: <b>woz_waarde</b>, <b>woz_peildatum</b> en <b>eigenaar_woont_zelf</b> (ja of nee). Stuur het bestand zo naar de collega's van de WOZ; zij koppelen op de kolom <b>object_id</b>.</span></li>
-          <li><label class="btn" for="wozIn">2. Lees de ingevulde lijst in</label><input type="file" id="wozIn" accept=".csv,text/csv" hidden>
-            <span class="small muted">Het bestand blijft op je eigen computer: deze pagina leest het alleen in je browser en stuurt niets door. Je krijgt per buurt een telling, zonder adressen.</span></li>
-        </ol>
-        <div id="wozUit" class="isodrie" hidden></div>
-        <div class="tools" id="wozUitTools" hidden><button class="btn" id="csvWoz" type="button">CSV telling per buurt (zonder adressen)</button></div>
-        <p class="small muted" style="margin:0">De lijst zelf bevat alleen openbare gegevens uit de BAG. Ingevuld met de WOZ-waarde en of de eigenaar er woont, gaat het om gegevens over personen: houd die lijst binnen de gemeente en stem gebruik buiten de telling af met de privacyfunctionaris. De telling per buurt is daarvoor bedoeld.</p>
+        <h3>Lijst voor de WOZ-uitvraag</h3>
+        <p class="small">Eén knop: alle woningen in <span class="wozGm">de gemeente</span> in een pand met label D, E, F of G, met het label, het bouwjaar en de buurt. Drie kolommen zijn leeg, voor de WOZ-administratie: <b>woz_waarde</b>, <b>woz_peildatum</b> en <b>eigenaar_woont_zelf</b> (ja of nee). De collega's van de WOZ koppelen op de kolom <b>object_id</b>, het BAG-nummer van de woning.</p>
+        <div class="tools"><button class="btn primary" id="wozLijst" type="button">Download de woningen met label D tot en met G</button></div>
+        <p class="small muted" id="wozLijstInfo"></p>
+        <p class="small muted" style="margin:0">De lijst heeft bewust geen straat, huisnummer en postcode, alleen BAG-nummers: de WOZ-administratie heeft de adressen zelf, en zo is de lijst geen kant-en-klare adressenlijst voor wie langs de deur wil. Het label komt live van het RIVM en geldt per pand: in een pand met meer woningen staan alle woningen erin, met een kolom hoeveel labels het pand heeft.</p>
       </div>
 
       <!-- regelingen (1.3) -->
@@ -479,7 +469,7 @@ th.sep, td.sep { border-left: 1px solid var(--line); }
             <li><b>Kaartkleuren</b>: vijf klassen met elk ongeveer evenveel buurten van de gekozen gemeente.</li>
             <li><b>Aanvragen bij het Noodfonds Energie</b>: aantal aanvragen bij het Tijdelijk Noodfonds Energie gedeeld door het aantal huishoudens dat het Noodfonds per gemeente of wijk gebruikt, maal 100. Overgenomen van het dashboard van het Noodfonds; per wijk alleen 2025, in de wijkindeling van het Noodfonds, gekoppeld op wijkcode. Onder de 10 aanvragen publiceert het Noodfonds geen aantal.</li>
             <li><b>Voor wie isolatiesubsidie bedoeld is</b>: woningen in panden met alleen woningen met label D, E, F of G (dominant label van het pand, RIVM), en woningen zonder label naar het bouwjaar van het pand in de BAG: vóór 1975, 1975 tot 1992, 1992 of later. Het aandeel koop, corporatie en overige verhuur is het aandeel van de woningen op 1 januari 2025 (CBS, Kerncijfers wijken en buurten); koop is 100% min huur, dus inclusief woningen met een onbekende eigenaar. Label en eigendom worden niet met elkaar vermenigvuldigd. De WOZ-grens per gemeente: de hoogste van het gemiddelde van de koopwoningen in 2024 (bijlage A van de regeling) en de NHG-grens van € 477.000. Rijksmonumenten tellen mee.</li>
-            <li><b>WOZ-uitvraag</b>: de lijst bevat elk verblijfsobject met een woonfunctie dat in gebruik, niet ingemeten, in verbouwing of buiten gebruik is (dezelfde woningen als bij de labels, ook in panden met een winkel), uit de BAG-werkbank. De telling leest de ingevulde lijst in de browser; een woning telt bij "eigenaar woont zelf en WOZ tot de grens" als in de kolom eigenaar_woont_zelf ja staat en de WOZ-waarde niet hoger is dan de grens van de gemeente. Bedragen mogen met of zonder euroteken en punten.</li>
+            <li><b>Lijst voor de WOZ-uitvraag</b>: elk verblijfsobject met een woonfunctie (in gebruik, niet ingemeten, in verbouwing of buiten gebruik; BAG-werkbank) in een pand waarvan het dominante label bij het RIVM D, E, F of G is, live opgevraagd bij het indrukken van de knop. Ook woningen in een pand met een winkel of andere functie (kolom pand_met_andere_functie). Het label hoort bij het pand: in een pand met meer woningen staan alle woningen erin, ook als niet elke woning een eigen label heeft (kolommen labels_in_pand en woningen_in_pand). Zonder straat, huisnummer en postcode.</li>
             <li><b>Wat de regelingen bereiken</b>: het aandeel en aantal woningen waarvoor een landelijke regeling is toegekend, overgenomen uit het dashboard Energiesubsidies woningen van het CBS. Een woning telt per regeling één keer, in het laatste jaar van toekenning; "2021–2025 samen" telt elke woning één keer. Aantallen afgerond op vijftallen. Toegekend is niet altijd uitgevoerd: bij een deel van de regelingen is de uitvoering niet bekend.</li>
           </ul>
         </div>
@@ -546,7 +536,7 @@ th.sep, td.sep { border-left: 1px solid var(--line); }
     return gj;
   }
 
-  const VERSIE = '1.7';
+  const VERSIE = '1.8';
   // Sprong naar een blok vanuit een link van elders (#gm=…&deel=…), één keer bij het openen (sinds 1.5.7)
   const DEELKOP = { eigendom: 'eigKop', isolatie: 'isoKop', regelingen: 'regKop', noodfonds: 'nfKop' };
   let deelSprong = (location.hash.match(/[#&]deel=(\w+)/) || [])[1] || null;
@@ -1004,11 +994,13 @@ th.sep, td.sep { border-left: 1px solid var(--line); }
     csvDownload(`open-data-atelier-isolatie-${slug()}.csv`, kop, rows);
   });
 
-  // ---------- WOZ-uitvraag (1.7) ----------
-  // Stap 1: alle woningen van de gemeente uit de BAG-werkbank (gm/<code>.txt.gz, zelfde regel als de labels:
-  // verblijfsobject met woonfunctie, status in gebruik, niet ingemeten, verbouwing of buiten gebruik), met drie lege kolommen.
-  // Stap 2: de ingevulde lijst teruglezen in de browser en per buurt tellen. Er gaat niets naar een server.
+  // ---------- WOZ-uitvraag (1.8) ----------
+  // Eén knop (besluit Josephine 10 dec 2026): de woningen uit de BAG-werkbank (gm/<code>.txt.gz; verblijfsobject met woonfunctie,
+  // status als ACTIEF in bouw.py) in een pand waarvan het dominante label bij het RIVM D, E, F of G is. Het RIVM wordt live gevraagd,
+  // per eerste vier cijfers van de pand-ID's in de gemeente (na een herindeling hebben panden nog de code van de oude gemeente).
+  // Geen straat, huisnummer of postcode in de lijst: alleen BAG-nummers (FG-lijn van de Energielabelkalender, 11 nov 2026).
   const DATA_GM = '/bag-werkbank/gm/';
+  const RIVM_WFS = 'https://data.rivm.nl/geo/nl/wfs';
   const WOZ_ACTIEF = /^(Verblijfsobject in gebruik( \(niet ingemeten\))?|Verbouwing verblijfsobject|Verblijfsobject buiten gebruik)$/;
   async function haalTekst(url) {
     const r = await fetch(url, { cache: 'no-cache' });
@@ -1020,111 +1012,71 @@ th.sep, td.sep { border-left: 1px solid var(--line); }
     }
     return new TextDecoder().decode(buf);
   }
+  // panden met dominant label D t/m G voor een voorvoegsel van vier cijfers; Map pand-ID -> [label, aantal labels, verblijfsobjecten volgens RIVM]
+  async function rivmDG(pre, uit) {
+    const N = 20000;
+    for (let start = 0; ; start += N) {
+      const flt = `dominant_label IN ('D','E','F','G') AND identificatie LIKE '${pre}%'`;
+      const u = `${RIVM_WFS}?service=WFS&version=2.0.0&request=GetFeature&outputFormat=csv&typeNames=nl:rvo_energielabels&propertyName=identificatie,dominant_label,aant_labels,aant_verblijfsobj&CQL_FILTER=${encodeURIComponent(flt)}&count=${N}&startIndex=${start}&sortBy=identificatie`;
+      const r = await fetch(u);
+      if (!r.ok) throw new Error('RIVM HTTP ' + r.status);
+      const regels = (await r.text()).split(/\r?\n/).filter(Boolean);
+      if (!regels.length || !/^FID/.test(regels[0])) throw new Error('RIVM gaf geen lijst terug');
+      const kop = regels[0].split(','), iId = kop.indexOf('identificatie'), iL = kop.indexOf('dominant_label'), iN = kop.indexOf('aant_labels'), iV = kop.indexOf('aant_verblijfsobj');
+      for (const ln of regels.slice(1)) { const f = ln.split(','); uit.set(f[iId], [f[iL], +f[iN] || 1, +f[iV] || 0]); }
+      if (regels.length - 1 < N) break;
+    }
+  }
   const wozNaam = v => Array.isArray(v) ? v[0] : v;
-  const WOZ_KOL = ['object_id', 'nummeraanduiding_id', 'adres', 'postcode', 'woonplaats', 'bouwjaar', 'wijkcode', 'wijknaam', 'buurtcode', 'buurtnaam',
-    'woz_waarde', 'woz_peildatum', 'eigenaar_woont_zelf', 'bron'];
+  const WOZ_KOL = ['object_id', 'nummeraanduiding_id', 'pand_id', 'label_pand', 'labels_in_pand', 'woningen_in_pand', 'pand_met_andere_functie', 'bouwjaar',
+    'wijkcode', 'wijknaam', 'buurtcode', 'buurtnaam', 'woz_waarde', 'woz_peildatum', 'eigenaar_woont_zelf', 'bron'];
+  const UTILF = ['kantoorfunctie', 'winkelfunctie', 'onderwijsfunctie', 'gezondheidszorgfunctie', 'bijeenkomstfunctie', 'logiesfunctie', 'sportfunctie', 'celfunctie'];
   $('#wozLijst').addEventListener('click', async () => {
     if (!S || !S.g) return;
-    const g = S.g, info = $('#wozLijstInfo'), knop = $('#wozLijst'), oud = info.innerHTML;
+    const g = S.g, info = $('#wozLijstInfo'), knop = $('#wozLijst');
     knop.disabled = true; info.textContent = `De woningen van ${g.n} worden opgehaald…`;
     try {
       const t = await haalTekst(DATA_GM + g.c + '.txt.gz');
       const nl = t.indexOf('\n'), kop = JSON.parse(t.slice(0, nl)), W = kop.w;
-      const woon = W.doel.map(d => (d || '').split(',').includes('woonfunctie')), actief = W.st.map(x => WOZ_ACTIEF.test(x));
-      const bron = `BAG (Kadaster) stand ${kop.peil}, buurtindeling CBS ${kop.buurtjaar}; ${PRODUCT} ${VERSIE}, Open Data Atelier, ${location.origin}${location.pathname}`;
-      const id = v => v ? '="' + v + '"' : '';
-      const cel = v => { const x = String(v == null ? '' : v); return /[;"\n]/.test(x) && !/^="\d+"$/.test(x) ? '"' + x.replace(/"/g, '""') + '"' : x; };
-      const delen = ['﻿' + WOZ_KOL.join(';') + '\r\n']; let n = 0;
+      const delen = W.doel.map(d => (d || '').split(','));
+      const woon = delen.map(d => d.includes('woonfunctie')), util = delen.map(d => d.some(x => UTILF.includes(x))), actief = W.st.map(x => WOZ_ACTIEF.test(x));
+      const vol = (v, pre) => !v ? '' : v.length === 16 ? v : pre + v;
+      // per pand: woningen en of er ook een andere functie in zit
+      const rijen = [], pand = new Map();
       for (const ln of t.slice(nl + 1).split('\n')) {
         if (!ln || ln[0] !== 'V') continue;
         const f = ln.split('\t');
-        if (!woon[+f[11]] || !actief[+f[10]]) continue;
-        const vol = (v, pre) => !v ? '' : v.length === 16 ? v : pre + v;
-        const bu = W.bu[+f[15]] || ['', '', '', ''];
-        const adr = `${wozNaam(W.str[+f[4]])} ${f[5]}${f[6] || ''}${f[7] ? '-' + f[7] : ''}`;
-        delen.push([id(vol(f[1], g.c + '01')), id(vol(f[2], g.c + '20')), adr, f[8], wozNaam(W.wp[+f[9]]), f[13], bu[2], bu[3], bu[0], bu[1], '', '', '', bron].map(cel).join(';') + '\r\n');
-        n++;
+        if (!actief[+f[10]] || !f[3]) continue;
+        const pid = vol(f[3], g.c + '10');
+        const p = pand.get(pid) || { w: 0, u: false }; pand.set(pid, p);
+        if (util[+f[11]] && !woon[+f[11]]) p.u = true;
+        if (!woon[+f[11]]) continue;
+        p.w++;
+        rijen.push([vol(f[1], g.c + '01'), vol(f[2], g.c + '20'), pid, f[13], +f[15]]);
+      }
+      const voorvoegsels = [...new Set(rijen.map(r => r[2].slice(0, 4)))].sort();
+      const lab = new Map();
+      for (let k = 0; k < voorvoegsels.length; k++) {
+        info.textContent = `Labels ophalen bij het RIVM (${k + 1} van ${voorvoegsels.length})…`;
+        await rivmDG(voorvoegsels[k], lab);
+      }
+      const bron = `BAG (Kadaster) stand ${kop.peil}, buurtindeling CBS ${kop.buurtjaar}; energielabels RIVM (rvo_energielabels, dominant label per pand) opgehaald ${new Date().toISOString().slice(0, 10)}; ${PRODUCT} ${VERSIE}, Open Data Atelier, ${location.origin}${location.pathname}`;
+      const id = v => v ? '="' + v + '"' : '';
+      const cel = v => { const x = String(v == null ? '' : v); return /[;"\n]/.test(x) && !/^="\d+"$/.test(x) ? '"' + x.replace(/"/g, '""') + '"' : x; };
+      const uit = ['﻿' + WOZ_KOL.join(';') + '\r\n']; let n = 0, deels = 0; const panden = new Set();
+      for (const [oid, nid, pid, bj, bi] of rijen) {
+        const l = lab.get(pid); if (!l) continue;
+        const p = pand.get(pid), bu = W.bu[bi] || ['', '', '', ''];
+        uit.push([id(oid), id(nid), id(pid), l[0], l[1], p.w, p.u ? 'ja' : 'nee', bj, bu[2], bu[3], bu[0], bu[1], '', '', '', bron].map(cel).join(';') + '\r\n');
+        n++; panden.add(pid); if (l[1] < p.w) deels++;
       }
       const a = document.createElement('a');
-      a.href = URL.createObjectURL(new Blob(delen, { type: 'text/csv;charset=utf-8' }));
-      a.download = `open-data-atelier-woz-uitvraag-${slug()}.csv`;
+      a.href = URL.createObjectURL(new Blob(uit, { type: 'text/csv;charset=utf-8' }));
+      a.download = `open-data-atelier-woz-uitvraag-label-d-g-${slug()}.csv`;
       document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
-      info.innerHTML = oud + ` <b>Klaar: ${fmt(n)} woningen</b> (BAG ${datum(kop.peil)}).`;
-    } catch (e) { info.innerHTML = oud + ` <b>De lijst kon niet worden opgehaald (${esc(e.message)}). Probeer het later opnieuw.</b>`; }
+      info.innerHTML = `Klaar: <b>${fmt(n)} woningen</b> in ${fmt(panden.size)} panden met label D tot en met G (BAG ${datum(kop.peil)}, labels van vandaag). Daarvan staan er ${fmt(deels)} in een pand waar niet elke woning een eigen label heeft (labels_in_pand kleiner dan woningen_in_pand); wie alleen zekere gevallen wil, filtert daarop. Dat is meer dan het getal in het blok hierboven: daar tellen alleen de woningen met een eigen label in panden met alleen woningen; hier staan alle woningen van zo'n pand, ook boven een winkel.`;
+    } catch (e) { info.innerHTML = `<b>De lijst kon niet worden gemaakt (${esc(e.message)}).</b> Probeer het later opnieuw; het RIVM of de BAG-werkbank was niet bereikbaar.`; }
     knop.disabled = false;
-  });
-  // CSV inlezen: puntkomma of komma, aanhalingstekens, ="…" van Excel
-  function leesCsv(tekst) {
-    tekst = tekst.replace(/^﻿/, '');
-    const eerste = tekst.slice(0, tekst.indexOf('\n') + 1 || undefined);
-    const sep = (eerste.match(/;/g) || []).length >= (eerste.match(/,/g) || []).length ? ';' : (eerste.includes('\t') ? '\t' : ',');
-    const rows = []; let r = [], v = '', q = false;
-    for (let i = 0; i < tekst.length; i++) {
-      const c = tekst[i];
-      if (q) { if (c === '"') { if (tekst[i + 1] === '"') { v += '"'; i++; } else q = false; } else v += c; }
-      else if (c === '"') q = true;
-      else if (c === sep) { r.push(v); v = ''; }
-      else if (c === '\n') { r.push(v.replace(/\r$/, '')); rows.push(r); r = []; v = ''; }
-      else v += c;
-    }
-    if (v || r.length) { r.push(v.replace(/\r$/, '')); rows.push(r); }
-    return rows.map(x => x.map(y => y.replace(/^="(.*)"$/, '$1').trim()));
-  }
-  function wozBedrag(x) {
-    let t = String(x || '').replace(/[€\s]/g, '');
-    if (!t) return null;
-    if (/,\d{1,2}$/.test(t)) t = t.replace(/\./g, '').replace(',', '.');      // 312.000,00
-    else if (/\.\d{3}(\D|$)/.test(t) && !/\.\d{1,2}$/.test(t)) t = t.replace(/\./g, ''); // 312.000
-    else t = t.replace(/,/g, '');                                                // 312,000 of 312000
-    const n = parseFloat(t);
-    return isFinite(n) && n > 0 ? n : null;
-  }
-  const wozJa = x => { const t = String(x || '').trim().toLowerCase(); return /^(ja|j|yes|y|1|x|waar|true)$/.test(t) ? true : /^(nee|n|no|0|onwaar|false)$/.test(t) ? false : null; };
-  let WOZ_TEL = null;
-  $('#wozIn').addEventListener('change', async ev => {
-    const bestand = ev.target.files && ev.target.files[0]; ev.target.value = '';
-    if (!bestand || !S || !S.l) return;
-    const uit = $('#wozUit'); uit.hidden = false; $('#wozUitTools').hidden = true;
-    let rows;
-    try { rows = leesCsv(await bestand.text()); } catch (e) { uit.innerHTML = `<p>Het bestand kon niet worden gelezen (${esc(e.message)}).</p>`; return; }
-    const kop = (rows.shift() || []).map(k => k.toLowerCase());
-    const k = n => kop.indexOf(n);
-    const kB = k('buurtcode'), kN = k('buurtnaam'), kW = k('woz_waarde'), kE = k('eigenaar_woont_zelf'), kJ = k('bouwjaar');
-    const mist = [['buurtcode', kB], ['woz_waarde', kW], ['eigenaar_woont_zelf', kE]].filter(x => x[1] < 0).map(x => x[0]);
-    if (mist.length) { uit.innerHTML = `<p>In dit bestand ontbreken de kolommen <b>${mist.join(', ')}</b>. Gebruik de lijst van knop 1 en laat de kolomnamen staan.</p>`; return; }
-    const grens = wozGrens(S.g.c).grens;
-    const T = new Map(), som = { n: 0, woz: 0, zelf: 0, doel: 0, doel75: 0, onbekend: 0 };
-    const labBu = new Map(S.l.bu.map(b => [b.c, b]));
-    for (const r of rows) {
-      if (!r.length || r.every(x => !x)) continue;
-      const bc = r[kB] || '(geen buurt)';
-      if (!T.has(bc)) T.set(bc, { c: bc, n: kN >= 0 ? r[kN] : '', tel: 0, woz: 0, zelf: 0, doel: 0, doel75: 0, onbekend: 0 });
-      const t = T.get(bc), w = wozBedrag(r[kW]), e = wozJa(r[kE]), bj = kJ >= 0 ? parseInt(r[kJ], 10) : NaN;
-      t.tel++; som.n++;
-      if (w != null) { t.woz++; som.woz++; }
-      if (e === true) { t.zelf++; som.zelf++; }
-      if (w == null || e == null) { t.onbekend++; som.onbekend++; }
-      if (e === true && w != null && w <= grens) { t.doel++; som.doel++; if (bj < 1975) { t.doel75++; som.doel75++; } }
-    }
-    const eigen = rows.filter(r => (r[kB] || '').startsWith('BU' + S.g.c)).length;
-    const anders = som.n && eigen < som.n / 2;
-    const lijst = [...T.values()].sort((a, b) => b.doel - a.doel || a.c.localeCompare(b.c));
-    lijst.forEach(t => { const b = labBu.get(t.c); t.dg = b ? (b.t.w_d || 0) + (b.t.w_efg || 0) : null; if (!t.n && b) t.n = b.n; });
-    WOZ_TEL = { lijst, som, grens, bestand: bestand.name };
-    uit.innerHTML = (anders ? `<p><b>Let op: de meeste woningen in dit bestand liggen niet in ${esc(S.g.n)}.</b> Kies bovenaan de gemeente van het bestand, dan klopt de WOZ-grens en de vergelijking met de labels.</p>` : '') + `<p><b>${fmt(som.doel)}</b> van de ${fmt(som.n)} woningen in de lijst worden door de eigenaar zelf bewoond en hebben een WOZ-waarde tot ${euro(grens)}; daarvan zijn er ${fmt(som.doel75)} gebouwd vóór 1975.${som.onbekend ? ` Bij ${fmt(som.onbekend)} woningen is de WOZ-waarde of het eigenaar-bewoner-zijn niet ingevuld of niet te lezen; die tellen niet mee.` : ''}</p>
-      <table><caption>Per buurt, meeste eerst. De laatste kolom komt uit de open data van deze pagina (labels), ter vergelijking.</caption>
-      <thead><tr><th>Buurt</th><th>Woningen</th><th>Eigenaar woont zelf</th><th>Eigenaar woont zelf en WOZ tot ${euro(grens)}</th><th>waarvan vóór 1975</th><th>Label D–G in de buurt</th></tr></thead><tbody>
-      ${lijst.map(t => `<tr><td>${esc(t.n || t.c)}</td><td class="n">${fmt(t.tel)}</td><td class="n">${fmt(t.zelf)}</td><td class="n">${fmt(t.doel)}</td><td class="n">${fmt(t.doel75)}</td><td class="n">${t.dg == null ? '–' : fmt(t.dg)}</td></tr>`).join('')}
-      </tbody></table>
-      <p class="small muted">Gelezen uit ${esc(bestand.name)}, alleen in deze browser. De telling bevat geen adressen. Een slecht label en een woning onder de grens zijn twee tellingen: welke woning allebei is, zie je alleen als ook het label per woning in de lijst staat (intern, uit EP-Online).</p>`;
-    $('#wozUitTools').hidden = false;
-  });
-  $('#csvWoz').addEventListener('click', () => {
-    if (!WOZ_TEL) return;
-    const bron = `${PRODUCT}, Open Data Atelier, versie ${VERSIE}; telling uit de eigen WOZ-uitvraag (${WOZ_TEL.bestand}), WOZ-grens ${WOZ_TEL.grens}; labels RIVM opgehaald ${S.l.opgehaald}`;
-    const kop = ['buurtcode', 'buurtnaam', 'woningen_in_lijst', 'eigenaar_woont_zelf', 'eigenaar_woont_zelf_en_woz_tot_grens', 'waarvan_voor_1975', 'niet_ingevuld', 'label_d_tot_en_met_g_in_buurt', 'woz_grens', 'bron'];
-    const rows = WOZ_TEL.lijst.map(t => [t.c, t.n, t.tel, t.zelf, t.doel, t.doel75, t.onbekend, t.dg == null ? '' : t.dg, WOZ_TEL.grens, bron]);
-    csvDownload(`open-data-atelier-woz-telling-${slug()}.csv`, kop, rows);
   });
 
   // ---------- regelingen (1.3) ----------
