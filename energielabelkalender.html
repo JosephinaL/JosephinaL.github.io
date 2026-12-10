@@ -236,6 +236,7 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
 .kal { display: grid; gap: 10px; }
 .regel { background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: var(--r); padding: 12px 14px; display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 4px 16px; }
 .regel.ontwerp { border-left-style: solid; border-left-color: var(--d); }
+.regel.regeling { border-left-color: var(--muted); border-left-style: dotted; }
 .regel.voornemen { border-left-color: var(--geen); border-style: dashed; border-left-style: dashed; }
 .regel .wanneer { font-family: var(--f-display); font-stretch: 85%; font-weight: 800; font-size: 1.25rem; line-height: 1.15; color: var(--accent); }
 .regel .wanneer small { display: block; font-size: .78rem; font-weight: 600; color: var(--muted); }
@@ -488,7 +489,7 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
     return gj;
   }
 
-  const VERSIE = '1.3.10';
+  const VERSIE = '1.4';
   const PRODUCT = 'Energielabelkalender';
   // Per gemeente vooraf samengevat (BAG-maandstand, RIVM-labels nu en 1 juli 2022, rijksmonumenten, CBS-eigendom),
   // in de data van de BAG-werkbank. Recept: recepten/energielabelkalender/.
@@ -767,7 +768,12 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
     $('#kalKop').textContent = `Vijf eisen, van 2023 tot 2040${fo ? ' · ' + x.naam : ''}`;
     $('#kal').innerHTML = REGELS.map(r => `<article class="regel ${r.status === 'geldt' ? '' : r.status === 'voornemen' ? 'voornemen' : 'ontwerp'}" id="regel-${r.id}">
       <div class="wanneer">${esc(r.kort)}<small>${r.dag === r.kort ? 'streefjaar' : esc(r.dag.replace(' ' + r.kort, ''))}</small></div>
-      <div class="inh"><h3>${esc(r.titel)} <span class="chip ${r.status === 'geldt' ? 'geldt' : ''}">${esc(r.chip)}</span></h3>${inhoud[r.id]()}</div></article>`).join('');
+      <div class="inh"><h3>${esc(r.titel)} <span class="chip ${r.status === 'geldt' ? 'geldt' : ''}">${esc(r.chip)}</span></h3>${inhoud[r.id]()}</div></article>`).join('') +
+      // 1.4: geen eis maar een regeling; het volle blok staat op Energiearmoede per buurt (ontwerp/isolatie-doelgroep-ontwerp.md)
+      `<article class="regel regeling" id="regel-iso"><div class="wanneer">t/m 2028<small>geen eis: regeling</small></div>
+      <div class="inh"><h3>Isolatiesubsidie voor eigenaar-bewoners <span class="chip">geen eis: regeling</span></h3>
+      <p>De rijksregeling voor lokale isolatie is bedoeld voor slecht geïsoleerde woningen van eigenaar-bewoners: label D, E, F of G, of twee slecht geïsoleerde bouwdelen. In ${esc(waar)} hebben <b>${fmt((x.t.w_d || 0) + (x.t.w_efg || 0))}</b> woningen label D tot en met G, koop en huur samen; van ${fmt(x.t.w_geen || 0)} woningen is het label niet bekend. Rijksmonumenten tellen hier mee, anders dan bij de eisen hierboven. Of een woning in aanmerking komt, hangt ook af van de WOZ-waarde en of de eigenaar er zelf woont. Gemeenten besteden het geld tot en met 2028.</p>
+      <p><a href="energiearmoede.html#gm=${c}${selCode ? (/^BU/.test(selCode) ? '&buurt=' : '&wijk=') + selCode : ''}&deel=isolatie">Voor wie isolatiesubsidie bedoeld is: per buurt, met koop en de WOZ-grens →</a></p></div></article>`;
     $('#kalLegend').innerHTML = '<span>Rand van een eis:</span><span><i class="sw" style="background:var(--accent)"></i>geldt nu</span><span><i class="sw" style="background:var(--d)"></i>ontwerp of voorstel</span><span><i class="sw" style="background:var(--geen)"></i>voornemen</span><span>De stand per eis staat onderaan bij "Stand van de regels".</span>';
     bindTips($('#kal'));
   }

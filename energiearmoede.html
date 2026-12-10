@@ -93,15 +93,6 @@ header.top { display: flex; flex-wrap: wrap; align-items: flex-end; justify-cont
 .unit { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 12px 14px; display: grid; gap: 4px; min-width: 0; align-content: start; }
 .unit .u-val { font-family: var(--f-display); font-stretch: 85%; font-size: 1.5rem; font-weight: 800; font-variant-numeric: tabular-nums; }
 .unit .u-sub { font-size: .8rem; color: var(--muted); font-variant-numeric: tabular-nums; }
-.unit.met-bron { position: relative; }
-.unit.met-bron.ruimte { padding-bottom: 30px; }
-.u-voet { position: absolute; right: 14px; bottom: 12px; line-height: 1.2; }
-.unit.met-bron:has(.bronvak:not([hidden])) { padding-bottom: 30px; }
-.bronknop { flex: none; background: none; border: 0; padding: 0; font: inherit; font-size: .72rem; color: var(--accent); text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
-.bronknop:hover, .bronknop[aria-expanded="true"] { color: var(--fg); }
-.bronvak { font-size: .78rem; border-top: 1px solid var(--line); padding-top: 6px; margin-top: 2px; display: grid; gap: 3px; }
-.bronvak p { margin: 0; }
-.bronvak a { overflow-wrap: anywhere; }
 
 .sectiekop { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 6px 16px; padding-top: 8px; }
 .sectiekop p { margin: 0; max-width: 75ch; }
@@ -228,6 +219,15 @@ main > * { min-width: 0; }
 th .kolomknop, td .rijknop { all: unset; cursor: pointer; }
 th .kolomknop:focus-visible, td .rijknop:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 td .rijknop { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
+.unit.met-bron { position: relative; }
+.unit.met-bron.ruimte { padding-bottom: 30px; }
+.u-voet { position: absolute; right: 14px; bottom: 12px; line-height: 1.2; }
+.unit.met-bron:has(.bronvak:not([hidden])) { padding-bottom: 30px; }
+.bronknop { flex: none; background: none; border: 0; padding: 0; font: inherit; font-size: .72rem; color: var(--accent); text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
+.bronknop:hover, .bronknop[aria-expanded="true"] { color: var(--fg); }
+.bronvak { font-size: .78rem; border-top: 1px solid var(--line); padding-top: 6px; margin-top: 2px; display: grid; gap: 3px; }
+.bronvak p { margin: 0; }
+.bronvak a { overflow-wrap: anywhere; }
 /* Energiearmoede per buurt */
 :root { --k: #6fb3bc; --c: #0f5c66; --o: #c0803f; --hoog: #b4492a; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --k: #3f8790; --c: #a6dde3; --o: #d9a06a; --hoog: #e2734f; } }
@@ -269,6 +269,14 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
 .regnl th, .regnl td { padding: 2px 10px 2px 0; text-align: right; border-bottom: 1px solid var(--line); }
 .regnl th:first-child, .regnl td:first-child { text-align: left; }
 .regniet { max-width: 92ch; margin: 0; }
+@media (min-width: 900px) { .eigen.drie { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.isodrie { max-width: 92ch; overflow-x: auto; }
+.isodrie table { width: 100%; border-collapse: collapse; font-size: .88rem; font-variant-numeric: tabular-nums; }
+.isodrie caption { text-align: left; font-size: .8rem; color: var(--muted); padding-bottom: 4px; }
+.isodrie th, .isodrie td { padding: 4px 6px; text-align: left; border-bottom: 1px solid var(--line); vertical-align: top; }
+.isodrie td.n { text-align: right; font-weight: 700; white-space: nowrap; }
+.isodrie tr.dit td { background: var(--sunk); }
+.isodrie p { margin: 6px 0 0; }
 .dossier .eigtab caption { text-align: left; font-size: .78rem; color: var(--muted); padding-bottom: 2px; }
 .seg { display: inline-flex; gap: 4px; }
 th.sep, td.sep { border-left: 1px solid var(--line); }
@@ -356,6 +364,17 @@ th.sep, td.sep { border-left: 1px solid var(--line); }
       <p class="eigenzin" id="eigZin"></p>
       <div class="eigen" id="eigen"></div>
 
+      <!-- isolatiesubsidie (1.6) -->
+      <div class="sectiekop">
+        <div><span class="eyebrow">Voor wie de regeling is</span><h2 id="isoKop">Voor wie isolatiesubsidie bedoeld is</h2></div>
+        <p class="small muted">Woningen met een slecht label, los van het inkomen. De rijksregeling voor lokale isolatie is bedoeld voor eigenaar-bewoners met een slecht geïsoleerde woning: label D, E, F of G, of twee slecht geïsoleerde bouwdelen, en een WOZ-waarde onder de grens van de gemeente. Gemeenten geven het geld uit via hun eigen regelingen, tot en met 2028. Per gemeente, wijk en buurt; het getal is het aantal woningen, de streep is Nederland.</p>
+      </div>
+      <p class="eigenzin" id="isoZin"></p>
+      <div class="eigen drie" id="iso"></div>
+      <div class="isodrie" id="isoDrie"></div>
+      <p class="small muted regniet"><b>Wat niet in open data staat.</b> De WOZ-waarde van elke woning, of de eigenaar er zelf woont, en hoe dak, gevel, vloer en glas geïsoleerd zijn. Per woning koop of huur staat er ook niet in: alleen het aandeel per buurt. Een gemeente kan de eerste twee zelf per adres aanvullen uit de eigen WOZ-administratie, met de adressenlijst van de <a href="bagwerkbank.html" id="naarWerkbank">BAG-werkbank</a> als basis. Stem dat vooraf af met de eigen privacyfunctionaris: het gaat dan om gegevens over personen.</p>
+      <div class="tools"><button class="btn" id="csvIso" type="button">CSV isolatiesubsidie</button></div>
+
       <!-- regelingen (1.3) -->
       <div class="sectiekop">
         <div><span class="eyebrow">Wie de hulp bereikt</span><h2 id="regKop">Wat de regelingen bereiken</h2></div>
@@ -436,6 +455,7 @@ th.sep, td.sep { border-left: 1px solid var(--line); }
             <li><b>Wijken</b>: de cijfers van de Monitor per wijk komen van het CBS; de labels per wijk zijn de buurten van de BAG-werkbank opgeteld.</li>
             <li><b>Kaartkleuren</b>: vijf klassen met elk ongeveer evenveel buurten van de gekozen gemeente.</li>
             <li><b>Aanvragen bij het Noodfonds Energie</b>: aantal aanvragen bij het Tijdelijk Noodfonds Energie gedeeld door het aantal huishoudens dat het Noodfonds per gemeente of wijk gebruikt, maal 100. Overgenomen van het dashboard van het Noodfonds; per wijk alleen 2025, in de wijkindeling van het Noodfonds, gekoppeld op wijkcode. Onder de 10 aanvragen publiceert het Noodfonds geen aantal.</li>
+            <li><b>Voor wie isolatiesubsidie bedoeld is</b>: woningen in panden met alleen woningen met label D, E, F of G (dominant label van het pand, RIVM), en woningen zonder label naar het bouwjaar van het pand in de BAG: vóór 1975, 1975 tot 1992, 1992 of later. Het aandeel koop, corporatie en overige verhuur is het aandeel van de woningen op 1 januari 2025 (CBS, Kerncijfers wijken en buurten); koop is 100% min huur, dus inclusief woningen met een onbekende eigenaar. Label en eigendom worden niet met elkaar vermenigvuldigd. De WOZ-grens per gemeente: de hoogste van het gemiddelde van de koopwoningen in 2024 (bijlage A van de regeling) en de NHG-grens van € 477.000. Rijksmonumenten tellen mee.</li>
             <li><b>Wat de regelingen bereiken</b>: het aandeel en aantal woningen waarvoor een landelijke regeling is toegekend, overgenomen uit het dashboard Energiesubsidies woningen van het CBS. Een woning telt per regeling één keer, in het laatste jaar van toekenning; "2021–2025 samen" telt elke woning één keer. Aantallen afgerond op vijftallen. Toegekend is niet altijd uitgevoerd: bij een deel van de regelingen is de uitvoering niet bekend.</li>
           </ul>
         </div>
@@ -449,6 +469,7 @@ th.sep, td.sep { border-left: 1px solid var(--line); }
             <li><b>Twee jaren en twee indelingen.</b> De Monitor gaat over 2024 (indeling 2025), de labels over nu (indeling 2026).</li>
             <li><b>Regelingen zijn geen effect.</b> De regelingen gaan over 2025 en 2021–2025, de Monitor over 2024. De pagina zet ze naast elkaar om te laten zien wie de hulp bereikt, niet om te zeggen wat de hulp aan energiearmoede verandert. Corporaties verduurzamen grotendeels buiten deze regelingen; een laag cijfer bij huur zegt dus niet dat huurwoningen niet verbeterd worden.</li>
             <li><b>Aanvragen zijn geen energiearmoede.</b> Het Noodfonds telt wie zelf steun vroeg, met eigen voorwaarden voor inkomen en energiequote; de Monitor meet energiearmoede voor alle huishoudens. De jaren verschillen (Noodfonds 2023–2025, Monitor 2024). Ze staan naast elkaar, niet tegenover elkaar.</li>
+            <li><b>Een slecht label is geen energiearmoede.</b> Het blok Voor wie isolatiesubsidie bedoeld is telt woningen, zonder inkomen; de Monitor telt huishoudens, met inkomen. Een woning met label D tot en met G kan van een huishouden met een hoog inkomen zijn. En wie de regeling krijgt, hangt ook af van de WOZ-waarde, of de eigenaar er zelf woont en de bouwdelen: dat staat niet in open data.</li>
             <li><b>Geen ranglijst.</b> De pagina telt hoeveel buurten boven beide drempels liggen en toont ze op de kaart als je dat vraagt. Er staat geen lijst met namen.</li>
           </ul>
         </div>
@@ -469,9 +490,9 @@ th.sep, td.sep { border-left: 1px solid var(--line); }
 
   <section class="verantwoording" aria-labelledby="vh">
     <h2 id="vh">Verantwoording</h2>
-    <p><b>Bron en peildatum.</b> Energiearmoede, laag inkomen en lage energetische kwaliteit, ook naar eigendom: CBS, <a href="https://www.cbs.nl/nl-nl/maatwerk/2026/30/monitor-energiearmoede-2019-2024" target="_blank" rel="noopener">Monitor Energiearmoede 2019-2024</a>, tabel 3 (verschenen 23 juli 2026; verslagjaar 2024, buurtindeling 2025). Totaal particuliere huishoudens per gemeente: CBS, Regionale kerncijfers Nederland (70072ned), peildatum 1 januari, live opgevraagd. Energielabels: RIVM, laag <i>rvo_energielabels</i> (afgeleid uit EP-Online van RVO), per pand. Gebouwen: BAG (Kadaster, via PDOK), maandstand zoals in de BAG-werkbank. Wijk- en buurtgrenzen: CBS via PDOK. Regelingen: CBS, <a href="https://www.cbs.nl/nl-nl/maatwerk/2026/40/dashboard-energiesubsidies-woningen-2021-2025" target="_blank" rel="noopener">Dashboard energiesubsidies woningen 2021-2025</a> (verschenen 29 september 2026; toekenningsjaren 2021–2025, per gemeente), met gegevens van RVO en het Nationaal Warmtefonds; overgenomen in de pagina, opgehaald 25 november 2026. Aanvragen bij het Noodfonds Energie: Stichting Tijdelijk Noodfonds Energie, <a href="https://dashboard.noodfondsenergie.nl/" target="_blank" rel="noopener">dashboard van het Noodfonds Energie</a> (bijgewerkt 2 november 2026; per gemeente 2023–2025, per wijk 2025); overgenomen in de pagina, opgehaald 25 november 2026. Vooraf samengevat per gemeente; de standen staan na de gemeentekeuze onder de cijfers.</p>
+    <p><b>Bron en peildatum.</b> Energiearmoede, laag inkomen en lage energetische kwaliteit, ook naar eigendom: CBS, <a href="https://www.cbs.nl/nl-nl/maatwerk/2026/30/monitor-energiearmoede-2019-2024" target="_blank" rel="noopener">Monitor Energiearmoede 2019-2024</a>, tabel 3 (verschenen 23 juli 2026; verslagjaar 2024, buurtindeling 2025). Totaal particuliere huishoudens per gemeente: CBS, Regionale kerncijfers Nederland (70072ned), peildatum 1 januari, live opgevraagd. Energielabels: RIVM, laag <i>rvo_energielabels</i> (afgeleid uit EP-Online van RVO), per pand. WOZ-grens voor isolatiesubsidie: gemiddelde WOZ-waarde van de koopwoningen 2024 per gemeente uit bijlage A bij de wijziging van de Regeling specifieke uitkering Lokale aanpak isolatie (Staatscourant 2025, 8875), en de NHG-grens van € 477.000; welke grens geldt volgens RVO, veelgestelde vragen SPUK Lokale aanpak isolatie (nagelopen 10 december 2026). Eigendom van de woningen per buurt: CBS, Kerncijfers wijken en buurten 2025 (86165NED). Gebouwen: BAG (Kadaster, via PDOK), maandstand zoals in de BAG-werkbank. Wijk- en buurtgrenzen: CBS via PDOK. Regelingen: CBS, <a href="https://www.cbs.nl/nl-nl/maatwerk/2026/40/dashboard-energiesubsidies-woningen-2021-2025" target="_blank" rel="noopener">Dashboard energiesubsidies woningen 2021-2025</a> (verschenen 29 september 2026; toekenningsjaren 2021–2025, per gemeente), met gegevens van RVO en het Nationaal Warmtefonds; overgenomen in de pagina, opgehaald 25 november 2026. Aanvragen bij het Noodfonds Energie: Stichting Tijdelijk Noodfonds Energie, <a href="https://dashboard.noodfondsenergie.nl/" target="_blank" rel="noopener">dashboard van het Noodfonds Energie</a> (bijgewerkt 2 november 2026; per gemeente 2023–2025, per wijk 2025); overgenomen in de pagina, opgehaald 25 november 2026. Vooraf samengevat per gemeente; de standen staan na de gemeentekeuze onder de cijfers.</p>
     <p><b>Licentie.</b> CBS (ook de Monitor en het dashboard energiesubsidies, volgens de algemene voorwaarden van het CBS), wijk- en buurtgrenzen en achtergrondkaart (BRT, Kadaster): CC BY 4.0. Energielabels RIVM: Public Domain Mark 1.0. BAG: zonder gebruiksbeperkingen. Noodfonds Energie: geen licentie vermeld; de aantallen staan in de pagina, met de stichting als bron.</p>
-    <p><b>Methode.</b> De cijfers van de Monitor zijn overgenomen per gemeente, wijk en buurt, per soort eigendom. De labels zijn per buurt geteld uit de BAG-werkbank en gekoppeld op buurtcode. De regelingen zijn per gemeente overgenomen uit het dashboard en gekoppeld op gemeentenaam. De aanvragen bij het Noodfonds zijn overgenomen per gemeente en wijk en gekoppeld op gemeente- en wijkcode. De volledige uitleg staat na de gemeentekeuze onder "Zo is gerekend".</p>
+    <p><b>Methode.</b> De cijfers van de Monitor zijn overgenomen per gemeente, wijk en buurt, per soort eigendom. De labels zijn per buurt geteld uit de BAG-werkbank en gekoppeld op buurtcode. De regelingen zijn per gemeente overgenomen uit het dashboard en gekoppeld op gemeentenaam. De WOZ-grenzen zijn per gemeente overgenomen uit de Staatscourant en gekoppeld op gemeentenaam. De aanvragen bij het Noodfonds zijn overgenomen per gemeente en wijk en gekoppeld op gemeente- en wijkcode. De volledige uitleg staat na de gemeentekeuze onder "Zo is gerekend".</p>
     <p><b>Wat dit niet is.</b> Geen uitspraak over een huishouden, een buurt of een verhuurder; geen ranglijst tussen buurten of gemeenten; geen eigen meting van energiearmoede. Geen gegevens per woning of per adres. Geen oordeel over het beleid van een gemeente en geen effectmeting: de regelingen staan naast de Monitor, niet ertegenover.</p>
     <p><b>Bekende beperkingen.</b> Het CBS laat cijfers weg bij te weinig huishoudens, vaak in kleine buurten en bij eigendom per buurt. De Monitor gaat over 2024, de labels over nu, met twee buurtindelingen. De labels dekken niet alle woningen, en de dekking verschilt naar eigendom. De regelingen bestaan alleen per gemeente en alleen voor koop en huur; corporaties verduurzamen grotendeels buiten deze regelingen, en kleine maatregelen tegen energiearmoede staan in geen open bron. Het Noodfonds gebruikt per wijk zijn eigen indeling: 113 van de 3.053 wijken staan niet in de indeling van deze pagina en ontbreken.</p>
     <p><b>Maker en status.</b> Gemaakt door Josephine Linders, op eigen titel. Een bewerking van open data, geen officiële publicatie van een gemeente of van de bronhouders.</p>
@@ -501,15 +522,20 @@ th.sep, td.sep { border-left: 1px solid var(--line); }
     return gj;
   }
 
-  const VERSIE = '1.5.8';
+  const VERSIE = '1.6';
   // Sprong naar een blok vanuit een link van elders (#gm=…&deel=…), één keer bij het openen (sinds 1.5.7)
-  const DEELKOP = { eigendom: 'eigKop', regelingen: 'regKop', noodfonds: 'nfKop' };
+  const DEELKOP = { eigendom: 'eigKop', isolatie: 'isoKop', regelingen: 'regKop', noodfonds: 'nfKop' };
   let deelSprong = (location.hash.match(/[#&]deel=(\w+)/) || [])[1] || null;
   const PRODUCT = 'Energiearmoede per buurt';
   // Monitor Energiearmoede (CBS, tabel 3), per gemeente vooraf samengevat: recepten/energiearmoede/bouw_ea.py.
   // Labels per buurt: dezelfde bestanden als de Energielabelkalender (recepten/energielabelkalender/).
   const DATA_EA = '/bag-werkbank/ea/';
   const DATA_L = '/bag-werkbank/label/';
+  // Isolatiesubsidie (1.6): WOZ-grens van de Specifieke uitkering Lokale aanpak isolatie (SPUK LAI). Minstens 80% van de geïsoleerde woningen
+  // ligt onder het gemiddelde van de koopwoningen in de gemeente (bijlage A, Staatscourant 2025, 8875; x € 1.000, 2024) of onder de NHG-grens;
+  // de hoogste van de twee geldt (RVO, veelgestelde vragen). Ingelezen 10 dec 2026; verandert alleen bij een nieuwe regeling.
+  const WOZ_NHG = 477000, WOZ_BRON = 'Staatscourant 2025, 8875, bijlage A';
+  const WOZ_GEM = "0014:405;0034:424;0037:313;0047:268;0050:468;0059:323;0060:400;0072:308;0074:395;0080:324;0085:361;0086:381;0088:474;0090:350;0093:491;0096:505;0098:367;0106:340;0109:346;0114:301;0118:328;0119:368;0141:353;0147:443;0148:477;0150:423;0153:381;0158:424;0160:373;0163:443;0164:377;0166:398;0168:416;0171:381;0173:420;0175:464;0177:444;0180:392;0183:476;0184:370;0189:466;0193:443;0197:366;0200:461;0202:435;0203:527;0209:445;0213:458;0214:492;0216:451;0221:371;0222:385;0225:420;0226:404;0228:488;0230:420;0232:542;0233:525;0243:467;0244:492;0246:493;0252:470;0262:539;0263:468;0267:527;0268:475;0269:424;0273:568;0274:496;0275:440;0277:806;0279:461;0281:416;0285:527;0289:519;0293:373;0294:342;0296:425;0297:435;0299:376;0301:396;0302:496;0303:404;0307:504;0308:603;0310:720;0312:576;0313:482;0317:590;0321:570;0327:513;0331:500;0335:501;0339:574;0340:517;0342:552;0344:563;0345:468;0351:546;0352:489;0353:496;0355:700;0356:410;0358:573;0361:427;0362:684;0363:666;0373:677;0375:406;0376:1012;0377:1082;0383:543;0384:540;0385:443;0388:378;0392:596;0394:532;0396:480;0397:813;0399:586;0400:290;0402:597;0405:412;0406:567;0415:666;0417:1054;0420:438;0431:568;0432:424;0437:682;0439:458;0441:402;0448:451;0450:496;0451:497;0453:492;0473:579;0479:459;0482:408;0484:438;0489:486;0498:468;0502:422;0503:469;0505:380;0512:444;0513:399;0518:491;0523:417;0531:463;0532:404;0534:472;0537:507;0542:437;0546:522;0547:489;0553:474;0556:393;0569:531;0575:579;0579:649;0589:476;0590:399;0597:395;0599:441;0603:458;0606:370;0610:377;0613:512;0622:367;0626:596;0627:452;0629:916;0632:486;0637:429;0638:524;0642:385;0654:350;0664:387;0668:452;0677:331;0678:388;0687:353;0703:334;0715:283;0716:322;0717:465;0718:305;0736:593;0737:335;0743:470;0744:460;0748:370;0753:484;0755:467;0757:458;0758:493;0762:458;0765:235;0766:397;0770:547;0772:457;0777:408;0779:398;0784:422;0785:487;0794:405;0796:498;0797:477;0798:525;0809:441;0820:556;0823:551;0824:571;0826:430;0828:434;0840:426;0845:520;0847:465;0848:544;0851:390;0852:530;0855:412;0858:456;0861:531;0865:636;0866:583;0867:414;0873:381;0879:472;0880:496;0882:289;0888:340;0889:341;0893:372;0899:259;0907:402;0917:260;0928:247;0935:411;0938:391;0944:480;0946:427;0957:358;0965:304;0971:325;0981:321;0983:348;0984:380;0986:370;0988:387;0994:387;0995:398;1507:375;1509:378;1525:535;1581:602;1586:340;1598:437;1621:550;1640:370;1641:351;1652:469;1655:418;1658:528;1659:474;1667:486;1669:334;1674:359;1676:442;1680:396;1681:342;1690:452;1695:326;1696:641;1699:415;1700:392;1701:437;1705:445;1706:422;1708:381;1709:401;1711:339;1714:356;1719:462;1721:523;1723:506;1724:520;1728:484;1729:385;1730:459;1731:378;1734:465;1735:412;1740:422;1742:434;1771:457;1773:451;1774:458;1783:506;1842:538;1859:425;1876:498;1883:307;1884:530;1891:373;1892:502;1894:398;1895:307;1896:357;1900:353;1901:505;1903:423;1904:534;1911:401;1916:478;1924:424;1926:559;1930:336;1931:467;1940:390;1942:727;1945:435;1948:481;1949:296;1950:333;1952:326;1954:344;1955:345;1959:449;1960:487;1961:458;1963:429;1966:304;1969:345;1970:326;1978:477;1979:272;1980:443;1982:426;1991:476;1992:447";
   // Totaal particuliere huishoudens per gemeente (CBS, Regionale kerncijfers, peildatum 1 januari), live: het totaal naast de huishoudens die de monitor kan beoordelen.
   const CBS_HH = c => `https://opendata.cbs.nl/ODataApi/OData/70072ned/TypedDataSet?$filter=startswith(RegioS,'GM${c}')&$select=Perioden,TotaalParticuliereHuishoudens_51`;
   // Regelingen per gemeente (1.3): CBS, Dashboard energiesubsidies woningen 2021-2025 (publicatie 29 sep 2026), opgehaald 25 nov 2026.
@@ -655,7 +681,16 @@ th.sep, td.sep { border-left: 1px solid var(--line); }
     o.pefg = o.w_lab >= MIN_LAB ? pct(o.w_efg, o.w_lab) : null;
     o.plab = o.w_tot >= MIN_LAB ? pct(o.w_lab, o.w_tot) : null;
     o.heeftLab = !!t;
-    if (!t) ['w_ab', 'w_c', 'w_d', 'w_efg', 'w_geen', 'w_lab', 'w_tot', 'w_gemengd'].forEach(k => { o[k] = null; });
+    // 1.6: D t/m G en zonder label naar bouwperiode. De verdeling komt uit dezelfde map (velden w_geen_v75 enz.); was de labelstand
+    // daarvan nieuwer dan w_geen, dan schaalt de pagina de verdeling naar w_geen (vandaar "ca."); bij de maandverversing zijn ze gelijk.
+    o.w_dg = o.w_d + o.w_efg;
+    o.pdg = o.w_lab >= MIN_LAB ? pct(o.w_dg, o.w_lab) : null;
+    const bp = ['w_geen_v75', 'w_geen_7591', 'w_geen_92', 'w_geen_px'].map(n), bs = bp.reduce((a, b) => a + b, 0);
+    o.heeftBp = !!(t && ('w_geen_v75' in t || 'w_geen_7591' in t || 'w_geen_92' in t || 'w_geen_px' in t || o.w_geen === 0));
+    const sc = bs ? o.w_geen / bs : 0;
+    [o.w_v75, o.w_7591, o.w_92, o.w_px] = o.heeftBp ? bp.map(v => v * sc) : [null, null, null, null];
+    o.pv75 = o.heeftBp && o.w_tot >= MIN_LAB ? pct(o.w_v75, o.w_tot) : null;
+    if (!t) ['w_ab', 'w_c', 'w_d', 'w_efg', 'w_geen', 'w_lab', 'w_tot', 'w_gemengd', 'w_dg'].forEach(k => { o[k] = null; });
     return o;
   }
   function som(ts) { const o = {}; ts.forEach(t => { if (t) for (const k in t) o[k] = (o[k] || 0) + t[k]; }); return o; }
@@ -686,13 +721,13 @@ th.sep, td.sep { border-left: 1px solid var(--line); }
     if (!ea) { fouten.add('de cijfers van de Monitor Energiearmoede voor deze gemeente (Open Data Atelier)'); toonMelding(); $('#leadSub').textContent = 'de cijfers konden niet worden opgehaald'; renderVoet(); voortgang(2, 2, ''); return; }
     if (!l) fouten.add('de labels van deze gemeente (Open Data Atelier)');
     // labels per buurt (indeling van de BAG-werkbank) en per wijk (som van de buurten)
-    const lbu = new Map(), lwk = new Map(), naamB = new Map(), naamW = new Map();
-    if (l) l.bu.forEach(b => { if (!b.c) return; lbu.set(b.c, b.t); naamB.set(b.c, b.n); if (b.wk) { naamW.set(b.wk, b.wn); if (!lwk.has(b.wk)) lwk.set(b.wk, []); lwk.get(b.wk).push(b.t); } });
+    const lbu = new Map(), lwk = new Map(), naamB = new Map(), naamW = new Map(), lkw = new Map();
+    if (l) l.bu.forEach(b => { if (!b.c) return; lbu.set(b.c, b.t); lkw.set(b.c, [b.huur, b.corp, b.part]); naamB.set(b.c, b.n); if (b.wk) { naamW.set(b.wk, b.wn); if (!lwk.has(b.wk)) lwk.set(b.wk, []); lwk.get(b.wk).push(b.t); } });
     const maak = (code, o, t, extra) => ({ code, ...me(o), ...lab(t), ...extra });
-    const buurten = Object.entries(ea.bu).map(([code, o]) => maak(code, o, lbu.get(code), { naam: naamB.get(code) || code, wijk: 'WK' + code.slice(2, 8) }));
-    const wijken = Object.entries(ea.wk).map(([code, o]) => maak(code, o, lwk.has(code) ? som(lwk.get(code)) : null, { naam: naamW.get(code) || code }));
+    const buurten = Object.entries(ea.bu).map(([code, o]) => maak(code, o, lbu.get(code), { naam: naamB.get(code) || code, wijk: 'WK' + code.slice(2, 8), kwb: lkw.get(code) || null }));
+    const wijken = Object.entries(ea.wk).map(([code, o]) => maak(code, o, lwk.has(code) ? som(lwk.get(code)) : null, { naam: naamW.get(code) || code, kwb: (l && l.wk && l.wk[code]) || null }));
     buurten.forEach(b => { const w = wijken.find(x => x.code === b.wijk); b.wijknaam = w ? w.naam : (naamW.get(b.wijk) || ''); });
-    const gm = maak('GM' + g.c, ea.g, l ? som(l.bu.map(b => b.t)) : null, { naam: g.n });
+    const gm = maak('GM' + g.c, ea.g, l ? som(l.bu.map(b => b.t)) : null, { naam: g.n, kwb: l ? [l.huur, l.corp, l.part] : null });
     S.ea = ea; S.l = l; S.buurten = buurten; S.wijken = wijken; S.gm = gm;
     S.zonderMe = l ? l.bu.filter(b => b.c && !ea.bu[b.c]).length : 0;
     S.zonderLab = buurten.filter(b => !b.heeftLab).length;
@@ -734,7 +769,7 @@ th.sep, td.sep { border-left: 1px solid var(--line); }
     voortgang(2, 2, '');
   }
   function renderAlles() {
-    zetHash(); renderFocus(); renderKern(); renderEigen(); renderReg(); renderNf(); renderSpreid();
+    zetHash(); renderFocus(); renderKern(); renderEigen(); renderIso(); renderReg(); renderNf(); renderSpreid();
     renderMaten(); renderKaart(); renderDossier(); renderTabel(); renderVoet();
   }
   function huidig() {
@@ -874,6 +909,77 @@ th.sep, td.sep { border-left: 1px solid var(--line); }
   }
 
 
+  // ---------- isolatiesubsidie (1.6) ----------
+  function wozGrens(c) {
+    const m = WOZ_GEM.match(new RegExp('(?:^|;)' + c + ':(\\d+)'));
+    const gem = m ? +m[1] * 1000 : null;
+    return { gem, grens: gem != null ? Math.max(gem, WOZ_NHG) : WOZ_NHG };
+  }
+  const euro = v => '€ ' + nf.format(v);
+  function renderIso() {
+    const fo = huidig(), x = fo || S.gm, waar = fo ? x.naam : S.g.n;
+    $('#isoKop').textContent = `Voor wie isolatiesubsidie bedoeld is${fo ? ' · ' + x.naam : ''}`;
+    const wg = wozGrens(S.g.c);
+    const wozZin = `<br><span class="small">WOZ-grens in ${esc(S.g.n)}: het gemiddelde van de koopwoningen is ${wg.gem != null ? euro(wg.gem) : 'niet bekend'} (2024), de NHG-grens ${euro(WOZ_NHG)}. De hoogste geldt: <b>${euro(wg.grens)}</b>. De toets gaat per woning, met de WOZ-waarde van die woning; een gemiddelde per buurt is daarvoor niet genoeg.</span>`;
+    if (!x.heeftLab) {
+      $('#iso').innerHTML = ''; $('#isoDrie').innerHTML = '';
+      $('#isoZin').innerHTML = `Voor ${esc(waar)} zijn er geen labels: de buurtindeling van de labels (2026) wijkt hier af van die van de Monitor (2025).` + wozZin;
+      return;
+    }
+    const nlOk = NL && NL.w_lab, mxL = Math.max(30, x.pdg || 0, NL && NL.pdg || 0);
+    const rij = (t, n, p, nl, mx, kleur, tip) => `<span>${t}</span><span class="t"${p != null ? ` data-tip="<b>${esc(t)}</b><br>${esc(waar)}: ${tip}${nl != null ? '<br>Nederland: ' + fP0(nl) : ''}"` : ''}>${p != null ? `<i style="width:${Math.min(100, 100 * p / mx)}%;background:var(${kleur})"></i>` : ''}${nl != null ? `<b style="left:calc(${Math.min(100, 100 * nl / mx)}% - 1px)"></b>` : ''}</span><span class="v ${p != null ? '' : 'leeg'}">${p != null ? `${n} <span class="pc">${fP0(p)}</span>` : '–'}</span>`;
+    const pL = k => x.w_lab >= MIN_LAB ? pct(x[k], x.w_lab) : null, nL = k => nlOk ? pct(NL[k], NL.w_lab) : null;
+    const kaart1 = `<div class="card"><h3><i class="sw" style="background:var(--hoog)"></i>Label D tot en met G</h3>
+      <p class="ehh"><b>${fmt(x.w_dg)}</b> woningen <span class="muted small">${x.pdg != null ? fP0(x.pdg) + ' van de ' + fmt(x.w_lab) + ' met een label' : 'minder dan ' + MIN_LAB + ' woningen met een label'}</span></p>
+      <div class="mb"><span></span><span class="muted small">aandeel van de woningen met een label</span><span></span>
+      ${rij('Label D', fmt(x.w_d), pL('w_d'), nL('w_d'), mxL, '--hoog', `${fmt(x.w_d)} woningen, ${fP0(pL('w_d'))}`)}
+      ${rij('Label E, F of G', fmt(x.w_efg), pL('w_efg'), nL('w_efg'), mxL, '--hoog', `${fmt(x.w_efg)} woningen, ${fP0(pL('w_efg'))}`)}</div></div>`;
+    const pG = k => x.heeftBp && x.w_geen ? pct(x[k], x.w_geen) : null, nG = k => NL && NL.heeftBp && NL.w_geen ? pct(NL[k], NL.w_geen) : null;
+    const kaart2 = `<div class="card"><h3><i class="sw" style="background:var(--sunk);outline:1px solid var(--line)"></i>Zonder label</h3>
+      <p class="ehh"><b>${fmt(x.w_geen)}</b> woningen <span class="muted small">${fP0(pct(x.w_geen, x.w_tot))} van de ${fmt(x.w_tot)} woningen</span></p>
+      ${x.heeftBp ? `<div class="mb"><span></span><span class="muted small">gebouwd</span><span></span>
+      ${rij('vóór 1975', 'ca. ' + fmt(x.w_v75), pG('w_v75'), nG('w_v75'), 100, '--seq-4', `ca. ${fmt(x.w_v75)} woningen zonder label, ${fP0(pG('w_v75'))}`)}
+      ${rij('1975 tot 1992', 'ca. ' + fmt(x.w_7591), pG('w_7591'), nG('w_7591'), 100, '--seq-3', `ca. ${fmt(x.w_7591)} woningen zonder label, ${fP0(pG('w_7591'))}`)}
+      ${rij('1992 of later', 'ca. ' + fmt(x.w_92), pG('w_92'), nG('w_92'), 100, '--seq-2', `ca. ${fmt(x.w_92)} woningen zonder label, ${fP0(pG('w_92'))}`)}</div>` : '<p class="small muted">De verdeling naar bouwperiode is er voor deze stand van de labels nog niet.</p>'}</div>`;
+    const kw = x.kwb, koop = kw && kw[0] != null ? 100 - kw[0] : null;
+    const kaart3 = `<div class="card"><h3><i class="sw" style="background:var(--k)"></i>Wie de woningen bezit</h3>
+      <p class="ehh">${koop != null ? `<b>ca. ${fP0(koop)}</b> koopwoningen <span class="muted small">van alle woningen, 1 januari 2025</span>` : '<span class="muted small">Het CBS publiceert het eigendom hier niet: te weinig woningen.</span>'}</p>
+      ${kw ? `<div class="mb"><span></span><span class="muted small">aandeel van de woningen (CBS)</span><span></span>
+      ${rij('Koop', '', koop, null, 100, '--k', `ca. ${fP0(koop)} van de woningen`)}
+      ${rij('Corporatie', '', kw[1], null, 100, '--c', `${fP0(kw[1])} van de woningen`)}
+      ${rij('Overige verhuur', '', kw[2], null, 100, '--o', `${fP0(kw[2])} van de woningen`)}</div>` : ''}</div>`;
+    $('#iso').innerHTML = kaart1 + kaart2 + kaart3;
+    let z = `In ${esc(waar)} hebben <b>${fmt(x.w_dg)}</b> woningen label D tot en met G. Van ${fmt(x.w_geen)} woningen is het label niet bekend${x.heeftBp ? `, waarvan ca. ${fmt(x.w_v75)} gebouwd vóór 1975` : ''}. `;
+    if (koop != null) z += `Ca. ${fP0(koop)} van alle woningen is een koopwoning. Het label en het eigendom staan naast elkaar, niet vermenigvuldigd: corporatiewoningen hebben vaker een label en vaker een goed label, dus de slechte labels zitten vaker bij koop en particuliere verhuur. `;
+    z += '<b>Inkomen telt in dit blok niet mee: dit is iets anders dan energiearmoede.</b>' + wozZin;
+    $('#isoZin').innerHTML = z;
+    const K = x.eig && x.eig.K;
+    $('#isoDrie').innerHTML = `<table><caption>Drie tellingen in ${esc(waar)}, die in gesprek vaak door elkaar lopen</caption>
+      <thead><tr><th>Telling</th><th>Aantal</th><th>Inkomen telt mee</th></tr></thead><tbody>
+      <tr><td>Energiearmoede in een koopwoning<br><span class="small muted">huishoudens, ${S.ea.jaar}, Monitor Energiearmoede</span></td><td class="n">${K && K.n_ea != null ? 'ca. ' + fN(K.n_ea) : '–'}</td><td>ja</td></tr>
+      <tr><td>Koopwoning met een lage energetische kwaliteit<br><span class="small muted">huishoudens, ${S.ea.jaar}, schatting van het CBS</span></td><td class="n">${K && K.n_lek != null ? 'ca. ' + fN(K.n_lek) : '–'}</td><td>nee</td></tr>
+      <tr class="dit"><td>Woning met label D tot en met G (dit blok)<br><span class="small muted">woningen, koop en huur samen, labels van nu</span></td><td class="n">${fmt(x.w_dg)}</td><td>nee</td></tr>
+      </tbody></table>
+      <p class="small muted">Huishoudens en woningen zijn verschillende tellingen, uit andere bronnen en jaren: trek ze niet van elkaar af. Alleen de eerste regel is energiearmoede. De regeling zelf kent geen inkomensgrens; een gemeente mag er een toevoegen.</p>`;
+    const wb = document.getElementById('naarWerkbank'); if (wb) wb.href = 'bagwerkbank.html#gm=' + S.g.c;
+    bindTips($('#iso'));
+  }
+  $('#csvIso').addEventListener('click', () => {
+    if (!S || !S.l) return;
+    const wg = wozGrens(S.g.c);
+    const bron = `${PRODUCT}, Open Data Atelier, ${location.href}, versie ${VERSIE}; labels RIVM (PDM 1.0) opgehaald ${S.l.opgehaald}${S.l.bp_opgehaald && S.l.bp_opgehaald !== S.l.opgehaald ? ', bouwperiode uit de labels van ' + S.l.bp_opgehaald : ''}; BAG ${S.l.peil_bag}; eigendom CBS Kerncijfers wijken en buurten ${S.l.kwbjaar} (CC BY 4.0); WOZ-grens ${WOZ_BRON}`;
+    const kop = ['niveau', 'code', 'naam', 'wijkcode', 'woningen_in_woonpanden', 'met_label', 'label_d', 'label_efg', 'label_d_tot_en_met_g', 'zonder_label',
+      'zonder_label_voor_1975', 'zonder_label_1975_1991', 'zonder_label_1992_en_later', 'zonder_label_bouwjaar_onbekend', 'pct_koop', 'pct_corporatie', 'pct_overige_verhuur',
+      'woz_gemiddeld_koop_2024', 'woz_grens_regeling', 'bron'];
+    const r = v => v == null ? '' : Math.round(v);
+    const regel = (niveau, code, naam, wk, t, kw, woz) => { const o = lab(t);
+      return [niveau, code, naam, wk, o.w_tot, o.w_lab, o.w_d, o.w_efg, o.w_dg, o.w_geen, r(o.w_v75), r(o.w_7591), r(o.w_92), r(o.w_px),
+        kw && kw[0] != null ? 100 - kw[0] : '', kw ? (kw[1] ?? '') : '', kw ? (kw[2] ?? '') : '', woz ? (wg.gem ?? '') : '', woz ? wg.grens : '', bron]; };
+    const rows = [regel('gemeente', 'GM' + S.g.c, S.g.n, '', som(S.l.bu.map(b => b.t)), [S.l.huur, S.l.corp, S.l.part], true)];
+    S.l.bu.filter(b => b.c).forEach(b => rows.push(regel('buurt', b.c, b.n, b.wk || '', b.t, [b.huur, b.corp, b.part], false)));
+    csvDownload(`open-data-atelier-isolatie-${slug()}.csv`, kop, rows);
+  });
+
   // ---------- regelingen (1.3) ----------
   function renderReg() {
     const fo = huidig(), x = S.gm, g = S.g.n;
@@ -1006,6 +1112,8 @@ th.sep, td.sep { border-left: 1px solid var(--line); }
     { k: 'ea', t: 'Energiearmoede', leg: '% huishoudens in energiearmoede (CBS)', f: fP1 },
     { k: 'li', t: 'Laag inkomen', leg: '% huishoudens met een laag inkomen (CBS)', f: fP1 },
     { k: 'pefg', t: 'Label E, F, G', leg: '% van de woningen met een label dat E, F of G is', f: fP0 },
+    { k: 'pdg', t: 'Label D–G', leg: '% van de woningen met een label dat D, E, F of G is', f: fP0 },
+    { k: 'pv75', t: 'Zonder label, vóór 1975', leg: '% van de woningen zonder label en gebouwd vóór 1975', f: fP0 },
     { k: 'lek', t: 'Lage energetische kwaliteit', leg: '% huishoudens in een woning van lage energetische kwaliteit (schatting CBS)', f: fP1 },
     { k: 'plab', t: 'Met label', leg: '% woningen met een label', f: fP0 },
     { k: 'pc', t: 'Corporatie', leg: '% huishoudens in een corporatiewoning (CBS)', f: fP0 },
@@ -1017,6 +1125,8 @@ th.sep, td.sep { border-left: 1px solid var(--line); }
     const hh = n => n == null ? '' : `ca. ${fN(n)} huishoudens`, w = n => n == null ? '' : `${fmt(n)} woningen`;
     if (k === 'ea') return hh(o.n_ea); if (k === 'li') return hh(o.n_li); if (k === 'lek') return hh(o.n_lek);
     if (k === 'pefg') return o.pefg != null ? `${fmt(o.w_efg)} van de ${fmt(o.w_lab)} woningen met een label` : '';
+    if (k === 'pdg') return o.pdg != null ? `${fmt(o.w_dg)} van de ${fmt(o.w_lab)} woningen met een label` : '';
+    if (k === 'pv75') return o.pv75 != null ? `ca. ${fmt(o.w_v75)} van de ${fmt(o.w_tot)} woningen` : '';
     if (k === 'plab') return o.plab != null ? `${fmt(o.w_lab)} van de ${fmt(o.w_tot)} woningen` : '';
     if (k === 'pc') return o.hc != null ? `${fmt(o.hc)} van de ${fmt(o.hh)} huishoudens` : '';
     if (k === 'po') return o.ho != null ? `${fmt(o.ho)} van de ${fmt(o.hh)} huishoudens` : '';
@@ -1121,6 +1231,8 @@ th.sep, td.sep { border-left: 1px solid var(--line); }
         <dt class="ctx">Woningen (panden met alleen woningen)</dt><dd class="ctx">${x.heeftLab ? fmt(x.w_tot) : '–'}</dd>
         <dt${u('plab')}>met een label</dt><dd${u('plab')}>${x.heeftLab ? `${fmt(x.w_lab)} <span class="muted small">(${fP0(x.plab)})</span>` : '–'}</dd>
         <dt${u('pefg')}>label E, F of G</dt><dd${u('pefg')}>${x.heeftLab ? `${fmt(x.w_efg)} <span class="muted small">(${fP0(x.pefg)})</span>` : '–'}</dd>
+        <dt${u('pdg')}>label D tot en met G</dt><dd${u('pdg')}>${x.heeftLab ? `${fmt(x.w_dg)} <span class="muted small">(${fP0(x.pdg)})</span>` : '–'}</dd>
+        <dt${u('pv75')}>zonder label, gebouwd vóór 1975</dt><dd${u('pv75')}>${x.heeftLab && x.heeftBp ? `ca. ${fmt(x.w_v75)} <span class="muted small">(${fP0(x.pv75)})</span>` : '–'}</dd>
         <dt>label A of B</dt><dd>${x.heeftLab ? `${fmt(x.w_ab)} <span class="muted small">(${fP0(x.w_lab >= MIN_LAB ? pct(x.w_ab, x.w_lab) : null)})</span>` : '–'}</dd>
       </dl>
       <table class="eigtab"><caption>Aantallen huishoudens naar eigendom</caption><thead><tr><th>Eigendom</th><th>Totaal</th><th>Laag ink.</th><th>Lage kw.</th><th>En.arm.</th></tr></thead><tbody>${EIG.map(eigRij).join('')}</tbody></table>
