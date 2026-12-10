@@ -19,7 +19,7 @@ Ingedeeld naar de Iv3-hoofdtaakvelden: een instrument staat bij het taakveld waa
 | Instrument | Pagina | Vraag | Bronnen |
 |---|---|---|---|
 | **Thema · Energietransitie** (over de taakvelden heen; de Iv3 kent geen eigen taakveld) | | | |
-| Label C-kantoren | [labelc.html](https://josephinelinders.nl/labelc.html) | Welke kantoren voldoen aan de energielabel C-plicht, pand voor pand? | BAG, RIVM (energielabels), RCE (rijksmonumenten), CBS |
+| Label C-kantoren | [labelc.html](https://josephinelinders.nl/labelc.html) | Welke kantoren voldoen aan de energielabel C-plicht, pand voor pand? | BAG, RIVM (energielabels), RCE (rijksmonumenten), Kadaster (gemeentelijke monumenten, Publiekrechtelijke Beperkingen Wkpb), CBS |
 | Gas en warmte per buurt | [warmte.html](https://josephinelinders.nl/warmte.html) | Van het gas af: hoe elke buurt nu verwarmt. Aardgas, aardgasvrij, gas- en stroomverbruik, stadsverwarming en zonnestroom per buurt. | CBS (Kerncijfers wijken en buurten, energie), PDOK |
 | Elektriciteit per buurt | [energie.html](https://josephinelinders.nl/energie.html) | Wat het stroomnet per buurt doet: afname, teruglevering en het moment van de piek, met een gemiddelde winter- en zomerdag. | Energiegebiedsprofielen (gezamenlijke netbeheerders), BAG-werkbank, PDOK |
 | Zonnestroom per gemeente | [zonnestroom.html](https://josephinelinders.nl/zonnestroom.html) | Wie wekt op, en waar: woningdaken, bedrijfsdaken, kassen of velden? Vermogen sinds 2019, met de eigen RES-regio. | CBS (zonnestroom 85005NED, wind per RES-regio 85004NED, Gebieden in Nederland, inwoners), PDOK |
@@ -61,7 +61,7 @@ Ingedeeld naar de Iv3-hoofdtaakvelden: een instrument staat bij het taakveld waa
 | Sociale huur per gemeente | [sociale-huur.html](https://josephinelinders.nl/sociale-huur.html) | Hoeveel sociale huur er is, waardoor dat verandert en voor wie: corporatiewoningen en hun DAEB-deel, nieuwbouw, sloop, verkoop en overdracht per jaar, vergunde huurwoningen, huurtoeslag en woonquote. | CBS (Voorraad woningen naar eigendom, maatwerk voor BZK: DAEB-splitsing en mutaties en statusontwikkelingen, Bouwvergunningen, Inkomen van huishoudens, Woonlasten) |
 | Nieuwbouw per gemeente | [nieuwbouw.html](https://josephinelinders.nl/nieuwbouw.html) | Wat er is opgeleverd, en voor wie: nieuwe woningen en niet-woningen per jaar, eigendom bij oplevering, soort gebouw naar bouwjaar en per COROP-gebied de betaalbaarheid en de bewoners; de laatste drie jaar en het lopende jaar. | CBS (Levensloop van woningen en niet-woningen, maatwerk voor BZK: mutaties en statusontwikkelingen, Nieuwbouw en transformaties), BAG (via de BAG-werkbank) |
 | **Werkbank (buiten de Iv3-indeling)** | | | |
-| Eigen lijst op de kaart | [eigenlijst.html](https://josephinelinders.nl/eigenlijst.html) | Hoe ziet een eigen lijst van de gemeente, zoals het vastgoed of de grond in eigen beheer, eruit naast de BAG en open data? | BAG, kadastrale kaart (Kadaster), RIVM (energielabels), RCE (rijksmonumenten), CBS; voorbeeld: Gemeentelijk Vastgoed Amsterdam |
+| Eigen lijst op de kaart | [eigenlijst.html](https://josephinelinders.nl/eigenlijst.html) | Hoe ziet een eigen lijst van de gemeente, zoals het vastgoed of de grond in eigen beheer, eruit naast de BAG en open data? | BAG, kadastrale kaart (Kadaster), RIVM (energielabels), RCE (rijksmonumenten), Kadaster (gemeentelijke monumenten, Publiekrechtelijke Beperkingen Wkpb), CBS; voorbeeld: Gemeentelijk Vastgoed Amsterdam |
 
 ### Dezelfde wijk in vijf instrumenten
 

@@ -915,7 +915,7 @@ label.check { display: flex; gap: 8px; align-items: baseline; }
 
   <ol class="werk" aria-label="Zo werkt deze kaart">
     <li><b>1</b><span>BAG, kadastrale percelen en CBS-buurten: elke regel landt op een adres, pand of perceel.</span></li>
-    <li><b>2</b><span>Open data per pand: energielabel (RIVM) en rijksmonument (RCE).</span></li>
+    <li><b>2</b><span>Open data per pand: energielabel (RIVM), rijksmonument (RCE) en gemeentelijk monument (Kadaster, Wkpb).</span></li>
     <li class="jij"><b>3</b><span>Jouw lijst: wat alleen de gemeente weet. Blijft in deze browser.</span></li>
     <li><b>4</b><span>Per object een status met redenering. Klik een object.</span></li>
   </ol>
@@ -1057,6 +1057,7 @@ label.check { display: flex; gap: 8px; align-items: baseline; }
             <li><b>Straat en huisnummer</b> binnen de gekozen gemeente, alleen als de straatnaam exact overeenkomt.</li>
             <li><b>Kadastrale aanduiding</b>, als de regel verder geen adres of BAG-ID heeft: het perceel uit de kadastrale kaart, met de adressen (verblijfsobjectpunt op het perceel) en panden (midden op het perceel, of met een adres erop) die erop staan. Een appartementsrecht (A-index) koppelt aan het grondperceel. Vormen: <span class="mono">DEL00 C 63</span>, <span class="mono">DEL00-C-63</span>, <span class="mono">Delft C 63</span>, of gemeente, sectie en nummer in drie kolommen.</li>
             <li><b>Perceel onder elk object</b>: voor elke gekoppelde regel zoekt de pagina het perceel waarop het adres ligt (of het midden van het pand). Geeft de lijst zelf een perceel en ligt het object op een ander perceel, dan is dat een signaal Controleren.</li>
+            <li><b>Gemeentelijk monument</b>: ligt een adres van het pand (of het midden van het pand) in een gebied dat de gemeente als gemeentelijk monument heeft ingeschreven in de Publiekrechtelijke Beperkingen (Wkpb), dan staat dat bij het pand. Bestaat dat gebied uit BAG-pandcontouren en ligt het pand er voor minstens 80% in, dan is het pand het monument en vervalt de label C-plicht. Bij een perceel of ingetekend vlak staat de overlap met het pand erbij. Opgehaald per vak, net als de percelen.</li>
             <li>Meer regels op hetzelfde verblijfsobject (bijvoorbeeld verhuurde units) komen op de kaart samen op één plek.</li>
             <li><b>Met het <a href="#ggm">GGM-invoercontract</a></b> alleen op BAG-ID of kadastrale aanduiding: een regel zonder een van beide koppelt dan niet, en er gaat geen adres naar buiten.</li>
           </ul>
@@ -1065,8 +1066,8 @@ label.check { display: flex; gap: 8px; align-items: baseline; }
           <h2>Signalen</h2>
           <ul class="plain small">
             <li><b>Niet (meer) in gebruik in de BAG</b>: verblijfsobject ingetrokken, niet gerealiseerd of buiten gebruik; pand gesloopt, buiten gebruik of met sloopvergunning.</li>
-            <li><b>Kantoor zonder label C</b>: het pand valt onder de label C-plicht (minstens 100 m² en minstens de helft kantoor, geen rijksmonument) en heeft label D of slechter, of geen geregistreerd label. Volledige toets op <a href="labelc.html">Label C-kantoren</a>.</li>
-            <li><b>Controleren</b>: het eigen gebruik past niet bij het gebruiksdoel in de BAG, de eigen oppervlakte is meer dan anderhalf keer de gebruiksoppervlakte in de BAG, het object ligt op een ander perceel dan de lijst noemt, of de eigen perceelgrootte wijkt meer dan 2% (minstens 5 m²) af van de kadastrale kaart. Minder oppervlakte is geen signaal: een regel kan een deel van een verblijfsobject zijn. Let op: verhuurbare (VVO) en bruto vloeroppervlakte (BVO) wijken van nature af van de BAG-gebruiksoppervlakte.</li>
+            <li><b>Kantoor zonder label C</b>: het pand valt onder de label C-plicht (minstens 100 m² en minstens de helft kantoor, geen rijksmonument en geen gemeentelijk monument op de pandcontour) en heeft label D of slechter, of geen geregistreerd label. Volledige toets op <a href="labelc.html">Label C-kantoren</a>.</li>
+            <li><b>Controleren</b>: het eigen gebruik past niet bij het gebruiksdoel in de BAG, de eigen oppervlakte is meer dan anderhalf keer de gebruiksoppervlakte in de BAG, het object ligt op een ander perceel dan de lijst noemt, of de eigen perceelgrootte wijkt meer dan 2% (minstens 5 m²) af van de kadastrale kaart, of een kantoor dat onder de plicht zou vallen ligt op een perceel of vlak met een gemeentelijk monument (of het pand zelf het monument is, staat niet in de registratie; valt het perceel vrijwel samen met het pand, dan staat dat erbij). Minder oppervlakte is geen signaal: een regel kan een deel van een verblijfsobject zijn. Let op: verhuurbare (VVO) en bruto vloeroppervlakte (BVO) wijken van nature af van de BAG-gebruiksoppervlakte.</li>
             <li>Het eigen gebruik wordt herkend aan woorden (kantoor, school, sport, winkel, buurthuis, zorg, opslag, atelier, parkeren en dergelijke). Termen als "multifunctioneel" of "leegstandbeheer" worden niet getoetst.</li>
           </ul>
           <p class="small">Een signaal is een vraag, geen oordeel. De eerste twee soorten zijn vaak een terugmelding op de BAG; daar is de gemeente zelf bronhouder van.</p>
@@ -1077,7 +1078,8 @@ label.check { display: flex; gap: 8px; align-items: baseline; }
             <li>Eigendom, appartementsrechten, erfpacht en andere zakelijke rechten staan in de Basisregistratie Kadaster (BRK) en zijn niet open; daarom komen ze uit je eigen lijst. Open is alleen de kadastrale kaart: ligging, aanduiding en grootte van het perceel. De kaart geeft de ligging van grenzen bij benadering; er zijn geen maten aan te ontlenen.</li>
             <li>Een perceel heeft in open data geen sleutel naar een adres: de koppeling tussen perceel en adres of pand is ruimtelijk (ligt het punt op het perceel).</li>
             <li>Objecten zonder adres, pand-ID of kadastrale aanduiding koppelen niet.</li>
-            <li>Rijksmonumenten op ligging (registerpunt in het pand, of adres binnen de monumentcontour); gemeentelijke en provinciale monumenten staan niet in een landelijk open bestand.</li>
+            <li>Rijksmonumenten op ligging (registerpunt in het pand, of adres binnen de monumentcontour).</li>
+            <li>Gemeentelijke monumenten komen uit de Publiekrechtelijke Beperkingen (Wkpb). Sinds de Omgevingswet kan een gemeente nieuwe gemeentelijke monumenten ook alleen in het omgevingsplan vastleggen; die ontbreken dan hier. Een pand dat hier niet als monument staat, kan dus toch een monument zijn. Provinciale monumenten staan niet in de Wkpb en ontbreken.</li>
             <li>Energielabels: RIVM-afleiding uit EP-Online per pand, maandelijks bijgewerkt en enkele weken achter.</li>
             <li>Buurt en wijk volgen de CBS-indeling van het getoonde jaar.</li>
           </ul>
@@ -1089,11 +1091,11 @@ label.check { display: flex; gap: 8px; align-items: baseline; }
 
   <section class="verantwoording" aria-labelledby="vh">
     <h2 id="vh">Verantwoording</h2>
-    <p><b>Bron en peildatum.</b> Twee soorten gegevens. <i>Jouw lijst</i>: wat je zelf inleest; die wordt in deze browser gelezen en niet bewaard. <i>Open bronnen</i>, live opgehaald op het moment van koppelen: BAG (Kadaster) via PDOK (dagstand), energielabels van het RIVM (afgeleid uit EP-Online van RVO, maandelijks, enkele weken achter), rijksmonumenten (RCE), de kadastrale kaart (Kadaster, dagstand) en CBS-buurten en -wijken via PDOK. Het voorbeeld komt uit de open dataset Gemeentelijk Vastgoed van Amsterdam (opgehaald 24 oktober 2026); de kolomnamen van het GGM-invoercontract uit GGM v2.5.1. Het tijdstip van koppelen staat onder de uitkomst.</p>
-    <p><b>Licentie.</b> BAG: CC0. Energielabels (RIVM): Public Domain Mark 1.0. Rijksmonumenten (RCE), kadastrale kaart (Kadaster; bron Kadaster, aanduiding en grootte overgenomen, ligging gebruikt om te koppelen), CBS-grenzen en achtergrondkaart (BRT, Kadaster): CC BY 4.0. Voorbeeld Amsterdam: "public" volgens de bron. GGM (Gemeente Delft): EUPL-1.2; alleen kolomnamen en typen overgenomen. Jouw lijst blijft van jou, ook in de downloads.</p>
+    <p><b>Bron en peildatum.</b> Twee soorten gegevens. <i>Jouw lijst</i>: wat je zelf inleest; die wordt in deze browser gelezen en niet bewaard. <i>Open bronnen</i>, live opgehaald op het moment van koppelen: BAG (Kadaster) via PDOK (dagstand), energielabels van het RIVM (afgeleid uit EP-Online van RVO, maandelijks, enkele weken achter), rijksmonumenten (RCE), gemeentelijke monumenten uit de Publiekrechtelijke Beperkingen (Wkpb, Kadaster, dagstand), de kadastrale kaart (Kadaster, dagstand) en CBS-buurten en -wijken via PDOK. Het voorbeeld komt uit de open dataset Gemeentelijk Vastgoed van Amsterdam (opgehaald 24 oktober 2026); de kolomnamen van het GGM-invoercontract uit GGM v2.5.1. Het tijdstip van koppelen staat onder de uitkomst.</p>
+    <p><b>Licentie.</b> BAG: CC0. Energielabels (RIVM): Public Domain Mark 1.0. Rijksmonumenten (RCE), Publiekrechtelijke Beperkingen Wkpb (Kadaster), kadastrale kaart (Kadaster; bron Kadaster, aanduiding en grootte overgenomen, ligging gebruikt om te koppelen), CBS-grenzen en achtergrondkaart (BRT, Kadaster): CC BY 4.0. Voorbeeld Amsterdam: "public" volgens de bron. GGM (Gemeente Delft): EUPL-1.2; alleen kolomnamen en typen overgenomen. Jouw lijst blijft van jou, ook in de downloads.</p>
     <p><b>Methode.</b> Elke regel wordt gekoppeld op BAG-ID, anders op postcode en huisnummer, anders op straat en huisnummer binnen de gemeente, anders op kadastrale aanduiding (het perceel met de adressen en panden erop); passen meer adressen, dan koppelt de pagina niet. Onder elk gekoppeld object zoekt de pagina het perceel op ligging. Signalen leggen jouw lijst naast de BAG en de open data. De volledige uitleg staat na het koppelen onder "Zo is gekoppeld" en "Signalen".</p>
     <p><b>Wat dit niet is.</b> Geen register en geen vaststelling: signalen zijn indicatief. Geen gereedschap voor lijsten over inwoners: de controle vooraf is een vangnet, geen garantie, en de verantwoordelijkheid voor wat je inleest blijft bij jou. De label C-toets is vereenvoudigd; de volledige toets staat in Label C-kantoren.</p>
-    <p><b>Bekende beperkingen.</b> Adressen, BAG-ID's en kadastrale aanduidingen gaan als zoekvraag naar PDOK, pand-ID's naar RIVM; daaraan is af te lezen welke objecten in de lijst staan. Met het GGM-invoercontract gaan alleen BAG-ID's en kadastrale aanduidingen naar buiten. Perceel en adres zijn alleen ruimtelijk te koppelen; bij een adrespunt vlak op een perceelgrens kan het buurperceel uitkomen. Van een zeer groot perceel worden hoogstens 10.000 adressen en panden opgehaald. Rijksmonumenten alleen op ligging. Excel-bestanden niet direct: plak de lijst of gebruik CSV.</p>
+    <p><b>Bekende beperkingen.</b> Adressen, BAG-ID's en kadastrale aanduidingen gaan als zoekvraag naar PDOK, pand-ID's naar RIVM; daaraan is af te lezen welke objecten in de lijst staan. Met het GGM-invoercontract gaan alleen BAG-ID's en kadastrale aanduidingen naar buiten. Perceel en adres zijn alleen ruimtelijk te koppelen; bij een adrespunt vlak op een perceelgrens kan het buurperceel uitkomen. Van een zeer groot perceel worden hoogstens 10.000 adressen en panden opgehaald. Rijksmonumenten alleen op ligging; gemeentelijke monumenten op ligging en niet volledig (zie Grenzen van open data). Excel-bestanden niet direct: plak de lijst of gebruik CSV.</p>
     <p><b>Maker en status.</b> Gemaakt door Josephine Linders, op eigen titel. De open data is bewerkt; wat je zelf inleest is geen open data en geen publicatie van een gemeente.</p>
     <p><b>Gebruik.</b> © Josephine Linders. Linken, citeren en screenshots gebruiken mag, met vermelding van de pagina en de bron van de cijfers. De pagina kopiëren, aanpassen of elders publiceren alleen na overleg, via <a href="./#samenwerken">Samenwerken</a>.</p>
     <p><b>Contact en correcties.</b> Fout gezien in een koppeling, een signaal of een tekst? Meld het per e-mail via <a href="./#samenwerken">Samenwerken</a>, of openbaar via een <a href="https://github.com/josephinal/josephinal.github.io/issues/new">GitHub-issue</a> (gratis account nodig, geen persoonsgegevens), of bekijk <a href="https://github.com/josephinal/josephinal.github.io/issues">eerdere meldingen</a>. Zet er geen regels uit je eigen lijst in. <a href="colofon.html">Colofon en privacy</a>.</p>
@@ -1112,6 +1114,7 @@ label.check { display: flex; gap: 8px; align-items: baseline; }
   const RCE = 'https://api.pdok.nl/rce/beschermde-gebieden-cultuurhistorie/ogc/v1/collections';
   const RIVM = 'https://data.rivm.nl/geo/nl/wfs';
   const BRK = 'https://api.pdok.nl/kadaster/brk-kadastrale-kaart/ogc/v1/collections/perceel/items';
+  const WKPB = 'https://api.pdok.nl/kadaster/brk-publiekrechtelijke-beperkingen-wkpb/ogc/v1/collections/pb_multipolygon/items';
 
   const VBO_INACTIEF = new Set(['Verblijfsobject ingetrokken', 'Niet gerealiseerd verblijfsobject', 'Verblijfsobject ten onrechte opgevoerd', 'Verblijfsobject buiten gebruik']);
   const VBO_ACTIEF = new Set(['Verblijfsobject in gebruik', 'Verblijfsobject in gebruik (niet ingemeten)', 'Verbouwing verblijfsobject', 'Verblijfsobject gevormd']);
@@ -1668,6 +1671,56 @@ label.check { display: flex; gap: 8px; align-items: baseline; }
       } catch (e) { monFout = e.message || String(e); log('Rijksmonumenten niet beschikbaar: ' + monFout); }
     }
 
+    // 5b. gemeentelijke monumenten uit de Publiekrechtelijke Beperkingen (Wkpb, Kadaster via PDOK; sinds 0.5).
+    // Gevraagd per vak van ca. 150 bij 220 meter, net als de percelen, dus niet per object. Zelfde regels als Label C 1.9:
+    // een adres van het pand (of het midden) ligt in het vlak; soort p = vlak uit BAG-pandcontouren waar het pand voor
+    // minstens 80% in ligt, k = perceel, i = ingetekend of BGT, b = BAG-vlak waar het pand grotendeels buiten ligt.
+    step('gemmon', 'Gemeentelijke monumenten ophalen (Publiekrechtelijke Beperkingen)');
+    let gmonFout = null;
+    if (panden.length) {
+      try {
+        const ptsVan = new Map();
+        for (const p of panden) {
+          const pts = [...V.values()].filter(v => v.xy && v.panden.includes(p.uuid)).map(v => v.xy);
+          if (!pts.length) { const m = middenVan(p.geom); if (m) pts.push(m); }
+          ptsVan.set(p, pts);
+        }
+        const vakken = uniq([...ptsVan.values()].flat().map(([x, y]) => Math.floor(x / CEL) + ':' + Math.floor(y / CEL)));
+        const W = new Map();
+        done = 0;
+        await pool(vakken, conc, async k => {
+          const [i, j] = k.split(':').map(Number);
+          const bb = [i * CEL, j * CEL, (i + 1) * CEL, (j + 1) * CEL].map(r6).join(',');
+          for (const f of await getAllPages(`${WKPB}?f=json&limit=1000&grondslag_code=GWA&bbox=${bb}`, 5)) {
+            const q = f.properties;
+            if (q.datum_beeindiging || !f.geometry || W.has(q.identificatie)) continue;
+            W.set(q.identificatie, { id: String(q.identificatie), type: q.type_beperkingsgebied, datum: q.datum_in_werking || '', gezag: q.statutaire_naam_rechtspersoon || '', geom: f.geometry, bb: bboxOf(f.geometry) });
+          }
+          prog(++done / Math.max(1, vakken.length));
+        });
+        const wg = gridIndex([...W.values()]);
+        const RANG = { p: 0, k: 1, i: 2, b: 3 };
+        for (const p of panden) {
+          const kand = new Map();
+          for (const [x, y] of ptsVan.get(p)) for (const w of gridAt(wg, x, y)) if (!kand.has(w.id) && x >= w.bb[0] && x <= w.bb[2] && y >= w.bb[1] && y <= w.bb[3] && inGeom(x, y, w.geom)) kand.set(w.id, w);
+          let beste = null;
+          for (const w of kand.values()) {
+            const dek = dekking(p.geom, w.geom);
+            const soort = w.type === 'BAG' ? (dek >= 0.8 ? 'p' : 'b') : w.type === 'BRK' ? 'k' : 'i';
+            const o = { soort, wkpb: w.id, datum: w.datum, gezag: w.gezag, dek, w };
+            if (!beste || RANG[soort] < RANG[beste.soort] || (RANG[soort] === RANG[beste.soort] && +w.id < +beste.wkpb)) beste = o;
+          }
+          if (beste) {
+            const ap = oppM2(p.geom), av = oppM2(beste.w.geom), ov = beste.dek * ap;
+            beste.overlap = ap + av - ov > 0 ? Math.round(ov / (ap + av - ov) * 100) / 100 : 0;
+            delete beste.w; delete beste.dek;
+            p.gmon = beste;
+          }
+        }
+        log(`${W.size} gemeentelijke monumenten in de omgeving, ${panden.filter(p => p.gmon).length} panden in een gemeentelijk monument`);
+      } catch (e) { gmonFout = e.message || String(e); log('Gemeentelijke monumenten niet beschikbaar: ' + gmonFout); }
+    }
+
     // 6. buurt en wijk via CBS-grenzen (PDOK)
     step('buurten', 'Buurten en wijken ophalen');
     let wbJaar = null, buurten = [], wijkNaam = new Map();
@@ -1718,11 +1771,32 @@ label.check { display: flex; gap: 8px; align-items: baseline; }
     return {
       gm: { code: gm.code, naam: gm.naam }, kop, rol, regels: R, panden, wbJaar,
       buurten: buurten.map(b => ({ code: b.code, naam: b.naam, wijk: wijkNaam.get(b.wijk) || '', geom: b.geom })),
-      fouten: { labels: labelsFout, monumenten: monFout, percelen: perceelFout }, opgehaald: new Date().toISOString(),
+      fouten: { labels: labelsFout, monumenten: monFout, gmon: gmonFout, percelen: perceelFout }, opgehaald: new Date().toISOString(),
       gemeenten: (() => { const t = {}; for (const r of R) { const c = (r.V[0] && r.V[0].bron) || (r.ls && r.ls.gemeentecode); if (c) t[c] = (t[c] || 0) + 1; } return t; })()
     };
   }
   // Perceel uit de kadastrale kaart (BRK, open deel): ligging, aanduiding en grootte; geen eigenaar en geen rechten.
+  // oppervlakte in m² (graden naar meters rond de eerste hoek) en welk deel van vlak a in vlak b ligt (steekproef in een raster)
+  function oppM2(geom) {
+    let a = 0;
+    for (const poly of (geom.type === 'Polygon' ? [geom.coordinates] : geom.coordinates)) poly.forEach((ring, i) => {
+      if (!ring.length) return;
+      const kx = 111320 * Math.cos(ring[0][1] * Math.PI / 180), ky = 110540;
+      let s2 = 0;
+      for (let j = 0; j < ring.length; j++) { const [x1, y1] = ring[j], [x2, y2] = ring[(j + 1) % ring.length]; s2 += x1 * kx * y2 * ky - x2 * kx * y1 * ky; }
+      a += (i === 0 ? 1 : -1) * Math.abs(s2) / 2;
+    });
+    return a;
+  }
+  function dekking(a, b, n = 24) {
+    const bb = bboxOf(a); let inA = 0, inB = 0;
+    for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
+      const x = bb[0] + (i + 0.5) * (bb[2] - bb[0]) / n, y = bb[1] + (j + 0.5) * (bb[3] - bb[1]) / n;
+      if (!inGeom(x, y, a)) continue;
+      inA++; if (inGeom(x, y, b)) inB++;
+    }
+    return inA ? inB / inA : 0;
+  }
   function maakPerceel(f) {
     const p = f.properties;
     const o = { id: `${p.akr_kadastrale_gemeente_code_waarde}-${p.sectie}-${p.perceelnummer}`, akr: p.akr_kadastrale_gemeente_code_waarde, gemNaam: p.kadastrale_gemeente_waarde,
@@ -1751,14 +1825,23 @@ label.check { display: flex; gap: 8px; align-items: baseline; }
     const pc = x => Math.round(x * 100) + '%';
     const basis = `Kantoor in het pand ${Math.round(offMin)}${offMax !== offMin ? '–' + Math.round(offMax) : ''} m² van ${Math.round(tot)} m² (${tot ? pc(offMin / tot) + (offMax !== offMin ? '–' + pc(offMax / tot) : '') : '–'}).`;
     if (p.monument) return { plicht: 'nee', uitkomst: 'monument', tekst: basis + ' Rijksmonument: uitgezonderd van de label C-plicht.' };
+    const g = p.gmon;
+    if (g && g.soort === 'p') return { plicht: 'nee', uitkomst: 'monument', tekst: basis + ` Gemeentelijk monument volgens de Publiekrechtelijke Beperkingen (Wkpb ${g.wkpb}): uitgezonderd van de label C-plicht.` };
     if (offMax < 100) return { plicht: 'nee', uitkomst: 'nvt', tekst: basis + ' Minder dan 100 m² kantoor: geen label C-plicht.' };
     if (tot && offMax / tot < 0.5) return { plicht: 'nee', uitkomst: 'nvt', tekst: basis + ' Minder dan de helft kantoor: geen kantoorgebouw in de zin van de plicht.' };
     if (offMin >= 100 && tot && offMin / tot >= 0.5) {
+      // gemeentelijk monument op een perceel of vlak (sinds 0.5): of dit pand het monument is, staat niet in de registratie
+      if (g && !(L && ok)) return { plicht: 'onzeker', uitkomst: 'monument_perceel', tekst: basis + ` Zou onder de plicht vallen (${L ? 'dominant label ' + L.dominant_label : 'geen geregistreerd label'}), maar een adres ligt ${gmonPlek(g)}. Of dit pand zelf het monument is, staat niet in de registratie.${gmonSamen(g)}` };
       if (!L) return { plicht: 'ja', uitkomst: 'geen_label', tekst: basis + ' Valt onder de plicht; geen geregistreerd energielabel.' };
       return { plicht: 'ja', uitkomst: ok ? 'voldoet' : 'voldoet_niet', tekst: basis + ` Valt onder de plicht; dominant label ${L.dominant_label}: ${ok ? 'voldoet' : 'slechter dan C'}.` };
     }
     return { plicht: 'onzeker', uitkomst: 'onzeker', tekst: basis + ' Kantoor deelt verblijfsobjecten met andere functies; of de plicht geldt, is uit de BAG niet vast te stellen.' };
   }
+
+  const gezagTekst = g => g ? g.replace(/^Gemeente /, 'gemeente ') : 'de gemeente';
+  const gmonPlek = g => ({ k: `op een perceel waarop ${gezagTekst(g.gezag)} een gemeentelijk monument heeft ingeschreven`, i: `in een vlak waarvoor ${gezagTekst(g.gezag)} een gemeentelijk monument heeft ingeschreven`, b: `in de contour van een ander pand dat ${gezagTekst(g.gezag)} als gemeentelijk monument heeft ingeschreven` }[g.soort] || 'in een gemeentelijk monument') + ` (Wkpb ${g.wkpb})`;
+  const gmonSamen = g => g.soort !== 'p' && g.overlap >= 0.8 ? ` Het ${g.soort === 'k' ? 'perceel' : 'vlak'} valt vrijwel samen met dit pand (overlap ${Math.round(g.overlap * 100)}%); waarschijnlijk is dit pand het monument. Controleer dat in het aanwijzingsbesluit.` : '';
+  const SOORT_GEBIED = { p: 'pandcontour', k: 'perceel', i: 'ingetekend vlak', b: 'pandcontour van een ander pand' };
 
   // ---------- signalen ----------
   // Eigen gebruik → toegestane BAG-gebruiksdoelen. Ruim gehouden: een signaal is een vraag, geen oordeel.
@@ -1793,6 +1876,7 @@ label.check { display: flex; gap: 8px; align-items: baseline; }
     for (const v of r.V) if (VBO_INACTIEF.has(v.status)) r.signalen.push({ s: 'bag', t: `Verblijfsobject ${v.id}: ${v.status.toLowerCase()}.` });
     for (const p of r.P) if (PAND_SIGNAAL.has(p.status)) r.signalen.push({ s: 'bag', t: `Pand ${p.id}: ${p.status.toLowerCase()}.` });
     for (const p of r.P) if (p.kantoor && p.kantoor.plicht === 'ja' && p.kantoor.uitkomst !== 'voldoet') r.signalen.push({ s: 'label_c', t: `Pand ${p.id}: ${p.kantoor.uitkomst === 'geen_label' ? 'kantoor onder de label C-plicht zonder geregistreerd label' : 'kantoor onder de label C-plicht met label ' + p.label.dominant_label}.` });
+    for (const p of r.P) if (p.kantoor && p.kantoor.uitkomst === 'monument_perceel') r.signalen.push({ s: 'controleren', t: `Pand ${p.id}: kantoor dat onder de label C-plicht zou vallen, op een gemeentelijk monumentperceel (Wkpb ${p.gmon.wkpb}); nagaan of dit pand het monument is.${p.gmon.overlap >= 0.8 ? ` Perceel en pand vallen vrijwel samen (${Math.round(p.gmon.overlap * 100)}%).` : ''}` });
     if (r.perceelAnders) r.signalen.push({ s: 'controleren', t: r.perceelAnders });
     if (r.k.kadopp != null && r.perceel && r.perceel.grootte) {
       const g = r.perceel.grootte, d = Math.abs(r.k.kadopp - g);
@@ -2006,7 +2090,7 @@ label.check { display: flex; gap: 8px; align-items: baseline; }
   // Rollen voor de rekenkern: contractvelden krijgen hun vaste rol, al het andere 'overig' (geen adresrol: er wordt niet op adres gezocht).
   const rollenGGM = veld => veld.map(c => (c ? c.rol : 'overig'));
 
-  root.EigenLijst = { controleerPrivacy, elfproef, leesTekst, herkenRollen, sleutels, splitsAdres, analyse, toetsOppervlakte, verwachtGebruik, gemeenten, ROLLEN, STATUS, GEBRUIK, inGeom, bboxOf, getal, GGM, herkenGGM, toetsGGM, rollenGGM, leesKad, kadUitDelen, kadTekst };
+  root.EigenLijst = { SOORT_GEBIED, gezagTekst, controleerPrivacy, elfproef, leesTekst, herkenRollen, sleutels, splitsAdres, analyse, toetsOppervlakte, verwachtGebruik, gemeenten, ROLLEN, STATUS, GEBRUIK, inGeom, bboxOf, getal, GGM, herkenGGM, toetsGGM, rollenGGM, leesKad, kadUitDelen, kadTekst };
 })(typeof window !== 'undefined' ? window : globalThis);
 </script>
 <script>
@@ -2072,7 +2156,7 @@ TST-014;Testobject 14;Kantoor;;;;ZLE00;P;3600;2;;;;;Fictief kantoren;appartement
   const $ = s => document.querySelector(s);
   const E = window.EigenLijst;
   const ST = E.STATUS;
-  const VERSIE = '0.4.1';
+  const VERSIE = '0.5';
   const ORDER = ['bag', 'label_c', 'controleren', 'in_orde', 'niet'];
   const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
   const col = s => css('--st-' + s);
@@ -2284,7 +2368,7 @@ TST-014;Testobject 14;Kantoor;;;;ZLE00;P;3600;2;;;;;Fictief kantoren;appartement
   $('#goBtn').onclick = () => run();
 
   // ---------- koppelen ----------
-  const STEPS = ['adressen', 'percelen', 'bag', 'panden', 'perceelbij', 'labels', 'monumenten', 'buurten', 'kantoren'];
+  const STEPS = ['adressen', 'percelen', 'bag', 'panden', 'perceelbij', 'labels', 'monumenten', 'gemmon', 'buurten', 'kantoren'];
   async function run() {
     const gm = state.gm; if (!gm || !state.regels) return;
     // dubbele zekerheid: ook bij een aanroep buiten de knop om gaat er niets weg zolang de controle niet vrij is
@@ -2337,6 +2421,7 @@ TST-014;Testobject 14;Kantoor;;;;ZLE00;P;3600;2;;;;;Fictief kantoren;appartement
     $('#result').hidden = false;
     const f = res.fouten, mel = [];
     if (f.labels) mel.push('De energielabels konden niet worden opgehaald bij RIVM; de label C-toets ontbreekt.');
+    if (f.gmon) mel.push('De gemeentelijke monumenten (Publiekrechtelijke Beperkingen) konden niet worden opgehaald; een kantoor in een gemeentelijk monument staat dan als plichtig.');
     if (f.monumenten) mel.push('De rijksmonumenten konden niet worden opgehaald.');
     if (f.percelen) mel.push('De percelen onder de objecten konden niet worden opgehaald bij de kadastrale kaart.');
     if (!res.wbJaar) mel.push('De buurtgrenzen konden niet worden opgehaald.');
@@ -2353,7 +2438,7 @@ TST-014;Testobject 14;Kantoor;;;;ZLE00;P;3600;2;;;;;Fictief kantoren;appartement
     drawMap(); renderAll(); renderDeel();
     $('#dossier').innerHTML = '<span class="eyebrow">Object</span><p class="muted" style="margin:0">Klik een object op de kaart of een regel in de tabel om te zien hoe het gekoppeld is en waarom het een signaal heeft.</p>';
     const d = new Date(res.opgehaald);
-    $('#foot').innerHTML = `Gekoppeld ${d.toLocaleString('nl-NL', { dateStyle: 'long', timeStyle: 'short' })}${res.duur ? ` in ${res.duur} s` : ''} · Lijst: ${state.bron === 'voorbeeld' ? 'voorbeeld, 39 verhuurbare eenheden uit de open dataset Gemeentelijk Vastgoed van de gemeente Amsterdam (api.data.amsterdam.nl), opgehaald 24 oktober 2026' : state.bron === 'ggmtest' ? `synthetische testset volgens het GGM-invoercontract (GGM v${E.GGM.versie}, Vastgoed): echte BAG-objecten in Zwolle, alle andere waarden verzonnen; geen vastgoed van een gemeente` : state.ggm ? `eigen invoer volgens het GGM-invoercontract (GGM v${E.GGM.versie}, Vastgoed), alleen in deze browser (geen open data); alleen BAG-ID's als zoekvraag verstuurd` : 'eigen invoer, alleen in deze browser (geen open data)'}. Bronnen: BAG (Kadaster, via PDOK; live), adressen (PDOK Locatieserver), energielabels (RIVM Atlas Leefomgeving, afgeleid uit EP-Online van RVO; maandelijks, enkele weken achter), rijksmonumenten (RCE, via PDOK), kadastrale percelen (kadastrale kaart, Kadaster, via PDOK; dagstand), buurten en wijken ${res.wbJaar || '–'} (CBS, via PDOK). Signalen zijn indicatief.<br><a href="./">Josephine Linders</a> · Eigen lijst op de kaart · versie ${VERSIE}`;
+    $('#foot').innerHTML = `Gekoppeld ${d.toLocaleString('nl-NL', { dateStyle: 'long', timeStyle: 'short' })}${res.duur ? ` in ${res.duur} s` : ''} · Lijst: ${state.bron === 'voorbeeld' ? 'voorbeeld, 39 verhuurbare eenheden uit de open dataset Gemeentelijk Vastgoed van de gemeente Amsterdam (api.data.amsterdam.nl), opgehaald 24 oktober 2026' : state.bron === 'ggmtest' ? `synthetische testset volgens het GGM-invoercontract (GGM v${E.GGM.versie}, Vastgoed): echte BAG-objecten in Zwolle, alle andere waarden verzonnen; geen vastgoed van een gemeente` : state.ggm ? `eigen invoer volgens het GGM-invoercontract (GGM v${E.GGM.versie}, Vastgoed), alleen in deze browser (geen open data); alleen BAG-ID's als zoekvraag verstuurd` : 'eigen invoer, alleen in deze browser (geen open data)'}. Bronnen: BAG (Kadaster, via PDOK; live), adressen (PDOK Locatieserver), energielabels (RIVM Atlas Leefomgeving, afgeleid uit EP-Online van RVO; maandelijks, enkele weken achter), rijksmonumenten (RCE, via PDOK), gemeentelijke monumenten (Kadaster, Publiekrechtelijke Beperkingen Wkpb, via PDOK; dagstand), kadastrale percelen (kadastrale kaart, Kadaster, via PDOK; dagstand), buurten en wijken ${res.wbJaar || '–'} (CBS, via PDOK). Signalen zijn indicatief.<br><a href="./">Josephine Linders</a> · Eigen lijst op de kaart · versie ${VERSIE}`;
     $('#result').scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
   function counts() {
@@ -2372,14 +2457,14 @@ TST-014;Testobject 14;Kantoor;;;;ZLE00;P;3600;2;;;;;Fictief kantoren;appartement
     const P = state.res.panden.filter(p => R.some(r => r.P.includes(p)));
     const kant = P.filter(p => p.kantoor && p.kantoor.plicht === 'ja');
     const ok = kant.filter(p => p.kantoor.uitkomst === 'voldoet').length;
-    const mon = P.filter(p => p.monument).length;
+    const mon = P.filter(p => p.monument).length, gmon = P.filter(p => !p.monument && p.gmon).length;
     const lab = P.filter(p => p.label).length;
     const card = (titel, n, sub) => `<div class="unit"><span class="eyebrow">${titel}</span><span class="u-n">${n}</span><span class="u-sub">${sub}</span></div>`;
     $('#units').innerHTML =
       card('Gekoppeld', R.length ? Math.round(gek / R.length * 100) + '%' : '–', `${fmt(R.length - gek)} regels niet gekoppeld; zie het tabblad`) +
       card('Kantoren onder de label C-plicht', fmt(kant.length), kant.length ? `${fmt(ok)} voldoen, ${fmt(kant.length - ok)} niet of zonder label` : 'geen panden die zeker onder de plicht vallen') +
       card('Panden met energielabel', P.length ? Math.round(lab / P.length * 100) + '%' : '–', `${fmt(lab)} van ${fmt(P.length)} panden`) +
-      card('Rijksmonumenten', fmt(mon), 'panden met een rijksmonument');
+      card('Monumenten', fmt(mon + gmon), `${fmt(mon)} rijksmonument, ${fmt(gmon)} in een gemeentelijk monument`);
   }
   function renderChips() {
     const c = counts(), tot = state.res.regels.length || 1;
@@ -2483,7 +2568,7 @@ TST-014;Testobject 14;Kantoor;;;;ZLE00;P;3600;2;;;;;Fictief kantoren;appartement
       <div><span class="pill" style="background:${col(pl.status)}">${ST[pl.status]}</span></div>
       <dl class="kv">
         ${vbos.slice(0, 12).map(v => `<dt>Verblijfsobject</dt><dd><span class="mono"><a href="https://bagviewer.kadaster.nl/lvbag/bag-viewer/?objectId=${v.id}" target="_blank" rel="noopener">${v.id}</a></span><br>${esc(gdf(v.gd))} · ${fmt(v.opp)} m² · <span class="muted">${esc(v.status)}</span></dd>`).join('')}${vbos.length > 12 ? `<dt></dt><dd class="muted small">en ${fmt(vbos.length - 12)} verblijfsobjecten meer; zie de download</dd>` : ''}
-        ${panden.slice(0, 12).map(p => `<dt>Pand</dt><dd><span class="mono"><a href="https://bagviewer.kadaster.nl/lvbag/bag-viewer/?objectId=${p.id}" target="_blank" rel="noopener">${p.id}</a></span><br>bouwjaar ${esc(p.bouwjaar ?? '–')} · <span class="muted">${esc(p.status)}</span></dd><dt>Label</dt><dd>${labelHtml(p.label)}</dd>${p.kantoor ? `<dt>Label C</dt><dd class="small">${esc(p.kantoor.tekst)}</dd>` : ''}${p.monument ? `<dt>Monument</dt><dd><a href="${esc(p.monument.url)}" target="_blank" rel="noopener">Rijksmonument ${esc(p.monument.nr)}</a> <span class="muted small">(${esc(p.monument.how)})</span></dd>` : ''}`).join('')}${panden.length > 12 ? `<dt></dt><dd class="muted small">en ${fmt(panden.length - 12)} panden meer</dd>` : ''}
+        ${panden.slice(0, 12).map(p => `<dt>Pand</dt><dd><span class="mono"><a href="https://bagviewer.kadaster.nl/lvbag/bag-viewer/?objectId=${p.id}" target="_blank" rel="noopener">${p.id}</a></span><br>bouwjaar ${esc(p.bouwjaar ?? '–')} · <span class="muted">${esc(p.status)}</span></dd><dt>Label</dt><dd>${labelHtml(p.label)}</dd>${p.kantoor ? `<dt>Label C</dt><dd class="small">${esc(p.kantoor.tekst)}</dd>` : ''}${p.monument ? `<dt>Monument</dt><dd><a href="${esc(p.monument.url)}" target="_blank" rel="noopener">Rijksmonument ${esc(p.monument.nr)}</a> <span class="muted small">(${esc(p.monument.how)})</span></dd>` : ''}${p.gmon ? `<dt>${p.monument ? 'Ook' : 'Monument'}</dt><dd>${p.gmon.soort === 'p' ? 'Gemeentelijk monument' : 'Gemeentelijk monument op ' + ({ k: 'het perceel', i: 'een ingetekend vlak', b: 'een ander pand' }[p.gmon.soort])}, Wkpb ${esc(p.gmon.wkpb)}, ${esc(E.gezagTekst(p.gmon.gezag))}${p.gmon.datum ? ', in werking sinds ' + esc(new Date(p.gmon.datum).toLocaleDateString('nl-NL', { dateStyle: 'long' })) : ''} <span class="muted small">(Kadaster, Publiekrechtelijke Beperkingen; gebied: ${esc(E.SOORT_GEBIED[p.gmon.soort])}${p.gmon.soort !== 'p' ? `, overlap met het pand ${Math.round(p.gmon.overlap * 100)}%` : ''})</span></dd>` : ''}`).join('')}${panden.length > 12 ? `<dt></dt><dd class="muted small">en ${fmt(panden.length - 12)} panden meer</dd>` : ''}
         ${percelenVan(pl).map(pc => `<dt>Perceel</dt><dd><span class="mono">${esc(pc.kort)}</span> <span class="muted small">(${esc(pc.gemNaam)})</span><br>${fmt(pc.grootte)} m²${pc.soortGrootte && pc.soortGrootte !== 'Vastgesteld' ? ` <span class="muted small">(${esc(pc.soortGrootte.toLowerCase())})</span>` : ''}</dd>`).join('')}
         <dt>Buurt</dt><dd>${esc(r0.buurt ? r0.buurt.naam + (r0.buurt.wijk ? ' · ' + r0.buurt.wijk : '') : '–')}</dd>
       </dl>
@@ -2554,14 +2639,14 @@ TST-014;Testobject 14;Kantoor;;;;ZLE00;P;3600;2;;;;;Fictief kantoren;appartement
   }
 
   // ---------- verrijkte lijst ----------
-  const EXTRA = ['koppeling', 'reden_niet_gekoppeld', 'bag_verblijfsobject', 'bag_pand', 'bag_adres', 'kadastraal_perceel', 'perceel_m2', 'bag_status', 'bag_gebruiksdoel', 'bag_oppervlakte_m2', 'bouwjaar', 'energielabel', 'label_c_plicht', 'rijksmonument', 'buurtcode', 'buurt', 'wijk', 'status', 'signalen'];
+  const EXTRA = ['koppeling', 'reden_niet_gekoppeld', 'bag_verblijfsobject', 'bag_pand', 'bag_adres', 'kadastraal_perceel', 'perceel_m2', 'bag_status', 'bag_gebruiksdoel', 'bag_oppervlakte_m2', 'bouwjaar', 'energielabel', 'label_c_plicht', 'rijksmonument', 'gemeentelijk_monument', 'gemeentelijk_monument_gebied', 'buurtcode', 'buurt', 'wijk', 'status', 'signalen'];
   const uq = a => [...new Set(a.filter(x => x != null && x !== ''))].join(', ');
   function verrijkt(r) {
     return [r.koppeling || '', r.reden || '', uq(r.V.map(v => v.id)), uq(r.P.map(p => p.id)), r.adresBAG || '',
       uq((r.percelen || []).map(p => p.kort)), uq((r.percelen || []).map(p => p.grootte)),
       uq([...r.V.map(v => v.status), ...r.P.map(p => p.status)]), uq(r.V.map(v => v.gd)), r.V.length ? r.V.reduce((s, v) => s + v.opp, 0) : '',
       uq(r.P.map(p => p.bouwjaar)), uq(r.P.map(p => p.label && p.label.dominant_label)), uq(r.P.map(p => p.kantoor && p.kantoor.plicht)),
-      uq(r.P.map(p => p.monument && p.monument.nr)), r.buurt ? r.buurt.code : '', r.buurt ? r.buurt.naam : '', r.buurt ? r.buurt.wijk : '',
+      uq(r.P.map(p => p.monument && p.monument.nr)), uq(r.P.map(p => p.gmon && 'Wkpb ' + p.gmon.wkpb)), uq(r.P.map(p => p.gmon && E.SOORT_GEBIED[p.gmon.soort] + (p.gmon.soort !== 'p' ? ' (overlap ' + Math.round(p.gmon.overlap * 100) + '%)' : ''))), r.buurt ? r.buurt.code : '', r.buurt ? r.buurt.naam : '', r.buurt ? r.buurt.wijk : '',
       ST[r.status], [...r.signalen.map(s => s.t), ...r.info].join(' ')];
   }
   const bestandsnaam = (soort, ext) => `eigen-lijst-${state.res.gm.naam.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${soort}.${ext}`;
@@ -2635,7 +2720,7 @@ TST-014;Testobject 14;Kantoor;;;;ZLE00;P;3600;2;;;;;Fictief kantoren;appartement
   function datumTekst() { return new Date(state.res.opgehaald).toLocaleDateString('nl-NL', { day: 'numeric', month: 'long', year: 'numeric' }); }
   function bronTekst() {
     const lijst = state.bron === 'voorbeeld' ? 'lijst: Gemeente Amsterdam, Gemeentelijk Vastgoed (open data)' : state.bron === 'ggmtest' ? 'lijst: synthetische testset (verzonnen gegevens op echte BAG-objecten)' : 'lijst: eigen gegevens van de gemeente';
-    return `Bronnen: ${lijst}; BAG en kadastrale kaart (Kadaster); energielabels (RIVM, afgeleid uit EP-Online van RVO); rijksmonumenten (RCE); buurten (CBS ${state.res.wbJaar || ''}); achtergrondkaart (Kadaster, via PDOK). Gekoppeld op ${datumTekst()}. Signalen zijn indicatief, geen vaststelling.` + (state.niveau === 'buurt' ? ' Aantallen van 1 of 2 zijn afgeschermd.' : '');
+    return `Bronnen: ${lijst}; BAG en kadastrale kaart (Kadaster); energielabels (RIVM, afgeleid uit EP-Online van RVO); rijksmonumenten (RCE); gemeentelijke monumenten (Kadaster, Wkpb); buurten (CBS ${state.res.wbJaar || ''}); achtergrondkaart (Kadaster, via PDOK). Gekoppeld op ${datumTekst()}. Signalen zijn indicatief, geen vaststelling.` + (state.niveau === 'buurt' ? ' Aantallen van 1 of 2 zijn afgeschermd.' : '');
   }
   const makerTekst = () => $('#makerCheck').checked ? 'Gemaakt met Eigen lijst op de kaart · josephinelinders.nl' : '';
   const titel = () => $('#titelInput').value.trim() || `Eigen lijst op de kaart · ${state.res.gm.naam}`;
