@@ -1030,6 +1030,7 @@ footer { font-size: .8rem; color: var(--muted); }
             <li><b>Onzeker: labels uiteen</b>: het dominante label is D of slechter, maar minstens één verblijfsobject in het pand heeft C of beter. Welk label voor het gebouw geldt, is uit open data niet vast te stellen. Deze panden tellen wel als plichtig, niet als voldoet.</li>
             <li><b>Monument</b>: rijksmonument volgens RCE, of gemeentelijk monument volgens de Publiekrechtelijke Beperkingen (Wkpb) van het Kadaster. Rijks-, provinciale en gemeentelijke monumenten zijn uitgezonderd (Bbl art. 3.87 lid 4 met art. 6.28); een beschermd stads- of dorpsgezicht niet. Rijksmonument, koppeling van sterk naar zwak: het monumentenregister noemt het BAG-pand zelf (RCE linked data; vooral recente inschrijvingen), het registerpunt ligt in het pand, of een adres ligt binnen de monumentcontour, of het punt ligt binnen 3 m naast het pand en in geen ander pand. Die laatste koppeling staat in de redenering; controleer haar. Gemeentelijk monument: een adres in het pand ligt in het gebied dat de gemeente heeft ingeschreven, dat gebied bestaat uit BAG-pandcontouren, en het pand ligt er voor minstens 80% in. Is een pand rijksmonument, dan gaat dat voor.</li>
             <li><b>Onzeker: monument op perceel</b>: een pand dat anders plichtig zou zijn, met een adres op een perceel of in een ingetekend vlak waarop de gemeente een gemeentelijk monument heeft ingeschreven, of in de contour van een ander pand dat gemeentelijk monument is. Het perceel of vlak kan groter zijn dan het monument; of dit pand zelf het monument is, staat niet in de registratie. Is het pand al onzeker om een andere reden, dan houdt het die status en komt de vermelding in de redenering. Staat het pand op je <a href="#eigenKaart">eigen gegevens</a> als vrijgesteld, voldoet, aangeschreven of in behandeling, dan gaat de gemeente voor.</li>
+            <li><b>Controle: perceel valt samen met het pand</b>: het perceel of vlak van het gemeentelijk monument valt voor minstens 80% samen met de contour van dit pand (gedeelde oppervlakte gedeeld door de samengevoegde). Waarschijnlijk is dit pand dan het monument, maar zeker is het niet: op het perceel kan ook een ander onderdeel staan, zoals een hek of muur. Het pand houdt zijn status; controleer het in het aanwijzingsbesluit van de gemeente. Liggen er in hetzelfde perceel of vlak nog andere kantoorpanden, dan staat dat in de redenering.</li>
             <li><b>Grenst aan rijksmonument</b>: het pand raakt een monumentpand. Vormen beide samen één kantoorgebouw, dan geldt de uitzondering voor het geheel. Dat is uit de BAG niet vast te stellen; het pand houdt zijn status en krijgt een vermelding.</li>
             <li><b>Eigen uitzondering</b>: het pand staat als vrijgesteld op de lijst die je zelf invoert bij <a href="#eigenKaart">Eigen gegevens</a>, rechtstreeks of via een adres in het pand. Alleen panden die plichtig of onzeker zijn en geen monument zijn, krijgen deze status. Geen open data: de voet van de pagina vermeldt het aantal.</li>
             <li><b>Voldoet volgens gemeente</b>: een plichtig pand zonder voldoende label in open data staat op je lijst als voldoet. Het telt mee als plichtig, niet in het percentage label C of beter. Bij een onzeker pand blijft de status staan en komt het als aantekening in de redenering.</li>
@@ -1351,7 +1352,10 @@ footer { font-size: .8rem; color: var(--muted); }
       return [id, pand ? { properties: { identificatie: pand }, geometry } : null];
     }));
     // gemeentelijke monumenten uit de Publiekrechtelijke Beperkingen (Wkpb), vooraf gekoppeld (sinds 1.9)
-    const gmon = new Map((d.g || []).map(([id, soort, wkpb, datum, gezag]) => [lang(id, '10'), { soort, wkpb, datum, gezag }]));
+    const gmon = new Map((d.g || []).map(([id, soort, wkpb, datum, gezag, overlap]) => [lang(id, '10'), { soort, wkpb, datum, gezag, overlap: overlap ?? null }]));
+    // hoeveel kantoorpanden van deze gemeente in hetzelfde Wkpb-vlak liggen (sinds 1.9.1)
+    const perVlak = new Map(); for (const g of gmon.values()) perVlak.set(g.wkpb, (perVlak.get(g.wkpb) || 0) + 1);
+    for (const g of gmon.values()) g.meer = perVlak.get(g.wkpb) - 1;
     for (const p of panden) p.gmon = gmon.get(p.id) || null;
     return { peil: d.peil, labels: d.labels, wkpb: d.wkpb || null, panden, mon, woonplaatsen: [...wps].filter(Boolean).sort().map(naam => ({ id: naam, naam })) };
   }
@@ -1552,7 +1556,7 @@ footer { font-size: .8rem; color: var(--muted); }
   }
   function deelIn(p, e) {
     const r = [];
-    p.eigen = null; p.controle = null;
+    p.eigen = null; p.controle = null; p.samen = false;
     const amb = p.kvbo.filter(v => v.gd !== 'kantoorfunctie');
     const otherOpp = p.overig ? sum(p.overig.map(v => v.opp)) : null;
     p.totaal = otherOpp == null ? null : p.offMax + otherOpp;
@@ -1620,7 +1624,10 @@ footer { font-size: .8rem; color: var(--muted); }
     // gemeentelijk monument op een perceel of ingetekend vlak (sinds 1.9): alleen bij een pand dat anders plichtig is,
     // en niet als de gemeente het pand zelf al heeft beoordeeld op de eigen lijst (die weet het beter)
     const plek = gm && { k: `op een perceel waarop ${gezagTekst(gm.gezag)} een gemeentelijk monument heeft ingeschreven`, i: `in een vlak waarvoor ${gezagTekst(gm.gezag)} een gemeentelijk monument heeft ingeschreven`, b: `in de contour van een ander pand dat ${gezagTekst(gm.gezag)} als gemeentelijk monument heeft ingeschreven; dit pand ligt er grotendeels buiten` }[gm.soort];
-    const opPerceel = plek ? `Een adres in dit pand ligt ${plek} (Publiekrechtelijke Beperkingen, Wkpb ${gm.wkpb}${gm.datum ? `, in werking sinds ${datumTekst(gm.datum)}` : ''}). Of dit pand zelf het monument is, staat niet in de registratie. Controleren.` : '';
+    // sinds 1.9.1: valt het perceel of vlak vrijwel samen met dit pand, dan staat dat erbij; de status verandert niet
+    p.samen = !!(plek && gm.overlap != null && gm.overlap >= SAMEN_MIN);
+    const samenTekst = !p.samen ? '' : ` ${gm.soort === 'k' ? 'Het perceel' : 'Het vlak'} valt vrijwel samen met dit pand (overlap ${Math.round(gm.overlap * 100)}%). Waarschijnlijk is dit pand het monument; controleer dat in het aanwijzingsbesluit van de gemeente.` + (gm.meer ? ` In hetzelfde ${gm.soort === 'k' ? 'perceel' : 'vlak'} liggen nog ${gm.meer === 1 ? 'een ander kantoorpand' : gm.meer + ' andere kantoorpanden'}.` : '');
+    const opPerceel = plek ? `Een adres in dit pand ligt ${plek} (Publiekrechtelijke Beperkingen, Wkpb ${gm.wkpb}${gm.datum ? `, in werking sinds ${datumTekst(gm.datum)}` : ''}). Of dit pand zelf het monument is, staat niet in de registratie. Controleren.${samenTekst}` : '';
     if (opPerceel && p.plicht === 'ja' && !(e && GEMEENTE_BEOORDEELD.includes(e.status))) {
       p.plicht = 'onzeker'; p.status = 'onzeker_monument';
       r.push(opPerceel + ' Is het pand het monument of een deel ervan, dan is het uitgezonderd; staat het alleen op hetzelfde perceel, dan valt het onder de verplichting. Daarom onzeker, niet plichtig.');
@@ -1649,6 +1656,7 @@ footer { font-size: .8rem; color: var(--muted); }
   }
   // Wkpb: statussen op de eigen lijst waarmee de gemeente het pand zelf heeft beoordeeld; die gaan voor "monument op perceel"
   const GEMEENTE_BEOORDEELD = ['vrijgesteld', 'voldoet', 'in_behandeling', 'aangeschreven'];
+  const SAMEN_MIN = 0.8;   // overlap perceel of vlak met het pand vanaf waar "valt vrijwel samen" (sinds 1.9.1)
   const gezagTekst = g => g ? g.replace(/^Gemeente /, 'gemeente ') : 'de gemeente';
   const datumTekst = d => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(d || ''); return m ? new Date(+m[1], m[2] - 1, +m[3]).toLocaleDateString('nl-NL', { dateStyle: 'long' }) : String(d || ''); };
   const SOORT_GEBIED = { p: 'pandcontour', k: 'perceel', i: 'ingetekend vlak', b: 'pandcontour van een ander pand' };
@@ -1911,7 +1919,7 @@ footer { font-size: .8rem; color: var(--muted); }
 (function () {
   const $ = s => document.querySelector(s);
   const ST = LabelC.STATUS;
-  const VERSIE = '1.9';
+  const VERSIE = '1.9.1';
   const ES = LabelC.EIGEN_STATUS, ANN = ['in_behandeling', 'aangeschreven', 'niet_beoordeeld'];
   const ORDER = ['voldoet_niet', 'geen_label', 'label_onbekend', 'label_uiteen', 'voldoet_eigen', 'voldoet', 'onzeker_bedrijf', 'onzeker_gemengd', 'onzeker_monument', 'monument', 'eigen', 'buiten'];
   const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
@@ -2015,7 +2023,7 @@ footer { font-size: .8rem; color: var(--muted); }
 
   // ---------- tonen ----------
   function show(res) {
-    state.res = res; state.sel = null; state.limit = 400; state.ann = ''; state.ctl = false;
+    state.res = res; state.sel = null; state.limit = 400; state.ann = ''; state.ctl = '';
     state.eigenLijst = leesEigen(store.get('labelc-eigen-' + res.gm.code) || '');
     $('#eigen').value = store.get('labelc-eigen-' + res.gm.code) || '';
     applyEigen(false);
@@ -2146,7 +2154,7 @@ footer { font-size: .8rem; color: var(--muted); }
   const NOG = ['voldoet_niet', 'geen_label', 'label_onbekend', 'label_uiteen'];
   const annGelijk = p => p.egEffect === 'aant' && (!state.ann || state.ann === 'geen' || p.eg.status === state.ann);
   const annOK = p => !state.ann || (state.ann === 'geen' ? p.egEffect !== 'aant' : annGelijk(p));
-  const zicht = p => state.on.has(p.status) && annOK(p) && (!state.ctl || !!p.controle);
+  const zicht = p => state.on.has(p.status) && annOK(p) && (!state.ctl || CTL[state.ctl].f(p));
 
   function counts() {
     const c = Object.fromEntries(ORDER.map(k => [k, 0]));
@@ -2215,13 +2223,18 @@ footer { font-size: .8rem; color: var(--muted); }
     rij.innerHTML = '<span class="muted">Aantekening van de gemeente:</span>' + ANN.filter(k => R.some(p => p.eg.status === k)).map(k => knop(k, ES[k], R.filter(p => p.eg.status === k).length)).join('') + knop('geen', 'Geen aantekening', state.res.panden.length - R.length);
     rij.querySelectorAll('.chip').forEach(b => b.onclick = () => { state.ann = state.ann === b.dataset.a ? '' : b.dataset.a; refreshFilter(true); const n = rij.querySelector(`[data-a="${b.dataset.a}"]`); if (n) n.focus(); });
   }
+  // Controle-filters: één tegelijk (state.ctl = '' | 'bag' | 'samen'); 'samen' sinds 1.9.1
+  const CTL = {
+    bag: { t: 'Kantoor zo groot als het hele pand', uitleg: 'Eén kantoorobject van minstens 1.000 m², ongeveer zo groot als het hele pand: gebruik nagaan in de BAG', f: p => !!p.controle },
+    samen: { t: 'Perceel valt samen met het pand', uitleg: 'Gemeentelijk monument op een perceel of vlak dat vrijwel samenvalt met dit pand: waarschijnlijk is dit pand het monument; nagaan in het aanwijzingsbesluit', f: p => !!p.samen }
+  };
   function renderCtl() {
-    const n = state.res.panden.filter(p => p.controle).length;
-    const rij = $('#ctlRij'); rij.hidden = !n;
-    if (!n) { rij.innerHTML = ''; state.ctl = false; return; }
-    rij.innerHTML = `<span class="muted">Controle:</span><button class="chip" type="button" aria-pressed="${!!state.ctl}" title="Eén kantoorobject van minstens 1.000 m², ongeveer zo groot als het hele pand: gebruik nagaan in de BAG">Kantoor zo groot als het hele pand<span class="n">${fmt(n)}</span></button>`;
-    const b = rij.querySelector('.chip');
-    b.onclick = () => { state.ctl = !state.ctl; refreshFilter(true); const x = $('#ctlRij .chip'); if (x) x.focus(); };
+    const n = Object.fromEntries(Object.entries(CTL).map(([k, c]) => [k, state.res.panden.filter(c.f).length]));
+    const rij = $('#ctlRij'); const iets = Object.values(n).some(Boolean); rij.hidden = !iets;
+    if (state.ctl && !n[state.ctl]) state.ctl = '';
+    if (!iets) { rij.innerHTML = ''; return; }
+    rij.innerHTML = '<span class="muted">Controle:</span>' + Object.entries(CTL).filter(([k]) => n[k]).map(([k, c]) => `<button class="chip" type="button" data-c="${k}" aria-pressed="${state.ctl === k}" title="${esc(c.uitleg)}">${c.t}<span class="n">${fmt(n[k])}</span></button>`).join('');
+    rij.querySelectorAll('.chip').forEach(b => b.onclick = () => { state.ctl = state.ctl === b.dataset.c ? '' : b.dataset.c; refreshFilter(true); const x = rij.querySelector(`[data-c="${b.dataset.c}"]`); if (x) x.focus(); });
   }
   function toggle(k) {
     const alles = ORDER.every(x => state.on.has(x));
@@ -2305,7 +2318,7 @@ footer { font-size: .8rem; color: var(--muted); }
     const d = [];
     if (p.monument) d.push(`<a href="${esc(p.monument.url)}" target="_blank" rel="noopener">Rijksmonument ${esc(p.monument.nr)}</a> <span class="muted small">(RCE${p.monument.how ? '; ' + esc(LabelC.KOPPELING[p.monument.how]) + (p.monument.how === 'afstand' ? ', ' + String(p.monument.afstand).replace('.', ',') + ' m' : '') : ''})</span>`);
     const g = p.gmon;
-    if (g) d.push(`${g.soort === 'p' ? 'Gemeentelijk monument' : 'Gemeentelijk monument op ' + ({ k: 'het perceel', i: 'een ingetekend vlak', b: 'een ander pand' }[g.soort] || 'een vlak')}, Wkpb ${esc(g.wkpb)}, ${esc(LabelC.gezagTekst(g.gezag))}${g.datum ? ', in werking sinds ' + esc(LabelC.datumTekst(g.datum)) : ''} <span class="muted small">(Kadaster, Publiekrechtelijke Beperkingen; gebied: ${esc(LabelC.SOORT_GEBIED[g.soort])})</span>`);
+    if (g) d.push(`${g.soort === 'p' ? 'Gemeentelijk monument' : 'Gemeentelijk monument op ' + ({ k: 'het perceel', i: 'een ingetekend vlak', b: 'een ander pand' }[g.soort] || 'een vlak')}, Wkpb ${esc(g.wkpb)}, ${esc(LabelC.gezagTekst(g.gezag))}${g.datum ? ', in werking sinds ' + esc(LabelC.datumTekst(g.datum)) : ''} <span class="muted small">(Kadaster, Publiekrechtelijke Beperkingen; gebied: ${esc(LabelC.SOORT_GEBIED[g.soort])}${g.soort !== 'p' && g.overlap != null ? (p.samen ? `, valt samen met het pand, ${Math.round(g.overlap * 100)}%` : `, overlap met het pand ${Math.round(g.overlap * 100)}%`) : ''})</span>`);
     return d.join('<br>');
   }
 
@@ -2362,10 +2375,10 @@ footer { font-size: .8rem; color: var(--muted); }
   // ---------- CSV ----------
   const WKPB_KOPPELING = { p: 'wkpb_pand', k: 'wkpb_perceel', i: 'wkpb_ingetekend', b: 'wkpb_ander_pand' };
   $('#csvBtn').onclick = () => {
-    const head = ['pand_id', 'aantal_kantooradressen', 'adres', 'woonplaats', 'wijk', 'bouwjaar', 'kantoor_m2_min', 'kantoor_m2_max', 'pand_totaal_m2', 'status', 'label_dominant', 'label_hoogste', 'label_laagste', 'rijksmonument', 'monument_soort', 'monument_bron', 'monument_koppeling', 'grenst_aan_rijksmonument', 'controle_bag', 'eigen_uitzondering', 'eigen_status', 'eigen_toelichting', 'eigen_peildatum', 'redenering', 'bron'];
+    const head = ['pand_id', 'aantal_kantooradressen', 'adres', 'woonplaats', 'wijk', 'bouwjaar', 'kantoor_m2_min', 'kantoor_m2_max', 'pand_totaal_m2', 'status', 'label_dominant', 'label_hoogste', 'label_laagste', 'rijksmonument', 'monument_soort', 'monument_bron', 'monument_koppeling', 'monument_overlap', 'grenst_aan_rijksmonument', 'controle_bag', 'controle_perceel', 'eigen_uitzondering', 'eigen_status', 'eigen_toelichting', 'eigen_peildatum', 'redenering', 'bron'];
     const q = v => { const s = String(v ?? ''); return /[";\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
     const bron = `Josephine Linders, Open Data Atelier, josephinelinders.nl/labelc.html#${state.res.gm.code}, versie ${VERSIE}`;
-    const lines = [head.join(';')].concat(state.res.panden.map(p => [p.id, p.kvbo.length, p.adres, p.wp, p.wijk, p.bouwjaar, p.offMin, p.offMax, p.totaal, ST[p.status], p.label?.dominant_label, p.label?.hoogste_label, p.label?.laagste_label, p.monument?.nr, p.monument ? 'rijks' : p.gmon ? 'gemeentelijk' : '', p.monument ? 'RCE' : p.gmon ? 'Kadaster Wkpb ' + p.gmon.wkpb : '', p.monument ? (p.monument.how ? LabelC.KOPPELING[p.monument.how] : '') : p.gmon ? WKPB_KOPPELING[p.gmon.soort] : '', (p.grenst || []).map(g => g.nr).join(', '), p.controle ? 'kantoor zo groot als het hele pand' : '', p.eigen ? (p.eigen.redenen.join('; ') || 'ja') : '', p.eg ? ES[p.eg.status] : '', p.eg ? p.eg.redenen.join('; ') : '', p.eg ? p.eg.peil : '', p.redenering.join(' '), bron].map(q).join(';')));
+    const lines = [head.join(';')].concat(state.res.panden.map(p => [p.id, p.kvbo.length, p.adres, p.wp, p.wijk, p.bouwjaar, p.offMin, p.offMax, p.totaal, ST[p.status], p.label?.dominant_label, p.label?.hoogste_label, p.label?.laagste_label, p.monument?.nr, p.monument ? 'rijks' : p.gmon ? 'gemeentelijk' : '', p.monument ? 'RCE' : p.gmon ? 'Kadaster Wkpb ' + p.gmon.wkpb : '', p.monument ? (p.monument.how ? LabelC.KOPPELING[p.monument.how] : '') : p.gmon ? WKPB_KOPPELING[p.gmon.soort] : '', !p.monument && p.gmon && p.gmon.overlap != null ? String(p.gmon.overlap).replace('.', ',') : '', (p.grenst || []).map(g => g.nr).join(', '), p.controle ? 'kantoor zo groot als het hele pand' : '', p.samen ? 'perceel valt samen met het pand' : '', p.eigen ? (p.eigen.redenen.join('; ') || 'ja') : '', p.eg ? ES[p.eg.status] : '', p.eg ? p.eg.redenen.join('; ') : '', p.eg ? p.eg.peil : '', p.redenering.join(' '), bron].map(q).join(';')));
     const blob = new Blob(['﻿' + lines.join('\n')], { type: 'text/csv;charset=utf-8' });
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
     a.download = `open-data-atelier-label-c-kantoren-${state.res.gm.naam.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.csv`;
