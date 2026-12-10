@@ -489,7 +489,7 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
     return gj;
   }
 
-  const VERSIE = '1.4.1';
+  const VERSIE = '1.4.2';
   const PRODUCT = 'Energielabelkalender';
   // Per gemeente vooraf samengevat (BAG-maandstand, RIVM-labels nu en 1 juli 2022, rijksmonumenten, CBS-eigendom),
   // in de data van de BAG-werkbank. Recept: recepten/energielabelkalender/.
@@ -773,7 +773,7 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
     // 1.4.1: tussen kantoren 2023 en huurwoningen 2029 (in de tijd t/m 2028, en direct boven de eis voor woningen), niet meer onderaan.
     const isoRegel = `<article class="regel regeling" id="regel-iso"><div class="wanneer">t/m 2028<small>geen eis: regeling</small></div>
       <div class="inh"><h3>Isolatiesubsidie voor eigenaar-bewoners <span class="chip">geen eis: regeling</span></h3>
-      <p>De rijksregeling voor lokale isolatie is bedoeld voor slecht geïsoleerde woningen van eigenaar-bewoners: label D, E, F of G, of twee slecht geïsoleerde bouwdelen. In ${esc(waar)} hebben <b>${fmt((x.t.w_d || 0) + (x.t.w_efg || 0))}</b> woningen label D tot en met G, koop en huur samen; van ${fmt(x.t.w_geen || 0)} woningen is het label niet bekend. Rijksmonumenten tellen hier mee, anders dan bij de eisen. Of een woning in aanmerking komt, hangt ook af van de WOZ-waarde en of de eigenaar er zelf woont. Gemeenten besteden het geld tot en met 2028.</p>
+      <p>De rijksregeling voor lokale isolatie is bedoeld voor slecht geïsoleerde woningen van eigenaar-bewoners: label D, E, F of G, of twee slecht geïsoleerde bouwdelen. In ${esc(waar)} staan <b>${fmt((x.t.wp_d || 0) + (x.t.wp_efg || 0))}</b> woningen in een pand met label D tot en met G, koop en huur samen; ${fmt(x.t.wp_geen || 0)} woningen staan in een pand zonder label. Hier telt elke woning van het pand, ook als niet elke woning een eigen label heeft, en rijksmonumenten tellen mee: anders dan bij de eisen. Of een woning in aanmerking komt, hangt ook af van de WOZ-waarde en of de eigenaar er zelf woont. Gemeenten besteden het geld tot en met 2028.</p>
       <p><a href="energiearmoede.html#gm=${c}${selCode ? (/^BU/.test(selCode) ? '&buurt=' : '&wijk=') + selCode : ''}&deel=isolatie">Voor wie isolatiesubsidie bedoeld is: per buurt, met koop en de WOZ-grens →</a></p></div></article>`;
     const iK = REGELS.findIndex(r => r.id === 'k2023');
     kalRegels.splice(iK + 1, 0, isoRegel);
