@@ -248,10 +248,10 @@ main > * { min-width: 0; }
     </div>
     <div class="hero-onder">
       <nav class="ingangen" aria-label="Three parts of the atelier"><a href="#producten"><span class="naam">Instruments<span aria-hidden="true">↓</span></span><span class="vraag">Look for answers to policy questions for your municipality</span></a> <a href="../indicatoren.html" hreflang="nl"><span class="naam">Indicators in focus<span aria-hidden="true">→</span></span><span class="vraag">Discover what you can measure per policy domain</span></a> <a href="../registraties.html" hreflang="nl"><span class="naam">Registers in focus<span aria-hidden="true">→</span></span><span class="vraag">Test the register beneath the figures</span></a></nav>
-      <svg class="strata" viewBox="0 0 490 498" role="img" aria-labelledby="strata-t strata-d">
+      <svg class="strata" viewBox="0 0 490 583" role="img" aria-labelledby="strata-t strata-d">
         <title id="strata-t">Working method in four layers</title>
-        <desc id="strata-d">At the top, the BAG (national register of addresses and buildings) and CBS neighbourhoods and districts as the skeleton. Below that, open domain data: energy (EP-Online from RVO, via RIVM; consumption and heating per neighbourhood, CBS), heritage (RCE; municipal monuments from the Kadaster's register of public-law restrictions), education (DUO), finance (Iv3, central government finances), youth (CBS), Veilig Thuis (CBS), Wmo (CBS), debt (CBS), civic integration (DUO), population (CBS), housing (CBS), permits (KOOP) and work locations (IBIS, the provinces' register of business parks). Then what only the municipality and its implementing partners, such as the environmental service, know. At the bottom, a traceable answer per object.</desc>
-        <line x1="360" y1="82" x2="360" y2="426" stroke="var(--muted)" stroke-dasharray="3 4"/>
+        <desc id="strata-d">At the top, the BAG (national register of addresses and buildings) and CBS neighbourhoods and districts as the skeleton. Below that, open domain data: energy (EP-Online from RVO, via RIVM; consumption and heating per neighbourhood, CBS), power grid (electricity per neighbourhood from the grid operators), heritage (RCE; municipal monuments from the Kadaster's register of public-law restrictions), education (DUO), finance (Iv3, central government finances), work and income (CBS; social assistance budget from the Ministry of Social Affairs and Employment), youth (CBS), Veilig Thuis (CBS), Wmo (CBS), debt (CBS), civic integration (DUO), population (CBS), housing (CBS), permits (KOOP), work locations (IBIS, the provinces' register of business parks), traffic (road accidents, Rijkswaterstaat), public transport (timetable, OVapi) and safety (crime and nuisance, police). Then what only the municipality and its implementing partners, such as the environmental service, know. At the bottom, a traceable answer per object.</desc>
+        <line x1="360" y1="82" x2="360" y2="511" stroke="var(--muted)" stroke-dasharray="3 4"/>
         <g class="layer l1">
           <polygon points="240,50 360,82 480,50 360,18" fill="var(--layer-1)"/>
           <text x="4" y="47" class="t-strong">1 · skeleton</text>
@@ -260,31 +260,36 @@ main > * { min-width: 0; }
         <g class="layer l2">
           <polygon points="240,135 360,167 480,135 360,103" fill="var(--layer-2)"/>
           <text x="4" y="105" class="t-strong">2 · open domain data</text>
-          <text x="4" y="122">energy</text><text x="112" y="122" class="t-src">RVO · RIVM · CBS</text>
-          <text x="4" y="139">heritage</text><text x="112" y="139" class="t-src">RCE · Kadaster</text>
-          <text x="4" y="156">education</text><text x="112" y="156" class="t-src">DUO</text>
-          <text x="4" y="173">finance</text><text x="112" y="173" class="t-src">Iv3 · State</text>
-          <text x="4" y="190">youth</text><text x="112" y="190" class="t-src">CBS</text>
-          <text x="4" y="207">safe at home</text><text x="112" y="207" class="t-src">CBS</text>
-          <text x="4" y="224">wmo</text><text x="112" y="224" class="t-src">CBS</text>
-          <text x="4" y="241">debt</text><text x="112" y="241" class="t-src">CBS</text>
-          <text x="4" y="258">integration</text><text x="112" y="258" class="t-src">DUO</text>
-          <text x="4" y="275">population</text><text x="112" y="275" class="t-src">CBS</text>
-          <text x="4" y="292">housing</text><text x="112" y="292" class="t-src">CBS</text>
-          <text x="4" y="309">permits</text><text x="112" y="309" class="t-src">KOOP</text>
-          <text x="4" y="326">work locations</text><text x="112" y="326" class="t-src">IBIS</text>
+          <text x="4" y="122">energy</text><text x="122" y="122" class="t-src">RVO · RIVM · CBS</text>
+          <text x="4" y="139">power grid</text><text x="122" y="139" class="t-src">grid operators</text>
+          <text x="4" y="156">heritage</text><text x="122" y="156" class="t-src">RCE · Kadaster</text>
+          <text x="4" y="173">education</text><text x="122" y="173" class="t-src">DUO</text>
+          <text x="4" y="190">finance</text><text x="122" y="190" class="t-src">Iv3 · State</text>
+          <text x="4" y="207">work and income</text><text x="122" y="207" class="t-src">CBS · SZW</text>
+          <text x="4" y="224">youth</text><text x="122" y="224" class="t-src">CBS</text>
+          <text x="4" y="241">safe at home</text><text x="122" y="241" class="t-src">CBS</text>
+          <text x="4" y="258">wmo</text><text x="122" y="258" class="t-src">CBS</text>
+          <text x="4" y="275">debt</text><text x="122" y="275" class="t-src">CBS</text>
+          <text x="4" y="292">integration</text><text x="122" y="292" class="t-src">DUO</text>
+          <text x="4" y="309">population</text><text x="122" y="309" class="t-src">CBS</text>
+          <text x="4" y="326">housing</text><text x="122" y="326" class="t-src">CBS</text>
+          <text x="4" y="343">permits</text><text x="122" y="343" class="t-src">KOOP</text>
+          <text x="4" y="360">work locations</text><text x="122" y="360" class="t-src">IBIS</text>
+          <text x="4" y="377">traffic</text><text x="122" y="377" class="t-src">Rijkswaterstaat</text>
+          <text x="4" y="394">public transport</text><text x="122" y="394" class="t-src">OVapi</text>
+          <text x="4" y="411">safety</text><text x="122" y="411" class="t-src">police</text>
         </g>
         <g class="layer l3">
-          <polygon points="240,373 360,405 480,373 360,341" fill="var(--layer-3)"/>
-          <text x="4" y="370" class="t-strong">3 · enrichment</text>
-          <text x="4" y="387">what the municipality and</text>
-          <text x="4" y="404">its partners know</text>
+          <polygon points="240,458 360,490 480,458 360,426" fill="var(--layer-3)"/>
+          <text x="4" y="455" class="t-strong">3 · enrichment</text>
+          <text x="4" y="472">what the municipality and</text>
+          <text x="4" y="489">its partners know</text>
         </g>
         <g class="layer l4">
-          <polygon points="240,458 360,490 480,458 360,426" fill="var(--layer-4)"/>
-          <circle cx="341" cy="457" r="4" fill="var(--bg)"/><circle cx="374" cy="466" r="4" fill="var(--bg)"/><circle cx="396" cy="452" r="4" fill="var(--bg)"/>
-          <text x="4" y="455" class="t-strong">4 · answer</text>
-          <text x="4" y="472">traceable per object</text>
+          <polygon points="240,543 360,575 480,543 360,511" fill="var(--layer-4)"/>
+          <circle cx="341" cy="542" r="4" fill="var(--bg)"/><circle cx="374" cy="551" r="4" fill="var(--bg)"/><circle cx="396" cy="537" r="4" fill="var(--bg)"/>
+          <text x="4" y="540" class="t-strong">4 · answer</text>
+          <text x="4" y="557">traceable per object</text>
         </g>
       </svg>
     </div>

@@ -250,10 +250,10 @@ main > * { min-width: 0; }
         <a href="indicatoren.html"><span class="naam">Indicatoren belicht<span aria-hidden="true">→</span></span><span class="vraag">Ontdek wat je per beleidsdomein kunt meten</span></a>
         <a href="registraties.html"><span class="naam">Registraties belicht<span aria-hidden="true">→</span></span><span class="vraag">Toets de registratie onder de cijfers</span></a>
       </nav>
-      <svg class="strata" viewBox="0 0 490 498" role="img" aria-labelledby="strata-t strata-d">
+      <svg class="strata" viewBox="0 0 490 583" role="img" aria-labelledby="strata-t strata-d">
         <title id="strata-t">Werkwijze in vier lagen</title>
-        <desc id="strata-d">Bovenaan BAG en CBS-buurten en -wijken als skelet. Daaronder open domeindata: energie (EP-Online van RVO, via RIVM; verbruik en verwarming per buurt, CBS), erfgoed (RCE; gemeentelijke monumenten uit de Publiekrechtelijke Beperkingen, Kadaster), onderwijs (DUO), financiën (Iv3, Rijksfinanciën), jeugd (CBS), Veilig Thuis (CBS), Wmo (CBS), schulden (CBS), inburgering (DUO), bevolking (CBS), wonen (CBS), vergunningen (KOOP) en werklocaties (IBIS, het register van bedrijventerreinen van de provincies). Dan wat alleen de gemeente en haar uitvoeringspartners, zoals de omgevingsdienst, weten. Onderaan een navolgbaar antwoord per object.</desc>
-        <line x1="360" y1="82" x2="360" y2="426" stroke="var(--muted)" stroke-dasharray="3 4"/>
+        <desc id="strata-d">Bovenaan BAG en CBS-buurten en -wijken als skelet. Daaronder open domeindata: energie (EP-Online van RVO, via RIVM; verbruik en verwarming per buurt, CBS), stroomnet (stroom per buurt van de netbeheerders), erfgoed (RCE; gemeentelijke monumenten uit de Publiekrechtelijke Beperkingen, Kadaster), onderwijs (DUO), financiën (Iv3, Rijksfinanciën), werk en inkomen (CBS; bijstandsbudget van het ministerie van SZW), jeugd (CBS), Veilig Thuis (CBS), Wmo (CBS), schulden (CBS), inburgering (DUO), bevolking (CBS), wonen (CBS), vergunningen (KOOP), werklocaties (IBIS, het register van bedrijventerreinen van de provincies), verkeer (verkeersongevallen, Rijkswaterstaat), ov (dienstregeling, OVapi) en veiligheid (misdrijven en overlast, politie). Dan wat alleen de gemeente en haar uitvoeringspartners, zoals de omgevingsdienst, weten. Onderaan een navolgbaar antwoord per object.</desc>
+        <line x1="360" y1="82" x2="360" y2="511" stroke="var(--muted)" stroke-dasharray="3 4"/>
         <g class="layer l1">
           <polygon points="240,50 360,82 480,50 360,18" fill="var(--layer-1)"/>
           <text x="4" y="47" class="t-strong">1 · skelet</text>
@@ -262,31 +262,36 @@ main > * { min-width: 0; }
         <g class="layer l2">
           <polygon points="240,135 360,167 480,135 360,103" fill="var(--layer-2)"/>
           <text x="4" y="105" class="t-strong">2 · open domeindata</text>
-          <text x="4" y="122">energie</text><text x="112" y="122" class="t-src">RVO · RIVM · CBS</text>
-          <text x="4" y="139">erfgoed</text><text x="112" y="139" class="t-src">RCE · Kadaster</text>
-          <text x="4" y="156">onderwijs</text><text x="112" y="156" class="t-src">DUO</text>
-          <text x="4" y="173">financiën</text><text x="112" y="173" class="t-src">Iv3 · Rijk</text>
-          <text x="4" y="190">jeugd</text><text x="112" y="190" class="t-src">CBS</text>
-          <text x="4" y="207">veilig thuis</text><text x="112" y="207" class="t-src">CBS</text>
-          <text x="4" y="224">wmo</text><text x="112" y="224" class="t-src">CBS</text>
-          <text x="4" y="241">schulden</text><text x="112" y="241" class="t-src">CBS</text>
-          <text x="4" y="258">inburgering</text><text x="112" y="258" class="t-src">DUO</text>
-          <text x="4" y="275">bevolking</text><text x="112" y="275" class="t-src">CBS</text>
-          <text x="4" y="292">wonen</text><text x="112" y="292" class="t-src">CBS</text>
-          <text x="4" y="309">vergunningen</text><text x="112" y="309" class="t-src">KOOP</text>
-          <text x="4" y="326">werklocaties</text><text x="112" y="326" class="t-src">IBIS</text>
+          <text x="4" y="122">energie</text><text x="122" y="122" class="t-src">RVO · RIVM · CBS</text>
+          <text x="4" y="139">stroomnet</text><text x="122" y="139" class="t-src">netbeheerders</text>
+          <text x="4" y="156">erfgoed</text><text x="122" y="156" class="t-src">RCE · Kadaster</text>
+          <text x="4" y="173">onderwijs</text><text x="122" y="173" class="t-src">DUO</text>
+          <text x="4" y="190">financiën</text><text x="122" y="190" class="t-src">Iv3 · Rijk</text>
+          <text x="4" y="207">werk en inkomen</text><text x="122" y="207" class="t-src">CBS · SZW</text>
+          <text x="4" y="224">jeugd</text><text x="122" y="224" class="t-src">CBS</text>
+          <text x="4" y="241">veilig thuis</text><text x="122" y="241" class="t-src">CBS</text>
+          <text x="4" y="258">wmo</text><text x="122" y="258" class="t-src">CBS</text>
+          <text x="4" y="275">schulden</text><text x="122" y="275" class="t-src">CBS</text>
+          <text x="4" y="292">inburgering</text><text x="122" y="292" class="t-src">DUO</text>
+          <text x="4" y="309">bevolking</text><text x="122" y="309" class="t-src">CBS</text>
+          <text x="4" y="326">wonen</text><text x="122" y="326" class="t-src">CBS</text>
+          <text x="4" y="343">vergunningen</text><text x="122" y="343" class="t-src">KOOP</text>
+          <text x="4" y="360">werklocaties</text><text x="122" y="360" class="t-src">IBIS</text>
+          <text x="4" y="377">verkeer</text><text x="122" y="377" class="t-src">Rijkswaterstaat</text>
+          <text x="4" y="394">ov</text><text x="122" y="394" class="t-src">OVapi</text>
+          <text x="4" y="411">veiligheid</text><text x="122" y="411" class="t-src">politie</text>
         </g>
         <g class="layer l3">
-          <polygon points="240,373 360,405 480,373 360,341" fill="var(--layer-3)"/>
-          <text x="4" y="370" class="t-strong">3 · verrijking</text>
-          <text x="4" y="387">wat de gemeente en haar</text>
-          <text x="4" y="404">uitvoeringspartners weten</text>
+          <polygon points="240,458 360,490 480,458 360,426" fill="var(--layer-3)"/>
+          <text x="4" y="455" class="t-strong">3 · verrijking</text>
+          <text x="4" y="472">wat de gemeente en haar</text>
+          <text x="4" y="489">uitvoeringspartners weten</text>
         </g>
         <g class="layer l4">
-          <polygon points="240,458 360,490 480,458 360,426" fill="var(--layer-4)"/>
-          <circle cx="341" cy="457" r="4" fill="var(--bg)"/><circle cx="374" cy="466" r="4" fill="var(--bg)"/><circle cx="396" cy="452" r="4" fill="var(--bg)"/>
-          <text x="4" y="455" class="t-strong">4 · antwoord</text>
-          <text x="4" y="472">navolgbaar per object</text>
+          <polygon points="240,543 360,575 480,543 360,511" fill="var(--layer-4)"/>
+          <circle cx="341" cy="542" r="4" fill="var(--bg)"/><circle cx="374" cy="551" r="4" fill="var(--bg)"/><circle cx="396" cy="537" r="4" fill="var(--bg)"/>
+          <text x="4" y="540" class="t-strong">4 · antwoord</text>
+          <text x="4" y="557">navolgbaar per object</text>
         </g>
       </svg>
     </div>
