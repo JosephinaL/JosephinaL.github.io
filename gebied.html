@@ -256,6 +256,58 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
 #distLijst { display: grid; gap: 8px; }
 #distLijst .dist { display: grid; gap: 3px; justify-items: start; }
 #distLijst .dist.aan { padding: 6px 8px; background: color-mix(in srgb, var(--accent) 10%, transparent); border-radius: 4px; }
+/* 2.0: lagen, delen, rijen per deel */
+.lagen { display: flex; flex-wrap: wrap; gap: 6px; }
+.lagen button { font: 600 .88rem var(--f-body); border: 1px solid var(--line); background: var(--surface); color: var(--fg); border-radius: var(--r); padding: 7px 12px; min-height: 38px; cursor: pointer; }
+.lagen button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+#kiezer { max-height: none; overflow: visible; }
+#kiezer h3 { margin: 4px 0 0; }
+#kiezer .terrlijst { max-height: 200px; overflow: auto; border: 1px solid var(--line); border-radius: var(--r); padding: 4px; margin-top: 6px; }
+details.kieslijst { border-top: 1px solid var(--line); padding-top: 8px; }
+details.kieslijst summary { cursor: pointer; font-family: var(--f-display); font-stretch: 85%; font-weight: 700; color: var(--accent); }
+details.kieslijst input[type="search"] { margin-top: 6px; }
+.leaflet-tooltip.deelnaam { background: none; border: 0; box-shadow: none; padding: 0; font: 700 .82rem var(--f-display); font-stretch: 85%; color: var(--fg); text-shadow: 0 0 3px var(--surface), 0 0 3px var(--surface), 0 0 3px var(--surface), 0 0 3px var(--surface); white-space: nowrap; }
+.leaflet-tooltip.deelnaam::before { display: none; }
+.leaflet-tooltip.deelnaam.on { font-size: .95rem; color: var(--accent); }
+.chart.half { max-width: 760px; }
+#buLijst label { grid-template-columns: auto minmax(0, 1fr); }
+#delen .deel { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 8px; align-items: center; padding: 0; background: none; border: 1px solid var(--line); border-radius: var(--r); }
+#delen .deel.on { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent); }
+#delen .deel button.kies { all: unset; box-sizing: border-box; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 10px; padding: 7px 10px; cursor: pointer; min-width: 0; }
+#delen .deel button.kies[disabled] { cursor: default; }
+#delen .deel button.kies b { font-weight: 700; overflow-wrap: anywhere; }
+#delen .deel button.kies span { font-size: .8rem; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+#delen .deel button.kies span:nth-child(2), #delen .deel button.kies span:nth-child(4) { text-align: right; }
+#delen .deel button.kies:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; border-radius: var(--r); }
+#delen .deel button.weg { all: unset; cursor: pointer; color: var(--accent); text-decoration: underline; text-underline-offset: 2px; font-size: .8rem; white-space: nowrap; padding: 0 10px 0 0; }
+#delen .deel button.weg:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.rijen { display: grid; gap: 4px; }
+.rij { display: grid; grid-template-columns: minmax(96px, 230px) minmax(0, 1fr) minmax(70px, auto); gap: 10px; align-items: center; font-size: .86rem; border-radius: 4px; padding: 2px 4px; }
+.rij.klik { cursor: pointer; }
+.rij.klik:hover { background: var(--sunk); }
+.rij.klik:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.rij.on, tr.on td, td.on, th.on { background: color-mix(in srgb, var(--accent) 14%, transparent); }
+.rij.vast { font-weight: 600; }
+.rij .dn { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rij .val { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.rij .balk { height: 16px; }
+tr.klik { cursor: pointer; }
+.mtr { position: relative; height: 14px; background: var(--sunk); border-radius: 3px; }
+.mtr i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--accent); border-radius: 3px; }
+.mtr b { position: absolute; top: -3px; bottom: -3px; width: 2px; background: var(--fg); }
+.stapel { display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr); }
+.stapel > * { min-width: 0; }
+.stapel .noot, #bereik + .subkop { margin: 0; }
+.noot { font-size: .86rem; margin: 0; }
+.subkop { margin: 10px 0 0; font-size: 1.02rem; }
+.submuted { margin: 0; max-width: 85ch; }
+.buurtnoot { border-left: 3px solid var(--line); padding: 4px 0 4px 10px; max-width: 90ch; }
+.duo2 > .top4.smal { align-content: start; }
+td.nrs { max-width: 60ch; overflow-wrap: anywhere; }
+@media (min-width: 1000px) { .duo2 > .top4.smal { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 600px) { .rij { grid-template-columns: minmax(70px, 110px) minmax(0, 1fr) minmax(56px, auto); gap: 6px; } }
+.mapwrap { align-content: start; }
+.split { align-items: start; }
 </style>
 <script data-goatcounter="https://josephinel.goatcounter.com/count"
         async src="https://gc.zgo.at/count.js"></script>
@@ -269,7 +321,7 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
       <a class="terug" href="./#producten">← Open Data Atelier · Gemeentebeeld</a>
       <span class="eyebrow">Economie · open data</span>
       <h1 id="title">Gebied in beeld</h1>
-      <p class="ondertitel">Wat er staat en wat er verandert op een bedrijventerrein of in een innovatiedistrict</p>
+      <p class="ondertitel">Wat er staat, wat er gebeurt en wat er verandert in een gebied dat je zelf samenstelt</p>
       <span class="byline"><a href="./">Josephine Linders</a> · open data voor gemeentelijke vraagstukken</span>
     </div>
     <form class="picker" id="pickForm">
@@ -286,9 +338,9 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
 <span id="inhoud" tabindex="-1"></span>
 
   <section class="intro" id="intro">
-    <p>Een gebiedsontwikkeling, een bedrijventerrein of een campus houdt zich niet aan buurtgrenzen. Kies een gemeente en klik een bedrijventerrein aan uit het landelijke register, of een paar terreinen die bij elkaar horen. Of open een van de innovatiedistricten: gebieden waar een stad wonen, werken, leren en onderzoek bij elkaar brengt.</p>
-    <p>Je ziet wat er in dat gebied staat (woningen, kantoren, bedrijfsruimte, in aantallen en vierkante meters), hoe oud het is, wat er gebouwd en gesloopt wordt en welke energielabels de gebouwen hebben. Steeds met de hele gemeente ernaast. Het gebied zit in de link: wie de link opent, ziet hetzelfde gebied.</p>
-    <p class="muted small">Adressen en gebouwen uit de BAG (maandstand), bedrijventerreinen uit IBIS van de provincies, energielabels uit de open laag van het RIVM. Banen en bedrijven per gebied staan niet in open data en dus niet op deze pagina.</p>
+    <p>Een gebiedsontwikkeling, een bedrijventerrein of een campus houdt zich niet aan de grenzen van één wijk. Kies een gemeente en stel zelf een gebied samen: uit bedrijventerreinen van het landelijke register, uit buurten, of open een van de innovatiedistricten, gebieden waar een stad wonen, werken, leren en onderzoek bij elkaar brengt.</p>
+    <p>Je ziet in zeven thema's wat open data over dat gebied zeggen: het gebruik en de menging van functies, wie er woont, groen en hitte, bereikbaarheid en verkeersveiligheid, voorzieningen, het economisch profiel met het erfgoed, en de ruimte om te ontwikkelen met de energie. Elk deel van je gebied krijgt een eigen regel; klik een deel aan en de kaart en alle cijfers gaan mee. De hele gemeente staat er steeds naast. Het gebied zit in de link: wie de link opent, ziet hetzelfde gebied.</p>
+    <p class="muted small">Adressen en gebouwen uit de BAG (maandstand), bedrijventerreinen uit IBIS van de provincies, energielabels van het RIVM, ongevallen uit BRON, dienstregeling van OVapi, rijksmonumenten van de RCE. Cijfers die alleen per buurt bestaan (inwoners, bedrijven, groen, afstand tot voorzieningen, stroom) staan er als het gebied uit hele buurten bestaat. Banen per gebied staan niet in open data en dus niet op deze pagina.</p>
     <p class="snel"><span class="muted">Innovatiedistricten</span><span id="distIntro" style="display:contents"></span></p>
     <p class="muted small">De lijst van innovatiedistricten is die van Buck Consultants International (2025, vijftien gebieden). Een officiële grens hebben ze niet: elk district is hier benaderd met bedrijventerreinen en buurten, en de pagina zegt uit welke. Voor twee van de vijftien (Breda, Dordrecht) is nog geen afbakening te maken.</p>
     <p class="snel" id="snel"><span class="muted">Of begin met</span><button class="btn linkish" type="button" data-gm="0518">Den Haag</button><button class="btn linkish" type="button" data-gm="1783">Westland</button><button class="btn linkish" type="button" data-gm="1926">Pijnacker-Nootdorp</button></p>
@@ -305,23 +357,29 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
       <!-- gebied kiezen -->
       <div class="sectiekop">
         <div><span class="eyebrow">Stap 1</span><h2 id="kiesKop">Stel het gebied samen</h2></div>
-        <p class="small muted">Kies een innovatiedistrict, of klik bedrijventerreinen aan op de kaart of in de lijst. Meerdere delen tellen samen als één gebied; wat in twee delen ligt, telt één keer.</p>
+        <p class="small muted">Kies een innovatiedistrict, klik bedrijventerreinen aan op de kaart of in de lijst, of vink buurten aan. Meerdere delen tellen samen als één gebied; wat in twee delen ligt, telt één keer.</p>
       </div>
       <div class="split">
         <div class="mapwrap">
-          <div id="map" role="region" aria-label="Kaart met bedrijventerreinen en het gekozen gebied; de lijst ernaast is de toetsenbordroute"></div>
+          <div class="lagen" id="lagen" role="group" aria-label="Wat de kaart laat zien" hidden></div>
+          <div id="map" role="region" aria-label="Kaart met het gekozen gebied en de bedrijventerreinen; de lijsten ernaast zijn de toetsenbordroute"></div>
           <div class="maplegend" id="mapLegend"></div>
         </div>
         <aside class="dossier" id="kiezer">
+          <h3 id="delenKop">Het gebied</h3>
+          <p class="small muted" id="delenUitleg" style="margin:0" hidden>Klik een deel aan om alleen dat deel te zien, nog eens om terug te gaan naar het hele gebied.</p>
+          <div id="delen"></div>
           <div id="distBlok" hidden><h3>Innovatiedistrict</h3><div id="distLijst"></div></div>
           <div class="field">
             <label for="naamInput">Naam van het gebied (komt in de link en boven de cijfers)</label>
             <input id="naamInput" type="text" maxlength="60" autocomplete="off" placeholder="Bijvoorbeeld: Stationsgebied">
           </div>
-          <div id="delen"></div>
-          <h3 id="terrKop">Bedrijventerreinen</h3>
+          <details class="kieslijst" id="terrDet" open><summary id="terrKop">Bedrijventerreinen toevoegen</summary>
           <input id="terrZoek" type="search" placeholder="Zoek een terrein…" aria-label="Zoek een bedrijventerrein">
-          <div class="terrlijst" id="terrLijst"></div>
+          <div class="terrlijst" id="terrLijst"></div></details>
+          <details class="kieslijst" id="buDet" open><summary id="buKop">Buurten toevoegen</summary>
+          <input id="buZoek" type="search" placeholder="Zoek een buurt…" aria-label="Zoek een buurt">
+          <div class="terrlijst" id="buLijst"></div></details>
           <div class="deelrij">
             <button class="btn" type="button" id="linkBtn">Kopieer de link naar dit gebied</button>
             <button class="btn linkish" type="button" id="wisBtn">Gebied leegmaken</button>
@@ -330,6 +388,11 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
       </div>
 
       <div id="uitkomst" hidden>
+      <div class="focusbar" id="focusbar" role="region" aria-label="Keuze van het deel" hidden>
+        <label for="focusSel"><b>Je kijkt naar</b></label>
+        <select id="focusSel"></select>
+        <span id="focusTxt" class="muted"></span>
+      </div>
       <div class="lead"><span class="big" id="leadBig"></span><span class="muted" id="leadSub"></span></div>
       <div class="top4" id="top4"></div>
       <details class="herken" id="herken">
@@ -340,7 +403,7 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
           <li><b>Registratie bij de bron.</b> Het gebruiksdoel en de oppervlakte zijn wat de gemeente in de BAG heeft vastgelegd. Een kantoor dat als industriefunctie staat, telt hier als bedrijfsruimte. Een oppervlakte van 1 of 999.999 m² is een opvulwaarde en telt niet mee in de vierkante meters. Een label ontbreekt vaak: het is alleen verplicht bij verkoop, verhuur en oplevering.</li>
           <li><b>Een fout in deze bewerking.</b> Een adres of pand kun je nakijken in de <a href="https://bagviewer.kadaster.nl/" target="_blank" rel="noopener">BAG-viewer</a>, alle adressen van de gemeente in de <a href="bagwerkbank.html" class="naarWerkbank">BAG-werkbank</a>. Wijkt de pagina daarvan af zonder dat grens of peildatum het verklaart, dan zit de fout hier. Meld het hieronder.</li>
         </ol>
-        <p class="small muted status">Deze pagina is een bewerking van open data van het Kadaster, de provincies (IBIS) en het RIVM door Josephine Linders, op eigen titel. Het zijn geen officiële cijfers van een gemeente en geen cijfers van een gebiedsontwikkeling of programma.</p>
+        <p class="small muted status">Deze pagina is een bewerking van open data van het Kadaster, de provincies (IBIS), het CBS, het RIVM, Rijkswaterstaat, de RCE, OVapi, de netbeheerders en RVO door Josephine Linders, op eigen titel. Het zijn geen officiële cijfers van een gemeente en geen cijfers van een gebiedsontwikkeling of programma.</p>
         <div class="meld">
           <span>Fout gezien, of een verschil dat je niet kunt verklaren?</span>
           <a class="btn primary" id="herkenMail" href="./#samenwerken">Meld het per e-mail</a>
@@ -356,8 +419,8 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
       <div class="opv" id="opv"></div>
 
       <div class="sectiekop">
-        <div><span class="eyebrow">Wat er staat</span><h2 id="staatKop">Naar gebruik</h2></div>
-        <p class="small muted">Verblijfsobjecten in gebruik, in aantallen en vierkante meters. Rechts het aandeel dat het gebied heeft in de hele gemeente.</p>
+        <div><span class="eyebrow">Thema 1</span><h2 id="staatKop">Gebruik en menging</h2></div>
+        <p class="small muted">Hoe de vierkante meters verdeeld zijn over wonen, werken, leren en voorzieningen, en hoe oud de gebouwen zijn. Elk deel van het gebied een regel, met de hele gemeente eronder.</p>
       </div>
       <div class="duo2">
         <div class="chart" id="mix"></div>
@@ -368,60 +431,104 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
           <span class="muted small" id="rowCount"></span>
           <span style="flex:1"></span>
           <button class="btn" id="csvBtn" type="button">CSV samenvatting</button>
-          <button class="btn" id="csvObj" type="button" title="BAG-ID's, gebruiksdoel, oppervlakte en bouwjaar; zonder adres">CSV objecten in het gebied</button>
+          <button class="btn" id="csvObj" type="button" title="BAG-ID's, gebruiksdoel, oppervlakte en bouwjaar; zonder adres">CSV objecten</button>
         </div>
         <div class="scroll" id="tblWrap" tabindex="0" role="region" aria-label="Tabel naar gebruik; scroll met de pijltjestoetsen"></div>
       </div>
 
       <div class="sectiekop">
-        <div><span class="eyebrow">Wat er verandert</span><h2 id="bouwKop">Bouwen en slopen</h2></div>
-        <p class="small muted">Panden en adressen die volgens de BAG vergund, in aanbouw, pas opgeleverd of voor sloop vergund zijn. De panden staan op de kaart hierboven.</p>
+        <div><span class="eyebrow">Thema 2</span><h2>Wie er woont</h2></div>
+        <p class="small muted">Inwoners, leeftijd, huishoudens en studenten, uit de buurtcijfers van het CBS.</p>
       </div>
+      <div id="wie" class="stapel"></div>
+
+      <div class="sectiekop">
+        <div><span class="eyebrow">Thema 3</span><h2>Groen en hitte</h2></div>
+        <p class="small muted">Hoeveel groen er is en hoe bewoners groen en hitte ervaren. De bomen staan als laag op de kaart bovenaan.</p>
+      </div>
+      <div id="groen" class="stapel"></div>
+
+      <div class="sectiekop">
+        <div><span class="eyebrow">Thema 4</span><h2 id="ovKop">Bereikbaarheid en verkeersveiligheid</h2></div>
+        <p class="small muted">Openbaar vervoer op loopafstand, hoe vaak er iets vertrekt, en de verkeersongevallen van de laatste drie jaren.</p>
+      </div>
+      <h3 class="subkop">Ov binnen loopafstand</h3>
+      <p class="small muted submuted">Bus, tram of veerpont binnen 400 meter, metro of trein binnen 800 meter, hemelsbreed, en hoe vaak daar iets vertrekt op één gewone werkdag.</p>
+      <div id="ovBlok"></div>
+      <h3 class="subkop">Haltes in het gebied</h3>
+      <div id="ovh" class="stapel"></div>
+      <div id="bereik"></div>
+      <h3 class="subkop">Verkeersongevallen</h3>
+      <div id="ong" class="stapel"></div>
+
+      <div class="sectiekop">
+        <div><span class="eyebrow">Thema 5</span><h2>Voorzieningen en ontmoeting</h2></div>
+        <p class="small muted">Ruimte voor winkels, zorg, sport, logies en bijeenkomst in het gebied zelf, en de afstand tot dagelijkse voorzieningen.</p>
+      </div>
+      <div id="voorz" class="stapel"></div>
+
+      <div class="sectiekop">
+        <div><span class="eyebrow">Thema 6</span><h2>Economisch profiel en erfgoed</h2></div>
+        <p class="small muted">Welke sectoren er gevestigd zijn, welke rijksmonumenten er staan en wat het register van bedrijventerreinen over het gebied zegt.</p>
+      </div>
+      <div id="eco" class="stapel"></div>
+      <div id="rmBlok" class="stapel"></div>
+      <div class="sectiekop" id="ibisKopWrap">
+        <div><h3 class="subkop" id="ibisKop">De gekozen bedrijventerreinen volgens het register (IBIS)</h3></div>
+        <p class="small muted">Wat gemeenten en provincies zelf over het terrein hebben opgegeven. Het peiljaar verschilt per terrein.</p>
+      </div>
+      <div class="panel" id="ibisPanel"><div class="scroll" id="ibisTbl" tabindex="0" role="region" aria-label="Tabel met bedrijventerreinen"></div></div>
+
+      <div class="sectiekop">
+        <div><span class="eyebrow">Thema 7</span><h2 id="bouwKop">Ontwikkelruimte en energie</h2></div>
+        <p class="small muted">Wat er gebouwd en gesloopt wordt, welke bedrijfsruimte erbij komt, hoe de gebouwen er energetisch voor staan en wat het stroomnet laat zien.</p>
+      </div>
+      <h3 class="subkop">Bouwen en slopen</h3>
+      <p class="small muted submuted">Panden en adressen die volgens de BAG vergund, in aanbouw, pas opgeleverd of voor sloop vergund zijn. Op de kaart bovenaan: de laag Bouwen en slopen.</p>
       <div class="top4" id="bouw4"></div>
       <details class="tabelview" id="bouwDetails">
         <summary id="bouwSum">Toon de panden</summary>
         <div class="scroll" id="bouwTbl" tabindex="0" role="region" aria-label="Tabel met panden in de bouwstroom"></div>
       </details>
-
-      <div class="sectiekop">
-        <div><span class="eyebrow">Verduurzaming</span><h2 id="labelKop">Energielabels van utiliteitspanden</h2></div>
-        <p class="small muted">Panden zonder woningen met een kantoor-, winkel-, onderwijs-, zorg-, bijeenkomst-, logies-, sport- of celfunctie. Woningen staan hier niet: hun labels staan per buurt in de Energielabelkalender.</p>
-      </div>
+      <div id="maak" class="stapel"></div>
+      <h3 class="subkop" id="labelKop">Energielabels van utiliteitspanden</h3>
+      <p class="small muted submuted">Panden zonder woningen met een kantoor-, winkel-, onderwijs-, zorg-, bijeenkomst-, logies-, sport- of celfunctie. Woningen staan hier niet: een label hoort bij een woning, en hun labels staan per buurt in de Energielabelkalender.</p>
       <div class="chart" id="labels"></div>
-
-      <div class="sectiekop">
-        <div><span class="eyebrow">Bereikbaarheid</span><h2 id="ovKop">Ov binnen loopafstand</h2></div>
-        <p class="small muted">Bus, tram of veerpont binnen 400 meter, metro of trein binnen 800 meter, hemelsbreed, en hoe vaak daar iets vertrekt op één gewone werkdag. Vertrekken zeggen hoe vaak er iets rijdt, niet hoeveel mensen instappen.</p>
-      </div>
-      <div id="ovBlok"></div>
-
-      <div class="sectiekop" id="ibisKopWrap">
-        <div><span class="eyebrow">Het register</span><h2 id="ibisKop">De gekozen bedrijventerreinen volgens IBIS</h2></div>
-        <p class="small muted">Wat gemeenten en provincies zelf over het terrein hebben opgegeven. Het peiljaar verschilt per terrein.</p>
-      </div>
-      <div class="panel" id="ibisPanel"><div class="scroll" id="ibisTbl" tabindex="0" role="region" aria-label="Tabel met bedrijventerreinen"></div></div>
+      <h3 class="subkop">Warmte, stroom en subsidie</h3>
+      <div id="energie"></div>
 
       <div class="cols">
         <div class="card">
           <h2>Zo is gerekend</h2>
           <ul class="small">
-            <li><b>In het gebied</b>: een adresseerbaar object telt mee als zijn punt uit de BAG binnen een van de gekozen delen ligt (een bedrijventerrein of een buurt). Bij een verblijfsobject is dat het punt van het object, bij een ligplaats of standplaats een punt binnen het vlak. Een object in twee overlappende delen telt één keer.</li>
+            <li><b>In het gebied</b>: een adresseerbaar object telt mee als zijn punt uit de BAG binnen een van de gekozen delen ligt (een bedrijventerrein of een buurt). Bij een verblijfsobject is dat het punt van het object, bij een ligplaats of standplaats een punt binnen het vlak. Een object in twee overlappende delen telt in het hele gebied één keer, en in elk van die twee delen.</li>
+            <li><b>Een deel kiezen</b>: elk bedrijventerrein en elke buurt in het gebied is een deel. Klik je een deel aan, dan gelden alle cijfers, de grafieken en de CSV-bestanden voor dat deel; de regels per deel blijven staan.</li>
             <li><b>Wat er staat</b>: verblijfsobjecten met de status in gebruik, in gebruik (niet ingemeten), verbouwing of buiten gebruik. Een object dat alleen "gevormd" is, bestaat nog niet en staat bij Bouwen en slopen.</li>
             <li><b>Gebruik</b>: een verblijfsobject met een woonfunctie telt als woning, ook als het daarnaast een andere functie heeft. De andere objecten staan bij hun functie; met meer dan één functie bij "meer functies samen".</li>
             <li><b>Vierkante meters</b>: de gebruiksoppervlakte uit de BAG, opgeteld. Opvulwaarden (1 m² en 999.999 m²) tellen niet mee; de pagina noemt het aantal.</li>
+            <li><b>Functiemenging</b>: een eigen maat van deze pagina voor hoe gelijkmatig de vierkante meters over de twaalf soorten gebruik verdeeld zijn. 0 is één soort gebruik, 10 is alle twaalf even groot. Geen oordeel: een woonwijk en een distributieterrein scoren allebei laag.</li>
             <li><b>Bouwjaar</b>: het bouwjaar van het pand waarin het object ligt, gewogen naar vierkante meters. Een bouwjaar vóór 1200 is een opvulwaarde en staat bij onbekend.</li>
+            <li><b>De kaart</b>: bij Gebruik één stip per pand, op het midden van zijn adressen, in de kleur van het gebruik met de meeste vierkante meters. Bij Kantoren en label één stip per pand met een kantoorfunctie, met het label dat in het pand het meest voorkomt. Bij Bomen de bomenkaart van het RIVM (2022).</li>
             <li><b>Bouwen en slopen</b>: dezelfde regels als <a href="bouwstroom.html" class="naarBouw">Bouwstroom</a>. Vergund, in aanbouw en sloop naar de status van het pand; opgeleverd is een pand in gebruik met een bouwjaar van dit of vorig jaar, of een pand "in gebruik (niet ingemeten)". Een nieuw adres in een bestaand pand (splitsing, ombouw van kantoor of bedrijf naar wonen) staat apart. Een pand telt mee als zijn middelpunt in het gebied ligt.</li>
+            <li><b>Maakruimte</b>: de vierkante meters van verblijfsobjecten met alleen een industriefunctie: wat er staat, en wat er in de panden van Bouwen en slopen bij komt of verdwijnt.</li>
             <li><b>Utiliteitspand en label</b>: dezelfde regels als de <a href="energielabelkalender.html" class="naarKal">Energielabelkalender</a>: een pand zonder woningen met minstens één van de acht utiliteitsfuncties, 50 m² of groter. Het label is het label dat in het pand het meest voorkomt. A tot en met A+++++ telt als A.</li>
+            <li><b>Kantoren zonder label C of beter</b>: panden met minstens 100 m² kantoorfunctie waarvan het meest voorkomende label D tot en met G is, of die geen label hebben. Een eerste beeld; de toets met de uitzonderingen staat in <a href="labelc.html" class="naarLabelC">Label C-kantoren</a>.</li>
             <li><b>Oppervlakte van het gebied</b>: uit de grenzen berekend, de delen opgeteld. Overlappen twee delen (een terrein en de buurt waarin het ligt), dan telt de overlap dubbel in de hectares, niet in de objecten.</li>
             <li><b>Innovatiedistrict</b>: de lijst van vijftien is die van Buck Consultants International (inventarisatie 2025). Elk district is samengesteld uit bedrijventerreinen uit het register en hele buurten van het CBS; naast de kaart staat uit welke. Je kunt een deel weghalen en de link opnieuw kopiëren.</li>
             <li><b>Ov binnen loopafstand</b>: dezelfde regels als <a href="ov.html" class="naarOv">Ov per buurt</a>. Per adres (verblijfsobject in gebruik, ligplaats, standplaats) de haltes van bus, tram of veerpont binnen 400 of 600 meter en van metro of trein binnen 800 meter, hemelsbreed, en de ritten die daar op één gewone werkdag vertrekken; elke rit één keer, beide richtingen samen. Ochtendspits 7 tot 9 uur, avond 20 tot 23 uur. Vooraf berekend per adres in de BAG-werkbank; het blok staat uit als die berekening een andere BAG-stand heeft dan de adressen.</li>
-            <li><b>Naast de gemeente</b>: dezelfde telling voor alle objecten van de gemeente (gemeente is de bronhouder in de BAG).</li>
+            <li><b>Haltes in het gebied</b>: de haltes die binnen het gebied liggen, met alle vertrekken op dezelfde werkdag. Een rit die bij twee haltes in het gebied stopt, telt bij allebei.</li>
+            <li><b>Verkeersongevallen</b>: dezelfde bron als <a href="verkeersongevallen.html" class="naarGm">Verkeersongevallen per wijk</a>: geregistreerde ongevallen met een plek, de laatste drie jaren. Een ongeval telt mee als de plek binnen het gebied ligt. Ongevallen op een rijksweg staan apart.</li>
+            <li><b>Rijksmonumenten</b>: de punten van de Rijksdienst voor het Cultureel Erfgoed die binnen het gebied liggen, opgevraagd op het moment dat het gebied verandert.</li>
+            <li><b>Cijfers per buurt</b>: alleen als elk deel van het gebied een buurt is. Aantallen (inwoners, vestigingen, studenten) zijn opgeteld. Percentages over bewoners zijn gewogen naar inwoners of huishoudens, het aandeel groen naar oppervlakte. Afstanden staan voor meer buurten samen als laagste en hoogste buurt. Een buurt zonder cijfer bij de bron telt niet mee in een gemiddelde.</li>
+            <li><b>Naast de gemeente</b>: dezelfde telling voor alle objecten van de gemeente (gemeente is de bronhouder in de BAG); bij de cijfers per buurt het cijfer dat de bron zelf voor de gemeente geeft.</li>
           </ul>
         </div>
         <div class="card">
           <h2>Let op bij het lezen</h2>
           <ul class="small">
-            <li><b>Geen banen, geen bedrijven.</b> Hoeveel mensen er werken en welke bedrijven er zitten, staat niet in open data per gebied. Vierkante meters bedrijfsruimte zijn geen arbeidsplaatsen: een distributiehal en een laboratorium van dezelfde omvang verschillen een factor tien of meer. Bedrijfsvestigingen per buurt staan in <a href="bedrijvigheid.html" class="naarBedr">Bedrijvigheid per buurt</a>.</li>
+            <li><b>Geen banen.</b> Hoeveel mensen er werken, staat niet in open data per gebied. Vierkante meters bedrijfsruimte zijn geen arbeidsplaatsen: een distributiehal en een laboratorium van dezelfde omvang verschillen een factor tien of meer. Het aantal bedrijfsvestigingen staat er alleen per buurt; een vestiging is ook een zzp'er aan huis.</li>
+            <li><b>Cijfers per buurt alleen bij hele buurten.</b> Inwoners, bedrijven, groen, afstanden, stroom en subsidie bestaan in open data alleen per buurt. Een bedrijventerrein valt zelden samen met een buurt; de pagina rekent zulke cijfers niet om naar een terrein en laat ze dan weg. Een gebied uit buurten krijgt ze wel.</li>
+            <li><b>Verschillende jaren.</b> De adressen en gebouwen zijn van deze maand, de ongevallen van de laatste drie jaren, de bevolking van 2025. De cijfers over bedrijven en afstanden zijn van 2024, de schattingen van het RIVM van 2024 en de groenkaart van 2022: nieuwere zijn er niet. Bij elk blok staat het jaar.</li>
             <li><b>Geen toets aan een plan.</b> De aantallen woningen en vierkante meters uit een gebiedsvisie, ontwikkelplan of bestemmingsplan staan niet in open data. De pagina laat zien wat er nu staat en wat er in de BAG onderweg is, niet hoe ver een programma is.</li>
             <li><b>De BAG ziet een plan laat.</b> Een pand komt pas in de BAG als de vergunning is verleend. Wat nog in voorbereiding is, ontbreekt. Sloop zonder vergunde nieuwbouw laat een gebied tijdelijk krimpen.</li>
             <li><b>Leegstand is niet te zien.</b> "In gebruik" is een status in de registratie, geen vaststelling dat er iemand zit.</li>
@@ -439,6 +546,9 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
             <li><a href="labelc.html" class="naarLabelC">Label C-kantoren</a>: de labelplicht voor kantoren, per pand uitgezocht.</li>
             <li><a href="energielabelkalender.html" class="naarKal">Energielabelkalender</a>: de eisen van 2029, 2030 en 2033, per buurt.</li>
             <li><a href="bedrijvigheid.html" class="naarBedr">Bedrijvigheid per buurt</a>: bedrijfsvestigingen naar sector, per buurt.</li>
+            <li><a href="werkeninkomen.html" class="naarGm">Werk en inkomen per wijk</a>: bijstand, werk en inkomen in de wijken in en rond het gebied.</li>
+            <li><a href="verkeersongevallen.html" class="naarGm">Verkeersongevallen per wijk</a>: de ongevallen per wijk, met afloop en wegbeheerder.</li>
+            <li><a href="energie.html" class="naarGm">Elektriciteit per buurt</a> en <a href="warmte.html" class="naarGm">Gas en warmte per buurt</a>: stroom, ruimte op het net en verwarming, per buurt.</li>
             <li><a href="ov.html" class="naarOv">Ov per buurt</a>: per buurt welk deel van de adressen een halte op loopafstand heeft, met de haltes op de kaart.</li>
             <li><a href="bagwerkbank.html" class="naarWerkbank">BAG-werkbank</a>: alle adressen van de gemeente, om zelf te koppelen.</li>
             <li><a href="indicatoren.html#domein=economie">Indicatoren belicht, Economie</a>: wat je over werklocaties kunt meten en wat alleen de gemeente weet.</li>
@@ -452,11 +562,12 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
 
   <section class="verantwoording" aria-labelledby="vh">
     <h2 id="vh">Verantwoording</h2>
-    <p><b>Bron en peildatum.</b> Adressen en gebouwen: Basisregistratie Adressen en Gebouwen (Kadaster, via PDOK), maandstand zoals in de BAG-werkbank en Bouwstroom; de stand staat na de gemeentekeuze onder de cijfers. Bedrijventerreinen: IBIS, het Integraal Bedrijventerreinen Informatie Systeem van de provincies (Interprovinciaal Overleg), opgevraagd bij de kaartdienst van de WarmteAtlas van RVO op het moment dat je de gemeente kiest; het peiljaar staat per terrein in de tabel. Buurtgrenzen: Wijk- en buurtkaart van het CBS, via PDOK. Lijst van innovatiedistricten: Buck Consultants International, "Innovatiedistricten: dit zijn de ontwikkelingen in Nederland" (2025); alleen de namen, plaatsen en fasen zijn overgenomen. Energielabels: RIVM, laag <i>rvo_energielabels</i> (afgeleid uit EP-Online van RVO), opgevraagd op het moment dat het gebied verandert. Openbaar vervoer: dienstregeling van OVapi (GTFS), per adres vooraf berekend in de BAG-werkbank (map <code>ov/adres/</code>); de dag van de ritten en de versie staan onder het blok.</p>
-    <p><b>Licentie.</b> BAG: zonder gebruiksbeperkingen. IBIS bedrijventerreinen: CC0. Wijk- en buurtkaart CBS: CC BY 4.0. De lijst van innovatiedistricten: geen licentie vermeld; overgenomen als feitelijke opsomming met bronvermelding. Energielabels RIVM: Public Domain Mark 1.0. Dienstregeling OVapi: CC0 (alleen de CC0-bestanden gebruikt). Achtergrondkaart (BRT, Kadaster): CC BY 4.0.</p>
-    <p><b>Methode.</b> Alles wat een punt in de BAG heeft en binnen het gekozen gebied ligt, telt mee, ingedeeld naar gebruik, oppervlakte, bouwjaar en status; dezelfde telling voor de hele gemeente staat ernaast. De volledige uitleg staat na de gemeentekeuze onder "Zo is gerekend".</p>
-    <p><b>Wat dit niet is.</b> Geen monitor van een gebiedsontwikkeling of programma, geen toets aan een plan, geen telling van banen of bedrijven, geen telling van reizigers, geen vaststelling van leegstand en geen vergelijking of ranglijst van gebieden of gemeenten. De grens van een terrein is de opgave in het register, geen juridische begrenzing. De afbakening van een innovatiedistrict is een eigen benadering van de maker van deze pagina, niet die van de gemeente, het samenwerkingsverband of het bureau dat de lijst maakte.</p>
-    <p><b>Bekende beperkingen.</b> Gebouwen zonder adres tellen niet mee. Gebruiksdoel en oppervlakte zijn zo goed als de registratie. Objecten op de rand van het gebied kunnen er net binnen of buiten vallen. De bedrijventerreinen komen van een kaartdienst die niet van de bronhouder zelf is; valt die weg, dan zijn er geen terreinen te kiezen en meldt de pagina dat. Labels ontbreken bij veel utiliteitspanden.</p>
+    <p><b>Bron en peildatum.</b> Adressen en gebouwen: Basisregistratie Adressen en Gebouwen (Kadaster, via PDOK), maandstand zoals in de BAG-werkbank en Bouwstroom; de stand staat na de gemeentekeuze onder de cijfers. Bedrijventerreinen: IBIS, het Integraal Bedrijventerreinen Informatie Systeem van de provincies (Interprovinciaal Overleg), opgevraagd bij de kaartdienst van de WarmteAtlas van RVO op het moment dat je de gemeente kiest; het peiljaar staat per terrein in de tabel. Buurtgrenzen: Wijk- en buurtkaart van het CBS, via PDOK. Lijst van innovatiedistricten: Buck Consultants International, "Innovatiedistricten: dit zijn de ontwikkelingen in Nederland" (2025); alleen de namen, plaatsen en fasen zijn overgenomen. Energielabels: RIVM, laag <i>rvo_energielabels</i> (afgeleid uit EP-Online van RVO), opgevraagd op het moment dat het gebied verandert. Openbaar vervoer: dienstregeling van OVapi (GTFS), per adres en per halte vooraf berekend in de BAG-werkbank (mappen <code>ov/adres/</code> en <code>ov/</code>); de dag van de ritten en de versie staan onder het blok. Verkeersongevallen: Bestand geRegistreerde Ongevallen Nederland (BRON) van Rijkswaterstaat, de jaarbestanden van de laatste drie jaren, vooraf verwerkt in de BAG-werkbank (map <code>vo/</code>); het laatste jaar is voorlopig zolang Rijkswaterstaat dat zo noemt. Rijksmonumenten: Rijksdienst voor het Cultureel Erfgoed, via PDOK (Beschermde gebieden cultuurhistorie), opgevraagd op het moment dat het gebied verandert. Bomen op de kaart: RIVM, Atlas Natuurlijk Kapitaal, bomenkaart 2022.</p>
+    <p><b>Cijfers per buurt</b> (alleen bij een gebied uit hele buurten). CBS, Kerncijfers wijken en buurten, via PDOK: bevolking en huishoudens 2025; bedrijfsvestigingen, studenten, auto's, stadsverwarming en afstanden tot voorzieningen 2024. RIVM, Atlas Leefomgeving: schattingen per buurt uit de Gezondheidsmonitor Volwassenen en Ouderen 2024 (tevredenheid met groen en woonomgeving, verkoeling bij hitte, hinder van wegverkeer). RIVM, Atlas Natuurlijk Kapitaal: groenpercentage per buurt en per gemeente uit de groenkaart 2022. Stroom: Energiegebiedsprofielen van de gezamenlijke netbeheerders, vooraf samengevat in de BAG-werkbank (map <code>egp/</code>), zoals in Elektriciteit per buurt. ISDE: het downloadbestand van RVO, vooraf verwerkt in de BAG-werkbank (map <code>isde/</code>), zoals in Gas en warmte per buurt. De cijfers van 2024 en de groenkaart van 2022 zijn ouder dan het vorige jaar; nieuwere heeft de bron niet. Ze staan er als achtergrond bij de tellingen uit de BAG, die van deze maand zijn.</p>
+    <p><b>Licentie.</b> BAG: zonder gebruiksbeperkingen. IBIS bedrijventerreinen: CC0. Wijk- en buurtkaart en Kerncijfers wijken en buurten van het CBS: CC BY 4.0. De lijst van innovatiedistricten: geen licentie vermeld; overgenomen als feitelijke opsomming met bronvermelding. Energielabels RIVM: Public Domain Mark 1.0. Atlas Leefomgeving, groenkaart en bomenkaart van het RIVM: publiek domein. BRON (Rijkswaterstaat): publiek domein. Rijksmonumenten (RCE): CC BY 4.0. Dienstregeling OVapi: CC0 (alleen de CC0-bestanden gebruikt). Energiegebiedsprofielen: hergebruik toegestaan met bronvermelding. ISDE-downloadbestand: hergebruik bevestigd door RVO. Achtergrondkaart (BRT, Kadaster): CC BY 4.0.</p>
+    <p><b>Methode.</b> Alles wat een punt heeft en binnen het gekozen gebied ligt, telt mee: adressen en gebouwen uit de BAG, ongevallen, haltes en rijksmonumenten. Dezelfde telling staat er per deel van het gebied en, waar dat kan, voor de hele gemeente. Cijfers die de bron alleen per buurt geeft, staan er alleen als het gebied uit hele buurten bestaat; ze worden niet omgerekend naar een terrein. De volledige uitleg staat na de gemeentekeuze onder "Zo is gerekend".</p>
+    <p><b>Wat dit niet is.</b> Geen monitor van een gebiedsontwikkeling of programma, geen toets aan een plan, geen telling van banen, geen telling van reizigers, geen vaststelling van leegstand en geen vergelijking of ranglijst van gebieden of gemeenten. De grens van een terrein is de opgave in het register, geen juridische begrenzing. De afbakening van een innovatiedistrict is een eigen benadering van de maker van deze pagina, niet die van de gemeente, het samenwerkingsverband of het bureau dat de lijst maakte.</p>
+    <p><b>Bekende beperkingen.</b> Gebouwen zonder adres tellen niet mee. Gebruiksdoel en oppervlakte zijn zo goed als de registratie. Objecten, ongevallen en haltes op de rand van het gebied kunnen er net binnen of buiten vallen. De bedrijventerreinen komen van een kaartdienst die niet van de bronhouder zelf is; valt die weg, dan zijn er geen terreinen te kiezen en meldt de pagina dat. Labels ontbreken bij veel utiliteitspanden. De buurtcijfers van 2024 en 2025 staan op de buurtindeling van dat jaar; is een buurt sindsdien anders ingedeeld, dan ontbreekt het cijfer. De gevoelstemperatuur bij hitte staat niet op de pagina: daarvoor is nog geen landelijk bestand per buurt ingelezen.</p>
     <p><b>Maker en status.</b> Gemaakt door Josephine Linders, op eigen titel. Een bewerking van open data, geen officiële publicatie van een gemeente, een provincie of een samenwerkingsverband.</p>
     <p><b>Gebruik.</b> © Josephine Linders. Linken, citeren en screenshots gebruiken mag, met vermelding van de pagina en de bron van de cijfers. De pagina kopiëren, aanpassen of elders publiceren alleen na overleg, via <a href="./#samenwerken">Samenwerken</a>.</p>
     <p><b>Contact en correcties.</b> Fout gezien in een cijfer of een tekst? Meld het openbaar via een <a href="https://github.com/josephinal/josephinal.github.io/issues/new">GitHub-issue</a> (gratis account nodig, geen persoonsgegevens) of bekijk <a href="https://github.com/josephinal/josephinal.github.io/issues">eerdere meldingen</a>. Na de keuze van een gebied staat onder de kerncijfers het blok "Herken je het gebied niet?", met een melding per e-mail waarin gemeente, gebied en versie al zijn ingevuld. <a href="colofon.html">Colofon en privacy</a>. Eigenaar van een gebouw op deze pagina? Zie <a href="colofon.html#gebouwen">Gegevens over gebouwen: een fout melden of bezwaar maken</a>.</p>
@@ -469,7 +580,7 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
 <script>
 (function () {
   'use strict';
-  const VERSIE = '1.3';
+  const VERSIE = '2.0';
   const PRODUCT = 'Gebied in beeld';
   // BAG-maandstand per gemeente uit de data van de BAG-werkbank (gm/) en Bouwstroom (bouw/).
   const WB = '/bag-werkbank/gm/';
@@ -479,6 +590,16 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
   const IBIS = 'https://www.warmteatlas.nl/geoserver/WarmteAtlas/wfs';
   const IBIS_VELDEN = 'RIN_NUMMER,JAAR,PLAN_NAAM,KERN_NAAM,HA_BRUTO,HA_NETTO,HA_UITGEG,HA_UITGEM,HA_UITPAR,START_JAAR,VEROUDERD,the_geom';
   const RIVM = 'https://data.rivm.nl/geo/nl/wfs';
+  // Per gemeente vooraf verwerkt in de BAG-werkbank: ongevallen (BRON), haltes met vertrekken (OVapi), stroom per buurt, ISDE per buurt
+  const VO = '/bag-werkbank/vo/', OVB = '/bag-werkbank/ov/', EGP = '/bag-werkbank/egp/', ISDE = '/bag-werkbank/isde/';
+  // Cijfers per buurt, alleen voor een gebied uit hele buurten: CBS Kerncijfers wijken en buurten (PDOK), RIVM Atlas Leefomgeving en groenkaart
+  const KWB = (j, c) => `https://api.pdok.nl/cbs/wijken-en-buurten-${j}/ogc/v1/collections/${c}/items?f=json&limit=100&`;
+  const KWB_BEV = 2025, KWB_REST = 2024;
+  const ALO = 'https://data.rivm.nl/geo/alo/wfs?service=WFS&version=2.0.0&request=GetFeature&outputFormat=application/json&typeNames=alo:rivm_20251201_tevreden_groen_';
+  const ALO_JAAR = 2024, GROEN_JAAR = 2022;
+  const ANK = 'https://data.rivm.nl/geo/ank/wfs?service=WFS&version=2.0.0&request=GetFeature&outputFormat=application/json&typeNames=ank:rivm_2022_groenpercentage_kaart_per_';
+  const RCE = 'https://api.pdok.nl/rce/beschermde-gebieden-cultuurhistorie/ogc/v1/collections/rce_inspire_points/items?f=json&limit=1000&bbox=';
+  const BOMEN = 'https://data.rivm.nl/geo/ank/wms', BOMEN_LAAG = 'rivm_20231221_bomenkaart_2022';
   // CBS-buurten (PDOK), voor de delen van een innovatiedistrict die geen bedrijventerrein zijn
   const BUURT = j => `https://api.pdok.nl/cbs/wijken-en-buurten-${j}/ogc/v1/collections/buurten/items?f=json&limit=100&crs=http%3A%2F%2Fwww.opengis.net%2Fdef%2Fcrs%2FEPSG%2F0%2F28992&filter=`;
   // Innovatiedistricten: de lijst is van Buck Consultants International (inventarisatie 2025, 15 gebieden).
@@ -499,16 +620,16 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
     { naam: 'Winkelsteeg en Noviotech Campus', gm: '0268', fase: 'c', t: ['1071', '25201631'], b: [], noot: 'De twee bedrijventerreinen Winkelsteeg uit het register.' },
     { naam: 'Kennispark Twente', gm: '0153', fase: 'c', t: ['23202203'], b: ['BU01530703', 'BU01530406'], noot: 'Het bedrijventerrein Kennispark en de buurten Kennispark en Drienerveld-U.T. (de campus van de universiteit).' },
     { naam: 'Leiden Bio Science Park', gm: '0546', fase: 'c', t: ['170439'], b: ['BU05460704'], noot: 'Het terrein Bio Science Park / Leeuwenhoek en de buurt Leeuwenhoek. Het deel in Oegstgeest ontbreekt.' },
-    { naam: 'Innovatiedistrict Delft', gm: '0503', fase: 'c', t: ['170019', '170020', '171021', '170025', '170951', '170950', '170949'], b: ['BU05032801', 'BU05032805'], noot: 'Schieoevers Noord en Zuid, TU Campus Zuid, Delftechpark, Rotterdamseweg Noord en Zuid, Vulcanusweg en de buurten TU-Noord en TU-Campus. Het stationsgebied Delft Campus valt deels binnen deze terreinen.' }
+    { naam: 'Innovatiedistrict Delft', gm: '0503', fase: 'c', t: [], b: ['BU05032801', 'BU05032805', 'BU05032901', 'BU05032807', 'BU05032804', 'BU05032900', 'BU05032702', 'BU05032703', 'BU05032408'], noot: 'Negen buurten: TU-Noord, TU-Campus en de bedrijventerreinbuurten Technopolis, Delftech, Rotterdamseweg-Noord en -Zuid, Schieweg-Noord en -Zuid en Vulcanusweg. Het stationsgebied Delft Campus valt er deels in.' }
   ];
   const FASE = { r: 'in realisatie', o: 'in ontwikkeling', c: 'campus in transformatie' };
 
   const $ = s => document.querySelector(s);
   const nf = new Intl.NumberFormat('nl-NL');
   const nf1 = new Intl.NumberFormat('nl-NL', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
-  const fmt = v => v == null ? '–' : nf.format(Math.round(v));
-  const f1 = v => v == null ? '–' : nf1.format(v);
-  const fP0 = v => v == null ? '–' : (v > 0 && v < 1 ? 'minder dan 1%' : nf.format(Math.round(v)) + '%');
+  const fmt = v => v == null || isNaN(v) ? '–' : nf.format(Math.round(v));
+  const f1 = v => v == null || isNaN(v) ? '–' : nf1.format(v);
+  const fP0 = v => v == null || isNaN(v) ? '–' : (v > 0 && v < 1 ? 'minder dan 1%' : nf.format(Math.round(v)) + '%');
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const pct = (a, b) => b ? 100 * a / b : null;
   const mv = (n, een, meer) => n === 1 ? een : meer;
@@ -691,7 +812,11 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
   let gekozen = new Set(); // RIN-nummers
   let gekozenBu = new Set(); // buurtcodes
   let naam = '';
-  let R = null;            // uitkomst voor het gebied
+  let R = null;            // uitkomst voor het hele gebied; R.per[i] dezelfde telling voor deel i
+  let focus = null;        // null = het hele gebied, anders de index van een deel
+  let laag = 'gebruik';    // kaartlaag
+  const W = () => (R && focus != null && R.per[focus]) ? R.per[focus] : R;
+  const alleBuurten = () => !!(R && R.D.length && R.D.every(d => d.soort === 'buurt'));
   let map = null, lagen = null;
   const fouten = new Set();
   let labelVraag = 0;
@@ -734,7 +859,7 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
     const g = GM.find(x => x.c === d.gm); if (!g) return;
     const h = '#gm=' + d.gm + (d.t.length ? '&t=' + d.t.join(',') : '') + (d.b.length ? '&b=' + d.b.join(',') : '') + '&naam=' + encodeURIComponent(d.naam);
     if (!S || S.g !== g || !S.wb) { try { history.replaceState(null, '', h); } catch (e) {} return kies(g, true); }
-    gekozen = new Set(d.t.filter(r => !S.ibis || !S.ibis.length || S.ibis.some(t => t.rin === r))); gekozenBu = new Set(d.b); naam = d.naam; $('#naamInput').value = naam;
+    gekozen = new Set(d.t.filter(r => !S.ibis || !S.ibis.length || S.ibis.some(t => t.rin === r))); gekozenBu = new Set(d.b); naam = d.naam; focus = null; $('#naamInput').value = naam;
     await laadBuurten();
     renderLijst(); S.bounded = false; renderKaart(); reken();
   }
@@ -769,7 +894,8 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
     $('#gmInput').value = g.n;
     document.title = `${PRODUCT} ${g.n} · Open Data Atelier`;
     try { localStorage.setItem('jl-gemeente', g.c); } catch (e) {}
-    S = { g, wb: null, bouw: null, ibis: null, gmTel: null, ov: null, bu: new Map() };
+    S = { g, wb: null, bouw: null, ibis: null, gmTel: null, ov: null, bu: new Map(), bd: new Map(), bdGm: null, bdFout: false, voP: null, ovhP: null, egp: null, isde: null };
+    focus = null;
     const wens = uitLink ? leesHash() : { t: [], b: [], naam: '' };
     gekozen = new Set(wens.t); gekozenBu = new Set(wens.b); naam = wens.naam; $('#naamInput').value = naam;
     R = null; fouten.clear(); toonMelding();
@@ -786,6 +912,11 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
     if (!wb) { fouten.add('de adressen en gebouwen van deze gemeente (BAG-maandstand, Open Data Atelier)'); toonMelding(); voortgang(3, 3, ''); renderVoet(); return; }
     S.wb = wb; S.gmTel = telGemeente(wb);
     pOv.then(t => { if (S.g !== g) return; S.ov = leesOv(t, wb); if (R) renderOv(); });
+    const later = (p, zet) => p.then(d => { if (S.g !== g) return; zet(d); if (R) { renderThemas(); renderKaartGebied(); } }).catch(() => { if (S.g !== g) return; zet(null); if (R) renderThemas(); });
+    later(Promise.all([getJSON(VO + g.c + '.json', 1), getJSON(VO + 'index.json', 1).catch(() => null)]), d => bereidVo(d));
+    later(haalGzTekst(OVB + g.c + '.json.gz').then(JSON.parse), d => bereidOvh(d));
+    later(haalGzTekst(EGP + g.c + '.json.gz').then(JSON.parse), d => { S.egp = d ? { kop: d, m: new Map(d.bu.filter(b => b.c).map(b => [b.c, b])) } : false; });
+    later(haalGzTekst(ISDE + g.c + '.json.gz').then(JSON.parse), d => { S.isde = d ? { kop: d, m: new Map(d.bu.map(b => [b.c, b])) } : false; });
     voortgang(1, 3, 'Bedrijventerreinen ophalen (IBIS)…');
     const gj = await pIbis;
     if (S.g !== g) return;
@@ -807,42 +938,153 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
     await laadBuurten();
     if (S.g !== g) return;
     toonMelding(); voortgang(3, 3, '');
+    { const heeft = delen().length > 0, terr = S.ibis.length > 0; $('#terrDet').open = !heeft && terr; $('#buDet').open = !heeft && !terr; }
     renderLijst(); S.bounded = false; renderKaart(); reken();
   }
 
   // ---------- rekenen voor het gebied ----------
-  function reken() {
-    const D = delen();
-    renderDelen(D); if (S && S.wb) renderDistricten();
-    zetHash();
-    if (!S || !S.wb || !D.length) { R = null; $('#uitkomst').hidden = true; renderVoet(); renderKaartGebied(); return; }
+  // Eén telling voor een verzameling delen: het hele gebied, of één deel ervan.
+  function resVoor(Ds) {
     const wb = S.wb, t = leegTel(), idx = [];
     const bb = [Infinity, Infinity, -Infinity, -Infinity];
-    D.forEach(d => { bb[0] = Math.min(bb[0], d.bb[0]); bb[1] = Math.min(bb[1], d.bb[1]); bb[2] = Math.max(bb[2], d.bb[2]); bb[3] = Math.max(bb[3], d.bb[3]); });
+    Ds.forEach(d => { bb[0] = Math.min(bb[0], d.bb[0]); bb[1] = Math.min(bb[1], d.bb[1]); bb[2] = Math.max(bb[2], d.bb[2]); bb[3] = Math.max(bb[3], d.bb[3]); });
     const x0 = bb[0] * 10, y0 = bb[1] * 10, x1 = bb[2] * 10, y1 = bb[3] * 10;
-    const binnen = (x, y) => { for (const d of D) if (inDeel(x, y, d)) return true; return false; };
+    const binnen = (x, y) => { for (const d of Ds) if (inDeel(x, y, d)) return true; return false; };
     for (let i = 0; i < wb.n; i++) {
       const X = wb.X[i], Y = wb.Y[i];
       if (X < x0 || X > x1 || Y < y0 || Y > y1) continue;
       if (!binnen(X / 10, Y / 10)) continue;
       idx.push(i); telIn(wb, t, i);
     }
-    // panden in het gebied: woningen en utiliteit per pand
+    // panden in het gebied: woningen, utiliteit, kantoor en vierkante meters per gebruik, met het midden van hun adressen
     const panden = new Map();
     idx.forEach(i => {
       if (wb.SRT[i] !== 0 || wb.BST[i] !== 1 || !wb.PAND[i]) return;
       const id = volId(wb.PAND[i], wb.gc, '10');
-      let p = panden.get(id); if (!p) { p = { id, woon: 0, util: 0, opp: 0, n: 0, bj: wb.BJ[i] }; panden.set(id, p); }
+      let p = panden.get(id); if (!p) { p = { id, woon: 0, util: 0, opp: 0, n: 0, bj: wb.BJ[i], kant: 0, sx: 0, sy: 0, fm: {} }; panden.set(id, p); }
       const doel = wb.kop.w.doel[wb.DOEL[i]] || '';
       p.n++; if (wb.FN[i] === 0) p.woon++; else if (UTIL.test(doel)) p.util++;
-      const o = wb.OPP[i]; if (o > 1 && o < 999999) p.opp += o;
+      p.sx += wb.X[i]; p.sy += wb.Y[i];
+      const o = wb.OPP[i];
+      if (o > 1 && o < 999999) { p.opp += o; p.fm[wb.FN[i]] = (p.fm[wb.FN[i]] || 0) + o; if (/kantoorfunctie/.test(doel)) p.kant += o; }
     });
     const util = [...panden.values()].filter(p => !p.woon && p.util && p.opp >= 50);
-    R = { D, t, idx, bb, ha: D.reduce((s, d) => s + d.ha, 0), panden, util, bouw: rekenBouw(D, binnen), labels: null, labelFout: false };
+    return { D: Ds, t, idx, bb, binnen, ha: Ds.reduce((s, d) => s + d.ha, 0), panden, util, bouw: rekenBouw(Ds, binnen), c: {} };
+  }
+  function reken() {
+    const D = delen();
+    if (focus != null && focus >= D.length) focus = null;
+    renderDelen(D); if (S && S.wb) renderDistricten();
+    zetHash();
+    if (!S || !S.wb || !D.length) { R = null; focus = null; $('#uitkomst').hidden = true; renderDelen(D); renderFocus(); renderVoet(); renderKaartGebied(); return; }
+    R = resVoor(D);
+    R.per = D.length === 1 ? [R] : D.map(d => resVoor([d]));
+    R.labels = null; R.labelFout = false; R.rm = null;
+    renderDelen(D);
     $('#uitkomst').hidden = false;
     renderUitkomst(); renderKaartGebied(); renderVoet();
-    haalLabels();
+    haalLabels(); haalRm(); laadBuurtData();
   }
+  function kiesFocus(i) {
+    if (!R || R.per.length < 2) return;
+    focus = (i == null || i < 0 || i === focus) ? null : i;
+    renderDelen(R.D); renderUitkomst(); renderKaartGebied(); renderVoet();
+  }
+  // Functiemenging: hoe gelijkmatig de vierkante meters over de twaalf gebruiksfuncties verdeeld zijn (0 = één functie, 1 = alles even groot)
+  function mix(t) {
+    const v = t.f.map(f => f.m).filter(m => m > 0), s = v.reduce((a, b) => a + b, 0);
+    if (!s || v.length < 2) return 0;
+    return -v.reduce((h, x) => h + x / s * Math.log(x / s), 0) / Math.log(FUN.length);
+  }
+  // punten (ongevallen, haltes, rijksmonumenten) binnen een telling; bewaard tot het gebied verandert
+  function punten(res, naam, bron) {
+    if (!bron) return [];
+    if (!res.c[naam]) res.c[naam] = bron.filter(p => res.binnen(p.x, p.y));
+    return res.c[naam];
+  }
+
+  // ---------- ongevallen (BRON) en haltes (OVapi), per gemeente uit de werkbank ----------
+  const WIJZE = c => (c === 64 || c === 66) ? 'fiets' : c === 71 ? 'voet' : [61, 62, 63, 31, 65].includes(c) ? 'brom' : 'auto';
+  function bereidVo(d) {
+    if (!d || !d[0] || d[0].formaat !== 1) { S.voP = false; return; }
+    const v = d[0], J = v.jaren;
+    S.voJ = J; S.voVoorl = d[1] && d[1].meta ? J.filter(j => (d[1].meta[j] || {}).voorlopig) : [];
+    S.voP = v.o.filter(r => r[2]).map(r => {
+      const la = r[3] / 1e5, lo = r[2] / 1e5, xy = wgs2rd(la, lo), w1 = WIJZE(r[4]), w2 = r[5] ? WIJZE(r[5]) : 'auto';
+      const kw = (w1 === 'voet' || w2 === 'voet') ? 'voet' : (w1 === 'fiets' || w2 === 'fiets' || (r[6] & 1)) ? 'fiets' : (w1 === 'brom' || w2 === 'brom') ? 'brom' : 'auto';
+      return { x: xy[0], y: xy[1], ll: [la, lo], j: J[r[0]], a: r[1], kw, st: r[10] >= 0 ? v.s[r[10]] : '', rijk: r[9] === 3 };
+    });
+  }
+  function bereidOvh(d) {
+    if (!d || !d.haltes) { S.ovhP = false; return; }
+    S.ovhKop = d;
+    S.ovhP = d.haltes.filter(h => h.dag > 0).map(h => { const xy = wgs2rd(h.ll[0], h.ll[1]); return { x: xy[0], y: xy[1], ll: h.ll, n: h.n, s: h.s, dag: h.dag, l: h.l || [] }; });
+  }
+
+  // ---------- rijksmonumenten (RCE via PDOK, live) ----------
+  let rmVraag = 0;
+  async function haalRm() {
+    const mijn = ++rmVraag, r = R; if (!r) return;
+    const a = rd2wgs(r.bb[0] - 20, r.bb[1] - 20), b = rd2wgs(r.bb[2] + 20, r.bb[3] + 20);
+    let url = RCE + [a[1], a[0], b[1], b[0]].map(v => v.toFixed(5)).join(','); const out = []; let vol = false;
+    try {
+      for (let p = 0; url && p < 6; p++) {
+        const d = await getJSON(url, 2, 40000);
+        if (mijn !== rmVraag || R !== r) return;
+        d.features.forEach(f => {
+          if (!f.geometry || f.geometry.type !== 'Point') return;
+          const ll = [f.geometry.coordinates[1], f.geometry.coordinates[0]], xy = wgs2rd(ll[0], ll[1]), pr = f.properties || {};
+          const nr = (String(pr.ci_citation || '').match(/monumenten\/(\d+)/) || [])[1]; if (!nr) return;
+          out.push({ x: xy[0], y: xy[1], ll, nr: +nr, jaar: /^\d{4}/.test(pr.legalfoundationdate || '') ? pr.legalfoundationdate.slice(0, 4) : '' });
+        });
+        const nx = (d.links || []).find(l => l.rel === 'next'); url = nx ? nx.href : null; vol = !!url && p === 5;
+      }
+      r.rm = out.filter(m => r.binnen(m.x, m.y)); r.rmVol = vol;
+    } catch (e) { if (mijn !== rmVraag || R !== r) return; r.rm = false; }
+    renderRm(); if (laag === 'rm') renderKaartGebied();
+  }
+
+  // ---------- cijfers per buurt (alleen voor een gebied uit hele buurten) ----------
+  const nz = v => (v == null || typeof v !== 'number' || v < -9990) ? null : v;
+  let bdVraag = 0;
+  async function laadBuurtData() {
+    if (!alleBuurten()) return;
+    const g = S.g, mist = R.D.map(d => d.id).filter(c => !S.bd.has(c));
+    if (!mist.length && S.bdGm) return;
+    const mijn = ++bdVraag; S.bdFout = false;
+    const stuk = (a, n) => { const o = []; for (let i = 0; i < a.length; i += n) o.push(a.slice(i, i + n)); return o; };
+    const lijst = cs => cs.map(c => `'${c}'`).join(',');
+    try {
+      const taken = [];
+      const nieuw = new Map(mist.map(c => [c, { k24: null, k25: null, rivm: null, groen: null }]));
+      stuk(mist, 25).forEach(cs => {
+        [[KWB_REST, 'k24'], [KWB_BEV, 'k25']].forEach(([j, k]) => taken.push(getJSON(KWB(j, 'buurten') + 'filter=' + encodeURIComponent(`buurtcode IN (${lijst(cs)})`)).then(d => d.features.forEach(f => { const o = nieuw.get(f.properties.buurtcode); if (o && !(o[k] && f.properties.water === 'JA')) o[k] = f.properties; }))));
+        taken.push(getJSON(ALO + 'bu_2024&propertyName=buurtcode,b_tevr_gr,b_tevr_wo,b_nverk_bu,b_nverk_bi,b_gel_weg&cql_filter=' + encodeURIComponent(`buurtcode IN (${lijst(cs)})`)).then(d => d.features.forEach(f => { const o = nieuw.get(f.properties.buurtcode); if (o) o.rivm = f.properties; })));
+        taken.push(getJSON(ANK + 'buurt&propertyName=bu_code,_mean&cql_filter=' + encodeURIComponent(`bu_code IN (${lijst(cs)})`)).then(d => d.features.forEach(f => { const o = nieuw.get(f.properties.bu_code); if (o) o.groen = f.properties._mean; })));
+      });
+      let gm = S.bdGm;
+      if (!gm) {
+        gm = {};
+        [[KWB_REST, 'k24'], [KWB_BEV, 'k25']].forEach(([j, k]) => taken.push(getJSON(KWB(j, 'gemeenten') + 'gemeentecode=GM' + g.c).then(d => { const f = d.features.find(x => x.properties.water !== 'JA') || d.features[0]; gm[k] = f ? f.properties : null; })));
+        taken.push(getJSON(ALO + 'gem_2024&propertyName=gemeenteco,g_tevr_gr,g_tevr_wo,g_nverk_bu,g_nverk_bi,g_gel_weg&cql_filter=' + encodeURIComponent(`gemeenteco='GM${g.c}'`)).then(d => { gm.rivm = d.features.length ? d.features[0].properties : null; }));
+        taken.push(getJSON(ANK + 'gemeente&propertyName=gm_code,_mean&cql_filter=' + encodeURIComponent(`gm_code='GM${g.c}'`)).then(d => { gm.groen = d.features.length ? d.features[0].properties._mean : null; }));
+      }
+      await Promise.all(taken);
+      if (S.g !== g) return;
+      nieuw.forEach((v, c) => S.bd.set(c, v)); S.bdGm = gm;
+    } catch (e) { if (S.g !== g || mijn !== bdVraag) return; S.bdFout = true; }
+    if (R) { renderKern(); renderThemas(); }
+  }
+  const bdKlaar = () => alleBuurten() && !!S.bdGm && R.D.every(d => S.bd.has(d.id));
+  const codes = () => W().D.map(d => d.id);
+  const bw = (c, set, k) => { const b = S.bd.get(c), p = b && b[set]; return p ? nz(p[k]) : null; };
+  const gw = (set, k) => { const p = S.bdGm && S.bdGm[set]; return p ? nz(p[k]) : null; };
+  function bSom(set, k, cs) { const v = cs.map(c => bw(c, set, k)); return v.every(x => x == null) ? null : v.reduce((s, x) => s + (x || 0), 0); }
+  // gewogen gemiddelde van een percentage, naar inwoners of huishoudens (bevolkingsjaar)
+  function bGew(set, k, cs, w) { const v = cs.map(c => [bw(c, set, k), bw(c, 'k25', w || 'aantal_inwoners') || 0]).filter(x => x[0] != null && x[1]); const t = v.reduce((s, x) => s + x[1], 0); return t ? v.reduce((s, x) => s + x[0] * x[1], 0) / t : null; }
+  function bBereik(set, k, cs, dec) { const v = cs.map(c => bw(c, set, k)).filter(x => x != null); if (!v.length) return '–'; const a = Math.min(...v), b = Math.max(...v), f = dec === 0 ? fmt : f1; return a === b ? f(a) : f(a) + ' tot ' + f(b); }
+  // groen: gewogen naar de oppervlakte van de buurt
+  function bGroen(Ds) { const v = Ds.map(d => [(S.bd.get(d.id) || {}).groen, d.ha]).filter(x => x[0] != null); const t = v.reduce((s, x) => s + x[1], 0); return t ? v.reduce((s, x) => s + x[0] * x[1], 0) / t : null; }
 
   // Bouwen en slopen: dezelfde faseregels als Bouwstroom, voor panden met hun middelpunt in het gebied
   const PAND_FASE = { 'Bouwvergunning verleend': 'vergund', 'Bouw gestart': 'bouw', 'Pand in gebruik (niet ingemeten)': 'klaar', 'Sloopvergunning verleend': 'sloop' };
@@ -884,11 +1126,12 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
       else if (!pd.vbo.length && pd.alle.length) tel = pd.alle;
       pd.woon = tel.filter(v => v.woon).length; pd.ander = tel.length - pd.woon;
       pd.mAnder = tel.filter(v => !v.woon).reduce((s, v) => s + v.opp, 0);
+      pd.mInd = tel.filter(v => funVan(v.doel) === 'industrie').reduce((s, v) => s + v.opp, 0);
       pd.doel = [...new Set(pd.alle.flatMap(v => v.doel.split(',')).filter(Boolean))].map(x => x.replace('functie', '').replace('overige gebruiks', 'overig')).join(', ');
       if (pd.fase === 'klaar') pd.fase = 'opgeleverd';
     });
-    const F = {}; ['vergund', 'bouw', 'opgeleverd', 'sloop', 'bestaand'].forEach(k => { F[k] = { p: 0, woon: 0, ander: 0, m: 0 }; });
-    proj.forEach(pd => { const f = F[pd.fase]; f.p++; f.woon += pd.woon; f.ander += pd.ander; f.m += pd.mAnder; });
+    const F = {}; ['vergund', 'bouw', 'opgeleverd', 'sloop', 'bestaand'].forEach(k => { F[k] = { p: 0, woon: 0, ander: 0, m: 0, ind: 0 }; });
+    proj.forEach(pd => { const f = F[pd.fase]; f.p++; f.woon += pd.woon; f.ander += pd.ander; f.m += pd.mAnder; f.ind += pd.mInd; });
     proj.sort((a, b) => (b.woon + b.ander) - (a.woon + a.ander));
     return { proj, F, peil: d.peil, jaar: JAAR };
   }
@@ -896,7 +1139,7 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
   // ---------- energielabels van utiliteitspanden (RIVM, live) ----------
   async function haalLabels() {
     const mijn = ++labelVraag, r = R;
-    if (!r || !r.util.length) { if (r) { r.labels = new Map(); renderLabels(); } return; }
+    if (!r || (!r.util.length && ![...r.panden.values()].some(p => p.kant > 0))) { if (r) { r.labels = new Map(); renderLabels(); renderKern(); } return; }
     renderLabels();
     const b = r.bb.map((v, i) => Math.round(i < 2 ? v - 5 : v + 5));
     const flt = encodeURIComponent(`BBOX(geom,${b[0]},${b[1]},${b[2]},${b[3]}) AND dominant_label IS NOT NULL`);
@@ -906,7 +1149,7 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
       const m = new Map(); d.features.forEach(f => m.set(f.properties.identificatie, f.properties.dominant_label));
       r.labels = m; r.labelVol = d.features.length >= 60000;
     } catch (e) { if (mijn !== labelVraag || R !== r) return; r.labelFout = true; }
-    renderLabels(); renderOpv();
+    renderLabels(); renderOpv(); renderKern(); if (laag === 'kant') renderKaartGebied();
   }
   function labelGroep(l) { if (!l) return 'geen'; if (/^A/.test(l)) return 'a'; if (l === 'B') return 'b'; if (l === 'C') return 'c'; if (l === 'D') return 'd'; return 'efg'; }
   const LGR = [['a', 'A', '--l-a'], ['b', 'B', '--l-b'], ['c', 'C', '--l-c'], ['d', 'D', '--l-d'], ['efg', 'E, F, G', '--l-efg'], ['geen', 'geen label', '--l-geen']];
@@ -923,37 +1166,69 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
     renderDistricten();
     const q = $('#terrZoek').value.trim().toLowerCase();
     const L = (S.ibis || []).filter(t => !q || (t.naam + ' ' + t.kern).toLowerCase().includes(q));
-    $('#terrKop').textContent = S.ibis && S.ibis.length ? `Bedrijventerreinen (${S.ibis.length})` : 'Bedrijventerreinen';
+    $('#terrKop').textContent = S.ibis && S.ibis.length ? `Bedrijventerreinen toevoegen (${S.ibis.length})` : 'Bedrijventerreinen toevoegen';
     $('#terrZoek').hidden = !(S.ibis && S.ibis.length > 8);
     $('#terrLijst').innerHTML = !S.ibis ? '<span class="small muted">Ophalen…</span>' : !S.ibis.length ? '<span class="small muted">Het register heeft voor deze gemeente geen bedrijventerreinen.</span>'
       : L.map(t => `<label><input type="checkbox" data-rin="${esc(t.rin)}"${gekozen.has(t.rin) ? ' checked' : ''}><span>${esc(t.naam)}${t.kern && t.kern.toLowerCase() !== S.g.n.toLowerCase() ? ` <span class="muted small">${esc(t.kern)}</span>` : ''}</span><span class="ha">${f1(t.bruto)} ha</span></label>`).join('') || '<span class="small muted">Geen terrein met die naam.</span>';
     $('#terrLijst').querySelectorAll('input').forEach(i => i.addEventListener('change', () => { if (i.checked) gekozen.add(i.dataset.rin); else gekozen.delete(i.dataset.rin); reken(); }));
+    renderBuurtLijst();
+  }
+  // Buurten van de gemeente (uit de BAG-werkbank); de grens komt pas bij het aanvinken van PDOK.
+  function renderBuurtLijst() {
+    const el = $('#buLijst'); if (!el) return;
+    const alle = S && S.wb ? (S.wb.kop.w.bu || []).filter(b => b && b[0] && (!b[4] || b[4] === S.g.c)) : [];
+    const q = $('#buZoek').value.trim().toLowerCase();
+    const L = alle.filter(b => !q || (b[1] + ' ' + (b[3] || '')).toLowerCase().includes(q)).sort((a, b) => a[1].localeCompare(b[1], 'nl'));
+    $('#buKop').textContent = alle.length ? `Buurten toevoegen (${alle.length})` : 'Buurten toevoegen';
+    $('#buZoek').hidden = alle.length <= 8;
+    el.innerHTML = L.map(b => `<label><input type="checkbox" data-bu="${esc(b[0])}"${gekozenBu.has(b[0]) ? ' checked' : ''}><span>${esc(b[1])}${b[3] ? ` <span class="muted small">${esc(b[3].replace(/^Wijk \d+ /, ''))}</span>` : ''}</span></label>`).join('') || '<span class="small muted">Geen buurt met die naam.</span>';
+    el.querySelectorAll('input').forEach(i => i.addEventListener('change', async () => {
+      if (i.checked) gekozenBu.add(i.dataset.bu); else gekozenBu.delete(i.dataset.bu);
+      const g = S.g; await laadBuurten(); if (S.g !== g) return;
+      i.checked = gekozenBu.has(i.dataset.bu); toonMelding(); S.bounded = false; renderKaart(); reken();
+    }));
   }
   function renderDelen(D) {
-    $('#delen').innerHTML = D.length ? D.map(d => `<div class="deel"><span>${esc(d.naam)} <span class="muted small">${f1(d.ha)} ha</span></span><button type="button" data-s="${d.soort}" data-id="${esc(d.id)}" aria-label="Haal ${esc(d.naam)} uit het gebied">weghalen</button></div>`).join('')
-      : '<p class="small muted" style="margin:0">Nog geen gebied. Kies een innovatiedistrict of een bedrijventerrein.</p>';
-    $('#delen').querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+    const meer = D.length > 1, heeft = R && R.per && R.per.length === D.length;
+    $('#delenKop').textContent = D.length ? (meer ? `De ${D.length} delen van dit gebied` : 'Het gebied') : 'Het gebied';
+    $('#delenUitleg').hidden = !meer;
+    $('#delen').innerHTML = D.length ? D.map((d, i) => `<div class="deel${focus === i ? ' on' : ''}"><button type="button" class="kies" data-i="${i}" aria-pressed="${focus === i}"${meer ? '' : ' disabled'}><b>${esc(d.naam)}</b><span>${f1(d.ha)} ha</span><span>${d.soort === 'buurt' ? 'buurt (CBS)' : 'bedrijventerrein'}</span><span>${heeft ? fmt(R.per[i].t.opp / 1000) + 'k m²' : ''}</span></button><button type="button" class="weg" data-s="${d.soort}" data-id="${esc(d.id)}" aria-label="Haal ${esc(d.naam)} uit het gebied">weghalen</button></div>`).join('')
+      : '<p class="small muted" style="margin:0">Nog geen gebied. Kies een innovatiedistrict, een bedrijventerrein of een buurt.</p>';
+    $('#delen').querySelectorAll('button.kies').forEach(b => b.addEventListener('click', () => kiesFocus(+b.dataset.i)));
+    $('#delen').querySelectorAll('button.weg').forEach(b => b.addEventListener('click', () => {
       if (b.dataset.s === 'buurt') gekozenBu.delete(b.dataset.id); else gekozen.delete(b.dataset.id);
-      renderLijst(); reken();
+      focus = null; renderLijst(); reken();
     }));
     $('#wisBtn').hidden = !D.length; $('#linkBtn').hidden = !D.length;
   }
   $('#terrZoek').addEventListener('input', renderLijst);
-  $('#naamInput').addEventListener('input', () => { naam = $('#naamInput').value.trim().slice(0, 60); zetHash(); if (R) { renderKern(); renderVoet(); } });
-  $('#wisBtn').addEventListener('click', () => { gekozen.clear(); gekozenBu.clear(); renderLijst(); reken(); });
+  $('#buZoek').addEventListener('input', renderBuurtLijst);
+  $('#naamInput').addEventListener('input', () => { naam = $('#naamInput').value.trim().slice(0, 60); zetHash(); if (R) { renderFocus(); renderKern(); renderVoet(); } });
+  $('#wisBtn').addEventListener('click', () => { gekozen.clear(); gekozenBu.clear(); focus = null; renderLijst(); reken(); });
   $('#linkBtn').addEventListener('click', () => {
     const v = location.href, b = $('#linkBtn');
     const ok = () => { b.textContent = 'Link gekopieerd'; setTimeout(() => { b.textContent = 'Kopieer de link naar dit gebied'; }, 1800); };
     try { if (navigator.clipboard) navigator.clipboard.writeText(v).then(ok, () => window.prompt('Kopieer de link:', v)); else window.prompt('Kopieer de link:', v); } catch (e) { window.prompt('Kopieer de link:', v); }
   });
+  // wat nu in beeld is: het hele gebied of één deel
+  const beeldNaam = () => (R && focus != null && R.D[focus]) ? `${R.D[focus].naam} (deel van ${gebiedNaam()})` : gebiedNaam();
+  function renderFocus() {
+    const el = $('#focusbar'), meer = !!(R && R.per.length > 1);
+    el.hidden = !meer; if (!meer) return;
+    $('#focusSel').innerHTML = `<option value="-1">Het hele gebied</option>` + R.D.map((d, i) => `<option value="${i}"${focus === i ? ' selected' : ''}>${esc(d.naam)}</option>`).join('');
+    $('#focusSel').value = focus == null ? '-1' : String(focus);
+    $('#focusTxt').textContent = focus == null ? `${gebiedNaam()}: ${R.D.length} delen samen, ${f1(R.ha)} ha. Kies een deel: de cijfers, de kaart en de grafieken gaan mee.` : `${f1(R.per[focus].ha)} ha. Klik het deel nog eens aan om terug te gaan naar het hele gebied.`;
+  }
+  $('#focusSel').addEventListener('change', e => { const v = +e.target.value; if (v < 0) { if (focus != null) kiesFocus(focus); } else if (v !== focus) kiesFocus(v); });
 
   // ---------- kaart ----------
   const llRing = r => r.map(c => rd2wgs(c[0], c[1]));
+  let bomenLaag = null;
   function renderKaart() {
-    if (typeof L === 'undefined') { $('#map').innerHTML = '<p class="small muted" style="padding:12px">De kaartbibliotheek kon niet laden. Kies terreinen uit de lijst.</p>'; return; }
+    if (typeof L === 'undefined') { $('#map').innerHTML = '<p class="small muted" style="padding:12px">De kaartbibliotheek kon niet laden. Kies terreinen of buurten uit de lijst.</p>'; return; }
     if (!map) {
-      map = L.map('map', { scrollWheelZoom: false, doubleClickZoom: false });
-      L.tileLayer('https://service.pdok.nl/brt/achtergrondkaart/wmts/v2_0/grijs/EPSG:3857/{z}/{x}/{y}.png', { maxZoom: 19, attribution: 'Kaart: <a href="https://www.pdok.nl">PDOK</a> BRT · Terreinen: IBIS' }).addTo(map);
+      map = L.map('map', { scrollWheelZoom: false, doubleClickZoom: false, preferCanvas: true, zoomSnap: 0.25 });
+      L.tileLayer('https://service.pdok.nl/brt/achtergrondkaart/wmts/v2_0/grijs/EPSG:3857/{z}/{x}/{y}.png', { maxZoom: 19, opacity: 0.55, attribution: 'Kaart: <a href="https://www.pdok.nl">PDOK</a> BRT · Terreinen: IBIS' }).addTo(map);
       map.on('focus', () => map.scrollWheelZoom.enable());
       map.setView([52.1, 5.3], 7);
     }
@@ -965,64 +1240,171 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
       for (let i = 0; i < wb.n; i += 7) { const x = wb.X[i], y = wb.Y[i]; if (x < a) a = x; if (x > c) c = x; if (y < b) b = y; if (y > d) d = y; }
       const D = delen();
       if (D.length) { a = b = Infinity; c = d = -Infinity; D.forEach(q => { a = Math.min(a, q.bb[0] * 10); b = Math.min(b, q.bb[1] * 10); c = Math.max(c, q.bb[2] * 10); d = Math.max(d, q.bb[3] * 10); }); }
-      if (isFinite(a)) { map.fitBounds([rd2wgs(a / 10, b / 10), rd2wgs(c / 10, d / 10)], { padding: [20, 20] }); S.bounded = true; }
+      if (isFinite(a)) { map.fitBounds([rd2wgs(a / 10, b / 10), rd2wgs(c / 10, d / 10)], { padding: [14, 14] }); S.bounded = true; }
     }
     renderKaartGebied();
   }
   const FASEKL = { vergund: '--hh-2', bouw: '--hh-1', opgeleverd: '--hh-3', sloop: '--warn', bestaand: '--seq-4' };
   const FASENAAM = { vergund: 'vergund', bouw: 'in aanbouw', opgeleverd: 'opgeleverd', sloop: 'sloop vergund', bestaand: 'nieuw adres in bestaand pand' };
+  const LAGEN = [['gebruik', 'Gebruik'], ['bouw', 'Bouwen en slopen'], ['kant', 'Kantoren en label'], ['ong', 'Verkeersongevallen'], ['ibis', 'Bedrijventerreinen'], ['ov', 'Haltes ov'], ['rm', 'Rijksmonumenten'], ['boom', 'Bomen']];
+  const KAARTGROEP = [['woon', 'Wonen', '--f-woon'], ['industrie', 'Bedrijfsruimte', '--f-ind'], ['kantoor', 'Kantoor', '--f-kant'], ['onderwijs', 'Onderwijs', '--f-ond'], ['winkel', 'Winkel', '--f-wink'], ['mix', 'Voorzieningen en gemengd', '--f-mix'], ['overig', 'Overig', '--f-ov']];
+  const groepVan = k => ['zorg', 'bijeenkomst', 'logies', 'sport', 'cel', 'meer'].includes(k) ? 'mix' : k;
+  const KWN = [['fiets', 'Fiets of e-bike', '--hh-1'], ['voet', 'Voetganger', '--hh-3'], ['brom', 'Brom, snor, motor', '--f-wink'], ['auto', 'Alleen auto of overig', '--ov']];
+  const OVS = [['trein', 'Trein', '--hh-2'], ['metro', 'Metro', '--f-wink'], ['tram', 'Tram', '--f-ind'], ['bus', 'Bus', '--hh-1'], ['veer', 'Veerpont', '--hh-3']];
+  function renderLagen() {
+    const el = $('#lagen'); el.hidden = !R;
+    el.innerHTML = LAGEN.map(([k, n]) => `<button type="button" data-l="${k}" aria-pressed="${laag === k}">${n}</button>`).join('');
+    el.querySelectorAll('button').forEach(b => b.addEventListener('click', () => { laag = b.dataset.l; renderKaartGebied(); }));
+  }
   function renderKaartGebied() {
     if (!map || !lagen) return;
     lagen.clearLayers();
+    if (bomenLaag) { bomenLaag.remove(); bomenLaag = null; }
+    renderLagen();
     if (!S || !S.wb) return;
-    const acc = css('--accent') || '#0f5c66', muted = css('--muted') || '#5a6b6e';
+    const acc = css('--accent') || '#0f5c66', muted = css('--muted') || '#5a6b6e', surf = css('--surface') || '#fff';
+    const stil = laag !== 'ibis' && !!R;   // met stippen erop: de vlakken rustiger
     (S.ibis || []).forEach(t => {
-      const sel = gekozen.has(t.rin);
-      const ly = L.polygon(t.polys.map(p => p.map(llRing)), { color: sel ? acc : muted, weight: sel ? 2.5 : 1.2, fillColor: sel ? acc : muted, fillOpacity: sel ? 0.22 : 0.08, dashArray: sel ? null : '4 3' });
-      ly.bindTooltip(`<b>${esc(t.naam)}</b><br>${f1(t.bruto)} ha bruto · peiljaar ${esc(t.jaar)}<br>${sel ? 'klik om weg te halen' : 'klik om toe te voegen'}`, { sticky: true });
-      ly.on('click', ev => { L.DomEvent.stopPropagation(ev); if (sel) gekozen.delete(t.rin); else gekozen.add(t.rin); renderLijst(); reken(); });
+      if (gekozen.has(t.rin)) return;
+      const ly = L.polygon(t.polys.map(p => p.map(llRing)), { color: muted, weight: 1.2, fillColor: muted, fillOpacity: laag === 'ibis' || !R ? 0.1 : 0.04, dashArray: '4 3' });
+      ly.bindTooltip(`<b>${esc(t.naam)}</b><br>${f1(t.bruto)} ha bruto · peiljaar ${esc(t.jaar)}<br>klik om toe te voegen`, { sticky: true });
+      ly.on('click', ev => { L.DomEvent.stopPropagation(ev); gekozen.add(t.rin); focus = null; renderLijst(); reken(); });
       ly.addTo(lagen);
     });
-    delen().filter(d => d.soort === 'buurt').forEach(d => {
-      L.polygon(d.polys.map(p => p.map(llRing)), { color: acc, weight: 2.5, fillColor: acc, fillOpacity: 0.22 }).bindTooltip(`<b>${esc(d.naam)}</b><br>${f1(d.ha)} ha · CBS-buurt`, { sticky: true }).addTo(lagen);
+    const D = R ? R.D : delen();
+    D.forEach((d, i) => {
+      const on = focus === i, dim = focus != null && !on;
+      const ly = L.polygon(d.polys.map(p => p.map(llRing)), { color: acc, weight: on ? 3.5 : 2, opacity: dim ? 0.5 : 1, fillColor: acc, fillOpacity: laag === 'ibis' ? (dim ? 0.08 : 0.25) : (stil ? (on ? 0.12 : 0.05) : 0.22) });
+      const extra = d.soort === 'ibis' ? `${f1(d.t.bruto)} ha bruto · peiljaar ${esc(d.t.jaar)}` : `${f1(d.ha)} ha · CBS-buurt`;
+      ly.bindTooltip(`<b>${esc(d.naam)}</b><br>${extra}${D.length > 1 ? '<br>' + (on ? 'klik om terug te gaan naar het hele gebied' : 'klik om alleen dit deel te zien') : ''}`, { sticky: true });
+      if (R && D.length > 1) ly.on('click', ev => { L.DomEvent.stopPropagation(ev); kiesFocus(i); });
+      ly.addTo(lagen);
     });
-    if (R && R.bouw) R.bouw.proj.forEach(pd => {
-      const kl = css(FASEKL[pd.fase]) || acc;
-      const tt = `<b>${esc(FASENAAM[pd.fase])}</b><br>${pd.woon ? fmt(pd.woon) + mv(pd.woon, ' woning', ' woningen') : ''}${pd.woon && pd.ander ? ' · ' : ''}${pd.ander ? fmt(pd.ander) + mv(pd.ander, ' ander object', ' andere objecten') : ''}${!pd.woon && !pd.ander ? 'nog geen adressen' : ''}${pd.bouwjaar ? '<br>bouwjaar ' + pd.bouwjaar : ''}`;
-      const ly = pd.ll ? L.polygon(pd.ll, { color: kl, weight: 2, fillColor: kl, fillOpacity: 0.7 }) : L.circleMarker(pd.pt, { radius: 5, color: kl, weight: 2, fillColor: kl, fillOpacity: 0.7 });
-      ly.bindTooltip(tt, { sticky: true }).addTo(lagen);
-    });
-    $('#map').querySelectorAll('.leaflet-interactive').forEach(el => el.setAttribute('tabindex', '-1'));
-    const leg = [`<span><span class="sw" style="background:${acc};opacity:.5"></span>in het gebied</span>`];
-    if (S.ibis && S.ibis.length) leg.push(`<span><span class="sw" style="border:1px dashed ${muted}"></span>bedrijventerrein (IBIS), niet gekozen</span>`);
-    if (R && R.bouw && R.bouw.proj.length) Object.keys(FASENAAM).forEach(k => { if (R.bouw.F[k].p) leg.push(`<span><span class="sw" style="background:${css(FASEKL[k])}"></span>${FASENAAM[k]}</span>`); });
+    const naamOpKaart = () => { if (D.length < 2 || D.length > 14) return; D.forEach((d, i) => {
+      const r = d.polys.slice().sort((a, b) => b[0].length - a[0].length)[0][0]; let sx = 0, sy = 0; r.forEach(c => { sx += c[0]; sy += c[1]; });
+      L.tooltip({ permanent: true, direction: 'center', className: 'deelnaam' + (focus === i ? ' on' : ''), interactive: false, opacity: 1 }).setLatLng(rd2wgs(sx / r.length, sy / r.length)).setContent(esc(kort(d.naam).replace(/^Bedrijventerrein /, ''))).addTo(lagen); }); };
+    const leg = [];
+    const sw = (kl, n, rond) => `<span><span class="sw" style="background:${kl}${rond ? ';border-radius:50%' : ''}"></span>${n}</span>`;
+    if (R) {
+      const fr = focus != null ? R.per[focus] : null;
+      const inF = (x, y) => !fr || fr.binnen(x, y);
+      const stip = (ll, r, kl, tt, vol, rand) => L.circleMarker(ll, { radius: r, color: rand || surf, weight: rand ? 1.5 : 0.6, fillColor: kl, fillOpacity: vol ? 0.85 : 0.2, opacity: vol ? 1 : 0.3 }).bindTooltip(tt, { sticky: true }).addTo(lagen);
+      if (laag === 'gebruik') {
+        const kl = {}; KAARTGROEP.forEach(([k, n, c]) => { kl[k] = css(c); });
+        [...R.panden.values()].sort((a, b) => b.opp - a.opp).forEach(p => {
+          let best = -1, bm = -1; Object.keys(p.fm).forEach(k => { if (p.fm[k] > bm) { bm = p.fm[k]; best = +k; } });
+          const f = best < 0 ? FUN[FIX.get(p.woon ? 'woon' : 'overig')] : FUN[best];
+          const x = p.sx / p.n / 10, y = p.sy / p.n / 10;
+          stip(rd2wgs(x, y), Math.max(2.2, Math.min(13, Math.sqrt(p.opp) / 11)), kl[groepVan(f.k)], `<b>${esc(f.kort || f.n)}</b><br>${fmt(p.opp)} m² · ${fmt(p.n)} ${mv(p.n, 'adres', 'adressen')}${p.bj >= 1200 ? ' · bouwjaar ' + p.bj : ''}`, !fr || fr.panden.has(p.id));
+        });
+        KAARTGROEP.forEach(([k, n, c]) => leg.push(sw(kl[k], n, true)));
+        leg.push('<span>Grootte van de stip: m² gebruiksoppervlak per pand; kleur: het gebruik met de meeste m²</span>');
+      }
+      if (laag === 'bouw' && R.bouw) {
+        R.bouw.proj.forEach(pd => {
+          const kl = css(FASEKL[pd.fase]) || acc;
+          const tt = `<b>${esc(FASENAAM[pd.fase])}</b><br>${pd.woon ? fmt(pd.woon) + mv(pd.woon, ' woning', ' woningen') : ''}${pd.woon && pd.ander ? ' · ' : ''}${pd.ander ? fmt(pd.ander) + mv(pd.ander, ' ander object', ' andere objecten') : ''}${!pd.woon && !pd.ander ? 'nog geen adressen' : ''}${pd.bouwjaar ? '<br>bouwjaar ' + pd.bouwjaar : ''}`;
+          const ly = pd.ll ? L.polygon(pd.ll, { color: kl, weight: 2, fillColor: kl, fillOpacity: 0.7 }) : L.circleMarker(pd.pt, { radius: 5, color: kl, weight: 2, fillColor: kl, fillOpacity: 0.7 });
+          ly.bindTooltip(tt, { sticky: true }).addTo(lagen);
+        });
+        Object.keys(FASENAAM).forEach(k => { if (R.bouw.F[k].p) leg.push(sw(css(FASEKL[k]), FASENAAM[k])); });
+        if (!R.bouw.proj.length) leg.push('<span>Geen pand in het gebied dat vergund, in aanbouw, pas opgeleverd of voor sloop vergund is.</span>');
+      }
+      if (laag === 'kant') {
+        const K = [...R.panden.values()].filter(p => p.kant > 0);
+        const kl = { ok: css('--l-b'), niet: css('--l-efg'), geen: css('--l-geen') };
+        K.sort((a, b) => b.kant - a.kant).forEach(p => {
+          const l = R.labels ? R.labels.get(p.id) : null, g = labelGroep(l), k = g === 'geen' ? 'geen' : 'abc'.includes(g) ? 'ok' : 'niet';
+          stip(rd2wgs(p.sx / p.n / 10, p.sy / p.n / 10), Math.max(3, Math.min(16, Math.sqrt(p.kant) / 8)), kl[k], `<b>${fmt(p.kant)} m² kantoor</b><br>label van het pand: ${R.labels ? esc(l || 'geen label') : 'nog niet opgehaald'}`, !fr || fr.panden.has(p.id));
+        });
+        leg.push(sw(kl.ok, 'Label A, B of C', true), sw(kl.niet, 'Label D tot en met G', true), sw(kl.geen, 'Geen label', true), `<span>Grootte: m² kantoor in het pand${R.labels ? '' : R.labelFout ? ' · de labels konden niet worden opgehaald' : ' · labels ophalen…'}</span>`);
+        if (!K.length) leg.push('<span>Geen pand met een kantoorfunctie in het gebied.</span>');
+      }
+      if (laag === 'ong') {
+        if (!S.voP) leg.push(`<span>${S.voP === false ? 'De ongevallen konden niet worden opgehaald.' : 'Ongevallen ophalen…'}</span>`);
+        else {
+          const kl = {}; KWN.forEach(([k, n, c]) => { kl[k] = css(c); });
+          punten(R, 'vo', S.voP).forEach(o => stip(o.ll, o.a ? 6 : 3.5, kl[o.kw], `<b>${o.j}</b> · ${['alleen schade', 'letsel', 'dodelijk'][o.a]}<br>${esc(KWN.find(x => x[0] === o.kw)[1].toLowerCase())}${o.st ? '<br>' + esc(o.st) : ''}`, inF(o.x, o.y), o.a ? css('--fg') : null));
+          KWN.forEach(([k, n]) => leg.push(sw(kl[k], n, true)));
+          leg.push(`<span>Grote stip met rand: letsel of dodelijk · ${S.voJ[0]}–${S.voJ[S.voJ.length - 1]}</span>`);
+        }
+      }
+      if (laag === 'ibis') {
+        leg.push(sw(acc, 'in het gebied'));
+        if (S.ibis && S.ibis.length) leg.push(`<span><span class="sw" style="border:1px dashed ${muted}"></span>bedrijventerrein (IBIS), niet gekozen</span>`);
+      }
+      if (laag === 'ov') {
+        if (!S.ovhP) leg.push(`<span>${S.ovhP === false ? 'De haltes konden niet worden opgehaald.' : 'Haltes ophalen…'}</span>`);
+        else {
+          const kl = {}; OVS.forEach(([k, n, c]) => { kl[k] = css(c); });
+          const H = punten(R, 'ovh', S.ovhP);
+          H.forEach(h => stip(h.ll, Math.max(4, Math.min(18, Math.sqrt(h.dag))), kl[h.s] || kl.bus, `<b>${esc(h.n)}</b><br>${fmt(h.dag)} vertrekken op één werkdag<br>${esc(h.l.join(', '))}`, inF(h.x, h.y)));
+          OVS.filter(([k]) => H.some(h => h.s === k)).forEach(([k, n]) => leg.push(sw(kl[k], n, true)));
+          leg.push(H.length ? '<span>Grootte: vertrekken op één werkdag</span>' : '<span>Geen halte met een vertrek in het gebied.</span>');
+        }
+      }
+      if (laag === 'rm') {
+        if (!R.rm) leg.push(`<span>${R.rm === false ? 'De rijksmonumenten konden niet worden opgehaald.' : 'Rijksmonumenten ophalen…'}</span>`);
+        else {
+          const kl = css('--f-wink');
+          R.rm.forEach(m => stip(m.ll, 6, kl, `<b>Rijksmonument ${m.nr}</b>${m.jaar ? '<br>aangewezen ' + m.jaar : ''}`, inF(m.x, m.y)));
+          leg.push(R.rm.length ? sw(kl, 'Rijksmonument (RCE); het nummer verwijst naar het monumentenregister', true) : '<span>Geen rijksmonument in het gebied.</span>');
+        }
+      }
+      if (laag === 'boom') {
+        bomenLaag = L.tileLayer.wms(BOMEN, { layers: BOMEN_LAAG, format: 'image/png', transparent: true, opacity: 0.75, attribution: 'Bomen: RIVM, Atlas Natuurlijk Kapitaal' }).addTo(map);
+        leg.push('<span>Bomenkaart van het RIVM (2022): per vak van 10 bij 10 meter het aandeel dat onder een boom ligt, uit luchtfoto\'s en hoogtemetingen. Alle bomen, van elke eigenaar. Hoe donkerder, hoe meer boom.</span>');
+      }
+      naamOpKaart();
+    } else {
+      if (S.ibis && S.ibis.length) leg.push(`<span><span class="sw" style="border:1px dashed ${muted}"></span>bedrijventerrein (IBIS): klik om toe te voegen</span>`);
+    }
     $('#mapLegend').innerHTML = leg.join('');
   }
   // ---------- uitkomst ----------
-  function renderUitkomst() { if (!R) return; renderKern(); renderOpv(); renderMix(); renderLeeftijd(); renderTabel(); renderBouw(); renderLabels(); renderOv(); renderIbis(); }
-  const fm = k => R.t.f[FIX.get(k)], gf = k => S.gmTel.f[FIX.get(k)];
+  function renderUitkomst() { if (!R) return; renderFocus(); renderKern(); renderOpv(); renderThemas(); }
+  function renderThemas() {
+    if (!R) return;
+    renderMix(); renderLeeftijd(); renderTabel(); renderWie(); renderGroen(); renderOv(); renderOvh(); renderBereik(); renderOng();
+    renderVoorz(); renderEco(); renderRm(); renderIbis(); renderBouw(); renderMaak(); renderLabels(); renderEnergie();
+  }
+  const fm = k => W().t.f[FIX.get(k)], gf = k => S.gmTel.f[FIX.get(k)];
+  const unit = (kop, val, sub) => `<div class="unit"><span class="eyebrow">${kop}</span><span class="u-val">${val}</span>${sub ? `<span class="u-sub">${sub}</span>` : ''}</div>`;
   function renderKern() {
-    const t = R.t, G = S.gmTel;
-    $('#leadBig').textContent = `${gebiedNaam()}, ${S.g.n}`;
+    if (!R) return;
+    const w = W(), t = w.t, G = S.gmTel;
+    $('#leadBig').textContent = `${beeldNaam()}, ${S.g.n}`;
     const ad = actiefDistrict();
-    $('#leadSub').textContent = `${f1(R.ha)} hectare · BAG-stand ${datum(S.wb.kop.peil)}` + (ad ? ' · afbakening: eigen benadering, geen officiële grens' : '');
+    $('#leadSub').textContent = `${f1(w.ha)} hectare · BAG-stand ${datum(S.wb.kop.peil)}` + (ad ? ' · afbakening: eigen benadering, geen officiële grens' : '');
     const werk = t.opp - fm('woon').m, werkG = G.opp - gf('woon').m;
-    const b = R.bouw, pijp = b ? b.F.vergund.woon + b.F.bouw.woon : null;
+    const b = w.bouw, pijp = b ? b.F.vergund.woon + b.F.bouw.woon : null;
+    const k100 = [...w.panden.values()].filter(p => p.kant >= 100);
+    const kNiet = R.labels ? k100.filter(p => !'abc'.includes(labelGroep(R.labels.get(p.id)))).length : null;
     const u = [
-      ['Woningen', fmt(fm('woon').n), `${fP0(pct(fm('woon').n, gf('woon').n))} van de ${fmt(gf('woon').n)} woningen in ${esc(S.g.n)}`],
-      ['Vloeroppervlak zonder wonen', fmt(werk) + ' m²', `${fP0(pct(werk, werkG))} van ${esc(S.g.n)} · ${fmt(t.vbo - fm('woon').n)} ${mv(t.vbo - fm('woon').n, 'object', 'objecten')}`],
-      ['Aandeel wonen in de vierkante meters', fP0(pct(fm('woon').m, t.opp)), `hele gemeente ${fP0(pct(gf('woon').m, G.opp))}`],
-      ['Woningen vergund of in aanbouw', b ? fmt(pijp) : '–', b ? `opgeleverd ${fmt(b.F.opgeleverd.woon)} · sloop vergund ${fmt(b.F.sloop.woon)} · in bestaand pand ${fmt(b.F.bestaand.woon)}` : 'niet opgehaald']
+      unit('Woningen', fmt(fm('woon').n), `${fP0(pct(fm('woon').n, gf('woon').n))} van de ${fmt(gf('woon').n)} woningen in ${esc(S.g.n)}`),
+      unit('Vloeroppervlak zonder wonen', fmt(werk) + ' m²', `${fP0(pct(werk, werkG))} van ${esc(S.g.n)} · ${fmt(t.vbo - fm('woon').n)} ${mv(t.vbo - fm('woon').n, 'object', 'objecten')}`),
+      unit('Aandeel wonen in de vierkante meters', fP0(pct(fm('woon').m, t.opp)), `hele gemeente ${fP0(pct(gf('woon').m, G.opp))}`),
+      unit('Woningen vergund of in aanbouw', b ? fmt(pijp) : '–', b ? `opgeleverd ${fmt(b.F.opgeleverd.woon)} · sloop vergund ${fmt(b.F.sloop.woon)} · in bestaand pand ${fmt(b.F.bestaand.woon)}` : 'niet opgehaald'),
+      unit('Functiemenging', f1(mix(t) * 10) + ' / 10', `${focus != null ? 'hele gebied ' + f1(mix(R.t) * 10) + ' · ' : ''}heel ${esc(S.g.n)} ${f1(mix(G) * 10)} · 0 is één gebruik, 10 is alles even groot`),
+      unit('Kantoren zonder label C of beter', kNiet == null ? (R.labelFout ? '–' : '…') : fmt(kNiet), `van ${fmt(k100.length)} ${mv(k100.length, 'pand', 'panden')} met minstens 100 m² kantoor${R.labelFout ? ' · labels niet opgehaald' : ''}`)
     ];
-    $('#top4').innerHTML = u.map(x => `<div class="unit"><span class="eyebrow">${x[0]}</span><span class="u-val">${x[1]}</span><span class="u-sub">${x[2]}</span></div>`).join('');
+    if (bdKlaar()) {
+      const cs = codes(), inw = bSom('k25', 'aantal_inwoners', cs), ves = bSom('k24', 'aantal_bedrijfsvestigingen', cs);
+      u.push(unit(`Inwoners ${KWB_BEV}`, fmt(inw), `${esc(S.g.n)}: ${fmt(gw('k25', 'aantal_inwoners'))}`));
+      u.push(unit(`Bedrijfsvestigingen ${KWB_REST}`, fmt(ves), `${fP0(pct(ves, gw('k24', 'aantal_bedrijfsvestigingen')))} van ${esc(S.g.n)}`));
+    } else {
+      u.push(unit('Adressen in gebruik', fmt(t.vbo), `in ${fmt(w.panden.size)} ${mv(w.panden.size, 'pand', 'panden')}`));
+      u.push(unit('Oppervlakte', f1(w.ha) + ' ha', focus != null ? 'dit deel' : `${fmt(R.D.length)} ${mv(R.D.length, 'deel', 'delen')}`));
+    }
+    $('#top4').innerHTML = u.join('');
   }
   function renderOpv() {
     if (!R) return;
-    const t = R.t, G = S.gmTel, K = [];
-    if (t.vbo === 0) { $('#opv').innerHTML = '<div class="card"><p>In dit gebied liggen geen verblijfsobjecten die in gebruik zijn.</p></div>'; return; }
+    const w = W(), t = w.t, G = S.gmTel, K = [];
+    if (t.vbo === 0) { $('#opv').innerHTML = '<div class="card"><p>Hier liggen geen verblijfsobjecten die in gebruik zijn.</p></div>'; return; }
     // 1 mengverhouding
     const aw = pct(fm('woon').m, t.opp), awG = pct(gf('woon').m, G.opp);
-    if (aw != null) K.push(['Wonen en werken', `Van de ${fmt(t.opp)} m² in het gebied is <b>${fP0(aw)}</b> wonen en ${fP0(100 - aw)} iets anders. In heel ${esc(S.g.n)} is ${fP0(awG)} wonen.`, 'Vierkante meters zijn geen banen en geen inwoners.']);
+    if (aw != null) K.push(['Wonen en werken', `Van de ${fmt(t.opp)} m² is <b>${fP0(aw)}</b> wonen en ${fP0(100 - aw)} iets anders. In heel ${esc(S.g.n)} is ${fP0(awG)} wonen.`, 'Vierkante meters zijn geen banen en geen inwoners.']);
     // 2 grootste functie buiten wonen, en het aandeel in de gemeente
     const nw = FUN.map((f, i) => ({ f, m: t.f[i].m, g: G.f[i].m })).filter(x => x.f.k !== 'woon' && x.m > 0).sort((a, b) => b.m - a.m);
     if (nw.length) {
@@ -1035,72 +1417,89 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
       K.push(['Leeftijd van de gebouwen', `<b>${fP0(oud)}</b> van de vierkante meters staat in een pand van vóór 1975 (gemeente ${fP0(oudG)}); ${fP0(nieuw)} in een pand van 2010 of later (gemeente ${fP0(nieuwG)}).`, 'Naar het bouwjaar van het pand; een latere verbouwing is niet te zien.']);
     }
     // 4 bouwen en slopen
-    const b = R.bouw;
+    const b = w.bouw;
     if (b) {
       const erbij = b.F.vergund.woon + b.F.bouw.woon + b.F.bestaand.woon, nu = fm('woon').n;
       if (erbij || b.F.sloop.woon || b.F.opgeleverd.woon) K.push(['Woningen onderweg', `<b>${fmt(erbij)}</b> ${mv(erbij, 'woning is', 'woningen zijn')} vergund, in aanbouw of als nieuw adres in een bestaand pand gevormd${nu ? `; dat is ${fP0(pct(erbij, nu))} van de ${fmt(nu)} woningen die er nu staan` : '; er staan nu geen woningen'}. Voor sloop vergund: ${fmt(b.F.sloop.woon)}.`, 'Alleen wat al een vergunning heeft; plannen in voorbereiding staan niet in de BAG.']);
       const mErbij = b.F.vergund.m + b.F.bouw.m, mSloop = b.F.sloop.m;
       if (mErbij || mSloop) K.push(['Ruimte om te werken onderweg', `Vergund of in aanbouw: <b>${fmt(mErbij)} m²</b> zonder woonfunctie in ${fmt(b.F.vergund.p + b.F.bouw.p)} ${mv(b.F.vergund.p + b.F.bouw.p, 'pand', 'panden')}. Voor sloop vergund: ${fmt(mSloop)} m².`, 'Een pand in aanbouw heeft vaak nog geen adressen; dan ontbreken de vierkante meters.']);
-      if (!erbij && !b.F.sloop.p && !b.F.opgeleverd.p && !mErbij) K.push(['Bouwen en slopen', 'In dit gebied staat in de BAG geen pand dat vergund, in aanbouw, pas opgeleverd of voor sloop vergund is.', 'Plannen in voorbereiding staan niet in de BAG.']);
+      if (!erbij && !b.F.sloop.p && !b.F.opgeleverd.p && !mErbij) K.push(['Bouwen en slopen', 'Hier staat in de BAG geen pand dat vergund, in aanbouw, pas opgeleverd of voor sloop vergund is.', 'Plannen in voorbereiding staan niet in de BAG.']);
     }
     // 5 labels
-    if (R.labels && R.util.length) {
-      const g = { a: 0, b: 0, c: 0, d: 0, efg: 0, geen: 0 }; R.util.forEach(p => g[labelGroep(R.labels.get(p.id))]++);
-      K.push(['Energielabels', `Van de ${fmt(R.util.length)} utiliteitspanden ${mv(g.geen, 'heeft', 'hebben')} <b>${fmt(g.geen)}</b> geen label. Label D of slechter: ${fmt(g.d + g.efg)}.`, 'Geen label is geen overtreding: een label is alleen verplicht bij verkoop, verhuur en oplevering.']);
+    if (R.labels && w.util.length) {
+      const g = { a: 0, b: 0, c: 0, d: 0, efg: 0, geen: 0 }; w.util.forEach(p => g[labelGroep(R.labels.get(p.id))]++);
+      K.push(['Energielabels', `Van de ${fmt(w.util.length)} utiliteitspanden ${mv(g.geen, 'heeft', 'hebben')} <b>${fmt(g.geen)}</b> geen label. Label D of slechter: ${fmt(g.d + g.efg)}.`, 'Geen label is geen overtreding: een label is alleen verplicht bij verkoop, verhuur en oplevering.']);
     }
     // 6 register
-    const T = R.D.filter(d => d.soort === 'ibis').map(d => d.t);
+    const T = w.D.filter(d => d.soort === 'ibis').map(d => d.t);
     if (T.length) {
       const uit = T.reduce((s, x) => s + (x.uitgeefbaar || 0), 0), oud = T.filter(x => x.verouderd === 'JA');
       K.push(['Volgens het register', `Nog uit te geven: <b>${f1(uit)} hectare</b> op ${fmt(T.length)} ${mv(T.length, 'terrein', 'terreinen')}. Als verouderd opgegeven: ${oud.length ? oud.map(x => esc(x.naam)).join(', ') : 'geen'}.`, 'Opgave van gemeente en provincie in IBIS; het peiljaar staat in de tabel.']);
     }
     $('#opv').innerHTML = K.map(k => `<div class="card"><h3>${k[0]}</h3><p>${k[1]}</p>${k[2] ? `<p class="kant">${k[2]}</p>` : ''}</div>`).join('');
   }
-  function balkRij(wie, delenArr, totaal, eenheid) {
+  // ---------- bouwstenen voor de grafieken ----------
+  function stapel(delenArr, totaal, eenheid) {
     const segs = delenArr.filter(d => d.v > 0);
-    return `<div class="balkrij"><span class="wie">${wie}</span><div class="balk" role="img" aria-label="${esc(segs.map(d => d.n + ' ' + fP0(pct(d.v, totaal))).join(', '))}">${segs.map(d => `<i style="flex:${d.v};background:${css(d.kl)}" data-tip="<b>${esc(d.n)}</b><br>${fmt(d.v)} ${eenheid} · ${fP0(pct(d.v, totaal))}"></i>`).join('')}</div></div>`;
+    if (!segs.length || !totaal) return '<div class="balk"></div>';
+    return `<div class="balk" role="img" aria-label="${esc(segs.map(d => d.n + ' ' + fP0(pct(d.v, totaal))).join(', '))}">${segs.map(d => `<i style="flex:${d.v};background:${css(d.kl)}" data-tip="<b>${esc(d.n)}</b><br>${fmt(d.v)} ${eenheid} · ${fP0(pct(d.v, totaal))}"></i>`).join('')}${totaal > segs.reduce((s, d) => s + d.v, 0) ? `<i style="flex:${totaal - segs.reduce((s, d) => s + d.v, 0)};background:transparent"></i>` : ''}</div>`;
   }
+  function balkRij(wie, delenArr, totaal, eenheid) { return `<div class="balkrij"><span class="wie">${wie}</span>${stapel(delenArr, totaal, eenheid)}</div>`; }
+  const meter = (v, max, ref, refNaam) => `<div class="mtr"><i style="width:${Math.max(0, Math.min(100, 100 * (v || 0) / (max || 1))).toFixed(1)}%"></i>${ref != null ? `<b style="left:${Math.max(0, Math.min(100, 100 * ref / (max || 1))).toFixed(1)}%" title="${esc(refNaam || S.g.n)}"></b>` : ''}</div>`;
+  // Eén rij per deel, daaronder het hele gebied en (als opt.gm) de gemeente. fn(res, i) geeft de balk, val(res, i) de tekst rechts; i = -1 is het hele gebied.
+  function rijen(fn, val, opt = {}) {
+    const P = R.per, meer = P.length > 1; let h = '';
+    if (meer) h += P.map((r, i) => { const x = fn(r, i); if (opt.skipLeeg && (x == null || x === '')) return '';
+      return `<div class="rij klik${focus === i ? ' on' : ''}" data-i="${i}" role="button" tabindex="0" aria-pressed="${focus === i}"><span class="dn" title="${esc(R.D[i].naam)}">${esc(kort(R.D[i].naam))}</span>${x || '<span></span>'}<span class="val">${val(r, i)}</span></div>`; }).join('');
+    if (opt.geheel !== false) { const x = fn(R, -1); if (!(opt.skipLeeg && (x == null || x === ''))) h += `<div class="rij vast"><span class="dn">${meer ? 'Hele gebied' : esc(gebiedNaam())}</span>${x || '<span></span>'}<span class="val">${val(R, -1)}</span></div>`; }
+    if (opt.gm) h += `<div class="rij vast"><span class="dn">Heel ${esc(S.g.n)}</span>${opt.gm[0] || '<span></span>'}<span class="val">${opt.gm[1]}</span></div>`;
+    return `<div class="rijen">${h}</div>`;
+  }
+  const kort = n => String(n).replace(/^Buurt /, '');
+  const legenda = arr => `<div class="cijfers">${arr.join('')}</div>`;
+  const lsw = (kl, tekst) => `<span><span class="sw" style="background:${css(kl)}"></span>${tekst}</span>`;
+  const nietBuurt = wat => `<p class="noot muted buurtnoot">${wat} staat alleen per buurt in open data. Die cijfers staan hier daarom alleen als het gebied uit hele buurten bestaat; een bedrijventerrein houdt zich niet aan buurtgrenzen. Stel het gebied samen uit buurten (lijst naast de kaart) om ze te zien.</p>`;
+  const buurtWacht = () => S.bdFout ? '<p class="noot">De cijfers per buurt konden niet worden opgehaald bij het CBS (via PDOK) of het RIVM.</p>' : '<p class="noot muted">Cijfers per buurt ophalen…</p>';
   function mixDelen(t) {
     const groot = ['woon', 'industrie', 'kantoor', 'onderwijs', 'winkel'];
     const d = groot.map(k => { const f = FUN[FIX.get(k)]; return { n: f.kort || f.n, v: t.f[FIX.get(k)].m, kl: f.kl }; });
     const rest = FUN.filter(f => !groot.includes(f.k) && f.k !== 'overig').reduce((s, f) => s + t.f[FIX.get(f.k)].m, 0);
-    d.push({ n: 'Andere functies', v: rest, kl: '--f-mix' }, { n: 'Overig', v: t.f[FIX.get('overig')].m, kl: '--f-ov' });
+    d.push({ n: 'Voorzieningen en gemengd', v: rest, kl: '--f-mix' }, { n: 'Overig', v: t.f[FIX.get('overig')].m, kl: '--f-ov' });
     return d;
   }
   function renderMix() {
-    const a = mixDelen(R.t), g = mixDelen(S.gmTel);
-    $('#mix').innerHTML = `<div class="chart-kop"><h3>Gebruik, in vierkante meters</h3><span class="noemer">${fmt(R.t.opp)} m² in het gebied</span></div>
-      ${balkRij(esc(gebiedNaam()), a, R.t.opp, 'm²')}${balkRij('Heel ' + esc(S.g.n), g, S.gmTel.opp, 'm²')}
-      <div class="cijfers">${a.map((d, i) => d.v || g[i].v ? `<span><span class="sw" style="background:${css(d.kl)}"></span>${esc(d.n)} <b>${fP0(pct(d.v, R.t.opp))}</b> <span class="muted">(gemeente ${fP0(pct(g[i].v, S.gmTel.opp))})</span></span>` : '').join('')}</div>`;
+    const w = W(), a = mixDelen(w.t), g = mixDelen(S.gmTel);
+    $('#mix').innerHTML = `<div class="chart-kop"><h3>Gebruik, in vierkante meters</h3><span class="noemer">${fmt(w.t.opp)} m² in ${esc(beeldNaam())}</span></div>
+      ${rijen(r => stapel(mixDelen(r.t), r.t.opp, 'm²'), r => 'menging ' + f1(mix(r.t) * 10), { gm: [stapel(g, S.gmTel.opp, 'm²'), 'menging ' + f1(mix(S.gmTel) * 10)] })}
+      ${legenda(a.map((d, i) => d.v || g[i].v ? lsw(d.kl, `${esc(d.n)} <b>${fP0(pct(d.v, w.t.opp))}</b> <span class="muted">(gemeente ${fP0(pct(g[i].v, S.gmTel.opp))})</span>`) : ''))}`;
     bindTips($('#mix'));
   }
   function renderLeeftijd() {
     const mk = t => PERIODEN.map((p, i) => ({ n: p[2], v: t.per[i], kl: PKL[i] })).concat([{ n: 'onbekend', v: t.perOnb, kl: '--f-ov' }]);
-    const a = mk(R.t), g = mk(S.gmTel);
+    const w = W(), a = mk(w.t), g = mk(S.gmTel), oud = t => fP0(pct(t.per[0] + t.per[1], t.perM)) + ' vóór 1975';
     $('#leeftijd').innerHTML = `<div class="chart-kop"><h3>Bouwjaar van het pand, in vierkante meters</h3></div>
-      ${R.t.perM ? balkRij(esc(gebiedNaam()), a, R.t.perM, 'm²') + balkRij('Heel ' + esc(S.g.n), g, S.gmTel.perM, 'm²') : '<p class="noot muted">Geen vierkante meters om in te delen.</p>'}
-      <div class="cijfers">${a.map((d, i) => d.v || g[i].v ? `<span><span class="sw" style="background:${css(d.kl)}"></span>${esc(d.n)} <b>${fP0(pct(d.v, R.t.perM))}</b> <span class="muted">(gemeente ${fP0(pct(g[i].v, S.gmTel.perM))})</span></span>` : '').join('')}</div>`;
+      ${R.t.perM ? rijen(r => r.t.perM ? stapel(mk(r.t), r.t.perM, 'm²') : '', r => r.t.perM ? oud(r.t) : '–', { gm: [stapel(g, S.gmTel.perM, 'm²'), oud(S.gmTel)] }) : '<p class="noot muted">Geen vierkante meters om in te delen.</p>'}
+      ${legenda(a.map((d, i) => d.v || g[i].v ? lsw(d.kl, `${esc(d.n)} <b>${fP0(pct(d.v, w.t.perM))}</b> <span class="muted">(gemeente ${fP0(pct(g[i].v, S.gmTel.perM))})</span>`) : ''))}`;
     bindTips($('#leeftijd'));
   }
   function renderTabel() {
-    const t = R.t, G = S.gmTel;
+    const w = W(), t = w.t, G = S.gmTel, hier = focus != null ? 'dit deel' : 'het gebied';
     const rij = (n, a, g, vet) => `<tr${vet ? ' class="gm"' : ''}><td>${esc(n)}</td><td class="r">${fmt(a.n)}</td><td class="r">${fmt(a.m)}</td><td class="r">${fP0(pct(a.m, t.opp))}</td><td class="r">${fmt(g.n)}</td><td class="r">${fmt(g.m)}</td><td class="r">${fP0(pct(a.m, g.m))}</td></tr>`;
     const rows = FUN.map((f, i) => t.f[i].n || G.f[i].n ? rij(f.n, t.f[i], G.f[i]) : '').join('');
-    $('#tblWrap').innerHTML = `<table><thead><tr><th style="cursor:default">Gebruik</th><th class="r" style="cursor:default">Objecten in het gebied</th><th class="r" style="cursor:default">m² in het gebied</th><th class="r" style="cursor:default">Aandeel in het gebied</th><th class="r" style="cursor:default">Objecten in ${esc(S.g.n)}</th><th class="r" style="cursor:default">m² in ${esc(S.g.n)}</th><th class="r" style="cursor:default">Gebied als deel van de gemeente</th></tr></thead>
+    $('#tblWrap').innerHTML = `<table><thead><tr><th style="cursor:default">Gebruik</th><th class="r" style="cursor:default">Objecten in ${hier}</th><th class="r" style="cursor:default">m² in ${hier}</th><th class="r" style="cursor:default">Aandeel in ${hier}</th><th class="r" style="cursor:default">Objecten in ${esc(S.g.n)}</th><th class="r" style="cursor:default">m² in ${esc(S.g.n)}</th><th class="r" style="cursor:default">Als deel van de gemeente</th></tr></thead>
       <tbody>${rows}${rij('Totaal', { n: t.vbo, m: t.opp }, { n: G.vbo, m: G.opp }, true)}</tbody></table>`;
     const extra = [];
     if (t.opvul) extra.push(`${fmt(t.opvul)} ${mv(t.opvul, 'object', 'objecten')} zonder bruikbare oppervlakte (niet in de m²)`);
     if (t.onderweg) extra.push(`${fmt(t.onderweg)} ${mv(t.onderweg, 'object', 'objecten')} nog niet in gebruik (gevormd)`);
     if (t.lig || t.stand) extra.push(`${fmt(t.lig)} ${mv(t.lig, 'ligplaats', 'ligplaatsen')} en ${fmt(t.stand)} ${mv(t.stand, 'standplaats', 'standplaatsen')}`);
-    $('#rowCount').textContent = `${fmt(t.vbo)} verblijfsobjecten in gebruik in ${fmt(R.panden.size)} panden` + (extra.length ? ' · ' + extra.join(' · ') : '');
+    $('#rowCount').textContent = `${beeldNaam()}: ${fmt(t.vbo)} verblijfsobjecten in gebruik in ${fmt(w.panden.size)} panden` + (extra.length ? ' · ' + extra.join(' · ') : '');
   }
   function renderBouw() {
-    const b = R.bouw;
+    const b = W().bouw;
     if (!b) { $('#bouw4').innerHTML = '<p class="small muted">Bouwen en slopen kon niet worden opgehaald.</p>'; $('#bouwDetails').hidden = true; return; }
     const K = [['vergund', 'Vergund'], ['bouw', 'In aanbouw'], ['opgeleverd', `Opgeleverd (bouwjaar ${b.jaar - 1} of ${b.jaar})`], ['sloop', 'Sloop vergund']];
     $('#bouw4').innerHTML = K.map(([k, n]) => { const f = b.F[k]; return `<div class="unit"><span class="eyebrow">${n}</span><span class="u-val">${fmt(f.woon)} <small style="font-size:.9rem;font-weight:600">${mv(f.woon, 'woning', 'woningen')}</small></span><span class="u-sub">${fmt(f.p)} ${mv(f.p, 'pand', 'panden')} · ${fmt(f.ander)} ${mv(f.ander, 'ander object', 'andere objecten')}${f.m ? ', ' + fmt(f.m) + ' m²' : ''}</span></div>`; }).join('');
     const bs = b.F.bestaand;
-    $('#bouwKop').textContent = 'Bouwen en slopen';
     $('#bouwDetails').hidden = !b.proj.length;
     $('#bouwSum').textContent = `Toon de ${fmt(b.proj.length)} ${mv(b.proj.length, 'regel', 'regels')} per pand` + (bs.p ? ` · daarnaast ${fmt(bs.woon)} ${mv(bs.woon, 'woning', 'woningen')} en ${fmt(bs.ander)} ${mv(bs.ander, 'ander object', 'andere objecten')} als nieuw adres in ${fmt(bs.p)} ${mv(bs.p, 'bestaand pand', 'bestaande panden')}` : '');
     $('#bouwTbl').innerHTML = `<table><thead><tr><th style="cursor:default">Fase</th><th style="cursor:default">Pand</th><th class="r" style="cursor:default">Bouwjaar</th><th class="r" style="cursor:default">Woningen</th><th class="r" style="cursor:default">Andere objecten</th><th class="r" style="cursor:default">m² zonder wonen</th><th style="cursor:default">Gebruik</th></tr></thead><tbody>${b.proj.slice(0, 400).map(pd =>
@@ -1108,11 +1507,11 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
   }
   function renderLabels() {
     if (!R) return;
-    const el = $('#labels'), U = R.util;
-    const ind = [...R.panden.values()].filter(p => !p.woon && !p.util).length;
-    const voet = `<p class="noot muted">${fmt(ind)} ${mv(ind, 'pand', 'panden')} in het gebied ${mv(ind, 'heeft', 'hebben')} alleen een industriefunctie of overige gebruiksfunctie; daarvoor geldt geen labelplicht en ze staan hier niet. De label C-plicht voor kantoren, per pand uitgezocht: <a href="labelc.html#gm=${S.g.c}">Label C-kantoren</a>.</p>`;
-    if (!U.length) { el.innerHTML = `<p class="noot">In dit gebied staan geen utiliteitspanden van 50 m² of groter.</p>${voet}`; return; }
-    if (R.labelFout) { el.innerHTML = `<p class="noot">De energielabels konden niet worden opgehaald bij het RIVM. Het gebied telt ${fmt(U.length)} utiliteitspanden.</p>${voet}`; return; }
+    const w = W(), el = $('#labels'), U = w.util;
+    const ind = [...w.panden.values()].filter(p => !p.woon && !p.util).length;
+    const voet = `<p class="noot muted">${fmt(ind)} ${mv(ind, 'pand heeft', 'panden hebben')} alleen een industriefunctie of overige gebruiksfunctie; daarvoor geldt geen labelplicht en ze staan hier niet. De label C-plicht voor kantoren, per pand uitgezocht: <a href="labelc.html#gm=${S.g.c}">Label C-kantoren</a>.</p>`;
+    if (!U.length) { el.innerHTML = `<p class="noot">Hier staan geen utiliteitspanden van 50 m² of groter.</p>${voet}`; return; }
+    if (R.labelFout) { el.innerHTML = `<p class="noot">De energielabels konden niet worden opgehaald bij het RIVM. Er staan ${fmt(U.length)} utiliteitspanden.</p>${voet}`; return; }
     if (!R.labels) { el.innerHTML = `<p class="noot muted">Energielabels van ${fmt(U.length)} utiliteitspanden ophalen bij het RIVM…</p>`; return; }
     const g = {}; LGR.forEach(x => { g[x[0]] = { n: 0, m: 0 }; });
     let mTot = 0; U.forEach(p => { const k = labelGroep(R.labels.get(p.id)); g[k].n++; g[k].m += p.opp; mTot += p.opp; });
@@ -1156,7 +1555,7 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
     if (!o) { el.innerHTML = '<p class="small muted">Ov-gegevens ophalen…</p>'; return; }
     if (o.fout === 'weg') { el.innerHTML = `<p class="noot">De ov-gegevens per adres konden niet worden opgehaald. Per buurt staan ze in ${link}.</p>`; return; }
     if (o.fout === 'stand') { el.innerHTML = `<p class="noot">De ov-gegevens per adres zijn gerekend op een andere BAG-stand (${esc(datum(o.kop.bag))}) dan de adressen op deze pagina (${esc(datum(S.wb.kop.peil))}). Tot de volgende verversing staat dit blok uit; per buurt staan de cijfers in ${link}.</p>`; return; }
-    const k = ovAfst === 600 ? 1 : 0, a = telOv(o, k, R.idx);
+    const k = ovAfst === 600 ? 1 : 0, a = telOv(o, k, W().idx);
     if (!S.ovGm || S.ovGm.k !== k) S.ovGm = { k, t: telOv(o, k, null) };
     const g = S.ovGm.t, d = o.kop.dag, dt = new Date(+d.slice(0, 4), +d.slice(4, 6) - 1, +d.slice(6, 8));
     const dag = dt.toLocaleDateString('nl-NL', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
@@ -1168,19 +1567,192 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
     el.innerHTML = `<div style="display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin-bottom:10px"><span class="small">Loopafstand tot bus, tram of veerpont</span>${seg}</div>
       <div class="top4">${u('Halte binnen loopafstand', pct(a.n - a.kl[0], a.n), pct(g.n - g.kl[0], g.n), `${fmt(a.n)} adressen; helft binnen ${fmt(a.med)} m van een halte`)}${u('Minstens 4 ritten per uur, ochtendspits', pct(a.s4, a.n), pct(g.s4, g.n), '7 tot 9 uur, beide richtingen samen')}${u("Minstens 2 ritten per uur, 's avonds", pct(a.av, a.n), pct(g.av, g.n), '20 tot 23 uur')}${u('Metro of trein binnen 800 m', pct(a.tr, a.n), pct(g.tr, g.n), 'hemelsbreed, tot een metro- of treinstation')}</div>
       <div class="chart" style="margin-top:12px"><div class="chart-kop"><h3>Adressen naar ritten per uur in de ochtendspits</h3><span class="noemer">bij ${ovAfst} m tot bus, tram of veerpont</span></div>
-      ${balkRij(esc(gebiedNaam()), da, a.n, 'adressen')}${balkRij('Heel ' + esc(S.g.n), dg, g.n, 'adressen')}
+      ${balkRij(esc(beeldNaam()), da, a.n, 'adressen')}${balkRij('Heel ' + esc(S.g.n), dg, g.n, 'adressen')}
       <div class="cijfers">${da.map((x, i) => `<span><span class="sw" style="background:${css(x.kl)}"></span>${esc(x.n)} <b>${fP0(pct(x.v, a.n))}</b> <span class="muted">(gemeente ${fP0(pct(dg[i].v, g.n))})</span></span>`).join('')}</div>
       <p class="noot muted">Ritten van ${esc(dag)}; dienstregeling OVapi, versie ${esc(o.kop.versie)}; adressen BAG, stand ${esc(datum(o.kop.bag))}. Een rit die meer haltes binnen loopafstand aandoet, telt één keer. Belbussen tellen niet mee. Per buurt, met de haltes op de kaart: ${link}.</p></div>`;
     bindTips(el); bindSeg(el);
   }
   function bindSeg(el) { el.querySelectorAll('.seg button').forEach(b => b.addEventListener('click', () => { ovAfst = +b.dataset.m; renderOv(); })); }
+  // ---------- wie er woont (CBS per buurt) ----------
+  const som2 = (a, b) => a == null || b == null ? null : a + b;
+  function renderWie() {
+    const el = $('#wie');
+    if (!alleBuurten()) { el.innerHTML = nietBuurt('Wie er woont'); return; }
+    if (!bdKlaar()) { el.innerHTML = buurtWacht(); return; }
+    const cs = codes(), J = KWB_BEV, inwMax = Math.max(1, ...R.D.map(d => bw(d.id, 'k25', 'aantal_inwoners') || 0));
+    const j1545 = c => som2(bGew('k25', 'percentage_personen_15_tot_25_jaar', c), bGew('k25', 'percentage_personen_25_tot_45_jaar', c));
+    const wo = bSom('k24', 'aantal_studenten_wo', cs);
+    const U = unit(`Inwoners ${J}`, fmt(bSom('k25', 'aantal_inwoners', cs)), `${fmt(bSom('k25', 'aantal_huishoudens', cs))} huishoudens · ${esc(S.g.n)}: ${fmt(gw('k25', 'aantal_inwoners'))} inwoners`) +
+      unit('Inwoners van 15 tot 45 jaar', fP0(j1545(cs)), `${esc(S.g.n)} ${fP0(som2(gw('k25', 'percentage_personen_15_tot_25_jaar'), gw('k25', 'percentage_personen_25_tot_45_jaar')))} · ${J}`) +
+      unit('Eenpersoonshuishoudens', fP0(bGew('k25', 'percentage_eenpersoonshuishoudens', cs, 'aantal_huishoudens')), `${esc(S.g.n)} ${fP0(gw('k25', 'percentage_eenpersoonshuishoudens'))} · ${J}`) +
+      unit('Huishoudens met kinderen', fP0(bGew('k25', 'percentage_huishoudens_met_kinderen', cs, 'aantal_huishoudens')), `${esc(S.g.n)} ${fP0(gw('k25', 'percentage_huishoudens_met_kinderen'))} · ${J}`) +
+      unit(`Studenten die hier wonen (wo), ${KWB_REST}`, fmt(wo), `ook hbo ${fmt(bSom('k24', 'aantal_studenten_hbo', cs))}, mbo ${fmt(bSom('k24', 'aantal_studenten_mbo', cs))}`);
+    const noot = `<p class="noot muted">CBS, Kerncijfers wijken en buurten: bevolking ${J}, studenten ${KWB_REST}. Percentages voor meer buurten samen zijn gewogen naar inwoners of huishoudens. Het CBS rondt af op vijftallen en geeft geen cijfer bij te weinig inwoners.</p>`;
+    el.innerHTML = (R.per.length > 1 ? `<div class="duo2"><div class="top4 smal">${U}</div><div class="chart"><div class="chart-kop"><h3>Inwoners per buurt, ${J}</h3></div>${rijen((r, i) => i < 0 ? '' : meter(bSom('k25', 'aantal_inwoners', r.D.map(d => d.id)), inwMax), r => fmt(bSom('k25', 'aantal_inwoners', r.D.map(d => d.id))))}</div></div>` : `<div class="top4">${U}</div>`) + noot;
+  }
+  // ---------- groen en hitte (RIVM per buurt) ----------
+  function renderGroen() {
+    const el = $('#groen');
+    const kaart = '<p class="noot muted">Op de kaart bovenaan staat de laag <b>Bomen</b>: de bomenkaart van het RIVM, voor elk gebied.</p>';
+    if (!alleBuurten()) { el.innerHTML = nietBuurt('Hoeveel groen er is en hoe bewoners groen en hitte ervaren') + kaart; return; }
+    if (!bdKlaar()) { el.innerHTML = buurtWacht(); return; }
+    const G = S.bdGm.rivm || {}, cs = codes();
+    const rv = (k, c) => { const v = c.map(x => [nz((S.bd.get(x).rivm || {})[k]), bw(x, 'k25', 'aantal_inwoners') || 0]).filter(x => x[0] != null && x[1]); const t = v.reduce((s, x) => s + x[1], 0); return t ? v.reduce((s, x) => s + x[0] * x[1], 0) / t : null; };
+    const paneel = (titel, k, gk) => `<div class="chart"><div class="chart-kop"><h3>${titel}</h3><span class="noemer">RIVM, ${ALO_JAAR}</span></div>${rijen(r => { const v = rv(k, r.D.map(d => d.id)); return v == null ? '' : meter(v, 100, nz(G[gk])); }, r => fP0(rv(k, r.D.map(d => d.id))), { gm: [meter(nz(G[gk]), 100), fP0(nz(G[gk]))] })}</div>`;
+    const gr = bGroen(W().D);
+    el.innerHTML = `<div class="duo2">${paneel('Tevreden met het groen in de buurt', 'b_tevr_gr', 'g_tevr_gr')}${paneel('Vindt buiten geen verkoeling bij hitte', 'b_nverk_bu', 'g_nverk_bu')}</div>
+      <div class="duo2"><div class="chart"><div class="chart-kop"><h3>Aandeel groen in de buurt</h3><span class="noemer">RIVM-groenkaart, ${GROEN_JAAR}</span></div>${rijen(r => { const v = bGroen(r.D); return v == null ? '' : meter(v, 100, S.bdGm.groen); }, r => fP0(bGroen(r.D)), { gm: [meter(S.bdGm.groen, 100), fP0(S.bdGm.groen)] })}<p class="noot muted">Bomen, struiken en gras samen, van luchtfoto's. Meer buurten samen: gewogen naar oppervlakte. Het streepje is ${esc(S.g.n)}.</p></div>
+      <div class="top4 smal">${unit('Aandeel groen', fP0(gr), `${esc(S.g.n)} ${fP0(S.bdGm.groen)} · ${GROEN_JAAR}`) + unit('Ernstige hinder van wegverkeer', fP0(rv('b_gel_weg', cs)), `${esc(S.g.n)} ${fP0(nz(G.g_gel_weg))}`) + unit('Tevreden met de woonomgeving', fP0(rv('b_tevr_wo', cs)), `${esc(S.g.n)} ${fP0(nz(G.g_tevr_wo))}`) + unit('Vindt binnen geen verkoeling bij hitte', fP0(rv('b_nverk_bi', cs)), `${esc(S.g.n)} ${fP0(nz(G.g_nverk_bi))}`)}</div></div>
+      <p class="noot muted">Hoe bewoners het ervaren: schattingen per buurt van het RIVM uit de Gezondheidsmonitor Volwassenen en Ouderen ${ALO_JAAR}, alleen voor buurten waar mensen wonen; meer buurten samen gewogen naar inwoners. De groenkaart is van ${GROEN_JAAR}: nieuwere cijfers heeft het RIVM niet.</p>${kaart}`;
+  }
+  // ---------- haltes en vertrekken (OVapi, uit de werkbank) ----------
+  const halteSom = (H, s) => H.reduce((t, h) => t + (s && h.s !== s ? 0 : h.dag), 0);
+  function renderOvh() {
+    const el = $('#ovh');
+    if (!S.ovhP) { el.innerHTML = S.ovhP === false ? '<p class="noot">De haltes konden niet worden opgehaald.</p>' : '<p class="noot muted">Haltes ophalen…</p>'; return; }
+    const Hp = punten(W(), 'ovh', S.ovhP), k = S.ovhKop, d = k.dag;
+    const perNaam = new Map(); Hp.forEach(h => { let o = perNaam.get(h.n); if (!o) { o = { n: h.n, dag: 0, l: new Set() }; perNaam.set(h.n, o); } o.dag += h.dag; h.l.forEach(x => o.l.add(x)); });
+    const H = [...perNaam.values()].map(o => ({ n: o.n, dag: o.dag, l: [...o.l].sort((a, b) => a.localeCompare(b, 'nl', { numeric: true })) })).sort((a, b) => b.dag - a.dag);
+    const dag = new Date(+d.slice(0, 4), +d.slice(4, 6) - 1, +d.slice(6, 8)).toLocaleDateString('nl-NL', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+    if (!punten(R, 'ovh', S.ovhP).length) { el.innerHTML = `<p class="noot">In het gebied ligt geen halte waar op ${esc(dag)} iets vertrekt.</p>`; return; }
+    const soorten = OVS.filter(([s]) => punten(R, 'ovh', S.ovhP).some(h => h.s === s));
+    const mx = Math.max(1, ...R.per.map(r => halteSom(punten(r, 'ovh', S.ovhP))));
+    const balk = (r, i) => { const hh = punten(r, 'ovh', S.ovhP); return stapel(soorten.map(([s, n, c]) => ({ n, v: halteSom(hh, s), kl: c })), i < 0 ? halteSom(hh) : mx, 'vertrekken'); };
+    const lijnen = [...new Set(H.flatMap(h => h.l))].sort((a, b) => a.localeCompare(b, 'nl', { numeric: true }));
+    el.innerHTML = `<div class="top4">${unit('Vertrekken met het ov, één werkdag', fmt(halteSom(Hp)), esc(dag)) + unit('Haltes', fmt(H.length), 'met minstens één vertrek') + soorten.map(([s, n]) => unit(n + ': vertrekken', fmt(halteSom(Hp, s)), '')).join('')}</div>
+      <div class="duo2"><div class="chart"><div class="chart-kop"><h3>Vertrekken per deel</h3><span class="noemer">${esc(dag)}</span></div>${rijen(balk, r => fmt(halteSom(punten(r, 'ovh', S.ovhP))))}${legenda(soorten.map(([s, n, c]) => lsw(c, n)))}</div>
+      <div class="chart"><div class="chart-kop"><h3>Haltes met de meeste vertrekken</h3></div><div class="scroll"><table><thead><tr><th style="cursor:default">Halte</th><th style="cursor:default">Lijnen</th><th class="r" style="cursor:default">Vertrekken</th></tr></thead><tbody>${H.slice(0, 8).map(h => `<tr><td>${esc(h.n)}</td><td>${esc(h.l.join(', '))}</td><td class="r">${fmt(h.dag)}</td></tr>`).join('') || '<tr><td colspan="3" class="muted">Geen halte in dit deel.</td></tr>'}</tbody></table></div>${lijnen.length ? `<p class="noot muted">Lijnen: ${esc(lijnen.join(', '))}.</p>` : ''}</div></div>
+      <p class="noot muted">Een halte telt mee als hij binnen het gebied ligt; haltes en perrons met dezelfde naam zijn hier samengenomen. Vertrekken zeggen hoe vaak er iets rijdt, niet hoeveel mensen instappen. Dienstregeling OVapi, versie ${esc(k.versie)}.</p>`;
+    bindTips(el);
+  }
+  function renderBereik() {
+    const el = $('#bereik');
+    if (!alleBuurten()) { el.innerHTML = ''; return; }
+    if (!bdKlaar()) { el.innerHTML = buurtWacht(); return; }
+    const cs = codes();
+    const v = cs.map(c => [bw(c, 'k24', 'personenautos_totaal'), bw(c, 'k25', 'aantal_huishoudens')]).filter(x => x[0] != null && x[1] >= 100), hh = v.reduce((s, x) => s + x[1], 0), auto = hh ? v.reduce((s, x) => s + x[0], 0) / hh : null;
+    el.innerHTML = `<div class="top4 smal">${unit('Afstand tot een treinstation', bBereik('k24', 'treinstation_gemiddelde_afstand_in_km', cs) + ' km', `${esc(S.g.n)} gemiddeld ${f1(gw('k24', 'treinstation_gemiddelde_afstand_in_km'))} km · over de weg, ${KWB_REST}`) +
+      unit('Afstand tot een oprit van een hoofdweg', bBereik('k24', 'oprit_hoofdverkeersweg_gemiddelde_afstand_in_km', cs) + ' km', `${esc(S.g.n)} ${f1(gw('k24', 'oprit_hoofdverkeersweg_gemiddelde_afstand_in_km'))} km`) +
+      unit("Auto's per huishouden", f1(auto), auto == null ? 'te weinig huishoudens voor een zinvol cijfer' : `buurten met minstens 100 huishoudens · ${esc(S.g.n)} ${f1(gw('k24', 'personenautos_per_huishouden'))}`)}</div>`;
+  }
+  // ---------- verkeersongevallen (BRON) ----------
+  function renderOng() {
+    const el = $('#ong');
+    if (!S.voP) { el.innerHTML = S.voP === false ? '<p class="noot">De ongevallen konden niet worden opgehaald.</p>' : '<p class="noot muted">Ongevallen ophalen…</p>'; return; }
+    const alle = punten(W(), 'vo', S.voP), J = S.voJ, og = alle.filter(o => !o.rijk), rijk = alle.filter(o => o.rijk);
+    const mx = Math.max(1, ...J.map(j => og.filter(o => o.j === j).length));
+    const str = {}; og.forEach(o => { if (o.st && o.st !== o.st.toUpperCase()) str[o.st] = (str[o.st] || 0) + 1; });
+    const top = Object.entries(str).sort((a, b) => b[1] - a[1]).slice(0, 6);
+    const voorl = S.voVoorl.length ? ` Het jaar ${S.voVoorl.join(' en ')} is voorlopig.` : '';
+    const mxD = Math.max(1, ...R.per.map(r => punten(r, 'vo', S.voP).filter(o => !o.rijk).length));
+    el.innerHTML = `<div class="top4 smal">${unit(`Verkeersongevallen ${J[0]}–${J[J.length - 1]}`, fmt(og.length), `${fmt(og.filter(o => o.a > 0).length)} met letsel of dodelijk${rijk.length ? ' · zonder de rijksweg' : ''}`) +
+      unit('Met een fietser of voetganger', fmt(og.filter(o => o.kw === 'fiets' || o.kw === 'voet').length), `van ${fmt(og.length)}`) +
+      (rijk.length ? unit('Op een rijksweg, apart geteld', fmt(rijk.length), `${fmt(rijk.filter(o => o.a > 0).length)} met letsel of dodelijk`) : '')}</div>
+      <div class="duo2"><div class="chart"><div class="chart-kop"><h3>Ongevallen per jaar, naar wie erbij betrokken was</h3></div><div class="rijen">${J.map(j => { const a = og.filter(o => o.j === j); return `<div class="rij vast"><span class="dn">${j}${S.voVoorl.includes(j) ? ' (voorlopig)' : ''}</span>${stapel(KWN.map(([k, n, c]) => ({ n, v: a.filter(o => o.kw === k).length, kl: c })), mx, 'ongevallen')}<span class="val">${fmt(a.length)}</span></div>`; }).join('')}</div>${legenda(KWN.map(([k, n, c]) => lsw(c, n)))}</div>
+      <div class="chart"><div class="chart-kop"><h3>Straten met de meeste ongevallen</h3></div><div class="scroll"><table><thead><tr><th style="cursor:default">Straat</th><th class="r" style="cursor:default">Ongevallen</th></tr></thead><tbody>${top.map(([s, n]) => `<tr><td>${esc(s)}</td><td class="r">${fmt(n)}</td></tr>`).join('') || '<tr><td colspan="2" class="muted">Geen ongevallen met een straat.</td></tr>'}</tbody></table></div></div></div>
+      ${R.per.length > 1 ? `<div class="chart half"><div class="chart-kop"><h3>Ongevallen per deel, ${J[0]}–${J[J.length - 1]}</h3><span class="noemer">zonder rijkswegen</span></div>${rijen((r, i) => { const a = punten(r, 'vo', S.voP).filter(o => !o.rijk); return i < 0 ? '' : meter(a.length, mxD); }, r => { const a = punten(r, 'vo', S.voP).filter(o => !o.rijk); return `${fmt(a.length)} <span class="muted">(${fmt(a.filter(o => o.a > 0).length)} letsel)</span>`; })}</div>` : ''}
+      <p class="noot muted">Geregistreerde ongevallen met een plek binnen het gebied, uit BRON (Rijkswaterstaat).${voorl} Een ongeval op de grens kan er net binnen of buiten vallen; een ongeval op een kruispunt telt bij één van de kruisende straten. Een ongeval telt bij de voetganger als er een voetganger bij was, anders bij de fiets, anders bij brom, snor of motor. Per wijk, met de afloop en de wegbeheerder: <a href="verkeersongevallen.html#gm=${S.g.c}">Verkeersongevallen per wijk</a>.</p>`;
+    bindTips(el);
+  }
+  // ---------- voorzieningen en ontmoeting ----------
+  const VZ = [['grote_supermarkt_gemiddelde_afstand_in_km', 'Grote supermarkt'], ['huisartsenpraktijk_gemiddelde_afstand_in_km', 'Huisartsenpraktijk'], ['apotheek_gemiddelde_afstand_in_km', 'Apotheek'], ['kinderdagverblijf_gemiddelde_afstand_in_km', 'Kinderdagverblijf'], ['basisonderwijs_gemiddelde_afstand_in_km', 'Basisschool'], ['bibliotheek_gemiddelde_afstand_in_km', 'Bibliotheek'], ['zwembad_gemiddelde_afstand_in_km', 'Zwembad'], ['hotel_gemiddelde_afstand_in_km', 'Hotel'], ['theater_gemiddelde_afstand_in_km', 'Theater'], ['bioscoop_gemiddelde_afstand_in_km', 'Bioscoop']];
+  function renderVoorz() {
+    const el = $('#voorz'), t = W().t;
+    const bag = ['winkel', 'zorg', 'bijeenkomst', 'sport', 'logies'].map(k => { const f = FUN[FIX.get(k)], x = t.f[FIX.get(k)]; return unit(`${f.kort || f.n} (BAG)`, fmt(x.m) + ' m²', `${fmt(x.n)} ${mv(x.n, 'adres', 'adressen')}${k === 'bijeenkomst' ? ': horeca, cultuur, zalen, kerken' : ''}`); }).join('');
+    let h = `<div class="top4 smal">${bag}</div>`;
+    if (!alleBuurten()) h += nietBuurt('Hoe ver het is naar een supermarkt, huisarts of school');
+    else if (!bdKlaar()) h += buurtWacht();
+    else {
+      const cs = codes(), P = R.per, perDeel = P.length > 1 && P.length <= 9;
+      const kop = perDeel ? R.D.map((d, i) => `<th class="r${focus === i ? ' on' : ''}" style="cursor:default">${esc(d.naam.replace(/^Buurt /, ''))}</th>`).join('') : `<th class="r" style="cursor:default">${P.length > 1 && focus == null ? 'Van dichtste tot verste buurt' : esc(beeldNaam())}</th>`;
+      const cel = k => perDeel ? R.D.map((d, i) => `<td class="r${focus === i ? ' on' : ''}">${f1(bw(d.id, 'k24', k))}</td>`).join('') : `<td class="r">${bBereik('k24', k, cs)}</td>`;
+      h += `<div class="panel"><div class="scroll" tabindex="0" role="region" aria-label="Tabel met afstanden tot voorzieningen"><table><thead><tr><th style="cursor:default">Gemiddelde afstand over de weg, in km (CBS ${KWB_REST})</th>${kop}<th class="r" style="cursor:default">${esc(S.g.n)}</th></tr></thead><tbody>${VZ.map(([k, n]) => `<tr><td>${n}</td>${cel(k)}<td class="r">${f1(gw('k24', k))}</td></tr>`).join('')}</tbody></table></div></div>
+        <div class="top4 smal">${unit('Cafés binnen 1 km', bBereik('k24', 'cafe_gemiddeld_aantal_binnen_1_km', cs), `${esc(S.g.n)} ${f1(gw('k24', 'cafe_gemiddeld_aantal_binnen_1_km'))} · gemiddeld per adres`) + unit('Restaurants binnen 1 km', bBereik('k24', 'restaurant_gemiddeld_aantal_binnen_1_km', cs), `${esc(S.g.n)} ${f1(gw('k24', 'restaurant_gemiddeld_aantal_binnen_1_km'))}`) + unit('Afstand tot een café', bBereik('k24', 'cafe_gemiddelde_afstand_in_km', cs) + ' km', `${esc(S.g.n)} ${f1(gw('k24', 'cafe_gemiddelde_afstand_in_km'))} km`)}</div>
+        <p class="noot muted">Het CBS meet de afstand vanaf elk adres in een buurt, over de weg. In een buurt met weinig adressen bepalen enkele gebouwen het gemiddelde. Voor meer buurten samen staat de laagste en de hoogste buurt.</p>`;
+    }
+    el.innerHTML = h;
+  }
+  // ---------- economisch profiel (CBS per buurt) en erfgoed (RCE) ----------
+  const SEC = [['nijverheid_energie', 'Nijverheid en energie', '--f-ind'], ['vervoer_informatie_communicatie', 'Vervoer, ICT en communicatie', '--f-woon'], ['zakelijke_dienstverlening', 'Zakelijke dienstverlening', '--f-kant'], ['handel_en_horeca', 'Handel en horeca', '--f-wink'], ['overheid_onderwijs_en_zorg', 'Overheid, onderwijs en zorg', '--f-ond'], ['financieel_onroerend_goed', 'Financieel en vastgoed', '--f-mix'], ['cultuur_recreatie_overige', 'Cultuur, recreatie, overig', '--seq-5'], ['landbouw_bosbouw_visserij', 'Landbouw, bosbouw, visserij', '--f-ov']];
+  function renderEco() {
+    const el = $('#eco');
+    if (!alleBuurten()) { el.innerHTML = nietBuurt('Hoeveel bedrijven er zitten en in welke sector') + `<p class="noot muted">Per buurt staan ze in <a href="bedrijvigheid.html#gm=${S.g.c}">Bedrijvigheid per buurt</a>.</p>`; return; }
+    if (!bdKlaar()) { el.innerHTML = buurtWacht(); return; }
+    const sv = (k, c) => bSom('k24', 'aantal_bedrijven_' + k, c) || 0, tot = c => SEC.reduce((s, [k]) => s + sv(k, c), 0), cs = codes(), T = tot(cs);
+    const gmD = SEC.map(([k, n, c]) => ({ n, v: gw('k24', 'aantal_bedrijven_' + k) || 0, kl: c })), gmT = gmD.reduce((s, d) => s + d.v, 0);
+    el.innerHTML = `<div class="chart"><div class="chart-kop"><h3>Bedrijfsvestigingen naar sector</h3><span class="noemer">CBS, ${KWB_REST}</span></div>
+      ${rijen(r => { const c = r.D.map(d => d.id), t = tot(c); return t ? stapel(SEC.map(([k, n, kl]) => ({ n, v: sv(k, c), kl })), t, 'vestigingen') : ''; }, r => fmt(bSom('k24', 'aantal_bedrijfsvestigingen', r.D.map(d => d.id))), { gm: [stapel(gmD, gmT, 'vestigingen'), fmt(gw('k24', 'aantal_bedrijfsvestigingen'))] })}
+      ${legenda(SEC.map(([k, n, c]) => sv(k, cs) || gw('k24', 'aantal_bedrijven_' + k) ? lsw(c, `${n} <b>${fP0(pct(sv(k, cs), T))}</b>`) : ''))}
+      <p class="noot muted">Een vestiging is elke inschrijving, ook een zzp'er aan huis; het zegt niets over banen. Het CBS rondt per buurt af op vijftallen, waardoor de sectoren niet precies optellen tot het totaal. Meer over de sectoren: <a href="bedrijvigheid.html#gm=${S.g.c}">Bedrijvigheid per buurt</a>.</p></div>`;
+    bindTips(el);
+  }
+  function renderRm() {
+    const el = $('#rmBlok'); if (!el || !R) return;
+    if (R.rm == null) { el.innerHTML = '<p class="noot muted">Rijksmonumenten ophalen…</p>'; return; }
+    if (R.rm === false) { el.innerHTML = '<p class="noot">De rijksmonumenten konden niet worden opgehaald (RCE, via PDOK).</p>'; return; }
+    const M = punten(W(), 'rm', R.rm);
+    if (!R.rm.length) { el.innerHTML = '<p class="noot">In het gebied ligt geen rijksmonument.</p>'; return; }
+    const g = {}; M.forEach(m => { (g[m.jaar] = g[m.jaar] || []).push(m); });
+    const mx = Math.max(1, ...R.per.map(r => punten(r, 'rm', R.rm).length));
+    el.innerHTML = `<div class="duo2"><div class="chart"><div class="chart-kop"><h3>Rijksmonumenten</h3><span class="noemer">${fmt(M.length)} in ${esc(beeldNaam())}</span></div>${rijen((r, i) => i < 0 ? '' : meter(punten(r, 'rm', R.rm).length, mx), r => fmt(punten(r, 'rm', R.rm).length))}<p class="noot muted">Punten uit het open bestand van de Rijksdienst voor het Cultureel Erfgoed die binnen het gebied liggen. Naam en omschrijving staan in het monumentenregister.${R.rmVol ? ' Het gebied is te groot om alle monumenten op te halen; het aantal kan te laag zijn.' : ''}</p></div>
+      <details class="tabelview"${M.length <= 40 ? ' open' : ''}><summary>Naar jaar van aanwijzen, met de nummers in het monumentenregister</summary><div class="scroll"><table><thead><tr><th style="cursor:default">Jaar</th><th class="r" style="cursor:default">Aantal</th><th style="cursor:default">Monumentnummers</th></tr></thead><tbody>${Object.keys(g).sort().map(j => `<tr><td>${esc(j || 'onbekend')}</td><td class="r">${fmt(g[j].length)}</td><td class="nrs">${g[j].sort((a, b) => a.nr - b.nr).map(m => `<a href="https://monumentenregister.cultureelerfgoed.nl/monumenten/${m.nr}" target="_blank" rel="noopener">${m.nr}</a>`).join(', ')}</td></tr>`).join('') || '<tr><td colspan="3" class="muted">Geen rijksmonument in dit deel.</td></tr>'}</tbody></table></div></details></div>`;
+  }
   function renderIbis() {
-    const T = R.D.filter(d => d.soort === 'ibis').map(d => d.t);
+    const T = W().D.filter(d => d.soort === 'ibis').map(d => d.t);
     $('#ibisKopWrap').hidden = $('#ibisPanel').hidden = !T.length;
     if (!T.length) return;
     const ver = v => v === 'JA' ? 'ja' : v === 'NEE' ? 'nee' : 'onbekend';
     $('#ibisTbl').innerHTML = `<table><thead><tr><th style="cursor:default">Terrein</th><th class="r" style="cursor:default">Peiljaar</th><th class="r" style="cursor:default">Bruto ha</th><th class="r" style="cursor:default">Netto ha</th><th class="r" style="cursor:default">Uitgegeven ha</th><th class="r" style="cursor:default">Nog uit te geven ha</th><th class="r" style="cursor:default">Startjaar</th><th style="cursor:default">Verouderd</th><th class="r" style="cursor:default">Ha volgens de grens</th></tr></thead><tbody>${T.map(t =>
       `<tr><td>${esc(t.naam)}</td><td class="r">${esc(t.jaar)}</td><td class="r">${f1(t.bruto)}</td><td class="r">${f1(t.netto)}</td><td class="r">${f1(t.uitgeg)}</td><td class="r">${f1(t.uitgeefbaar)}</td><td class="r">${t.start || '–'}</td><td>${ver(t.verouderd)}</td><td class="r">${f1(t.haGeo)}</td></tr>`).join('')}</tbody></table>`;
+  }
+  // ---------- maakruimte: bedrijfsruimte die er is en die erbij komt ----------
+  function renderMaak() {
+    const el = $('#maak'), fi = FIX.get('industrie'), K = ['best', 'vergund', 'bouw', 'opgeleverd', 'sloop'];
+    const rij = r => ({ best: r.t.f[fi].m, vergund: r.bouw ? r.bouw.F.vergund.ind : null, bouw: r.bouw ? r.bouw.F.bouw.ind : null, opgeleverd: r.bouw ? r.bouw.F.opgeleverd.ind : null, sloop: r.bouw ? r.bouw.F.sloop.ind : null });
+    const cel = v => `<td class="r">${v == null ? '–' : v ? fmt(v) : '–'}</td>`, meer = R.per.length > 1, a = rij(R);
+    if (!a.best && !K.slice(1).some(k => a[k])) { el.innerHTML = '<div class="chart"><div class="chart-kop"><h3>Maakruimte: bedrijfsruimte die er is en die erbij komt</h3></div><p class="noot">In het gebied staat geen bedrijfsruimte (industriefunctie) en er is er geen vergund.</p></div>'; return; }
+    el.innerHTML = `<div class="panel"><div class="tools"><b>Maakruimte: bedrijfsruimte die er is en die erbij komt, in m²</b></div><div class="scroll" tabindex="0" role="region" aria-label="Tabel met bedrijfsruimte per deel"><table><thead><tr><th style="cursor:default">${meer ? 'Deel' : 'Gebied'}</th><th class="r" style="cursor:default">Bestaand</th><th class="r" style="cursor:default">Vergund</th><th class="r" style="cursor:default">In aanbouw</th><th class="r" style="cursor:default">Opgeleverd sinds ${R.bouw ? R.bouw.jaar - 1 : ''}</th><th class="r" style="cursor:default">Sloop vergund</th></tr></thead><tbody>
+      ${meer ? R.per.map((r, i) => { const x = rij(r); return `<tr class="klik${focus === i ? ' on' : ''}" data-i="${i}"><td>${esc(R.D[i].naam)}</td>${K.map(k => cel(x[k])).join('')}</tr>`; }).join('') : ''}
+      <tr class="gm"><td>${meer ? 'Hele gebied' : esc(gebiedNaam())}</td>${K.map(k => `<td class="r">${a[k] == null ? '–' : fmt(a[k])}</td>`).join('')}</tr></tbody></table></div></div>
+      <p class="noot muted">Bedrijfsruimte is hier een verblijfsobject met alleen een industriefunctie in de BAG, in vierkante meters gebruiksoppervlak. Adressen met meer functies samen tellen niet mee. Leegstand staat niet in de BAG. Een pand in aanbouw heeft vaak nog geen adressen; dan ontbreken de vierkante meters.</p>`;
+  }
+  // ---------- energie per buurt: stadsverwarming (CBS), stroom (netbeheerders), ISDE (RVO) ----------
+  function lijnGrafiek(series) {
+    const Wd = 640, H = 210, pl = 54, pb = 24, mx = Math.max(1, ...series.flatMap(s => s.v.filter(v => v != null)));
+    const X = i => pl + (Wd - pl - 10) * i / 23, Y = v => 8 + (H - pb - 8) * (1 - v / mx), mw = mx >= 1000;
+    let h = [0, .5, 1].map(t => `<line x1="${pl}" x2="${Wd - 10}" y1="${Y(mx * t).toFixed(1)}" y2="${Y(mx * t).toFixed(1)}" stroke="${css('--line')}"/><text x="${pl - 6}" y="${(Y(mx * t) + 4).toFixed(1)}" text-anchor="end" font-size="12" fill="${css('--muted')}">${mw ? f1(mx * t / 1000) + ' MW' : fmt(mx * t) + ' kW'}</text>`).join('');
+    h += [0, 6, 12, 18, 23].map(i => `<text x="${X(i).toFixed(1)}" y="${H - 6}" text-anchor="middle" font-size="12" fill="${css('--muted')}">${i}:00</text>`).join('');
+    h += series.map(s => `<polyline fill="none" stroke="${css(s.c)}" stroke-width="2.4" points="${s.v.map((v, i) => v == null ? '' : X(i).toFixed(1) + ',' + Y(v).toFixed(1)).join(' ')}"/>`).join('');
+    return `<svg viewBox="0 0 ${Wd} ${H}" role="img" aria-label="Gemiddeld dagprofiel van de afname van stroom, ${series.map(s => s.n.toLowerCase()).join(' en ')}">${h}</svg>${legenda(series.map(s => lsw(s.c, s.n)))}`;
+  }
+  const maandJaar = s => { const [y, m] = s.split('-').map(Number); return new Date(y, m - 1, 1).toLocaleDateString('nl-NL', { month: 'long', year: 'numeric' }); };
+  function renderEnergie() {
+    const el = $('#energie');
+    if (!alleBuurten()) { el.innerHTML = nietBuurt('Stroomgebruik, stadsverwarming en subsidie voor isolatie of een warmtepomp') + `<p class="noot muted">Per buurt staan ze in <a href="energie.html#gm=${S.g.c}">Elektriciteit per buurt</a> en <a href="warmte.html#gm=${S.g.c}">Gas en warmte per buurt</a>.</p>`; return; }
+    let h = '', sv = '', str = '';
+    const cs = codes();
+    // stadsverwarming
+    if (bdKlaar()) {
+      const k = 'percentage_woningen_met_stadsverwarming', g = gw('k24', k);
+      const heeft = R.D.some(d => bw(d.id, 'k24', k) != null);
+      sv = `<div class="chart"><div class="chart-kop"><h3>Woningen met stadsverwarming</h3><span class="noemer">CBS, ${KWB_REST}</span></div>${heeft ? rijen((r, i) => { if (r.D.length > 1) return ''; const v = bw(r.D[0].id, 'k24', k); return v == null ? '' : meter(v, 100, g); }, r => r.D.length > 1 ? '' : fP0(bw(r.D[0].id, 'k24', k)), { skipLeeg: true, geheel: R.per.length === 1, gm: [meter(g, 100), fP0(g)] }) : '<p class="noot">Het CBS geeft voor deze buurten geen cijfer (te weinig woningen).</p>'}<p class="noot muted">Alleen buurten met genoeg woningen hebben een cijfer. Zie ook <a href="warmte.html#gm=${S.g.c}">Gas en warmte per buurt</a>.</p></div>`;
+    } else sv = buurtWacht();
+    // stroom
+    if (S.egp) {
+      const st = cs.map(c => S.egp.m.get(c)).filter(Boolean), metCijfer = st.filter(s => s.af != null);
+      const dag = k => Array.from({ length: 24 }, (_, i) => { const v = metCijfer.map(s => s.p && s.p[k] ? s.p[k][i] : null).filter(x => x != null); return v.length ? v.reduce((a, b) => a + b, 0) : null; });
+      const af = metCijfer.reduce((s, x) => s + (x.af || 0), 0), metIn = metCijfer.filter(x => x.in != null), inv = metIn.reduce((s, x) => s + x.in, 0);
+      const zonder = W().D.filter(d => { const s = S.egp.m.get(d.id); return !s || s.af == null; }).map(d => d.naam.replace(/^Buurt /, ''));
+      const [p0, p1] = S.egp.kop.periode.split('/'), per = `${maandJaar(p0)} tot en met ${maandJaar(p1)}`;
+      str = `<div class="chart"><div class="chart-kop"><h3>Stroom: gemiddeld dagprofiel van de afname</h3><span class="noemer">${esc(per)}</span></div>${metCijfer.length ? `<p class="noot">${fmt(af)} MWh afgenomen${metIn.length ? `, ${fmt(inv)} MWh teruggeleverd${metIn.length < metCijfer.length ? ' (niet elke buurt heeft een cijfer voor teruglevering)' : ''}` : '; voor teruglevering geven de netbeheerders hier geen cijfer'}.${zonder.length ? ' Zonder cijfer: ' + esc(zonder.join(', ')) + ' (de netbeheerders geven niets bij te weinig aansluitingen of één grote afnemer).' : ''}</p>${lijnGrafiek([{ n: 'Winterdag', c: '--hh-1', v: dag('wa') }, { n: 'Zomerdag', c: '--hh-2', v: dag('za') }])}` : '<p class="noot">De netbeheerders geven voor deze buurten geen cijfer (te weinig aansluitingen of één grote afnemer).</p>'}<p class="noot muted">Energiegebiedsprofielen van de gezamenlijke netbeheerders. Het dagprofiel toont gebruik, geen ruimte op het net; die staat in <a href="energie.html#gm=${S.g.c}">Elektriciteit per buurt</a>.</p></div>`;
+    } else str = `<p class="noot${S.egp === false ? '' : ' muted'}">${S.egp === false ? 'De stroomcijfers per buurt konden niet worden opgehaald.' : 'Stroomcijfers ophalen…'}</p>`;
+    h += `<div class="duo2">${str}${sv}</div>`;
+    // ISDE
+    if (S.isde) {
+      const tel = srt => cs.reduce((s, c) => { const b = S.isde.m.get(c); return s + (b ? Object.values(b[srt] || {}).reduce((a, v) => a + v.reduce((x, y) => x + y, 0), 0) : 0); }, 0);
+      h += `<div class="top4 smal">${unit('ISDE-subsidie, particulier', fmt(tel('p')), `maatregelen uitbetaald, ${esc(S.isde.kop.periode)}`) + unit('ISDE-subsidie, zakelijk', fmt(tel('z')), 'maatregelen uitbetaald')}</div><p class="noot muted">ISDE: de landelijke subsidie voor een warmtepomp, zonneboiler of isolatie (RVO). Een adres met twee maatregelen telt twee keer. Per buurt en per maatregel: <a href="warmte.html#gm=${S.g.c}">Gas en warmte per buurt</a>.</p>`;
+    } else if (S.isde === false) h += '<p class="noot">De ISDE-cijfers per buurt konden niet worden opgehaald.</p>';
+    el.innerHTML = `<div class="stapel">${h}</div>`;
   }
 
   // ---------- export ----------
@@ -1196,19 +1768,19 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
   const bronTxt = () => `${PRODUCT}, Open Data Atelier, ${location.href}, versie ${VERSIE}; BAG ${S.wb.kop.peil} (Kadaster), bedrijventerreinen IBIS (IPO, CC0), buurten CBS (PDOK)`;
   $('#csvBtn').addEventListener('click', () => {
     if (!R) return;
-    const t = R.t, G = S.gmTel, bron = bronTxt(), gn = gebiedNaam();
+    const w = W(), t = w.t, G = S.gmTel, bron = bronTxt(), gn = beeldNaam();
     const kop = ['gemeentecode', 'gemeente', 'gebied', 'hectare', 'gebruik', 'objecten_gebied', 'm2_gebied', 'objecten_gemeente', 'm2_gemeente', 'bron'];
-    const rows = FUN.map((f, i) => ['GM' + S.g.c, S.g.n, gn, Math.round(R.ha * 10) / 10, f.n, t.f[i].n, t.f[i].m, G.f[i].n, G.f[i].m, bron]);
-    rows.push(['GM' + S.g.c, S.g.n, gn, Math.round(R.ha * 10) / 10, 'Totaal', t.vbo, t.opp, G.vbo, G.opp, bron]);
+    const rows = FUN.map((f, i) => ['GM' + S.g.c, S.g.n, gn, Math.round(w.ha * 10) / 10, f.n, t.f[i].n, t.f[i].m, G.f[i].n, G.f[i].m, bron]);
+    rows.push(['GM' + S.g.c, S.g.n, gn, Math.round(w.ha * 10) / 10, 'Totaal', t.vbo, t.opp, G.vbo, G.opp, bron]);
     csvDownload(`open-data-atelier-gebied-in-beeld-${slug(S.g.n)}-${slug(gn) || 'gebied'}.csv`, kop, rows);
   });
   $('#csvObj').addEventListener('click', () => {
     if (!R) return;
-    const wb = S.wb, bron = bronTxt(), gn = gebiedNaam(), W = wb.kop.w;
+    const wb = S.wb, bron = bronTxt(), gn = beeldNaam(), KW = wb.kop.w;
     const kop = ['gemeentecode', 'gebied', 'soort', 'object_identificatie', 'pand_identificatie', 'status', 'gebruiksdoel', 'oppervlakte_m2', 'bouwjaar_pand', 'buurtcode', 'x_rd', 'y_rd', 'bron'];
     const tc = { V: '01', L: '02', S: '03' };
-    const rows = R.idx.map(i => { const c = wb.regels[i].split('\t'); const bu = W.bu[+c[15]] || [];
-      return ['GM' + S.g.c, gn, c[0], volId(c[1], wb.gc, tc[c[0]]), volId(c[3], wb.gc, '10'), W.st[+c[10]], W.doel[+c[11]], c[12], c[13], bu[0] || '', (+c[16] / 10).toFixed(1), (+c[17] / 10).toFixed(1), bron]; });
+    const rows = W().idx.map(i => { const c = wb.regels[i].split('\t'); const bu = KW.bu[+c[15]] || [];
+      return ['GM' + S.g.c, gn, c[0], volId(c[1], wb.gc, tc[c[0]]), volId(c[3], wb.gc, '10'), KW.st[+c[10]], KW.doel[+c[11]], c[12], c[13], bu[0] || '', (+c[16] / 10).toFixed(1), (+c[17] / 10).toFixed(1), bron]; });
     csvDownload(`open-data-atelier-gebied-in-beeld-objecten-${slug(S.g.n)}-${slug(gn) || 'gebied'}.csv`, kop, rows);
   });
 
@@ -1217,19 +1789,22 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
     const m = document.getElementById('herkenMail'), gh = document.getElementById('herkenGh'); if (!m || !gh) return;
     const g = S && S.g, url = location.href;
     const titel = PRODUCT + (g ? ' – ' + g.n : '');
-    const body = 'Pagina: ' + url + '\nVersie: ' + VERSIE + '\nGemeente: ' + (g ? g.n + ' (' + g.c + ')' : '') + '\nGebied: ' + gebiedNaam() +
+    const body = 'Pagina: ' + url + '\nVersie: ' + VERSIE + '\nGemeente: ' + (g ? g.n + ' (' + g.c + ')' : '') + '\nGebied: ' + (R ? beeldNaam() : gebiedNaam()) +
       '\n\nWelk cijfer of welk deel van de pagina:\n\nWat de pagina laat zien:\n\nWat je verwacht, en waar dat cijfer vandaan komt:\n';
     m.href = 'mailto:' + ['joselin', 'live.nl'].join('@') + '?subject=' + encodeURIComponent('Melding ' + titel) + '&body=' + encodeURIComponent(body);
     gh.href = 'https://github.com/josephinal/josephinal.github.io/issues/new?title=' + encodeURIComponent(titel + ': ') + '&body=' + encodeURIComponent(body);
   }
   function renderVoet() {
     renderHerken();
-    document.querySelectorAll('a.naarBouw, a.naarLabelC, a.naarKal, a.naarBedr, a.naarWerkbank, a.naarOv').forEach(a => { if (S) a.href = a.getAttribute('href').split('#')[0] + '#gm=' + S.g.c; });
+    document.querySelectorAll('a.naarBouw, a.naarLabelC, a.naarKal, a.naarBedr, a.naarWerkbank, a.naarOv, a.naarGm').forEach(a => { if (S) a.href = a.getAttribute('href').split('#')[0] + '#gm=' + S.g.c; });
     const wb = S && S.wb;
     const jaren = S && S.ibis && S.ibis.length ? [...new Set(S.ibis.map(t => t.jaar))].sort().join(' en ') : '';
-    $('#foot').innerHTML = wb ? `Bronnen: BAG (Kadaster, via PDOK), stand ${datum(wb.kop.peil)}${S.bouw ? '; bouwen en slopen uit dezelfde maandstand' : ''}. Bedrijventerreinen: IBIS (Interprovinciaal Overleg, CC0), via de kaartdienst van de WarmteAtlas (RVO)${jaren ? ', peiljaar ' + jaren : ''}. Energielabels: RIVM, laag rvo_energielabels (afgeleid uit EP-Online van RVO), live opgevraagd.${S.ov && S.ov.kop ? ' Ov: dienstregeling OVapi (CC0), versie ' + esc(S.ov.kop.versie) + ', vooraf per adres berekend.' : ''} Buurtgrenzen: CBS Wijk- en buurtkaart (via PDOK, CC BY 4.0). Lijst van innovatiedistricten: Buck Consultants International, 2025; afbakening eigen benadering. Achtergrondkaart: BRT (Kadaster, CC BY 4.0). Opgehaald op ${new Date().toLocaleString('nl-NL', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' })}. Josephine Linders · ${PRODUCT} · versie ${VERSIE}`
+    $('#foot').innerHTML = wb ? `Bronnen: BAG (Kadaster, via PDOK), stand ${datum(wb.kop.peil)}${S.bouw ? '; bouwen en slopen uit dezelfde maandstand' : ''}. Bedrijventerreinen: IBIS (Interprovinciaal Overleg, CC0), via de kaartdienst van de WarmteAtlas (RVO)${jaren ? ', peiljaar ' + jaren : ''}. Energielabels: RIVM, laag rvo_energielabels (afgeleid uit EP-Online van RVO), live opgevraagd.${S.ov && S.ov.kop ? ' Ov: dienstregeling OVapi (CC0), versie ' + esc(S.ov.kop.versie) + ', vooraf per adres en per halte berekend.' : ''}${S.voP ? ` Verkeersongevallen: BRON (Rijkswaterstaat), ${S.voJ[0]}–${S.voJ[S.voJ.length - 1]}.` : ''} Rijksmonumenten: Rijksdienst voor het Cultureel Erfgoed (via PDOK, CC BY 4.0). Buurtgrenzen: CBS Wijk- en buurtkaart (via PDOK, CC BY 4.0).${alleBuurten() ? ` Cijfers per buurt: CBS Kerncijfers wijken en buurten ${KWB_BEV} (bevolking) en ${KWB_REST} (overig), via PDOK; RIVM Atlas Leefomgeving ${ALO_JAAR} en groenkaart ${GROEN_JAAR}${S.egp ? '; Energiegebiedsprofielen van de gezamenlijke netbeheerders' : ''}${S.isde ? '; ISDE-downloadbestand van RVO' : ''}.` : ''} Lijst van innovatiedistricten: Buck Consultants International, 2025; afbakening eigen benadering. Achtergrondkaart: BRT (Kadaster, CC BY 4.0). Opgehaald op ${new Date().toLocaleString('nl-NL', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' })}. Josephine Linders · ${PRODUCT} · versie ${VERSIE}`
       : `Josephine Linders · ${PRODUCT} · versie ${VERSIE}`;
   }
+  // een rij of tabelregel van een deel aanklikken: de hele pagina gaat naar dat deel
+  $('#uitkomst').addEventListener('click', e => { const r = e.target.closest('.klik[data-i]'); if (r && !e.target.closest('a')) kiesFocus(+r.dataset.i); });
+  $('#uitkomst').addEventListener('keydown', e => { if (e.key !== 'Enter' && e.key !== ' ') return; const r = e.target.closest('.rij.klik[data-i]'); if (r) { e.preventDefault(); kiesFocus(+r.dataset.i); } });
 
   // ---------- start ----------
   $('#distIntro').innerHTML = DISTRICTEN.map((d, i) => { const g = GM.find(x => x.c === d.gm), kan = d.t.length || d.b.length;
