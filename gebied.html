@@ -589,7 +589,7 @@ td.nrs { max-width: 60ch; overflow-wrap: anywhere; }
 <script>
 (function () {
   'use strict';
-  const VERSIE = '2.0.1';
+  const VERSIE = '2.0.2';
   const PRODUCT = 'Gebied in beeld';
   // BAG-maandstand per gemeente uit de data van de BAG-werkbank (gm/) en Bouwstroom (bouw/).
   const WB = '/bag-werkbank/gm/';
@@ -1302,7 +1302,8 @@ td.nrs { max-width: 60ch; overflow-wrap: anywhere; }
     const D = R ? R.D : delen();
     D.forEach((d, i) => {
       const on = focus === i, dim = focus != null && !on;
-      const ly = kaal ? L.polygon(d.polys.map(p => p.map(llRing)), { color: on ? acc : lijn, weight: on ? 3 : 1.4, fillColor: surf, fillOpacity: dim ? 0.55 : 1 })
+      const ly = laag === 'boom' ? L.polygon(d.polys.map(p => p.map(llRing)), { color: acc, weight: on ? 3.5 : 2, opacity: dim ? 0.5 : 1, fillColor: acc, fillOpacity: 0.01 })
+        : kaal ? L.polygon(d.polys.map(p => p.map(llRing)), { color: on ? acc : lijn, weight: on ? 3 : 1.4, fillColor: surf, fillOpacity: dim ? 0.55 : 1 })
         : L.polygon(d.polys.map(p => p.map(llRing)), { color: acc, weight: on ? 3.5 : 2, opacity: dim ? 0.5 : 1, fillColor: acc, fillOpacity: laag === 'ibis' ? (dim ? 0.08 : 0.25) : (on ? 0.12 : 0.05) });
       const extra = d.soort === 'ibis' ? `${f1(d.t.bruto)} ha bruto · peiljaar ${esc(d.t.jaar)}` : `${f1(d.ha)} ha · CBS-buurt`;
       ly.bindTooltip(`<b>${esc(d.naam)}</b><br>${extra}${D.length > 1 ? '<br>' + (on ? 'klik om terug te gaan naar het hele gebied' : 'klik om alleen dit deel te zien') : ''}`, { sticky: true });
