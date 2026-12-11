@@ -460,7 +460,7 @@ th.sep, td.sep { border-left: 1px solid var(--line); }
             <li><b>Alle huishoudens en de huishoudens in de Monitor Energiearmoede</b>: de Monitor gaat uit van de particuliere huishoudens bij het begin van het verslagjaar en laat buiten beschouwing: studentenhuishoudens (inkomen van ouders wordt niet geregistreerd), huishoudens die een woning delen, en huishoudens in een woning met onbekend energieverbruik (CBS, methodedocument). Voor de hele gemeente staat het totaal ernaast: particuliere huishoudens op 1 januari van het verslagjaar (CBS, 70072ned). In gemeenten met veel studenten valt een groot deel buiten de meting.</li>
             <li><b>Laag inkomen</b>: huishoudens met een inkomen tot 120% van de armoedegrens en weinig vermogen (CBS, armoedemethode van CBS, SCP en Nibud).</li>
             <li><b>Lage energetische kwaliteit</b>: huishoudens in een woning waarvan de verwachte energiekosten bij standaard gebruik boven een vaste grens liggen. Een schatting van het CBS per woning, ook voor woningen zonder label.</li>
-            <li><b>Eigendom</b>: koop, huur van een corporatie, huur van een andere verhuurder, zoals het CBS de woning van het huishouden indeelt. Het aandeel per eigendom is het aandeel van de huishoudens.</li>
+            <li><b>Eigendom</b>: koop, huur van een corporatie, huur van een andere verhuurder, zoals het CBS de woning van het huishouden indeelt. Het aandeel per eigendom is het aandeel van de huishoudens. De CSV buurten en wijken geeft per eigendom ook het aantal huishoudens in energiearmoede: het percentage van het CBS maal de huishoudens in die groep, afgerond zoals op de pagina. Waar het CBS geen cijfer geeft, blijft het vak leeg.</li>
             <li><b>Label E, F of G</b>: van de woningen in een pand met alleen woningen en met een geregistreerd label, het aandeel dat zich bevindt in een pand waar de meeste labels E, F of G zijn (het dominante label van het pand, RIVM: het label dat onder de woningen met een label het meest voorkomt). Geteld in woningen, dus adressen, per pand; sinds versie 1.10 (daarvoor het aantal labels). Pas vanaf 30 woningen in een pand met labels. Rijksmonumenten tellen mee: de vraag is hoe de woning presteert, niet of een eis geldt.</li>
             <li><b>Woningen</b>: verblijfsobjecten met een woonfunctie in panden met alleen woningen (BAG), geteld per buurt; met label, label E, F of G en zonder label zijn aantallen woningen. Woningen en huishoudens komen uit verschillende bronnen en jaren en tellen niet tegen elkaar op.</li>
             <li><b>Met label</b>: het aandeel woningen in panden met alleen woningen dat een geregistreerd label heeft.</li>
@@ -536,7 +536,7 @@ th.sep, td.sep { border-left: 1px solid var(--line); }
     return gj;
   }
 
-  const VERSIE = '1.10.2';
+  const VERSIE = '1.10.3';
   // Sprong naar een blok vanuit een link van elders (#gm=…&deel=…), één keer bij het openen (sinds 1.5.7)
   const DEELKOP = { eigendom: 'eigKop', isolatie: 'isoKop', regelingen: 'regKop', noodfonds: 'nfKop' };
   let deelSprong = (location.hash.match(/[#&]deel=(\w+)/) || [])[1] || null;
@@ -1432,10 +1432,12 @@ th.sep, td.sep { border-left: 1px solid var(--line); }
     const bron = bronTxt();
     const kop = ['gemeentecode', 'gemeente', 'niveau', 'code', 'naam', 'wijkcode', 'huishoudens_monitor', 'huishoudens_energiearmoede_afgerond', 'huishoudens_laag_inkomen_afgerond', 'huishoudens_lage_energetische_kwaliteit_afgerond', 'pct_energiearmoede', 'pct_laag_inkomen', 'pct_risico_laag_middeninkomen', 'pct_lage_energetische_kwaliteit',
       'huishoudens_koop', 'huishoudens_corporatie', 'huishoudens_overige_verhuur', 'pct_energiearmoede_koop', 'pct_energiearmoede_corporatie', 'pct_energiearmoede_overige_verhuur',
+      'huishoudens_energiearmoede_koop_afgerond', 'huishoudens_energiearmoede_corporatie_afgerond', 'huishoudens_energiearmoede_overige_verhuur_afgerond',
       'pct_lage_kwaliteit_koop', 'pct_lage_kwaliteit_corporatie', 'pct_lage_kwaliteit_overige_verhuur', 'woningen_in_woonpanden', 'woningen_in_pand_met_label', 'woningen_in_pand_label_efg', 'woningen_in_pand_zonder_label', 'pct_in_pand_efg_van_in_pand_met_label', 'beide_hoog', 'bron'];
     const e = (o, k, i) => o.eig[k] ? o.eig[k][i] : '';
+    const ne = (o, k) => o.eig[k] && o.eig[k].n_ea != null ? rond(o.eig[k].n_ea) : '';
     const rij = (niv, o) => ['GM' + S.g.c, S.g.n, niv, o.code, o.naam, niv === 'buurt' ? o.wijk : '', o.hh, rond(o.n_ea), rond(o.n_li), rond(o.n_lek), o.ea, o.li, o.risico, o.lek,
-      e(o, 'K', 'hh'), e(o, 'C', 'hh'), e(o, 'O', 'hh'), e(o, 'K', 'ea'), e(o, 'C', 'ea'), e(o, 'O', 'ea'), e(o, 'K', 'lek'), e(o, 'C', 'lek'), e(o, 'O', 'lek'),
+      e(o, 'K', 'hh'), e(o, 'C', 'hh'), e(o, 'O', 'hh'), e(o, 'K', 'ea'), e(o, 'C', 'ea'), e(o, 'O', 'ea'), ne(o, 'K'), ne(o, 'C'), ne(o, 'O'), e(o, 'K', 'lek'), e(o, 'C', 'lek'), e(o, 'O', 'lek'),
       o.heeftLab ? o.w_tot : '', o.heeftLab ? o.w_lab : '', o.heeftLab ? o.w_efg : '', o.heeftLab ? o.w_geen : '', r1(o.pefg), niv === 'buurt' ? (waarde(o, 'beide') == null ? '' : waarde(o, 'beide') ? 'ja' : 'nee') : '', bron];
     csvDownload(`open-data-atelier-energiearmoede-${slug()}.csv`, kop, [rij('gemeente', S.gm)].concat(S.wijken.map(o => rij('wijk', o))).concat(S.buurten.map(o => rij('buurt', o))));
   });
