@@ -385,7 +385,7 @@ th.sep, td.sep { border-left: 1px solid var(--line); }
         <p class="small">Eén knop: de woningen uit het getal hierboven, in <span class="wozGm">de gemeente</span> in een pand met label D, E, F of G, met het label, het bouwjaar en de buurt. Drie kolommen zijn leeg, voor de WOZ-administratie: <b>woz_waarde</b>, <b>woz_peildatum</b> en <b>eigenaar_woont_zelf</b> (ja of nee). De collega's van de WOZ koppelen op de kolom <b>object_id</b>, het BAG-nummer van de woning.</p>
         <div class="tools"><button class="btn primary" id="wozLijst" type="button">Download de woningen met label D tot en met G</button></div>
         <p class="small muted" id="wozLijstInfo"></p>
-        <p class="small muted" style="margin:0">De lijst heeft bewust geen straat, huisnummer en postcode, alleen BAG-nummers: de WOZ-administratie heeft de adressen zelf, en zo is de lijst geen kant-en-klare adressenlijst voor wie langs de deur wil. Het label geldt per pand: in een pand waar niet elke woning een eigen label heeft, staan alle woningen erin, met in de kolom <b>label_van_dit_adres</b> dat het onzeker is of het label bij dat adres hoort.</p>
+        <p class="small muted" style="margin:0">De lijst heeft bewust geen straat, huisnummer en postcode, alleen BAG-nummers: de WOZ-administratie heeft de adressen zelf, en zo is de lijst geen kant-en-klare adressenlijst voor wie langs de deur wil. Het label geldt per pand: alle woningen van het pand staan erin. Heeft niet elke woning een label, of komt er in het pand ook een label A, B of C voor, dan staat in de kolom <b>label_van_dit_adres</b> dat niet aan te wijzen is of dat adres zelf een label D tot en met G heeft.</p>
       </div>
 
       <!-- regelingen (1.3) -->
@@ -468,8 +468,8 @@ th.sep, td.sep { border-left: 1px solid var(--line); }
             <li><b>Wijken</b>: de cijfers van de Monitor per wijk komen van het CBS; de labels per wijk zijn de buurten van de BAG-werkbank opgeteld.</li>
             <li><b>Kaartkleuren</b>: vijf klassen met elk ongeveer evenveel buurten van de gekozen gemeente.</li>
             <li><b>Aanvragen bij het Noodfonds Energie</b>: aantal aanvragen bij het Tijdelijk Noodfonds Energie gedeeld door het aantal huishoudens dat het Noodfonds per gemeente of wijk gebruikt, maal 100. Overgenomen van het dashboard van het Noodfonds; per wijk alleen 2025, in de wijkindeling van het Noodfonds, gekoppeld op wijkcode. Onder de 10 aanvragen publiceert het Noodfonds geen aantal.</li>
-            <li><b>Voor wie isolatiesubsidie bedoeld is</b>: woningen in panden met alleen woningen, geteld per pand naar het dominante label van het pand (RIVM): in een pand met label D, E, F of G, en in een pand zonder label, naar het bouwjaar van het pand in de BAG (vóór 1975, 1975 tot 1992, 1992 of later). Woningen in een pand met ook een winkel, kantoor of andere functie tellen niet mee: het label van zo'n pand kan van die andere functie zijn. Hoeveel dat er zijn, staat in de zin onder het blok. Een pand met 126 woningen en label E telt voor 126 woningen, ook als maar een deel van die woningen een eigen label heeft. Daarom staat erbij hoeveel woningen zeker het label hebben (het pand heeft minstens zoveel labels als woningen), en hoeveel woningen in een pand staan waar niet elke woning een label heeft, met het aantal labels in die panden: welke adressen die labels hebben, geeft de open bron niet. Zo is elk getal een aantal adressen, en bevat de lijst voor de WOZ-uitvraag precies die woningen. De andere labelgetallen op deze pagina (label E, F of G, met label) tellen het aantal labels per pand, zoals de Energielabelkalender. Het aandeel koop, corporatie en overige verhuur is het aandeel van de woningen op 1 januari 2025 (CBS, Kerncijfers wijken en buurten); koop is 100% min huur, dus inclusief woningen met een onbekende eigenaar. Label en eigendom worden niet met elkaar vermenigvuldigd. De WOZ-grens per gemeente: de hoogste van het gemiddelde van de koopwoningen in 2024 (bijlage A van de regeling) en de NHG-grens van € 477.000. Rijksmonumenten tellen mee.</li>
-            <li><b>Lijst voor de WOZ-uitvraag</b>: elk verblijfsobject met een woonfunctie (in gebruik, niet ingemeten, in verbouwing of buiten gebruik; BAG-werkbank) in een pand met alleen woningen en label D, E, F of G, met dezelfde labelstand als het blok. Per adres staat in de kolom label_van_dit_adres "zeker" als het pand minstens zoveel labels als woningen heeft, en anders "onzeker: label bij k van de n woningen in dit pand". Zonder straat, huisnummer en postcode.</li>
+            <li><b>Voor wie isolatiesubsidie bedoeld is</b>: woningen in panden met alleen woningen, geteld per pand naar het dominante label van het pand (RIVM): in een pand met label D, E, F of G, en in een pand zonder label, naar het bouwjaar van het pand in de BAG (vóór 1975, 1975 tot 1992, 1992 of later). Woningen in een pand met ook een winkel, kantoor of andere functie tellen niet mee: het label van zo'n pand kan van die andere functie zijn. Hoeveel dat er zijn, staat in de zin onder het blok. Een pand met 126 woningen en label E telt voor 126 woningen, ook als maar een deel van die woningen een eigen label heeft. Het dominante label is het label dat in het pand het meest voorkomt, niet het label van elke woning. Daarom staat erbij hoeveel woningen zeker een label D tot en met G hebben: het pand heeft minstens zoveel labels als woningen, en ook het hoogste label in het pand is D of slechter. Daarnaast hoeveel woningen in een pand staan waar niet elke woning een label heeft (met het aantal labels in die panden), en hoeveel in een pand waar ook een label A, B of C voorkomt: welke adressen welk label hebben, geeft de open bron niet. Het eigen label per adres staat in EP-Online van RVO, dat geen open licentie heeft. Zo is elk getal een aantal adressen, en bevat de lijst voor de WOZ-uitvraag precies die woningen. De andere labelgetallen op deze pagina (label E, F of G, met label) tellen het aantal labels per pand, zoals de Energielabelkalender. Het aandeel koop, corporatie en overige verhuur is het aandeel van de woningen op 1 januari 2025 (CBS, Kerncijfers wijken en buurten); koop is 100% min huur, dus inclusief woningen met een onbekende eigenaar. Label en eigendom worden niet met elkaar vermenigvuldigd. De WOZ-grens per gemeente: de hoogste van het gemiddelde van de koopwoningen in 2024 (bijlage A van de regeling) en de NHG-grens van € 477.000. Rijksmonumenten tellen mee.</li>
+            <li><b>Lijst voor de WOZ-uitvraag</b>: elk verblijfsobject met een woonfunctie (in gebruik, niet ingemeten, in verbouwing of buiten gebruik; BAG-werkbank) in een pand met alleen woningen en label D, E, F of G, met dezelfde labelstand als het blok. Per adres staat in de kolom label_van_dit_adres "zeker" als het pand minstens zoveel labels als woningen heeft en het hoogste label in het pand ook D of slechter is; anders "onzeker: label bij k van de n woningen in dit pand" of "onzeker: in dit pand komt ook label A (of B, C) voor". Zonder straat, huisnummer en postcode.</li>
             <li><b>Wat de regelingen bereiken</b>: het aandeel en aantal woningen waarvoor een landelijke regeling is toegekend, overgenomen uit het dashboard Energiesubsidies woningen van het CBS. Een woning telt per regeling één keer, in het laatste jaar van toekenning; "2021–2025 samen" telt elke woning één keer. Aantallen afgerond op vijftallen. Toegekend is niet altijd uitgevoerd: bij een deel van de regelingen is de uitvoering niet bekend.</li>
           </ul>
         </div>
@@ -536,7 +536,7 @@ th.sep, td.sep { border-left: 1px solid var(--line); }
     return gj;
   }
 
-  const VERSIE = '1.9';
+  const VERSIE = '1.9.1';
   // Sprong naar een blok vanuit een link van elders (#gm=…&deel=…), één keer bij het openen (sinds 1.5.7)
   const DEELKOP = { eigendom: 'eigKop', isolatie: 'isoKop', regelingen: 'regKop', noodfonds: 'nfKop' };
   let deelSprong = (location.hash.match(/[#&]deel=(\w+)/) || [])[1] || null;
@@ -700,11 +700,12 @@ th.sep, td.sep { border-left: 1px solid var(--line); }
     // 1.9 (besluit Josephine 10 dec 2026: elk getal herleidbaar tot adressen): woningen per pand naar het dominante label van het pand
     // (velden wp_* in label/, woonpanden.py en bouw.py), niet het aantal labels. Ook de knop Lijst voor de WOZ-uitvraag telt zo.
     o.heeftWp = !!(t && ['wp_ab', 'wp_c', 'wp_d', 'wp_efg', 'wp_geen'].some(k => k in t));
-    o.wp_d = n('wp_d'); o.wp_efg = n('wp_efg'); o.wp_dg = o.wp_d + o.wp_efg; o.wp_deels = n('wp_dg_deels'); o.wp_deels_lab = n('wp_dg_deels_lab'); o.wp_geen = n('wp_geen');
+    o.wp_d = n('wp_d'); o.wp_efg = n('wp_efg'); o.wp_dg = o.wp_d + o.wp_efg; o.wp_deels = n('wp_dg_deels'); o.wp_deels_lab = n('wp_dg_deels_lab'); o.wp_beter = n('wp_dg_beter'); o.wp_zeker = o.wp_dg - o.wp_deels - o.wp_beter; o.wp_geen = n('wp_geen');
+    // 1.9.1 (11 dec 2026): zeker alleen als elke woning in het pand een label heeft en het hoogste label ook D t/m G is (wp_dg_beter).
     o.wp_v75 = n('wp_geen_v75'); o.wp_7591 = n('wp_geen_7591'); o.wp_92 = n('wp_geen_92'); o.wp_px = n('wp_geen_px');
     o.pdg = o.heeftWp && o.w_tot >= MIN_LAB ? pct(o.wp_dg, o.w_tot) : null;
     o.pv75 = o.heeftWp && o.w_tot >= MIN_LAB ? pct(o.wp_v75, o.w_tot) : null;
-    if (!t) ['w_ab', 'w_c', 'w_d', 'w_efg', 'w_geen', 'w_lab', 'w_tot', 'w_gemengd', 'wp_d', 'wp_efg', 'wp_dg', 'wp_deels', 'wp_deels_lab', 'wp_geen', 'wp_v75', 'wp_7591', 'wp_92', 'wp_px'].forEach(k => { o[k] = null; });
+    if (!t) ['w_ab', 'w_c', 'w_d', 'w_efg', 'w_geen', 'w_lab', 'w_tot', 'w_gemengd', 'wp_d', 'wp_efg', 'wp_dg', 'wp_deels', 'wp_deels_lab', 'wp_beter', 'wp_zeker', 'wp_geen', 'wp_v75', 'wp_7591', 'wp_92', 'wp_px'].forEach(k => { o[k] = null; });
     return o;
   }
   function som(ts) { const o = {}; ts.forEach(t => { if (t) for (const k in t) o[k] = (o[k] || 0) + t[k]; }); return o; }
@@ -940,6 +941,7 @@ th.sep, td.sep { border-left: 1px solid var(--line); }
       $('#isoZin').innerHTML = `Voor ${esc(waar)} zijn er geen labels: de buurtindeling van de labels (2026) wijkt hier af van die van de Monitor (2025).` + wozZin;
       return;
     }
+    const onz = y => y.wp_deels || y.wp_beter ? ` Bij ${fmt(y.wp_deels + y.wp_beter)} woningen is per adres niet aan te wijzen of ze zelf een label D tot en met G hebben: ${[y.wp_deels ? `${fmt(y.wp_deels)} staan in een pand waar ${fmt(y.wp_deels_lab)} van hen een label hebben` : '', y.wp_beter ? `${fmt(y.wp_beter)} staan in een pand waar ook een label A, B of C voorkomt` : ''].filter(Boolean).join(', ')}.` : '';
     const pT = k => x.w_tot >= MIN_LAB ? pct(x[k], x.w_tot) : null, nT = k => NL && NL.heeftWp && NL.w_tot ? pct(NL[k], NL.w_tot) : null;
     const mxL = Math.max(30, x.pdg || 0, (NL && NL.pdg) || 0);
     const rij = (t, n, p, nl, mx, kleur, tip) => `<span>${t}</span><span class="t"${p != null ? ` data-tip="<b>${esc(t)}</b><br>${esc(waar)}: ${tip}${nl != null ? '<br>Nederland: ' + fP0(nl) : ''}"` : ''}>${p != null ? `<i style="width:${Math.min(100, 100 * p / mx)}%;background:var(${kleur})"></i>` : ''}${nl != null ? `<b style="left:calc(${Math.min(100, 100 * nl / mx)}% - 1px)"></b>` : ''}</span><span class="v ${p != null ? '' : 'leeg'}">${p != null ? `${n} <span class="pc">${fP0(p)}</span>` : '–'}</span>`;
@@ -949,7 +951,7 @@ th.sep, td.sep { border-left: 1px solid var(--line); }
       <div class="mb"><span></span><span class="muted small">aandeel van alle woningen</span><span></span>
       ${rij('Label D', fmt(x.wp_d), pT('wp_d'), nT('wp_d'), mxL, '--hoog', `${fmt(x.wp_d)} woningen in een pand met label D, ${fP0(pT('wp_d'))}`)}
       ${rij('Label E, F of G', fmt(x.wp_efg), pT('wp_efg'), nT('wp_efg'), mxL, '--hoog', `${fmt(x.wp_efg)} woningen in een pand met label E, F of G, ${fP0(pT('wp_efg'))}`)}</div>
-      <p class="small muted" style="margin:0">${fmt(x.wp_dg - x.wp_deels)} woningen hebben zeker dit label.${x.wp_deels ? ` ${fmt(x.wp_deels)} woningen staan in een pand waar ${fmt(x.wp_deels_lab)} van hen een label hebben; welke adressen dat zijn, is niet aan te wijzen.` : ''}</p></div>`;
+      <p class="small muted" style="margin:0">${fmt(x.wp_zeker)} woningen hebben zeker een label D tot en met G.${onz(x)}</p></div>`;
     const pG = k => x.wp_geen ? pct(x[k], x.wp_geen) : null, nG = k => NL && NL.heeftWp && NL.wp_geen ? pct(NL[k], NL.wp_geen) : null;
     const kaart2 = `<div class="card"><h3><i class="sw" style="background:var(--sunk);outline:1px solid var(--line)"></i>In een pand zonder label</h3>
       <p class="ehh"><b>${fmt(x.wp_geen)}</b> woningen <span class="muted small">${fP0(pT('wp_geen'))} van de ${fmt(x.w_tot)} woningen in een pand met alleen woningen</span></p>
@@ -965,7 +967,7 @@ th.sep, td.sep { border-left: 1px solid var(--line); }
       ${rij('Corporatie', '', kw[1], null, 100, '--c', `${fP0(kw[1])} van de woningen`)}
       ${rij('Overige verhuur', '', kw[2], null, 100, '--o', `${fP0(kw[2])} van de woningen`)}</div>` : ''}</div>`;
     $('#iso').innerHTML = kaart1 + kaart2 + kaart3;
-    let z = `In ${esc(waar)} staan <b>${fmt(x.wp_dg)}</b> woningen in een pand met label D tot en met G${x.wp_deels ? `: ${fmt(x.wp_dg - x.wp_deels)} hebben zeker dit label, ${fmt(x.wp_deels)} staan in een pand waar ${fmt(x.wp_deels_lab)} van hen een label hebben, zonder dat aan te wijzen is welke adressen dat zijn` : ''}. ${fmt(x.wp_geen)} woningen staan in een pand zonder label, waarvan ${fmt(x.wp_v75)} gebouwd vóór 1975. ${x.w_gemengd ? `${fmt(x.w_gemengd)} woningen staan in een pand met ook een winkel, kantoor of andere functie; daar zegt het label van het pand niet zeker iets over de woning. Ze tellen hier niet mee. ` : ''}De aantallen woningen in dit blok zijn aantallen adressen: de lijst voor de WOZ-uitvraag hieronder bevat dezelfde woningen. `;
+    let z = `In ${esc(waar)} staan <b>${fmt(x.wp_dg)}</b> woningen in een pand met label D tot en met G${x.wp_deels || x.wp_beter ? `, waarvan ${fmt(x.wp_zeker)} zeker een label D tot en met G hebben` : ''}.${onz(x)} ${fmt(x.wp_geen)} woningen staan in een pand zonder label, waarvan ${fmt(x.wp_v75)} gebouwd vóór 1975. ${x.w_gemengd ? `${fmt(x.w_gemengd)} woningen staan in een pand met ook een winkel, kantoor of andere functie; daar zegt het label van het pand niet zeker iets over de woning. Ze tellen hier niet mee. ` : ''}De aantallen woningen in dit blok zijn aantallen adressen: de lijst voor de WOZ-uitvraag hieronder bevat dezelfde woningen. `;
     if (koop != null) z += `Ca. ${fP0(koop)} van alle woningen is een koopwoning. Het label en het eigendom staan naast elkaar, niet vermenigvuldigd: corporatiewoningen hebben vaker een label en vaker een goed label, dus de slechte labels zitten vaker bij koop en particuliere verhuur. `;
     z += '<b>Inkomen telt in dit blok niet mee: dit is iets anders dan energiearmoede.</b>' + wozZin;
     $('#isoZin').innerHTML = z;
@@ -984,12 +986,12 @@ th.sep, td.sep { border-left: 1px solid var(--line); }
     if (!S || !S.l) return;
     const wg = wozGrens(S.g.c);
     const bron = `${PRODUCT}, Open Data Atelier, ${location.href}, versie ${VERSIE}; labels RIVM (PDM 1.0) opgehaald ${S.l.opgehaald}; woningen per pand naar het dominante label; BAG ${S.l.peil_bag}; eigendom CBS Kerncijfers wijken en buurten ${S.l.kwbjaar} (CC BY 4.0); WOZ-grens ${WOZ_BRON}`;
-    const kop = ['niveau', 'code', 'naam', 'wijkcode', 'woningen_in_woonpanden', 'woningen_in_gemengde_panden_niet_meegeteld', 'in_pand_label_d', 'in_pand_label_efg', 'in_pand_label_d_tot_en_met_g', 'zeker_dit_label', 'in_pand_niet_elke_woning_label', 'labels_in_die_panden',
+    const kop = ['niveau', 'code', 'naam', 'wijkcode', 'woningen_in_woonpanden', 'woningen_in_gemengde_panden_niet_meegeteld', 'in_pand_label_d', 'in_pand_label_efg', 'in_pand_label_d_tot_en_met_g', 'zeker_label_d_tot_en_met_g', 'in_pand_niet_elke_woning_label', 'labels_in_die_panden', 'in_pand_ook_label_a_tot_en_met_c',
       'in_pand_zonder_label', 'in_pand_zonder_label_voor_1975', 'in_pand_zonder_label_1975_1991', 'in_pand_zonder_label_1992_en_later', 'in_pand_zonder_label_bouwjaar_onbekend', 'pct_koop', 'pct_corporatie', 'pct_overige_verhuur',
       'woz_gemiddeld_koop_2024', 'woz_grens_regeling', 'bron'];
     const r = v => v == null ? '' : Math.round(v);
     const regel = (niveau, code, naam, wk, t, kw, woz) => { const o = lab(t);
-      return [niveau, code, naam, wk, o.w_tot, o.w_gemengd, o.wp_d, o.wp_efg, o.wp_dg, o.wp_dg - o.wp_deels, o.wp_deels, o.wp_deels_lab, o.wp_geen, o.wp_v75, o.wp_7591, o.wp_92, o.wp_px,
+      return [niveau, code, naam, wk, o.w_tot, o.w_gemengd, o.wp_d, o.wp_efg, o.wp_dg, o.wp_zeker, o.wp_deels, o.wp_deels_lab, o.wp_beter, o.wp_geen, o.wp_v75, o.wp_7591, o.wp_92, o.wp_px,
         kw && kw[0] != null ? 100 - kw[0] : '', kw ? (kw[1] ?? '') : '', kw ? (kw[2] ?? '') : '', woz ? (wg.gem ?? '') : '', woz ? wg.grens : '', bron]; };
     const rows = [regel('gemeente', 'GM' + S.g.c, S.g.n, '', som(S.l.bu.map(b => b.t)), [S.l.huur, S.l.corp, S.l.part], true)];
     S.l.bu.filter(b => b.c).forEach(b => rows.push(regel('buurt', b.c, b.n, b.wk || '', b.t, [b.huur, b.corp, b.part], false)));
@@ -1039,9 +1041,9 @@ th.sep, td.sep { border-left: 1px solid var(--line); }
       const cel = v => { const x = String(v == null ? '' : v); return /[;"\n]/.test(x) && !/^="\d+"$/.test(x) ? '"' + x.replace(/"/g, '""') + '"' : x; };
       const uit = ['﻿' + WOZ_KOL.join(';') + '\r\n']; let n = 0, onzeker = 0;
       for (const [oid, nid, pid, bj, bi] of rijen) {
-        const [lbl, k] = pdg[pid], w = nPand.get(pid), bu = W.bu[bi] || ['', '', '', ''];
-        const zeker = k >= w;
-        uit.push([id(oid), id(nid), id(pid), lbl, k, w, zeker ? 'zeker' : `onzeker: label bij ${k} van de ${w} woningen in dit pand`, bj, bu[2], bu[3], bu[0], bu[1], '', '', '', bron].map(cel).join(';') + '\r\n');
+        const [lbl, k, h] = pdg[pid], w = nPand.get(pid), bu = W.bu[bi] || ['', '', '', ''];
+        const beter = k >= w && h && 'ABC'.includes(h), zeker = k >= w && !beter;   // 1.9.1: ook het hoogste label in het pand telt
+        uit.push([id(oid), id(nid), id(pid), lbl, k, w, zeker ? 'zeker' : beter ? `onzeker: in dit pand komt ook label ${h} voor` : `onzeker: label bij ${k} van de ${w} woningen in dit pand`, bj, bu[2], bu[3], bu[0], bu[1], '', '', '', bron].map(cel).join(';') + '\r\n');
         n++; if (!zeker) onzeker++;
       }
       const a = document.createElement('a');
@@ -1049,7 +1051,7 @@ th.sep, td.sep { border-left: 1px solid var(--line); }
       a.download = `open-data-atelier-woz-uitvraag-label-d-g-${slug()}.csv`;
       document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
       const blok = S.gm.wp_dg;
-      info.innerHTML = `Klaar: <b>${fmt(n)} woningen</b> in ${fmt(nPand.size)} panden${n === blok ? ', gelijk aan het getal in het blok hierboven' : ` (het blok hierboven telt ${fmt(blok)}: de BAG-stand van de lijst en die van de labels verschillen)`}. Bij ${fmt(onzeker)} daarvan is het onzeker of het label bij dat adres hoort: in hun pand hebben niet alle woningen een eigen label (kolom label_van_dit_adres).`;
+      info.innerHTML = `Klaar: <b>${fmt(n)} woningen</b> in ${fmt(nPand.size)} panden${n === blok ? ', gelijk aan het getal in het blok hierboven' : ` (het blok hierboven telt ${fmt(blok)}: de BAG-stand van de lijst en die van de labels verschillen)`}. Bij ${fmt(onzeker)} daarvan is niet aan te wijzen of dat adres zelf een label D tot en met G heeft: in hun pand heeft niet elke woning een label, of er komt ook een label A, B of C voor (kolom label_van_dit_adres).`;
     } catch (e) { info.innerHTML = `<b>De lijst kon niet worden gemaakt (${esc(e.message)}).</b> Probeer het later opnieuw.`; }
     knop.disabled = false;
   });
