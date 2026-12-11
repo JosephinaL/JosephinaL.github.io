@@ -145,6 +145,8 @@ tr.tot td { font-weight: 600; }
 td.r { white-space: nowrap; }
 .acties { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 @media (max-width: 640px) { td.mini { min-width: 64px; width: 22%; } th, td { padding: 6px 6px; } .nlkol { display: none; } }
+/* 0.2: kop, getal en toelichting van de kerncijfers op dezelfde hoogte, ook als een kop over twee regels loopt */
+#kern .ctl { grid-row: span 3; grid-template-rows: subgrid; gap: 6px; }
 </style>
 <script data-goatcounter="https://josephinel.goatcounter.com/count"
         async src="https://gc.zgo.at/count.js"></script>
@@ -175,7 +177,7 @@ td.r { white-space: nowrap; }
 <span id="inhoud" tabindex="-1"></span>
 
   <section class="intro" id="intro">
-    <p>Welk deel van de woningen en andere gebouwen in je gemeente heeft een energielabel? En waar past de registratie van de labels niet op de registratie van adressen en gebouwen (de BAG)? Kies een gemeente. Je ziet het per bouwperiode en per soort gebouw, naast heel Nederland.</p>
+    <p>Welk deel van de woningen en van de gebouwen zonder woningen in je gemeente heeft een energielabel? En waar past de registratie van de labels niet op de registratie van adressen en gebouwen (de BAG)? Kies een gemeente. Je ziet het per bouwperiode en per soort gebouw, naast heel Nederland.</p>
     <p class="muted small">Geen label is geen fout. Een energielabel is alleen verplicht bij verkoop, verhuur en oplevering. Deze pagina laat zien hoeveel de cijfers over energielabels kunnen dragen.</p>
     <p class="snel" id="snel"><span class="muted">Of begin met</span><button class="btn linkish" type="button" data-gm="0518">Den Haag</button><button class="btn linkish" type="button" data-gm="1783">Westland</button><button class="btn linkish" type="button" data-gm="1926">Pijnacker-Nootdorp</button></p>
   </section>
@@ -191,9 +193,9 @@ td.r { white-space: nowrap; }
       <details class="herken" id="herken">
         <summary>Herken je je gemeente niet? <span class="muted">Vier mogelijke oorzaken, en waar je een fout meldt</span></summary>
         <ol>
-          <li><b>Een andere telling.</b> De pagina telt woningen in panden met alleen woningen, en andere gebouwen per pand. Woningen boven winkels en andere gemengde panden staan apart. Wie alle woningen bij elkaar telt, komt op een ander getal.</li>
+          <li><b>Een andere telling.</b> De pagina telt woningen in panden met alleen woningen, en gebouwen zonder woningen per pand (kantoor, winkel, school, zorg, sport, bijeenkomst, logies of cel; geen industrie). Woningen boven winkels en andere gemengde panden staan apart. Wie alle woningen bij elkaar telt, komt op een ander getal.</li>
           <li><b>Een andere stand.</b> De labels zijn opgehaald op <span class="opgehaald"></span>, de BAG is van <span class="standdatum"></span>. De bron van de labels loopt enkele maanden achter op het register van de Rijksdienst voor Ondernemend Nederland (RVO).</li>
-          <li><b>Het label staat per pand.</b> De open gegevens geven per pand het aantal labels, niet welk adres welk label heeft. Bij een pand met meer woningen is het aantal woningen met een label daarom het kleinste van het aantal labels en het aantal woningen.</li>
+          <li><b>Bij woningen telt deze pagina labels, geen adressen.</b> De open gegevens geven per pand het aantal labels, niet welk adres welk label heeft. Bij woningen staat daarom per pand het aantal labels, hoogstens het aantal woningen; dat is een aantal labels, geen aantal adressen. Hier is het label zelf het onderwerp: hoe compleet de registratie is. Andere instrumenten, zoals Energiearmoede per buurt en Elektriciteit per buurt, tellen woningen (adressen) in een pand met een label en komen daardoor op andere getallen. Gebouwen zonder woningen telt deze pagina per pand: een aantal panden, met pand-ID.</li>
           <li><b>Een fout in deze bewerking.</b> Klopt een pand in een lijst niet met de BAG-viewer, of een getal niet met wat je zelf telt, dan kan de fout hier zitten. Meld het hieronder.</li>
         </ol>
         <p class="small muted status">Deze pagina is een bewerking van open data door Josephine Linders, op eigen titel. Het is geen officiële publicatie van een gemeente, het Kadaster, RVO of het RIVM. Voor het label van een gebouw geldt het register EP-Online van RVO.</p>
@@ -208,14 +210,14 @@ td.r { white-space: nowrap; }
       <div class="kaarten" id="kern"></div>
 
       <section class="blok" aria-labelledby="h-won">
-        <h2 id="h-won">Woningen met een energielabel</h2>
-        <p class="small muted">Woningen in panden met alleen woningen. De balk is je gemeente, het streepje is Nederland.</p>
+        <h2 id="h-won">Energielabels bij woningen</h2>
+        <p class="small muted">Woningen in panden met alleen woningen. Geteld in labels, niet in adressen: per pand het aantal labels, hoogstens één per woning. De balk is je gemeente, het streepje is Nederland.</p>
         <div class="scroll"><table id="wonTab"></table></div>
         <p class="leesregel" id="wonLees"></p>
       </section>
 
       <section class="blok" aria-labelledby="h-util">
-        <h2 id="h-util">Andere gebouwen met een energielabel</h2>
+        <h2 id="h-util">Gebouwen zonder woningen met een energielabel</h2>
         <p class="small muted">Panden zonder woningen, met een kantoor, winkel, school, zorg, bijeenkomst, logies, sport of cel, van 50 m² of meer. Geteld per pand. Onder de 30 panden geen percentage.</p>
         <div class="scroll"><table id="utilTab"></table></div>
         <p class="leesregel" id="utilLees"></p>
@@ -250,7 +252,7 @@ td.r { white-space: nowrap; }
           <ul class="small">
             <li><b>Labels</b>: per pand het aantal energielabels, uit de laag die het RIVM afleidt van EP-Online (RVO). <b>Gebouwen</b>: de BAG van het Kadaster.</li>
             <li><b>Wat telt mee</b>: verblijfsobjecten die in gebruik, in verbouwing of buiten gebruik zijn. Een verblijfsobject is een woning, kantoor, winkel of andere ruimte met een eigen adres.</li>
-            <li><b>Woningen met een label</b>: per pand het kleinste van het aantal labels en het aantal woningen.</li>
+            <li><b>Labels bij woningen</b>: per pand het kleinste van het aantal labels en het aantal woningen. Een aantal labels, geen aantal adressen.</li>
             <li><b>Bouwperiode</b>: het bouwjaar van het pand in de BAG.</li>
             <li><b>Functie</b>: panden met één functie staan onder die functie, panden met meer functies onder "meer functies". Vakantiewoningen tellen in de BAG als logies.</li>
             <li><b>Rijksmonumenten tellen mee</b>: de vraag is hier of er een label is, niet of een eis geldt.</li>
@@ -301,7 +303,7 @@ td.r { white-space: nowrap; }
 <script>
 (function () {
   'use strict';
-  const VERSIE = '0.1';
+  const VERSIE = '0.2';
   const PRODUCT = 'De energielabelregistratie';
   const DATA = '/bag-werkbank/label/';
   const MIN = 30, MAXRIJ = 300;
@@ -379,12 +381,13 @@ td.r { white-space: nowrap; }
     return `<tr${cls ? ` class="${cls}"` : ''}><td>${naam}</td><td class="r">${fmt(n)}</td><td class="r">${fmt(lab)}</td><td class="r">${ok ? pct(lab, n) : '–'}</td>` +
       `<td class="mini">${ok ? `<div class="mini-b" aria-hidden="true"><i style="width:${100 * p}%"></i>${pn == null ? '' : `<u style="left:${100 * pn}%"></u>`}</div>` : ''}</td><td class="r nlkol">${pn == null ? '–' : pct(nllab, nln)}</td></tr>`;
   }
-  const kop = (a, b) => `<thead><tr><th>${a}</th><th class="r">${b}</th><th class="r">Met label</th><th class="r">%</th><th>&nbsp;</th><th class="r nlkol">Nederland</th></tr></thead>`;
+  // 0.2 (11 dec 2026): bij woningen telt deze pagina labels, geen adressen; dat staat er nu overal bij (keuze B, besluit Josephine).
+  const kop = (a, b, c = 'Met label') => `<thead><tr><th>${a}</th><th class="r">${b}</th><th class="r">${c}</th><th class="r">%</th><th>&nbsp;</th><th class="r nlkol">Nederland</th></tr></thead>`;
 
   function render() {
     const g = S.g, T = S.T, NL = S.NL, d = S.d;
-    $('#leadBig').textContent = `${g.n}: ${pct(v(T, 'w_lab'), v(T, 'w'))} van de woningen heeft een energielabel`;
-    $('#leadSub').textContent = `andere gebouwen ${v(T, 'u') >= MIN ? pct(v(T, 'u_lab'), v(T, 'u')) : fmt(v(T, 'u_lab')) + ' van ' + fmt(v(T, 'u'))} · Nederland ${pct(NL.w_lab, NL.w)} en ${pct(NL.u_lab, NL.u)}`;
+    $('#leadBig').textContent = `${g.n}: energielabels voor ${pct(v(T, 'w_lab'), v(T, 'w'))} van de woningen`;
+    $('#leadSub').textContent = `gebouwen zonder woningen ${v(T, 'u') >= MIN ? pct(v(T, 'u_lab'), v(T, 'u')) : fmt(v(T, 'u_lab')) + ' van ' + fmt(v(T, 'u'))} · Nederland ${pct(NL.w_lab, NL.w)} en ${pct(NL.u_lab, NL.u)}`;
     $('#stand').textContent = `Labels opgehaald op ${datum(d.opgehaald)}. Stand van de BAG: ${datum(d.peil_bag)}.`;
     document.querySelectorAll('.opgehaald').forEach(e => { e.textContent = datum(d.opgehaald); });
     document.querySelectorAll('.standdatum').forEach(e => { e.textContent = datum(d.peil_bag); });
@@ -392,22 +395,22 @@ td.r { white-space: nowrap; }
     // kerncijfers
     const sign = v(T, 'meer') + v(T, 'nog');
     const k = [
-      ['Woningen met een label', pct(v(T, 'w_lab'), v(T, 'w')), `${fmt(v(T, 'w_lab'))} van ${fmt(v(T, 'w'))} · Nederland ${pct(NL.w_lab, NL.w)}`],
-      ['Andere gebouwen met een label', v(T, 'u') >= MIN ? pct(v(T, 'u_lab'), v(T, 'u')) : '–', `${fmt(v(T, 'u_lab'))} van ${fmt(v(T, 'u'))} panden · Nederland ${pct(NL.u_lab, NL.u)}`],
-      ['Label verdwenen sinds 2022', v(T, 'w22') >= MIN ? pct(v(T, 'w_weg'), v(T, 'w22')) : '–', `${fmt(v(T, 'w_weg'))} van ${fmt(v(T, 'w22'))} woningen met een label in 2022 · Nederland ${pct(NL.w_weg, NL.w22)}`],
+      ['Labels bij woningen', pct(v(T, 'w_lab'), v(T, 'w')), `${fmt(v(T, 'w_lab'))} labels op ${fmt(v(T, 'w'))} woningen · Nederland ${pct(NL.w_lab, NL.w)}`],
+      ['Gebouwen zonder woningen met een label', v(T, 'u') >= MIN ? pct(v(T, 'u_lab'), v(T, 'u')) : '–', `${fmt(v(T, 'u_lab'))} van ${fmt(v(T, 'u'))} panden met kantoor, winkel, school, zorg, sport, bijeenkomst, logies of cel, vanaf 50 m²; industrie telt niet mee · Nederland ${pct(NL.u_lab, NL.u)}`],
+      ['Label verdwenen sinds 2022', v(T, 'w22') >= MIN ? pct(v(T, 'w_weg'), v(T, 'w22')) : '–', `${fmt(v(T, 'w_weg'))} van de ${fmt(v(T, 'w22'))} labels bij woningen in 2022 · Nederland ${pct(NL.w_weg, NL.w22)}`],
       ['Label en BAG passen niet', fmt(sign), `${sign === 1 ? 'pand' : 'panden'} om na te lopen · zie de lijsten hieronder`]
     ];
     $('#kern').innerHTML = k.map(([t, w, r]) => `<div class="ctl"><h3>${esc(t)}</h3><span class="getal">${esc(w)}</span><span class="ref">${esc(r)}</span></div>`).join('');
 
     // woningen
-    $('#wonTab').innerHTML = kop('Bouwperiode', 'Woningen') + '<tbody>' +
+    $('#wonTab').innerHTML = kop('Bouwperiode', 'Woningen', 'Labels') + '<tbody>' +
       PERIODEN.filter(([key]) => v(T, 'w_' + key) || (key !== 'px' && v(NL, 'w_' + key))).map(([key, naam]) => rij(esc(naam), v(T, 'w_' + key), v(T, 'w_' + key + '_lab'), v(NL, 'w_' + key), v(NL, 'w_' + key + '_lab'))).join('') +
       rij('Eén woning per pand', v(T, 'w1'), v(T, 'w1_lab'), NL.w1, NL.w1_lab, 'sub') +
       rij('Meer woningen per pand', v(T, 'wm'), v(T, 'wm_lab'), NL.wm, NL.wm_lab) +
       rij('Alle woningen in deze telling', v(T, 'w'), v(T, 'w_lab'), NL.w, NL.w_lab, 'sub tot') + '</tbody>';
     const per = PERIODEN.filter(([key]) => key !== 'px' && v(T, 'w_' + key) >= MIN).map(([key, naam]) => [naam, v(T, 'w_' + key + '_lab') / v(T, 'w_' + key)]).sort((a, b) => a[1] - b[1]);
     $('#wonLees').textContent = per.length < 2 ? '' :
-      `In ${g.n} hebben woningen uit de periode ${per[0][0]} het minst vaak een label (${Math.round(100 * per[0][1])}%), en woningen uit ${per[per.length - 1][0]} het vaakst (${Math.round(100 * per[per.length - 1][1])}%). Een cijfer over labels van woningen in deze gemeente steunt op ${pct(v(T, 'w_lab'), v(T, 'w'))} van de woningen.`;
+      `In ${g.n} zijn er voor woningen uit de periode ${per[0][0]} naar verhouding de minste labels (${Math.round(100 * per[0][1])}%), en voor woningen uit ${per[per.length - 1][0]} de meeste (${Math.round(100 * per[per.length - 1][1])}%). Een cijfer over labels van woningen in deze gemeente steunt op labels voor ${pct(v(T, 'w_lab'), v(T, 'w'))} van de woningen. Dit zijn aantallen labels: welke woningen een label hebben, staat niet in open data.`;
 
     // utiliteit
     $('#utilTab').innerHTML = kop('Functie', 'Panden') + '<tbody>' +
@@ -442,9 +445,9 @@ td.r { white-space: nowrap; }
 
     // sinds 2022
     const r22 = (naam, eenheid, a22, weg, bij, n22, nweg) => `<tr><td>${naam}</td><td class="r">${fmt(a22)}</td><td class="r">${fmt(weg)}</td><td class="r">${a22 >= MIN ? pct(weg, a22) : '–'}</td><td class="r nlkol">${pct(nweg, n22)}</td><td class="r">${fmt(bij)}</td></tr>`;
-    $('#tab22').innerHTML = `<thead><tr><th>&nbsp;</th><th class="r">Met label in 2022</th><th class="r">Nu zonder</th><th class="r">%</th><th class="r nlkol">Nederland</th><th class="r">Nieuw met label</th></tr></thead><tbody>` +
-      r22('Woningen', 'woningen', v(T, 'w22'), v(T, 'w_weg'), v(T, 'w_bij'), NL.w22, NL.w_weg) +
-      r22('Andere gebouwen <span class="small muted">(panden)</span>', 'panden', v(T, 'u22'), v(T, 'u_weg'), v(T, 'u_bij'), NL.u22, NL.u_weg) + '</tbody>';
+    $('#tab22').innerHTML = `<thead><tr><th>&nbsp;</th><th class="r">Label in 2022</th><th class="r">Nu weg</th><th class="r">%</th><th class="r nlkol">Nederland</th><th class="r">Nieuw</th></tr></thead><tbody>` +
+      r22('Woningen <span class="small muted">(labels)</span>', 'labels', v(T, 'w22'), v(T, 'w_weg'), v(T, 'w_bij'), NL.w22, NL.w_weg) +
+      r22('Gebouwen zonder woningen <span class="small muted">(panden)</span>', 'panden', v(T, 'u22'), v(T, 'u_weg'), v(T, 'u_bij'), NL.u22, NL.u_weg) + '</tbody>';
 
     // uiteen
     const mu = v(T, 'multi'), ui = v(T, 'uiteen');
@@ -491,17 +494,17 @@ td.r { white-space: nowrap; }
   $('#kernCsv').addEventListener('click', () => {
     const T = S.T, NL = S.NL, r = [['onderdeel', 'groep', 'maat', 'gemeente', 'nederland', 'bron']];
     const add = (o, gr, m, a, b) => r.push([o, gr, m, a, b, bron()]);
-    PERIODEN.forEach(([key, n]) => { add('woningen', n, 'aantal', v(T, 'w_' + key), v(NL, 'w_' + key)); add('woningen', n, 'met label', v(T, 'w_' + key + '_lab'), v(NL, 'w_' + key + '_lab')); });
-    [['w1', 'een woning per pand'], ['wm', 'meer woningen per pand'], ['w', 'alle woningen in de telling']].forEach(([key, n]) => { add('woningen', n, 'aantal', v(T, key), v(NL, key)); add('woningen', n, 'met label', v(T, key + '_lab'), v(NL, key + '_lab')); });
-    FUNCTIES.forEach(([key, n]) => { add('andere gebouwen', n, 'panden', v(T, 'u_' + key), v(NL, 'u_' + key)); add('andere gebouwen', n, 'met label', v(T, 'u_' + key + '_lab'), v(NL, 'u_' + key + '_lab')); });
-    add('andere gebouwen', 'alle panden in de telling', 'panden', v(T, 'u'), NL.u); add('andere gebouwen', 'alle panden in de telling', 'met label', v(T, 'u_lab'), NL.u_lab);
+    PERIODEN.forEach(([key, n]) => { add('woningen', n, 'aantal', v(T, 'w_' + key), v(NL, 'w_' + key)); add('woningen', n, 'labels', v(T, 'w_' + key + '_lab'), v(NL, 'w_' + key + '_lab')); });
+    [['w1', 'een woning per pand'], ['wm', 'meer woningen per pand'], ['w', 'alle woningen in de telling']].forEach(([key, n]) => { add('woningen', n, 'aantal', v(T, key), v(NL, key)); add('woningen', n, 'labels', v(T, key + '_lab'), v(NL, key + '_lab')); });
+    FUNCTIES.forEach(([key, n]) => { add('gebouwen zonder woningen', n, 'panden', v(T, 'u_' + key), v(NL, 'u_' + key)); add('gebouwen zonder woningen', n, 'met label', v(T, 'u_' + key + '_lab'), v(NL, 'u_' + key + '_lab')); });
+    add('gebouwen zonder woningen', 'alle panden in de telling', 'panden', v(T, 'u'), NL.u); add('gebouwen zonder woningen', 'alle panden in de telling', 'met label', v(T, 'u_lab'), NL.u_lab);
     add('buiten de tellingen', 'woningen en andere functies', 'panden', v(T, 'g'), NL.g); add('buiten de tellingen', 'woningen en andere functies', 'met label', v(T, 'g_lab'), NL.g_lab);
     add('buiten de tellingen', 'industrie of overig', 'panden', v(T, 'x'), NL.x); add('buiten de tellingen', 'industrie of overig', 'met label', v(T, 'x_lab'), NL.x_lab);
     add('buiten de tellingen', 'utiliteit kleiner dan 50 m2', 'panden', v(T, 'p_k'), NL.p_k); add('buiten de tellingen', 'utiliteit kleiner dan 50 m2', 'met label', v(T, 'lab_u') - v(T, 'u_lab'), NL.lab_u - NL.u_lab);
     add('signalen', 'meer labels dan verblijfsobjecten', 'panden', v(T, 'meer'), NL.meer); add('signalen', 'label afgegeven, in de BAG nog niet in gebruik', 'panden', v(T, 'nog'), NL.nog);
     add('signalen', 'panden met een label', 'panden', v(T, 'lab'), NL.lab);
-    add('sinds 1 juli 2022', 'woningen', 'met label in 2022', v(T, 'w22'), NL.w22); add('sinds 1 juli 2022', 'woningen', 'nu zonder label', v(T, 'w_weg'), NL.w_weg); add('sinds 1 juli 2022', 'woningen', 'nieuw met label', v(T, 'w_bij'), NL.w_bij);
-    add('sinds 1 juli 2022', 'andere gebouwen', 'met label in 2022', v(T, 'u22'), NL.u22); add('sinds 1 juli 2022', 'andere gebouwen', 'nu zonder label', v(T, 'u_weg'), NL.u_weg); add('sinds 1 juli 2022', 'andere gebouwen', 'nieuw met label', v(T, 'u_bij'), NL.u_bij);
+    add('sinds 1 juli 2022', 'woningen', 'labels in 2022', v(T, 'w22'), NL.w22); add('sinds 1 juli 2022', 'woningen', 'labels nu weg', v(T, 'w_weg'), NL.w_weg); add('sinds 1 juli 2022', 'woningen', 'labels nieuw', v(T, 'w_bij'), NL.w_bij);
+    add('sinds 1 juli 2022', 'gebouwen zonder woningen', 'met label in 2022', v(T, 'u22'), NL.u22); add('sinds 1 juli 2022', 'gebouwen zonder woningen', 'nu zonder label', v(T, 'u_weg'), NL.u_weg); add('sinds 1 juli 2022', 'gebouwen zonder woningen', 'nieuw met label', v(T, 'u_bij'), NL.u_bij);
     add('uiteenlopende labels', 'panden met meer dan een label', 'panden', v(T, 'multi'), NL.multi); add('uiteenlopende labels', 'drie klassen of meer verschil', 'panden', v(T, 'uiteen'), NL.uiteen);
     download(r.map(x => x.map(cel).join(';')).join('\n'), `open-data-atelier-energielabelregistratie-${naam()}.csv`);
   });

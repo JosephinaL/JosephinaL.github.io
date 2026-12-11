@@ -399,7 +399,7 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
             <li><b>Piek</b>: het drukste kwartier van het jaar, omgerekend naar vermogen (kWh in een kwartier × 4 = kW). Met de datum en het tijdstip van dat kwartier.</li>
             <li><b>Balans</b>: teruglevering als percentage van de afname. Boven 100% levert de buurt over het jaar meer terug dan ze afneemt.</li>
             <li><b>Een gemiddelde dag</b>: per uur van de dag het gemiddelde vermogen over december, januari en februari (winter) of juni, juli en augustus (zomer).</li>
-            <li><b>Wat er staat</b>: woningen en utiliteitspanden uit de BAG, en woningen met een energielabel E, F of G, uit dezelfde bestanden als de <a href="energielabelkalender.html">Energielabelkalender</a>. Ernaast gezet, niet mee gerekend.</li>
+            <li><b>Wat er staat</b>: woningen en utiliteitspanden uit de BAG, en woningen in een pand met alleen woningen en een energielabel E, F of G (het meest voorkomende label van het pand, RIVM), uit dezelfde bestanden als de <a href="energielabelkalender.html">Energielabelkalender</a>. Dat zijn aantallen adressen; sinds versie 1.4.3 (daarvoor het aantal labels). Ernaast gezet, niet mee gerekend.</li>
             <li><b>Geen cijfer</b>: de netbeheerders geven een buurt pas een cijfer na twee controles. Eén: zijn er minstens tien aansluitingen? Twee: past het cijfer bij het verbruik dat ze verwachten? Per buurt en per richting staat in de bron welke controle niet gehaald is. Daaruit volgen drie redenen: minder dan tien aansluitingen; afwijkend verbruik; reden niet bekend (beide controles op nee). Op de kaart heeft elke reden een eigen arcering, in de tabel een korte aanduiding.</li>
             <li><b>Kaartkleuren</b>: vijf klassen met elk ongeveer evenveel buurten van de gekozen gemeente.</li>
             <li><b>Gemeente</b>: de som van de buurten met een cijfer. Buurten zonder cijfer tellen niet mee; het totaal is dus een ondergrens.</li>
@@ -445,7 +445,7 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
 <script>
 (function () {
   'use strict';
-  const VERSIE = '1.4.2';
+  const VERSIE = '1.4.3';
   const PRODUCT = 'Elektriciteit per buurt';
   const DATA = '/bag-werkbank/egp/';
   const LABEL = '/bag-werkbank/label/';
@@ -610,7 +610,7 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
       o.bal = o.af && o.in != null ? 100 * o.in / o.af : null;
       o.netto = o.af != null && o.in != null ? o.in - o.af : null;
       const t = o.c ? lb.get(o.c) : null;
-      o.won = t ? (t.won || 0) : null; o.util = t ? (t.u_p || 0) : null; o.efg = t ? (t.w_efg || 0) : null;
+      o.won = t ? (t.won || 0) : null; o.util = t ? (t.u_p || 0) : null; o.efg = t ? (('wp_efg' in t ? t.wp_efg : t.w_efg) || 0) : null;   // 1.4.3: woningen (adressen) in een pand met label E, F of G (wp_efg), niet meer het aantal labels
     });
     // dagprofiel van de gemeente: som van de buurten met een profiel
     const som = k => { const r = Array(24).fill(null); d.bu.forEach(o => { const a = o.p && o.p[k]; if (a) a.forEach((v, h) => { if (v != null) r[h] = (r[h] || 0) + v; }); }); return r; };
@@ -939,7 +939,7 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
       .map(([w, r, t]) => `<p class="reden small"><b>${t}: geen cijfer.</b> ${esc(REDEN[r].u(w))}</p>`).join('');
     const bal = o.bal == null ? '' : (o.bal > 200 ? `Levert over het jaar ${nf.format(Math.round(o.bal / 100))} keer zoveel terug als ze afneemt.` : o.bal > 100 ? `Levert over het jaar ${fP(o.bal)} van de afname terug: meer dan ze afneemt.` : `Levert over het jaar ${fP(o.bal)} van de afname terug.`);
     const gebouwen = o.won == null ? '<dt class="ctx">Gebouwen</dt><dd class="ctx muted">niet gekoppeld</dd>'
-      : `<dt class="ctx">Woningen</dt><dd class="ctx">${fmt(o.won)}${o.efg ? ` <span class="muted small">(${fmt(o.efg)} met label E, F of G)</span>` : ''}</dd><dt>Utiliteitspanden</dt><dd>${fmt(o.util)}</dd>`;
+      : `<dt class="ctx">Woningen</dt><dd class="ctx">${fmt(o.won)}${o.efg ? ` <span class="muted small">(${fmt(o.efg)} in een pand met label E, F of G)</span>` : ''}</dd><dt>Utiliteitspanden</dt><dd>${fmt(o.util)}</dd>`;
     $('#dossier').innerHTML = `<nav class="kruimel" aria-label="Niveau">${kr}</nav><h2>${esc(o.n)}</h2>
       <div class="focus"><span class="fl">Afname over het jaar</span><span class="fv">${o.af == null ? '–' : fMWh(o.af)}</span><span class="fc">${o.af == null && o.r_af ? 'geen cijfer: ' + esc(REDEN[o.r_af].k.toLowerCase()) : esc(bal)}</span></div>
       <dl>
@@ -1026,7 +1026,7 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
   $('#csvBtn').addEventListener('click', () => {
     if (!S || !S.d) return;
     const bron = `${PRODUCT}, Open Data Atelier, ${location.href}, versie ${VERSIE}; bron: ${BRONREGEL}`;
-    const kop = ['gemeentecode', 'gemeente', 'buurtcode_2026', 'buurt_bron', 'wijk_bron', 'afname_mwh', 'teruglevering_mwh', 'teruglevering_pct_afname', 'piek_afname_kw', 'piek_afname_moment', 'piek_teruglevering_kw', 'piek_teruglevering_moment', 'woningen_bag', 'utiliteitspanden_bag', 'woningen_label_efg', 'afname_geen_cijfer_reden', 'teruglevering_geen_cijfer_reden',
+    const kop = ['gemeentecode', 'gemeente', 'buurtcode_2026', 'buurt_bron', 'wijk_bron', 'afname_mwh', 'teruglevering_mwh', 'teruglevering_pct_afname', 'piek_afname_kw', 'piek_afname_moment', 'piek_teruglevering_kw', 'piek_teruglevering_moment', 'woningen_bag', 'utiliteitspanden_bag', 'woningen_in_pand_label_efg', 'afname_geen_cijfer_reden', 'teruglevering_geen_cijfer_reden',
       'net_adressen', 'net_afname_transparant', 'net_afname_geel', 'net_afname_oranje', 'net_afname_rood', 'net_teruglevering_transparant', 'net_teruglevering_geel', 'net_teruglevering_oranje', 'net_teruglevering_rood', 'net_nog_niet_in_kaart', 'net_voedingsgebieden', 'bron'];
     const r1 = v => v == null ? '' : String(Math.round(v * 10) / 10).replace('.', ',');
     const rows = S.d.bu.map(o => ['GM' + S.g.c, S.g.n, o.c || '', o.n, o.wn, r1(o.af), r1(o.in), o.bal == null ? '' : Math.round(o.bal), r1(o.pa), o.pa_t || '', r1(o.pi), o.pi_t || '', o.won, o.util, o.efg, o.af == null && o.r_af ? REDEN[o.r_af].k : '', o.in == null && o.r_in ? REDEN[o.r_in].k : '',
