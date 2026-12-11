@@ -422,21 +422,21 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
             <li><b>Gebouwen</b>: verblijfsobjecten uit de BAG die in gebruik zijn (ook niet ingemeten, in verbouwing of buiten gebruik), gegroepeerd per pand. Een verblijfsobject met een woonfunctie telt als woning.</li>
             <li><b>Utiliteitspand</b>: een pand zonder woningen, met minstens één verblijfsobject met een kantoor-, winkel-, onderwijs-, gezondheidszorg-, bijeenkomst-, logies-, sport- of celfunctie. Panden met alleen een industriefunctie of overige gebruiksfunctie tellen niet mee. Panden kleiner dan 50 m² ook niet.</li>
             <li><b>Label van een pand</b>: het label dat in het pand het meest voorkomt (dominant label, RIVM). A tot en met A+++++ telt als A.</li>
-            <li><b>Woningen met een label</b>: in een pand met alleen woningen krijgen zoveel woningen het dominante label als er labels in het pand zijn geregistreerd, hoogstens het aantal woningen. De rest telt als "geen label". Bij een eengezinswoning is dat exact; bij een flat met verschillende labels een benadering.</li>
+            <li><b>Woningen in een pand met een label</b>: sinds versie 1.5 telt elke woning in een pand met alleen woningen naar het dominante label van het pand (het label dat in het pand het meest voorkomt), dus in adressen. Daarvoor telde de pagina het aantal labels per pand, hoogstens het aantal woningen. Het label is dat van het pand, niet van elke woning: het eigen label per adres staat in EP-Online van RVO, dat geen open licentie heeft. Bij de eis van 2029 staat daarom ook hoeveel woningen zeker E, F of G hebben: elke woning in het pand heeft een label, en ook het hoogste label in het pand is E, F of G.</li>
             <li><b>Gemengde panden</b> (woningen en utiliteit in één pand, zoals een winkel met bovenwoningen): apart geteld, niet in de balken. Het label per pand zegt niet of het van de winkel of van de woning is.</li>
             <li><b>Rijksmonumenten</b>: uitgezonderd, zoals in Label C-kantoren, en niet meegeteld in het tempo. Een pand telt als rijksmonument als het registerpunt van de RCE in het pand ligt of een adres van het pand binnen een monumentvlak.</li>
-            <li><b>Huur, rekenvoorbeeld</b>: per buurt de woningen met E, F of G maal het aandeel huurwoningen in die buurt (CBS), opgeteld. Dat veronderstelt dat huur en koop binnen een buurt even vaak een slecht label hebben. Het is een orde van grootte, geen telling.</li>
-            <li><b>Tempo</b>: de panden die op 1 juli 2022 als dominant label E, F of G hadden en nu nog in gebruik zijn, ingedeeld naar hun label nu. Per jaar: het aantal dat naar D of beter ging, gedeeld door de jaren tussen 1 juli 2022 en de labelstand.</li>
+            <li><b>Huur, rekenvoorbeeld</b>: per buurt de woningen in een pand met E, F of G maal het aandeel huurwoningen in die buurt (CBS), opgeteld. Dat veronderstelt dat huur en koop binnen een buurt even vaak een slecht label hebben. Het is een orde van grootte, geen telling.</li>
+            <li><b>Tempo</b>: de panden die op 1 juli 2022 als dominant label E, F of G hadden en nu nog in gebruik zijn, ingedeeld naar hun label nu; bij woningen geteld in woningen per pand (sinds versie 1.5), bij utiliteit in panden. Per jaar: het aantal dat naar D of beter ging, gedeeld door de jaren tussen 1 juli 2022 en de labelstand.</li>
             <li><b>Maatschappelijke functies</b>: een pand met minstens één verblijfsobject met een onderwijs-, gezondheidszorg-, sport-, bijeenkomst- of celfunctie, of met een schooladres van DUO (basis-, speciaal en voortgezet onderwijs per vestiging; mbo per onderwijslocatie met inschrijvingen op 1 oktober; hoger onderwijs alleen het hoofdadres van de instelling), gekoppeld op postcode en huisnummer. Ingedeeld in: één maatschappelijke functie; meer maatschappelijke functies samen (zoals een brede school); samen met kantoor, winkel of logies; samen met woningen. Die laatste groep staat niet in de tabel: het label van zo'n pand gaat vooral over de woningen. Rijksmonumenten en panden kleiner dan 50 m² staan apart, zoals bij de utiliteitspanden.</li>
             <li><b>School volgens DUO</b>: er ligt een vestigingsadres van DUO in het pand. Een pand met een onderwijsfunctie zonder DUO-adres kan een tweede gebouw of gymzaal van een school zijn, een gebouw van een hogeschool of universiteit, of een andere opleiding.</li>
-            <li><b>Kaartkleuren</b>: vijf klassen met elk ongeveer evenveel buurten van de gekozen gemeente. Een aandeel staat er pas bij twintig woningen met een label.</li>
+            <li><b>Kaartkleuren</b>: vijf klassen met elk ongeveer evenveel buurten van de gekozen gemeente. Een aandeel staat er pas bij twintig woningen in een pand met een label.</li>
           </ul>
         </div>
         <div class="card">
           <h2>Let op bij het lezen</h2>
           <ul class="small">
             <li><b>Geen label is geen overtreding.</b> Een label is pas verplicht bij verkoop, verhuur of oplevering. Zonder label is niet te zien of een gebouw aan een eis voldoet. Dat is bij utiliteitsgebouwen de grootste groep. Landelijke ramingen schatten vaak ook voor gebouwen zonder label een label; die aantallen zijn daardoor hoger dan de geregistreerde labels hier.</li>
-            <li><b>Huur is niet te zien.</b> De eis van 2029 geldt voor huurwoningen. Open data zeggen per woning niet of die verhuurd wordt. Het aantal woningen met E, F of G is daarom een bovengrens; het rekenvoorbeeld een orde van grootte.</li>
+            <li><b>Huur is niet te zien.</b> De eis van 2029 geldt voor huurwoningen. Open data zeggen per woning niet of die verhuurd wordt. Het aantal woningen in een pand met E, F of G is daarom een bovengrens; het rekenvoorbeeld een orde van grootte.</li>
             <li><b>De regels zijn niet af.</b> Alleen de label C-plicht voor kantoren geldt nu. De andere eisen zijn een ontwerpbesluit, een voorstel of een voornemen, en kunnen nog veranderen. Uitzonderingen die de pagina niet kan zien en dus meetelt: gemeentelijke en provinciale monumenten, woningen in een VvE waar de verhuurder afhankelijk is van eigenaar-bewoners, gebouwen die gesloopt worden of hoogstens twee jaar in gebruik zijn, gebedshuizen en defensiegebouwen.</li>
             <li><b>Het label verandert in 2030.</b> Vanaf dan wordt de labelletter anders bepaald. De eisen van 2030 en later staan hier tegenover het huidige label; dat is een benadering.</li>
             <li><b>Verlopen labels</b>: een label is tien jaar geldig. Een pand dat in 2022 een label had en nu niet meer, heeft meestal een verlopen label. De datum van een label staat niet in de open laag.</li>
@@ -489,7 +489,7 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
     return gj;
   }
 
-  const VERSIE = '1.4.2';
+  const VERSIE = '1.5';
   const PRODUCT = 'Energielabelkalender';
   // Per gemeente vooraf samengevat (BAG-maandstand, RIVM-labels nu en 1 juli 2022, rijksmonumenten, CBS-eigendom),
   // in de data van de BAG-werkbank. Recept: recepten/energielabelkalender/.
@@ -618,10 +618,13 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
     const n = k => t[k] || 0;
     const o = { t };
     // woningen in panden met alleen woningen, zonder rijksmonumenten
-    GR.forEach(g => { o['w_' + g] = n('w_' + g) - n('w_mon_' + g); });
-    const monLab = GR.reduce((a, g) => a + n('w_mon_' + g), 0);
-    o.w_mon = n('w_mon');
-    o.w_geen = n('w_geen') - (n('w_mon') - monLab);
+    // 1.5 (11 dec 2026, besluit Josephine: elk aantal woningen een aantal adressen): woningen per pand naar het dominante label
+    // van het pand (wp_*, wp_mon_*), niet meer het aantal labels (w_*). De namen w_ab enz. blijven om de rest van de code te sparen.
+    const wp = 'wp_mon_ab' in t || 'wp22_efg' in t;
+    if (wp) { GR.forEach(g => { o['w_' + g] = n('wp_' + g) - n('wp_mon_' + g); }); o.w_geen = n('wp_geen') - n('wp_mon_geen'); }
+    else { GR.forEach(g => { o['w_' + g] = n('w_' + g) - n('w_mon_' + g); }); o.w_geen = n('w_geen') - (n('w_mon') - GR.reduce((a, g) => a + n('w_mon_' + g), 0)); }
+    o.w_efg_z = wp ? n('wp_efg_z') : null;   // zeker E, F of G: elke woning in het pand een label, ook het hoogste E, F of G
+    o.w_mon = wp ? GR.reduce((a, g) => a + n('wp_mon_' + g), n('wp_mon_geen')) : n('w_mon');   // 1.5: zelfde monumentenlijst als de telling
     o.w_lab = GR.reduce((a, g) => a + o['w_' + g], 0);
     o.w_tot = o.w_lab + o.w_geen;
     o.won = n('won'); o.gm_w = n('gm_w'); o.gm_p = n('gm_p');
@@ -634,7 +637,8 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
     o.u_pgeen = o.u_p ? pct(o.u_geen, o.u_p) : null;
     o.u_pefg = o.u_lab >= 10 ? pct(o.u_efg, o.u_lab) : null;
     // tempo
-    o.w22 = n('w22_efg'); o.w22_beter = n('w22_naar_ab') + n('w22_naar_c') + n('w22_naar_d'); o.w22_nog = n('w22_naar_efg'); o.w22_geen = n('w22_naar_geen'); o.w_nieuw = n('w_nieuw_efg');
+    const p22 = wp ? 'wp22_' : 'w22_';   // 1.5: tempo in woningen per pand, naar het dominante label van het pand toen en nu
+    o.w22 = n(p22 + 'efg'); o.w22_beter = n(p22 + 'naar_ab') + n(p22 + 'naar_c') + n(p22 + 'naar_d'); o.w22_nog = n(p22 + 'naar_efg'); o.w22_geen = n(p22 + 'naar_geen'); o.w_nieuw = n(wp ? 'wp_nieuw_efg' : 'w_nieuw_efg');
     o.u22 = n('u22_efg'); o.u22_beter = n('u22_naar_ab') + n('u22_naar_c') + n('u22_naar_d'); o.u22_nog = n('u22_naar_efg'); o.u22_geen = n('u22_naar_geen'); o.u_nieuw = n('u_nieuw_efg');
     if (kw) { o.huur = kw.huur; o.corp = kw.corp; o.part = kw.part; }
     return o;
@@ -717,7 +721,7 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
     const hv = huurVoorbeeld(buurtenVan(x));
     const huurTxt = x.huur != null ? `Huurwoningen: ${fP0(x.huur)} van de woningen${x.corp != null ? ` (corporatie ${fP0(x.corp)}, overige verhuurders ${fP0(x.part)})` : ''}.` : 'Het aandeel huurwoningen is voor dit gebied niet gepubliceerd.';
     $('#top4').innerHTML =
-      unit('Woningen met label E, F of G', fmt(x.w_efg), `${x.pefg != null ? fP0(x.pefg) + ' van de woningen met een label.' : ''} Koop en huur samen.${ref('pefg', fP0)}`) +
+      unit('Woningen in een pand met label E, F of G', fmt(x.w_efg), `${x.pefg != null ? fP0(x.pefg) + ' van de woningen in een pand met een label.' : ''} Koop en huur samen; aantallen adressen.${ref('pefg', fP0)}`) +
       unit('Waarvan huur: rekenvoorbeeld', hv == null ? 'niet te geven' : 'ca. ' + fmt(rond(hv)), `De eis van 2029 geldt voor huurwoningen; open data zeggen per woning niet of die verhuurd wordt. ${huurTxt}`) +
       unit('Utiliteitspanden met E, F of G', fmt(x.u_efg), `${x.u_pefg != null ? fP0(x.u_pefg) + ` van de ${fmt(x.u_lab)} panden met een label.` : `Van de ${fmt(x.u_lab)} panden met een label.`} Met label D erbij (eis 2033): ${fmt(x.u_efg + x.u_d)}.${ref('u_pefg', fP0)}`) +
       unit('Utiliteitspanden zonder label', fP0(x.u_pgeen), `${fmt(x.u_geen)} van de ${fmt(x.u_p)} panden. Zonder label is niet te zien of een pand voldoet.${ref('u_pgeen', fP0)}`);
@@ -756,14 +760,14 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
     const waar = fo ? x.naam : S.g.n;
     const inhoud = {
       k2023: () => `<p>Elk kantoor van 100 m² of meer moet minimaal label C hebben. Welke kantoorpanden in ${esc(S.g.n)} onder de plicht vallen, voldoen of geen label hebben, staat per pand in <a href="labelc.html#gm=${c}">Label C-kantoren</a>. Kantoren tellen hieronder ook mee bij de utiliteitsgebouwen van 2030 en 2033.</p>`,
-      h2029: () => balk([{ t: 'Label D of beter', v: x.w_ab + x.w_c + x.w_d, c: '--ok' }, { t: 'Label E, F of G', v: x.w_efg, c: '--niet' }, { t: 'Geen label', v: x.w_geen, c: '--geen' }], 'woningen') +
-        `<p>In ${esc(waar)} hebben <b>${fmt(x.w_efg)}</b> woningen label E, F of G, koop en huur samen. Alleen huurwoningen vallen onder de eis. ${hv != null ? `Rekenvoorbeeld: als huur en koop per buurt even vaak een slecht label hebben, gaat het om ca. <b>${fmt(rond(hv))}</b> huurwoningen.` : 'Een rekenvoorbeeld voor huur is hier niet te geven: het aandeel huur per buurt is niet gepubliceerd.'}${x.w_mon ? ` Niet meegeteld: ${fmt(x.w_mon)} woningen in een rijksmonument.` : ''}${x.gm_w ? ` Ook niet: ${fmt(x.gm_w)} woningen in panden met ook een winkel of andere utiliteit.` : ''}</p>`,
+      h2029: () => balk([{ t: 'In een pand met D of beter', v: x.w_ab + x.w_c + x.w_d, c: '--ok' }, { t: 'In een pand met E, F of G', v: x.w_efg, c: '--niet' }, { t: 'In een pand zonder label', v: x.w_geen, c: '--geen' }], 'woningen') +
+        `<p>In ${esc(waar)} staan <b>${fmt(x.w_efg)}</b> woningen in een pand met label E, F of G, koop en huur samen${x.w_efg_z != null ? `; <b>${fmt(x.w_efg_z)}</b> daarvan hebben zeker E, F of G (elke woning in het pand heeft een label, en ook het hoogste label in het pand is E, F of G)` : ''}. Alleen huurwoningen vallen onder de eis. ${hv != null ? `Rekenvoorbeeld: als huur en koop per buurt even vaak een slecht label hebben, gaat het om ca. <b>${fmt(rond(hv))}</b> huurwoningen.` : 'Een rekenvoorbeeld voor huur is hier niet te geven: het aandeel huur per buurt is niet gepubliceerd.'}${x.w_mon ? ` Niet meegeteld: ${fmt(x.w_mon)} woningen in een rijksmonument.` : ''}${x.gm_w ? ` Ook niet: ${fmt(x.gm_w)} woningen in panden met ook een winkel of andere utiliteit.` : ''}</p>`,
       u2030: () => balk([{ t: 'Label D of beter', v: x.u_ab + x.u_c + x.u_d, c: '--ok' }, { t: 'Label E, F of G', v: x.u_efg, c: '--niet' }, { t: 'Geen label', v: x.u_geen, c: '--geen' }], 'panden') +
         `<p><b>${fmt(x.u_efg)}</b> utiliteitspanden hebben label E, F of G: scholen, winkels, zorggebouwen, kantoren, horeca, sport. Van <b>${fmt(x.u_geen)}</b> panden (${fP0(x.u_pgeen)}) is er geen label; daar is niet te zien of ze voldoen. Volgens het voorstel kan een gebouw met een slechter label ook voldoen met een laag gemeten energiegebruik; dat staat niet in open data.${x.u_mon ? ` Niet meegeteld: ${fmt(x.u_mon)} rijksmonumenten` : ''}${x.u_klein ? `${x.u_mon ? ' en' : ' Niet meegeteld:'} ${fmt(x.u_klein)} panden kleiner dan 50 m²` : ''}${x.u_mon || x.u_klein ? '.' : ''}</p><p class="small"><a href="#maatsch">Maatschappelijke functies ↓</a></p>`,
       u2033: () => balk([{ t: 'Label C of beter', v: x.u_ab + x.u_c, c: '--ok' }, { t: 'Label D', v: x.u_d, c: '--d' }, { t: 'Label E, F of G', v: x.u_efg, c: '--niet' }, { t: 'Geen label', v: x.u_geen, c: '--geen' }], 'panden') +
         `<p>Dezelfde panden tegenover label C: dan komen er <b>${fmt(x.u_d)}</b> panden met label D bij, samen <b>${fmt(x.u_d + x.u_efg)}</b>.</p>`,
-      h2040: () => balk([{ t: 'Label A of B', v: x.w_ab, c: '--ok' }, { t: 'Label C of D', v: x.w_cd, c: '--d' }, { t: 'Label E, F of G', v: x.w_efg, c: '--niet' }, { t: 'Geen label', v: x.w_geen, c: '--geen' }], 'woningen') +
-        `<p><b>${fmt(x.w_cd)}</b> woningen hebben nu label C of D, koop en huur samen. Tegenover het huidige label; in 2040 geldt een andere labelmethode.</p>`
+      h2040: () => balk([{ t: 'In een pand met A of B', v: x.w_ab, c: '--ok' }, { t: 'In een pand met C of D', v: x.w_cd, c: '--d' }, { t: 'In een pand met E, F of G', v: x.w_efg, c: '--niet' }, { t: 'In een pand zonder label', v: x.w_geen, c: '--geen' }], 'woningen') +
+        `<p><b>${fmt(x.w_cd)}</b> woningen staan nu in een pand met label C of D, koop en huur samen. Tegenover het huidige label; in 2040 geldt een andere labelmethode.</p>`
     };
     $('#kalKop').textContent = `Vijf eisen, van 2023 tot 2040${fo ? ' · ' + x.naam : ''}`;
     const kalRegels = REGELS.map(r => `<article class="regel ${r.status === 'geldt' ? '' : r.status === 'voornemen' ? 'voornemen' : 'ontwerp'}" id="regel-${r.id}">
@@ -773,7 +777,7 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
     // 1.4.1: tussen kantoren 2023 en huurwoningen 2029 (in de tijd t/m 2028, en direct boven de eis voor woningen), niet meer onderaan.
     const isoRegel = `<article class="regel regeling" id="regel-iso"><div class="wanneer">t/m 2028<small>geen eis: regeling</small></div>
       <div class="inh"><h3>Isolatiesubsidie voor eigenaar-bewoners <span class="chip">geen eis: regeling</span></h3>
-      <p>De rijksregeling voor lokale isolatie is bedoeld voor slecht geïsoleerde woningen van eigenaar-bewoners: label D, E, F of G, of twee slecht geïsoleerde bouwdelen. In ${esc(waar)} staan <b>${fmt((x.t.wp_d || 0) + (x.t.wp_efg || 0))}</b> woningen in een pand met label D tot en met G, koop en huur samen; ${fmt(x.t.wp_geen || 0)} woningen staan in een pand zonder label. Hier telt elke woning van het pand, ook als niet elke woning een eigen label heeft, en rijksmonumenten tellen mee: anders dan bij de eisen. Of een woning in aanmerking komt, hangt ook af van de WOZ-waarde en of de eigenaar er zelf woont. Gemeenten besteden het geld tot en met 2028.</p>
+      <p>De rijksregeling voor lokale isolatie is bedoeld voor slecht geïsoleerde woningen van eigenaar-bewoners: label D, E, F of G, of twee slecht geïsoleerde bouwdelen. In ${esc(waar)} staan <b>${fmt((x.t.wp_d || 0) + (x.t.wp_efg || 0))}</b> woningen in een pand met label D tot en met G, koop en huur samen; ${fmt(x.t.wp_geen || 0)} woningen staan in een pand zonder label. Hier telt elke woning van het pand, ook als niet elke woning een eigen label heeft, zoals bij de eisen; rijksmonumenten tellen hier wel mee, anders dan bij de eisen. Of een woning in aanmerking komt, hangt ook af van de WOZ-waarde en of de eigenaar er zelf woont. Gemeenten besteden het geld tot en met 2028.</p>
       <p><a href="energiearmoede.html#gm=${c}${selCode ? (/^BU/.test(selCode) ? '&buurt=' : '&wijk=') + selCode : ''}&deel=isolatie">Voor wie isolatiesubsidie bedoeld is: per buurt, met koop en de WOZ-grens →</a></p></div></article>`;
     const iK = REGELS.findIndex(r => r.id === 'k2023');
     kalRegels.splice(iK + 1, 0, isoRegel);
@@ -787,13 +791,13 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
     const fo = huidig(), x = fo || S.gm, jr = jarenSinds22();
     const waar = fo ? x.naam : S.g.n;
     const jrTxt = nf.format(Math.round(jr * 10) / 10);
-    const kaart = (kop, eenheid, n22, beter, nog, geen, nieuw, nu, tot, zin) => `<div class="chart"><div class="chart-kop"><h3>${kop}</h3><span class="noemer">${eenheid} met E, F of G op 1 juli 2022: ${fmt(n22)}</span></div>
-      ${n22 ? balk([{ t: 'Nu D of beter', v: beter, c: '--ok' }, { t: 'Nog E, F of G', v: nog, c: '--niet' }, { t: 'Nu geen label meer', v: geen, c: '--geen' }], eenheid) : `<p class="muted small" style="margin:0">Op 1 juli 2022 stonden hier geen ${eenheid} met E, F of G in de registratie.</p>`}
+    const kaart = (kop, eenheid, n22, beter, nog, geen, nieuw, nu, tot, zin) => `<div class="chart"><div class="chart-kop"><h3>${kop}</h3><span class="noemer">${eenheid === 'woningen' ? 'woningen in een pand' : eenheid} met E, F of G op 1 juli 2022: ${fmt(n22)}</span></div>
+      ${n22 ? balk([{ t: 'Nu D of beter', v: beter, c: '--ok' }, { t: 'Nog E, F of G', v: nog, c: '--niet' }, { t: 'Nu geen label meer', v: geen, c: '--geen' }], eenheid) : `<p class="muted small" style="margin:0">Op 1 juli 2022 stonden hier geen ${eenheid === 'woningen' ? 'woningen in een pand' : eenheid} met E, F of G in de registratie.</p>`}
       ${n22 ? `<p class="tempozin">${zin}</p>` : ''}
-      <p class="noot muted">Sinds juli 2022 kwamen er ${fmt(nieuw)} ${eenheid} met E, F of G bij in de registratie (toen nog zonder label of met een beter label). Nu staan er ${fmt(nu)}.</p></div>`;
+      <p class="noot muted">Sinds juli 2022 kwamen er ${fmt(nieuw)} ${eenheid === 'woningen' ? 'woningen in een pand' : eenheid} met E, F of G bij in de registratie (${eenheid === 'woningen' ? 'het pand had' : 'toen'} nog geen label of een beter label). Nu staan er ${fmt(nu)}.</p></div>`;
     const wJaar = x.w22_beter / jr, uJaar = x.u22_beter / jr;
     const tot2030 = (new Date('2030-01-01') - new Date()) / (365.25 * 864e5);
-    const wZin = `Van de woningen in ${esc(waar)} die in juli 2022 label E, F of G hadden, heeft <b>${fP0(pct(x.w22_beter, x.w22))}</b> nu D of beter: ca. ${fmt(rond(wJaar) || Math.round(wJaar))} per jaar, in ${jrTxt} jaar. Koop en huur samen; welke daarvan huurwoningen zijn, is niet te zien.`;
+    const wZin = `Van de woningen in ${esc(waar)} die in juli 2022 in een pand met label E, F of G stonden, staat <b>${fP0(pct(x.w22_beter, x.w22))}</b> nu in een pand met D of beter: ca. ${fmt(rond(wJaar) || Math.round(wJaar))} per jaar, in ${jrTxt} jaar. Koop en huur samen; welke daarvan huurwoningen zijn, is niet te zien. Het label is dat van het pand: wordt één woning in een flat beter, dan verandert het pand vaak niet.`;
     const uZin = `Van de utiliteitspanden met E, F of G in juli 2022 ${mv(x.u22_beter, 'ging', 'gingen')} er <b>${fmt(x.u22_beter)}</b> naar D of beter: ca. ${nf.format(Math.round(uJaar * 10) / 10)} per jaar. Bij dit tempo zijn dat er tot 1 januari 2030 nog ca. ${fmt(Math.round(uJaar * tot2030))}; er staan er nu ${fmt(x.u_efg)}.`;
     $('#tempoKop').textContent = `Wat er sinds juli 2022 met E, F en G gebeurde${fo ? ' · ' + x.naam : ''}`;
     $('#tempo').innerHTML = kaart('Woningen', 'woningen', x.w22, x.w22_beter, x.w22_nog, x.w22_geen, x.w_nieuw, x.w_efg, 0, wZin) +
@@ -883,7 +887,7 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
     const huur = bs.filter(o => o.pefg != null && gm.pefg != null && o.pefg > gm.pefg && o.part != null && gm.part != null && o.part >= gm.part + 10 && o.w_efg >= 25).sort((p, q) => q.w_efg * q.part - p.w_efg * p.part);
     const ut = bs.filter(o => o.u_efg >= 5).sort((p, q) => q.u_efg - p.u_efg);
     $('#opv').innerHTML =
-      lijst('Veel woningen met E, F of G', `Aandeel minstens anderhalf keer dat van de gemeente (${fP0(gm.pefg)}) en minstens tien procentpunt hoger, bij 25 of meer woningen. Vaak vooroorlogse buurten.`, veel, o => `${fmt(o.w_efg)} · ${fP0(o.pefg)}`) +
+      lijst('Veel woningen in een pand met E, F of G', `Aandeel minstens anderhalf keer dat van de gemeente (${fP0(gm.pefg)}) en minstens tien procentpunt hoger, bij 25 of meer woningen. Vaak vooroorlogse buurten.`, veel, o => `${fmt(o.w_efg)} · ${fP0(o.pefg)}`) +
       lijst('E, F of G en veel particuliere verhuur', `Aandeel E, F of G boven de gemeente, en minstens tien procentpunt meer woningen van overige verhuurders dan de gemeente (${fP0(gm.part)}). Hier raakt de eis van 2029 waarschijnlijk de meeste woningen.`, huur, o => `${fmt(o.w_efg)} · ${fP0(o.part)} verhuur`) +
       lijst('Utiliteitspanden met E, F of G', 'Buurten met vijf of meer utiliteitspanden met label E, F of G (eis 2030). De panden staan op de kaart.', ut, o => `${fmt(o.u_efg)} ${mv(o.u_efg, 'pand', 'panden')}`);
     $('#opv').querySelectorAll('button[data-code]').forEach(k => k.addEventListener('click', () => { kiesBuurt(k.dataset.code, true); $('#map').scrollIntoView({ behavior: 'smooth', block: 'center' }); }));
@@ -892,9 +896,9 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
   // ---------- kaart ----------
   const MATEN = [
     { k: 'alles', t: 'Alleen panden', leg: '', f: () => '' },
-    { k: 'pefg', t: 'Woningen E, F, G (%)', leg: '% van de woningen met een label dat E, F of G is', f: fP0 },
-    { k: 'w_efg', t: 'Woningen E, F, G (aantal)', leg: 'woningen met label E, F of G', f: fmt },
-    { k: 'plab', t: 'Woningen met label (%)', leg: '% van de woningen met een label', f: fP0 },
+    { k: 'pefg', t: 'Woningen in pand E, F, G (%)', leg: '% van de woningen in een pand met een label, dat in een pand met E, F of G staat', f: fP0 },
+    { k: 'w_efg', t: 'Woningen in pand E, F, G (aantal)', leg: 'woningen in een pand met label E, F of G', f: fmt },
+    { k: 'plab', t: 'Woningen in pand met label (%)', leg: '% van de woningen in een pand met een label', f: fP0 },
     { k: 'part', t: 'Particuliere verhuur (%)', leg: '% woningen van overige verhuurders (CBS 2025)', f: fP0 },
     { k: 'u_pgeen', t: 'Utiliteit zonder label (%)', leg: '% utiliteitspanden zonder label', f: fP0 }
   ];
@@ -1012,12 +1016,12 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
       ${focus}
       <dl>
         <dt>Woningen</dt><dd>${fmt(x.won)} <span class="muted small">(BAG)</span></dd>
-        <dt${u('plab')}>met een label</dt><dd${u('plab')}>${np(x.w_lab, x.w_tot)}</dd>
-        <dt${u('pefg')}>label E, F of G</dt><dd${u('pefg')}>${np(x.w_efg, x.w_lab)}</dd>
-        <dt>label D</dt><dd>${np(x.w_d, x.w_lab)}</dd>
-        <dt>label C</dt><dd>${np(x.w_c, x.w_lab)}</dd>
-        <dt>label A of B</dt><dd>${np(x.w_ab, x.w_lab)}</dd>
-        <dt>zonder label</dt><dd>${fmt(x.w_geen)}</dd>
+        <dt${u('plab')}>in een pand met een label</dt><dd${u('plab')}>${np(x.w_lab, x.w_tot)}</dd>
+        <dt${u('pefg')}>daarvan pand E, F of G</dt><dd${u('pefg')}>${np(x.w_efg, x.w_lab)}</dd>
+        <dt>daarvan pand D</dt><dd>${np(x.w_d, x.w_lab)}</dd>
+        <dt>daarvan pand C</dt><dd>${np(x.w_c, x.w_lab)}</dd>
+        <dt>daarvan pand A of B</dt><dd>${np(x.w_ab, x.w_lab)}</dd>
+        <dt>in een pand zonder label</dt><dd>${fmt(x.w_geen)}</dd>
         <dt>in gemengd pand</dt><dd>${fmt(x.gm_w)} <span class="muted small">(niet ingedeeld)</span></dd>
         <dt>in rijksmonument</dt><dd>${fmt(x.w_mon)} <span class="muted small">(uitgezonderd)</span></dd>
         <dt class="ctx">Huurwoningen</dt><dd class="ctx">${fP0(x.huur)} <span class="muted small">(CBS ${S.d.kwbjaar})</span></dd>
@@ -1031,7 +1035,7 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
         <dt${u('u_pgeen')}>zonder label</dt><dd${u('u_pgeen')}>${np(x.u_geen, x.u_p)}</dd>
         <dt>rijksmonument</dt><dd>${fmt(x.u_mon)} <span class="muted small">(uitgezonderd)</span></dd>
       </dl>
-      <p class="small muted" style="margin:0">Percentages bij de labels: aandeel van de woningen of panden met een label. – = niet gepubliceerd door het CBS.</p>
+      <p class="small muted" style="margin:0">Woningen: aantallen adressen, naar het label van het pand. Percentages bij de labels: aandeel van de woningen in een pand met een label, of van de utiliteitspanden met een label. – = niet gepubliceerd door het CBS.</p>
       ${o ? `<p class="small" style="margin:0"><span class="muted">${isBuurt ? 'De wijk van deze buurt' : 'Dezelfde wijk'} in:</span> <a href="warmte.html#gm=${S.g.c}&wijk=${isBuurt ? o.wijk : o.code}">Gas en warmte per buurt</a> · <a href="woningen.html#gm=${S.g.c}&wijk=${isBuurt ? o.wijk : o.code}">Woningvoorraad</a></p>` : '<p class="small muted" style="margin:0">Klik een buurt of een pand op de kaart, of een rij in de tabel.</p>'}
       ${pand}`;
     $('#dossier').querySelectorAll('[data-naar]').forEach(k => k.addEventListener('click', () => kiesBuurt(k.dataset.naar === 'gm' ? null : k.dataset.naar, true)));

@@ -358,7 +358,7 @@ main > * { min-width: 0; }
 <script>
 (function () {
   'use strict';
-  const VERSIE = '0.37.1';
+  const VERSIE = '0.38';
   const PRODUCT = 'Indicatoren belicht';
   const $ = s => document.querySelector(s);
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -2669,8 +2669,8 @@ main > * { min-width: 0; }
           bron: () => 'Eigen planning; het besluit tot aanwijzing in het omgevingsplan.',
           ggm: '<code>besluit.datumbesluit</code>, <code>.omschrijving</code>, <code>.datumpublicatie</code> (het besluit tot aanwijzing); geen entiteit voor het warmteprogramma, een uitvoeringsplan of een wijk die van het gas af gaat. De entiteit programma in het domein Griffie is het begrotingsprogramma.',
           herkomst: 'Wettelijke plicht (Wgiw).' },
-        { k: 'bereik', b: 'open', naam: 'Woningen met label E, F of G',
-          def: 'Woningen met een geregistreerd energielabel E, F of G, als aandeel van de woningen met een label, en hoeveel woningen een label hebben.',
+        { k: 'bereik', b: 'open', naam: 'Woningen in een pand met label E, F of G',
+          def: 'Woningen (adressen) in een pand met een geregistreerd energielabel E, F of G, als aandeel van de woningen in een pand met een label, en hoeveel woningen in een pand met een label staan. Het label is dat van het pand (het meest voorkomende), niet van elke woning.',
           zegt: 'Waar de slechtst geïsoleerde woningen staan; de huurwoningen daarvan moeten naar verwachting vanaf 2029 minimaal label D hebben.',
           niet: 'Het label van woningen zonder registratie (bijna de helft), en of een woning verhuurd wordt.',
           niveau: 'Pand; hier per gemeente, woningen in panden met alleen woningen, zonder rijksmonumenten.',
@@ -3457,9 +3457,9 @@ main > * { min-width: 0; }
   }
   function labMaten(t) {
     const n = k => t[k] || 0, GR = ['ab', 'c', 'd', 'efg'], o = {};
-    GR.forEach(g => { o['w_' + g] = n('w_' + g) - n('w_mon_' + g); }); // woningen in panden met alleen woningen, zonder rijksmonumenten
-    const monLab = GR.reduce((a, g) => a + n('w_mon_' + g), 0);
-    o.w_geen = n('w_geen') - (n('w_mon') - monLab); o.w_lab = GR.reduce((a, g) => a + o['w_' + g], 0); o.w_tot = o.w_lab + o.w_geen;
+    // 0.38 (11 dec 2026): woningen per pand naar het dominante label van het pand (wp_*), niet meer het aantal labels (w_*); zonder rijksmonumenten
+    if ('wp_mon_ab' in t) { GR.forEach(g => { o['w_' + g] = n('wp_' + g) - n('wp_mon_' + g); }); o.w_geen = n('wp_geen') - n('wp_mon_geen'); }
+    else { GR.forEach(g => { o['w_' + g] = n('w_' + g) - n('w_mon_' + g); }); o.w_geen = n('w_geen') - (n('w_mon') - GR.reduce((a, g) => a + n('w_mon_' + g), 0)); } o.w_lab = GR.reduce((a, g) => a + o['w_' + g], 0); o.w_tot = o.w_lab + o.w_geen;
     o.pefg = o.w_lab >= 20 ? 100 * o.w_efg / o.w_lab : null; o.plab = o.w_tot ? 100 * o.w_lab / o.w_tot : null;
     o.u_p = n('u_p'); o.u_geen = n('u_geen'); o.u_lab = o.u_p - o.u_geen; o.u_efg = n('u_efg'); o.u_d = n('u_d'); // utiliteit zonder rijksmonumenten en panden onder 50 m2
     o.u_pefg = o.u_lab >= 10 ? 100 * o.u_efg / o.u_lab : null; o.u_pgeen = o.u_p ? 100 * o.u_geen / o.u_p : null;
@@ -3513,8 +3513,8 @@ main > * { min-width: 0; }
     if (S.gm !== gm || !el.isConnected) return;
     const x = labMaten(g.t), nl = ix && ix.nl ? labMaten(ix.nl) : null, naam = byCode.get(gm).n, st = dNl(g.opgehaald || g.peil_bag);
     if (c.uit.lab === 'w') {
-      if (x.pefg == null) { el.className = 'uitkomst stil'; el.textContent = `Geen cijfer voor ${naam}: te weinig woningen met een label.`; return; }
-      el.innerHTML = `<b>${esc(naam)} · labels van ${st}</b><span><span class="uw">${uFmt(x.pefg, 'pct0')}</span> van de woningen met een label heeft E, F of G (${uFmt(x.w_efg, 'n')} woningen)</span><span>${uFmt(x.plab, 'pct0')} van de woningen heeft een geregistreerd label (${uFmt(x.w_lab, 'n')} van ${uFmt(x.w_tot, 'n')})</span>${nl ? `<span class="un">Nederland ${uFmt(nl.pefg, 'pct0')} E, F of G; ${uFmt(nl.plab, 'pct0')} met een label. Woningen in panden met alleen woningen, zonder rijksmonumenten.</span>` : ''}`;
+      if (x.pefg == null) { el.className = 'uitkomst stil'; el.textContent = `Geen cijfer voor ${naam}: te weinig woningen in een pand met een label.`; return; }
+      el.innerHTML = `<b>${esc(naam)} · labels van ${st}</b><span><span class="uw">${uFmt(x.pefg, 'pct0')}</span> van de woningen in een pand met een label staat in een pand met E, F of G (${uFmt(x.w_efg, 'n')} woningen)</span><span>${uFmt(x.plab, 'pct0')} van de woningen staat in een pand met een geregistreerd label (${uFmt(x.w_lab, 'n')} van ${uFmt(x.w_tot, 'n')})</span>${nl ? `<span class="un">Nederland ${uFmt(nl.pefg, 'pct0')} E, F of G; ${uFmt(nl.plab, 'pct0')} in een pand met een label. Woningen (adressen) in panden met alleen woningen, naar het label van het pand, zonder rijksmonumenten.</span>` : ''}`;
     } else {
       if (!x.u_p) { el.className = 'uitkomst stil'; el.textContent = `Geen utiliteitspanden van 50 m² of meer gevonden in ${naam}.`; return; }
       el.innerHTML = `<b>${esc(naam)} · labels van ${st}</b><span><span class="uw">${uFmt(x.u_efg, 'n')}</span> utiliteitspanden met E, F of G${x.u_pefg != null ? ` (${uFmt(x.u_pefg, 'pct0')} van de panden met een label)` : ''}; met D erbij ${uFmt(x.u_efg + x.u_d, 'n')}</span><span>${uFmt(x.u_pgeen, 'pct0')} van de ${uFmt(x.u_p, 'n')} utiliteitspanden heeft geen label</span>${nl ? `<span class="un">Nederland ${uFmt(nl.u_pefg, 'pct0')} E, F of G onder de panden met een label; ${uFmt(nl.u_pgeen, 'pct0')} zonder label. Zonder rijksmonumenten en panden kleiner dan 50 m².</span>` : ''}`;
