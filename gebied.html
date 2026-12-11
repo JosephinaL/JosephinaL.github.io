@@ -589,7 +589,7 @@ td.nrs { max-width: 60ch; overflow-wrap: anywhere; }
 <script>
 (function () {
   'use strict';
-  const VERSIE = '2.0.2';
+  const VERSIE = '2.0.3';
   const PRODUCT = 'Gebied in beeld';
   // BAG-maandstand per gemeente uit de data van de BAG-werkbank (gm/) en Bouwstroom (bouw/).
   const WB = '/bag-werkbank/gm/';
@@ -985,12 +985,14 @@ td.nrs { max-width: 60ch; overflow-wrap: anywhere; }
     if (focus != null && focus >= D.length) focus = null;
     renderDelen(D); if (S && S.wb) renderDistricten();
     zetHash();
-    if (!S || !S.wb || !D.length) { R = null; focus = null; $('#uitkomst').hidden = true; renderDelen(D); renderFocus(); renderVoet(); renderKaartGebied(); return; }
+    if (!S || !S.wb || !D.length) { R = null; focus = null; $('#uitkomst').hidden = true; renderDelen(D); renderFocus(); renderVoet(); if (S && S.wb) { S.bounded = false; renderKaart(); } else renderKaartGebied(); return; }
     R = resVoor(D);
     R.per = D.length === 1 ? [R] : D.map(d => resVoor([d]));
     R.labels = null; R.labelFout = false; R.rm = null;
     renderDelen(D);
     $('#uitkomst').hidden = false;
+    // de kaart volgt het gebied: bij elke wijziging van de delen past het hele gebied in beeld
+    if (map) { try { map.invalidateSize(); map.fitBounds([rd2wgs(R.bb[0], R.bb[1]), rd2wgs(R.bb[2], R.bb[3])], { padding: [10, 10], animate: false }); S.bounded = true; } catch (e) {} }
     renderUitkomst(); renderKaartGebied(); renderVoet();
     haalLabels(); haalRm(); laadBuurtData();
   }
