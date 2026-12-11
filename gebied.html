@@ -308,6 +308,15 @@ td.nrs { max-width: 60ch; overflow-wrap: anywhere; }
 @media (max-width: 600px) { .rij { grid-template-columns: minmax(70px, 110px) minmax(0, 1fr) minmax(56px, auto); gap: 6px; } }
 .mapwrap { align-content: start; }
 .split { align-items: start; }
+/* 2.0.1: rustige kaart */
+#map { height: 640px; background: var(--sunk); }
+.lagen button.onder { margin-left: auto; font-weight: 400; color: var(--muted); }
+.lagen button.onder[aria-pressed="true"] { background: var(--sunk); color: var(--fg); border-color: var(--muted); }
+#delen .deel button.weg { text-decoration: none; font-size: 1.1rem; line-height: 1; color: var(--muted); padding: 4px 10px 4px 2px; }
+#delen .deel button.weg:hover { color: var(--warn); }
+#delen .deel button.kies span:nth-child(3) { overflow: hidden; text-overflow: ellipsis; }
+.leaflet-tooltip.deelnaam { font-size: .86rem; }
+@media (max-width: 700px) { #map { height: 460px; } .lagen button.onder { margin-left: 0; } }
 </style>
 <script data-goatcounter="https://josephinel.goatcounter.com/count"
         async src="https://gc.zgo.at/count.js"></script>
@@ -580,7 +589,7 @@ td.nrs { max-width: 60ch; overflow-wrap: anywhere; }
 <script>
 (function () {
   'use strict';
-  const VERSIE = '2.0';
+  const VERSIE = '2.0.1';
   const PRODUCT = 'Gebied in beeld';
   // BAG-maandstand per gemeente uit de data van de BAG-werkbank (gm/) en Bouwstroom (bouw/).
   const WB = '/bag-werkbank/gm/';
@@ -1192,7 +1201,7 @@ td.nrs { max-width: 60ch; overflow-wrap: anywhere; }
     const meer = D.length > 1, heeft = R && R.per && R.per.length === D.length;
     $('#delenKop').textContent = D.length ? (meer ? `De ${D.length} delen van dit gebied` : 'Het gebied') : 'Het gebied';
     $('#delenUitleg').hidden = !meer;
-    $('#delen').innerHTML = D.length ? D.map((d, i) => `<div class="deel${focus === i ? ' on' : ''}"><button type="button" class="kies" data-i="${i}" aria-pressed="${focus === i}"${meer ? '' : ' disabled'}><b>${esc(d.naam)}</b><span>${f1(d.ha)} ha</span><span>${d.soort === 'buurt' ? 'buurt (CBS)' : 'bedrijventerrein'}</span><span>${heeft ? fmt(R.per[i].t.opp / 1000) + 'k m²' : ''}</span></button><button type="button" class="weg" data-s="${d.soort}" data-id="${esc(d.id)}" aria-label="Haal ${esc(d.naam)} uit het gebied">weghalen</button></div>`).join('')
+    $('#delen').innerHTML = D.length ? D.map((d, i) => `<div class="deel${focus === i ? ' on' : ''}"><button type="button" class="kies" data-i="${i}" aria-pressed="${focus === i}"${meer ? '' : ' disabled'}><b>${esc(kaartNaam(d.naam))}</b><span>${f1(d.ha)} ha</span><span>${d.soort === 'buurt' ? (kaartNaam(d.naam) === d.naam.replace(/^Buurt /, '') ? 'buurt' : 'buurt ' + esc(d.naam.replace(/^Buurt /, ''))) : 'bedrijventerrein uit het register'}</span><span>${heeft ? fmt(R.per[i].t.opp / 1000) + 'k m²' : ''}</span></button><button type="button" class="weg" data-s="${d.soort}" data-id="${esc(d.id)}" aria-label="Haal ${esc(d.naam)} uit het gebied" title="Uit het gebied halen">×</button></div>`).join('')
       : '<p class="small muted" style="margin:0">Nog geen gebied. Kies een innovatiedistrict, een bedrijventerrein of een buurt.</p>';
     $('#delen').querySelectorAll('button.kies').forEach(b => b.addEventListener('click', () => kiesFocus(+b.dataset.i)));
     $('#delen').querySelectorAll('button.weg').forEach(b => b.addEventListener('click', () => {
@@ -1223,12 +1232,13 @@ td.nrs { max-width: 60ch; overflow-wrap: anywhere; }
 
   // ---------- kaart ----------
   const llRing = r => r.map(c => rd2wgs(c[0], c[1]));
-  let bomenLaag = null;
+  let bomenLaag = null, tegels = null, ondergrond = false, naamLaag = null;
   function renderKaart() {
     if (typeof L === 'undefined') { $('#map').innerHTML = '<p class="small muted" style="padding:12px">De kaartbibliotheek kon niet laden. Kies terreinen of buurten uit de lijst.</p>'; return; }
     if (!map) {
       map = L.map('map', { scrollWheelZoom: false, doubleClickZoom: false, preferCanvas: true, zoomSnap: 0.25 });
-      L.tileLayer('https://service.pdok.nl/brt/achtergrondkaart/wmts/v2_0/grijs/EPSG:3857/{z}/{x}/{y}.png', { maxZoom: 19, opacity: 0.55, attribution: 'Kaart: <a href="https://www.pdok.nl">PDOK</a> BRT · Terreinen: IBIS' }).addTo(map);
+      tegels = L.tileLayer('https://service.pdok.nl/brt/achtergrondkaart/wmts/v2_0/grijs/EPSG:3857/{z}/{x}/{y}.png', { maxZoom: 19, opacity: 0.55, attribution: 'Kaart: <a href="https://www.pdok.nl">PDOK</a> BRT' });
+      map.on('zoomend', () => { if (R) zetNamen(); });
       map.on('focus', () => map.scrollWheelZoom.enable());
       map.setView([52.1, 5.3], 7);
     }
@@ -1240,7 +1250,7 @@ td.nrs { max-width: 60ch; overflow-wrap: anywhere; }
       for (let i = 0; i < wb.n; i += 7) { const x = wb.X[i], y = wb.Y[i]; if (x < a) a = x; if (x > c) c = x; if (y < b) b = y; if (y > d) d = y; }
       const D = delen();
       if (D.length) { a = b = Infinity; c = d = -Infinity; D.forEach(q => { a = Math.min(a, q.bb[0] * 10); b = Math.min(b, q.bb[1] * 10); c = Math.max(c, q.bb[2] * 10); d = Math.max(d, q.bb[3] * 10); }); }
-      if (isFinite(a)) { map.fitBounds([rd2wgs(a / 10, b / 10), rd2wgs(c / 10, d / 10)], { padding: [14, 14] }); S.bounded = true; }
+      if (isFinite(a)) { map.fitBounds([rd2wgs(a / 10, b / 10), rd2wgs(c / 10, d / 10)], { padding: [10, 10] }); S.bounded = true; }
     }
     renderKaartGebied();
   }
@@ -1253,19 +1263,37 @@ td.nrs { max-width: 60ch; overflow-wrap: anywhere; }
   const OVS = [['trein', 'Trein', '--hh-2'], ['metro', 'Metro', '--f-wink'], ['tram', 'Tram', '--f-ind'], ['bus', 'Bus', '--hh-1'], ['veer', 'Veerpont', '--hh-3']];
   function renderLagen() {
     const el = $('#lagen'); el.hidden = !R;
-    el.innerHTML = LAGEN.map(([k, n]) => `<button type="button" data-l="${k}" aria-pressed="${laag === k}">${n}</button>`).join('');
-    el.querySelectorAll('button').forEach(b => b.addEventListener('click', () => { laag = b.dataset.l; renderKaartGebied(); }));
+    el.innerHTML = LAGEN.map(([k, n]) => `<button type="button" data-l="${k}" aria-pressed="${laag === k}">${n}</button>`).join('') + `<button type="button" class="onder" data-o="1" aria-pressed="${ondergrond}" title="Straten en water onder de kaart, en de andere bedrijventerreinen">Ondergrond</button>`;
+    el.querySelectorAll('button[data-l]').forEach(b => b.addEventListener('click', () => { laag = b.dataset.l; renderKaartGebied(); }));
+    el.querySelector('button[data-o]').addEventListener('click', () => { ondergrond = !ondergrond; renderKaartGebied(); });
   }
+  // namen van de delen op de kaart; een naam die een andere zou raken, schuift omhoog of omlaag
+  function zetNamen() {
+    if (naamLaag) { naamLaag.remove(); naamLaag = null; }
+    if (!map || !R || R.D.length < 2 || R.D.length > 14) return;
+    naamLaag = L.layerGroup().addTo(map); const gezet = [];
+    R.D.forEach((d, i) => {
+      const r = d.polys.slice().sort((a, b) => b[0].length - a[0].length)[0][0]; let sx = 0, sy = 0; r.forEach(c => { sx += c[0]; sy += c[1]; });
+      const ll = rd2wgs(sx / r.length, sy / r.length), p = map.latLngToContainerPoint(ll), t = kaartNaam(d.naam), w = t.length * 7.4 + 8, h = 17;
+      let dy = 0;
+      for (const k of [0, -h, h, -2 * h, 2 * h, -3 * h, 3 * h]) { dy = k; if (!gezet.some(g => Math.abs(g.x - p.x) < (g.w + w) / 2 && Math.abs(g.y - (p.y + k)) < h)) break; }
+      gezet.push({ x: p.x, y: p.y + dy, w });
+      L.tooltip({ permanent: true, direction: 'center', offset: [0, dy], className: 'deelnaam' + (focus === i ? ' on' : ''), interactive: false, opacity: 1 }).setLatLng(ll).setContent(esc(t)).addTo(naamLaag);
+    });
+  }
+  const kaartNaam = n => String(n).replace(/^Buurt /, '').replace(/^Bedrijventerrein /, '');
   function renderKaartGebied() {
     if (!map || !lagen) return;
-    lagen.clearLayers();
+    lagen.clearLayers(); if (naamLaag) { naamLaag.remove(); naamLaag = null; }
     if (bomenLaag) { bomenLaag.remove(); bomenLaag = null; }
     renderLagen();
     if (!S || !S.wb) return;
     const acc = css('--accent') || '#0f5c66', muted = css('--muted') || '#5a6b6e', surf = css('--surface') || '#fff';
-    const stil = laag !== 'ibis' && !!R;   // met stippen erop: de vlakken rustiger
+    const kaal = !!R && !ondergrond;       // zonder ondergrond: witte vlakken op een rustig veld
+    if (tegels) { if (kaal) tegels.remove(); else if (!map.hasLayer(tegels)) tegels.addTo(map); }
+    const lijn = css('--line') || '#d3dcdc';
     (S.ibis || []).forEach(t => {
-      if (gekozen.has(t.rin)) return;
+      if (gekozen.has(t.rin) || (kaal && laag !== 'ibis')) return;
       const ly = L.polygon(t.polys.map(p => p.map(llRing)), { color: muted, weight: 1.2, fillColor: muted, fillOpacity: laag === 'ibis' || !R ? 0.1 : 0.04, dashArray: '4 3' });
       ly.bindTooltip(`<b>${esc(t.naam)}</b><br>${f1(t.bruto)} ha bruto · peiljaar ${esc(t.jaar)}<br>klik om toe te voegen`, { sticky: true });
       ly.on('click', ev => { L.DomEvent.stopPropagation(ev); gekozen.add(t.rin); focus = null; renderLijst(); reken(); });
@@ -1274,28 +1302,26 @@ td.nrs { max-width: 60ch; overflow-wrap: anywhere; }
     const D = R ? R.D : delen();
     D.forEach((d, i) => {
       const on = focus === i, dim = focus != null && !on;
-      const ly = L.polygon(d.polys.map(p => p.map(llRing)), { color: acc, weight: on ? 3.5 : 2, opacity: dim ? 0.5 : 1, fillColor: acc, fillOpacity: laag === 'ibis' ? (dim ? 0.08 : 0.25) : (stil ? (on ? 0.12 : 0.05) : 0.22) });
+      const ly = kaal ? L.polygon(d.polys.map(p => p.map(llRing)), { color: on ? acc : lijn, weight: on ? 3 : 1.4, fillColor: surf, fillOpacity: dim ? 0.55 : 1 })
+        : L.polygon(d.polys.map(p => p.map(llRing)), { color: acc, weight: on ? 3.5 : 2, opacity: dim ? 0.5 : 1, fillColor: acc, fillOpacity: laag === 'ibis' ? (dim ? 0.08 : 0.25) : (on ? 0.12 : 0.05) });
       const extra = d.soort === 'ibis' ? `${f1(d.t.bruto)} ha bruto · peiljaar ${esc(d.t.jaar)}` : `${f1(d.ha)} ha · CBS-buurt`;
       ly.bindTooltip(`<b>${esc(d.naam)}</b><br>${extra}${D.length > 1 ? '<br>' + (on ? 'klik om terug te gaan naar het hele gebied' : 'klik om alleen dit deel te zien') : ''}`, { sticky: true });
       if (R && D.length > 1) ly.on('click', ev => { L.DomEvent.stopPropagation(ev); kiesFocus(i); });
       ly.addTo(lagen);
     });
-    const naamOpKaart = () => { if (D.length < 2 || D.length > 14) return; D.forEach((d, i) => {
-      const r = d.polys.slice().sort((a, b) => b[0].length - a[0].length)[0][0]; let sx = 0, sy = 0; r.forEach(c => { sx += c[0]; sy += c[1]; });
-      L.tooltip({ permanent: true, direction: 'center', className: 'deelnaam' + (focus === i ? ' on' : ''), interactive: false, opacity: 1 }).setLatLng(rd2wgs(sx / r.length, sy / r.length)).setContent(esc(kort(d.naam).replace(/^Bedrijventerrein /, ''))).addTo(lagen); }); };
     const leg = [];
     const sw = (kl, n, rond) => `<span><span class="sw" style="background:${kl}${rond ? ';border-radius:50%' : ''}"></span>${n}</span>`;
     if (R) {
       const fr = focus != null ? R.per[focus] : null;
       const inF = (x, y) => !fr || fr.binnen(x, y);
-      const stip = (ll, r, kl, tt, vol, rand) => L.circleMarker(ll, { radius: r, color: rand || surf, weight: rand ? 1.5 : 0.6, fillColor: kl, fillOpacity: vol ? 0.85 : 0.2, opacity: vol ? 1 : 0.3 }).bindTooltip(tt, { sticky: true }).addTo(lagen);
+      const stip = (ll, r, kl, tt, vol, rand) => L.circleMarker(ll, { radius: r, color: rand || surf, weight: rand ? 1.5 : 0.6, fillColor: kl, fillOpacity: vol ? 0.9 : 0.2, opacity: vol ? 1 : 0.3 }).bindTooltip(tt, { sticky: true }).addTo(lagen);
       if (laag === 'gebruik') {
         const kl = {}; KAARTGROEP.forEach(([k, n, c]) => { kl[k] = css(c); });
         [...R.panden.values()].sort((a, b) => b.opp - a.opp).forEach(p => {
           let best = -1, bm = -1; Object.keys(p.fm).forEach(k => { if (p.fm[k] > bm) { bm = p.fm[k]; best = +k; } });
           const f = best < 0 ? FUN[FIX.get(p.woon ? 'woon' : 'overig')] : FUN[best];
           const x = p.sx / p.n / 10, y = p.sy / p.n / 10;
-          stip(rd2wgs(x, y), Math.max(2.2, Math.min(13, Math.sqrt(p.opp) / 11)), kl[groepVan(f.k)], `<b>${esc(f.kort || f.n)}</b><br>${fmt(p.opp)} m² · ${fmt(p.n)} ${mv(p.n, 'adres', 'adressen')}${p.bj >= 1200 ? ' · bouwjaar ' + p.bj : ''}`, !fr || fr.panden.has(p.id));
+          stip(rd2wgs(x, y), Math.max(1.8, Math.min(11, Math.sqrt(p.opp) / 14)), kl[groepVan(f.k)], `<b>${esc(f.kort || f.n)}</b><br>${fmt(p.opp)} m² · ${fmt(p.n)} ${mv(p.n, 'adres', 'adressen')}${p.bj >= 1200 ? ' · bouwjaar ' + p.bj : ''}`, !fr || fr.panden.has(p.id));
         });
         KAARTGROEP.forEach(([k, n, c]) => leg.push(sw(kl[k], n, true)));
         leg.push('<span>Grootte van de stip: m² gebruiksoppervlak per pand; kleur: het gebruik met de meeste m²</span>');
@@ -1315,7 +1341,7 @@ td.nrs { max-width: 60ch; overflow-wrap: anywhere; }
         const kl = { ok: css('--l-b'), niet: css('--l-efg'), geen: css('--l-geen') };
         K.sort((a, b) => b.kant - a.kant).forEach(p => {
           const l = R.labels ? R.labels.get(p.id) : null, g = labelGroep(l), k = g === 'geen' ? 'geen' : 'abc'.includes(g) ? 'ok' : 'niet';
-          stip(rd2wgs(p.sx / p.n / 10, p.sy / p.n / 10), Math.max(3, Math.min(16, Math.sqrt(p.kant) / 8)), kl[k], `<b>${fmt(p.kant)} m² kantoor</b><br>label van het pand: ${R.labels ? esc(l || 'geen label') : 'nog niet opgehaald'}`, !fr || fr.panden.has(p.id));
+          stip(rd2wgs(p.sx / p.n / 10, p.sy / p.n / 10), Math.max(2.5, Math.min(13, Math.sqrt(p.kant) / 10)), kl[k], `<b>${fmt(p.kant)} m² kantoor</b><br>label van het pand: ${R.labels ? esc(l || 'geen label') : 'nog niet opgehaald'}`, !fr || fr.panden.has(p.id));
         });
         leg.push(sw(kl.ok, 'Label A, B of C', true), sw(kl.niet, 'Label D tot en met G', true), sw(kl.geen, 'Geen label', true), `<span>Grootte: m² kantoor in het pand${R.labels ? '' : R.labelFout ? ' · de labels konden niet worden opgehaald' : ' · labels ophalen…'}</span>`);
         if (!K.length) leg.push('<span>Geen pand met een kantoorfunctie in het gebied.</span>');
@@ -1355,7 +1381,7 @@ td.nrs { max-width: 60ch; overflow-wrap: anywhere; }
         bomenLaag = L.tileLayer.wms(BOMEN, { layers: BOMEN_LAAG, format: 'image/png', transparent: true, opacity: 0.75, attribution: 'Bomen: RIVM, Atlas Natuurlijk Kapitaal' }).addTo(map);
         leg.push('<span>Bomenkaart van het RIVM (2022): per vak van 10 bij 10 meter het aandeel dat onder een boom ligt, uit luchtfoto\'s en hoogtemetingen. Alle bomen, van elke eigenaar. Hoe donkerder, hoe meer boom.</span>');
       }
-      naamOpKaart();
+      zetNamen();
     } else {
       if (S.ibis && S.ibis.length) leg.push(`<span><span class="sw" style="border:1px dashed ${muted}"></span>bedrijventerrein (IBIS): klik om toe te voegen</span>`);
     }
@@ -1450,7 +1476,7 @@ td.nrs { max-width: 60ch; overflow-wrap: anywhere; }
   function rijen(fn, val, opt = {}) {
     const P = R.per, meer = P.length > 1; let h = '';
     if (meer) h += P.map((r, i) => { const x = fn(r, i); if (opt.skipLeeg && (x == null || x === '')) return '';
-      return `<div class="rij klik${focus === i ? ' on' : ''}" data-i="${i}" role="button" tabindex="0" aria-pressed="${focus === i}"><span class="dn" title="${esc(R.D[i].naam)}">${esc(kort(R.D[i].naam))}</span>${x || '<span></span>'}<span class="val">${val(r, i)}</span></div>`; }).join('');
+      return `<div class="rij klik${focus === i ? ' on' : ''}" data-i="${i}" role="button" tabindex="0" aria-pressed="${focus === i}"><span class="dn" title="${esc(R.D[i].naam)}">${esc(kaartNaam(R.D[i].naam))}</span>${x || '<span></span>'}<span class="val">${val(r, i)}</span></div>`; }).join('');
     if (opt.geheel !== false) { const x = fn(R, -1); if (!(opt.skipLeeg && (x == null || x === ''))) h += `<div class="rij vast"><span class="dn">${meer ? 'Hele gebied' : esc(gebiedNaam())}</span>${x || '<span></span>'}<span class="val">${val(R, -1)}</span></div>`; }
     if (opt.gm) h += `<div class="rij vast"><span class="dn">Heel ${esc(S.g.n)}</span>${opt.gm[0] || '<span></span>'}<span class="val">${opt.gm[1]}</span></div>`;
     return `<div class="rijen">${h}</div>`;
