@@ -399,7 +399,7 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
             <li><b>Piek</b>: het drukste kwartier van het jaar, omgerekend naar vermogen (kWh in een kwartier × 4 = kW). Met de datum en het tijdstip van dat kwartier.</li>
             <li><b>Balans</b>: teruglevering als percentage van de afname. Boven 100% levert de buurt over het jaar meer terug dan ze afneemt.</li>
             <li><b>Een gemiddelde dag</b>: per uur van de dag het gemiddelde vermogen over december, januari en februari (winter) of juni, juli en augustus (zomer).</li>
-            <li><b>Wat er staat</b>: woningen en utiliteitspanden uit de BAG, en woningen in een pand met alleen woningen en een energielabel E, F of G (het meest voorkomende label van het pand, RIVM), uit dezelfde bestanden als de <a href="energielabelkalender.html">Energielabelkalender</a>. Dat zijn aantallen adressen; sinds versie 1.4.3 (daarvoor het aantal labels). Ernaast gezet, niet mee gerekend.</li>
+            <li><b>Wat er staat</b>: woningen en utiliteitspanden uit de BAG, en woningen in een pand met alleen woningen waar de meeste labels E, F of G zijn (een label hoort bij een woning; het RIVM geeft per pand het label dat er het meest voorkomt), uit dezelfde bestanden als de <a href="energielabelkalender.html">Energielabelkalender</a>. Dat zijn aantallen adressen; sinds versie 1.4.3 (daarvoor het aantal labels). Ernaast gezet, niet mee gerekend.</li>
             <li><b>Geen cijfer</b>: de netbeheerders geven een buurt pas een cijfer na twee controles. Eén: zijn er minstens tien aansluitingen? Twee: past het cijfer bij het verbruik dat ze verwachten? Per buurt en per richting staat in de bron welke controle niet gehaald is. Daaruit volgen drie redenen: minder dan tien aansluitingen; afwijkend verbruik; reden niet bekend (beide controles op nee). Op de kaart heeft elke reden een eigen arcering, in de tabel een korte aanduiding.</li>
             <li><b>Kaartkleuren</b>: vijf klassen met elk ongeveer evenveel buurten van de gekozen gemeente.</li>
             <li><b>Gemeente</b>: de som van de buurten met een cijfer. Buurten zonder cijfer tellen niet mee; het totaal is dus een ondergrens.</li>
@@ -445,7 +445,7 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
 <script>
 (function () {
   'use strict';
-  const VERSIE = '1.4.3';
+  const VERSIE = '1.4.4';
   const PRODUCT = 'Elektriciteit per buurt';
   const DATA = '/bag-werkbank/egp/';
   const LABEL = '/bag-werkbank/label/';
@@ -610,7 +610,7 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
       o.bal = o.af && o.in != null ? 100 * o.in / o.af : null;
       o.netto = o.af != null && o.in != null ? o.in - o.af : null;
       const t = o.c ? lb.get(o.c) : null;
-      o.won = t ? (t.won || 0) : null; o.util = t ? (t.u_p || 0) : null; o.efg = t ? (('wp_efg' in t ? t.wp_efg : t.w_efg) || 0) : null;   // 1.4.3: woningen (adressen) in een pand met label E, F of G (wp_efg), niet meer het aantal labels
+      o.won = t ? (t.won || 0) : null; o.util = t ? (t.u_p || 0) : null; o.efg = t ? (('wp_efg' in t ? t.wp_efg : t.w_efg) || 0) : null;   // 1.4.3: woningen (adressen) in een pand waar de meeste labels E, F of G zijn (wp_efg), niet meer het aantal labels
     });
     // dagprofiel van de gemeente: som van de buurten met een profiel
     const som = k => { const r = Array(24).fill(null); d.bu.forEach(o => { const a = o.p && o.p[k]; if (a) a.forEach((v, h) => { if (v != null) r[h] = (r[h] || 0) + v; }); }); return r; };
@@ -939,7 +939,7 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
       .map(([w, r, t]) => `<p class="reden small"><b>${t}: geen cijfer.</b> ${esc(REDEN[r].u(w))}</p>`).join('');
     const bal = o.bal == null ? '' : (o.bal > 200 ? `Levert over het jaar ${nf.format(Math.round(o.bal / 100))} keer zoveel terug als ze afneemt.` : o.bal > 100 ? `Levert over het jaar ${fP(o.bal)} van de afname terug: meer dan ze afneemt.` : `Levert over het jaar ${fP(o.bal)} van de afname terug.`);
     const gebouwen = o.won == null ? '<dt class="ctx">Gebouwen</dt><dd class="ctx muted">niet gekoppeld</dd>'
-      : `<dt class="ctx">Woningen</dt><dd class="ctx">${fmt(o.won)}${o.efg ? ` <span class="muted small">(${fmt(o.efg)} in een pand met label E, F of G)</span>` : ''}</dd><dt>Utiliteitspanden</dt><dd>${fmt(o.util)}</dd>`;
+      : `<dt class="ctx">Woningen</dt><dd class="ctx">${fmt(o.won)}${o.efg ? ` <span class="muted small">(${fmt(o.efg)} in een pand waar de meeste labels E, F of G zijn)</span>` : ''}</dd><dt>Utiliteitspanden</dt><dd>${fmt(o.util)}</dd>`;
     $('#dossier').innerHTML = `<nav class="kruimel" aria-label="Niveau">${kr}</nav><h2>${esc(o.n)}</h2>
       <div class="focus"><span class="fl">Afname over het jaar</span><span class="fv">${o.af == null ? '–' : fMWh(o.af)}</span><span class="fc">${o.af == null && o.r_af ? 'geen cijfer: ' + esc(REDEN[o.r_af].k.toLowerCase()) : esc(bal)}</span></div>
       <dl>

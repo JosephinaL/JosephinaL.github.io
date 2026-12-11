@@ -195,7 +195,7 @@ td.r { white-space: nowrap; }
         <ol>
           <li><b>Een andere telling.</b> De pagina telt woningen in panden met alleen woningen, en gebouwen zonder woningen per pand (kantoor, winkel, school, zorg, sport, bijeenkomst, logies of cel; geen industrie). Woningen boven winkels en andere gemengde panden staan apart. Wie alle woningen bij elkaar telt, komt op een ander getal.</li>
           <li><b>Een andere stand.</b> De labels zijn opgehaald op <span class="opgehaald"></span>, de BAG is van <span class="standdatum"></span>. De bron van de labels loopt enkele maanden achter op het register van de Rijksdienst voor Ondernemend Nederland (RVO).</li>
-          <li><b>Bij woningen telt deze pagina labels, geen adressen.</b> De open gegevens geven per pand het aantal labels, niet welk adres welk label heeft. Bij woningen staat daarom per pand het aantal labels, hoogstens het aantal woningen; dat is een aantal labels, geen aantal adressen. Hier is het label zelf het onderwerp: hoe compleet de registratie is. Andere instrumenten, zoals Energiearmoede per buurt en Elektriciteit per buurt, tellen woningen (adressen) in een pand met een label en komen daardoor op andere getallen. Gebouwen zonder woningen telt deze pagina per pand: een aantal panden, met pand-ID.</li>
+          <li><b>Bij woningen telt deze pagina labels, geen adressen.</b> De open gegevens geven per pand het aantal labels, niet welk adres welk label heeft. Bij woningen staat daarom per pand het aantal labels, hoogstens het aantal woningen; dat is een aantal labels, geen aantal adressen. Hier is het label zelf het onderwerp: hoe compleet de registratie is. Andere instrumenten, zoals Energiearmoede per buurt en Elektriciteit per buurt, tellen woningen (adressen) in een pand met labels en komen daardoor op andere getallen. Gebouwen zonder woningen telt deze pagina per pand: een aantal panden, met pand-ID.</li>
           <li><b>Een fout in deze bewerking.</b> Klopt een pand in een lijst niet met de BAG-viewer, of een getal niet met wat je zelf telt, dan kan de fout hier zitten. Meld het hieronder.</li>
         </ol>
         <p class="small muted status">Deze pagina is een bewerking van open data door Josephine Linders, op eigen titel. Het is geen officiële publicatie van een gemeente, het Kadaster, RVO of het RIVM. Voor het label van een gebouw geldt het register EP-Online van RVO.</p>
@@ -303,7 +303,7 @@ td.r { white-space: nowrap; }
 <script>
 (function () {
   'use strict';
-  const VERSIE = '0.2';
+  const VERSIE = '0.2.1';
   const PRODUCT = 'De energielabelregistratie';
   const DATA = '/bag-werkbank/label/';
   const MIN = 30, MAXRIJ = 300;
