@@ -1,0 +1,951 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Klimaat per buurt · Open Data Atelier</title>
+<link rel="icon" type="image/svg+xml" href="beeldmerk/beeldmerk-stil.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="beeldmerk/favicon-32.png">
+<link rel="apple-touch-icon" href="beeldmerk/apple-touch-icon.png">
+<meta name="author" content="Josephine Linders">
+<meta name="description" content="Klimaat per buurt. Hoe heet en hoe nat het vorig jaar was in elke Nederlandse gemeente, naast het gemiddelde jaar en wat het KNMI rond 2050 verwacht, en per buurt de gevoelstemperatuur, bomen, schaduw, verharding en regen. Uit het KNMI, de Klimaateffectatlas en de jaarrekeningen van gemeenten.">
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="vendor/leaflet-1.9.4/leaflet.css">
+<script src="vendor/leaflet-1.9.4/leaflet.js"></script>
+<style>
+.focusbar { position: sticky; top: 0; z-index: 1001; display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: var(--r); padding: 8px 12px; font-size: .9rem; box-shadow: 0 2px 10px rgba(0,0,0,.06); }
+.focusbar label { margin: 0; }
+.focusbar select { padding: 4px 8px; border: 1px solid var(--line); border-radius: var(--r); background: var(--bg); max-width: 100%; font-weight: 600; }
+.focusbar #focusTxt { flex: 1 1 260px; }
+@media (max-width: 640px) { .focusbar #focusTxt { display: none; } .focusbar select { flex: 1 1 140px; } }
+.focusinfo, .reeksnoot { margin: 0 0 10px; }
+:root {
+  --bg: #f3f5f5; --surface: #ffffff; --sunk: #e8eded; --line: #d3dcdc;
+  --fg: #172426; --muted: #5a6b6e; --accent: #0f5c66; --accent-fg: #ffffff; --warn: #d2462c;
+  --seq-1: #d6ecee; --seq-2: #a7d3d8; --seq-3: #6fb3bc; --seq-4: #3a8f9a; --seq-5: #0f5c66;
+  --hh-1: #2a78d6; --hh-2: #eda100; --hh-3: #1baf7a;
+  --dn-1: #b4492a; --dn-2: #de8b5c; --dn-3: #f0c4a3; --ov: #aab6b8;
+  --f-display: "Archivo", "Arial Narrow", system-ui, sans-serif;
+  --f-body: "Source Sans 3", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+  --r: 6px;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0f1719; --surface: #162123; --sunk: #1d2a2d; --line: #2b3b3e;
+  --fg: #e4ecec; --muted: #93a6a9; --accent: #5fb7c2; --accent-fg: #0b1416; --warn: #ef6a4f;
+  --seq-1: #1f3a3e; --seq-2: #2c5d63; --seq-3: #3f8790; --seq-4: #62b0ba; --seq-5: #a6dde3;
+  --hh-1: #3987e5; --hh-2: #c98500; --hh-3: #199e70;
+  --dn-1: #e2734f; --dn-2: #b9673f; --dn-3: #7a4a33; --ov: #4f5f62; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #0f1719; --surface: #162123; --sunk: #1d2a2d; --line: #2b3b3e;
+  --fg: #e4ecec; --muted: #93a6a9; --accent: #5fb7c2; --accent-fg: #0b1416; --warn: #ef6a4f;
+  --seq-1: #1f3a3e; --seq-2: #2c5d63; --seq-3: #3f8790; --seq-4: #62b0ba; --seq-5: #a6dde3;
+  --hh-1: #3987e5; --hh-2: #c98500; --hh-3: #199e70;
+  --dn-1: #e2734f; --dn-2: #b9673f; --dn-3: #7a4a33; --ov: #4f5f62; color-scheme: dark; }
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; }
+body { background: var(--bg); color: var(--fg); font: 15px/1.5 var(--f-body);
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 0 48px; }
+.wrap { max-width: 1440px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+.wrap > *, .split > *, .panel { min-width: 0; }
+h1, h2, h3 { font-family: var(--f-display); font-stretch: 85%; text-wrap: balance; margin: 0; letter-spacing: .005em; }
+h1 { font-size: 1.6rem; font-weight: 800; }
+h2 { font-size: 1.15rem; font-weight: 700; }
+h3 { font-size: 1rem; font-weight: 700; }
+.mono { font-family: var(--f-mono); font-variant-numeric: tabular-nums; }
+.muted { color: var(--muted); }
+.small { font-size: .85rem; }
+.eyebrow { font-family: var(--f-display); font-stretch: 80%; font-size: .72rem; font-weight: 600; letter-spacing: .09em; text-transform: uppercase; color: var(--muted); }
+a { color: var(--accent); }
+button, input, select { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+header.top { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px; padding-top: 20px; padding-bottom: 16px; border-bottom: 1px solid var(--line); }
+.brand { display: grid; gap: 4px; min-width: 0; }
+.byline { font-size: .82rem; color: var(--muted); }
+.picker { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-end; }
+.field { display: grid; gap: 4px; }
+.field label { font-size: .8rem; color: var(--muted); }
+#gmInput { width: min(280px, 100%); padding: 8px 10px; border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); }
+.btn { border: 1px solid var(--line); background: var(--surface); padding: 8px 14px; border-radius: var(--r); cursor: pointer; }
+.btn:hover { border-color: var(--accent); }
+.btn.primary { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; }
+.btn.linkish { padding: 2px 10px; font-size: .82rem; color: var(--accent); }
+.btn.linkish.primary { color: var(--accent-fg); }
+
+.intro { max-width: 70ch; }
+.intro p { margin: 0 0 8px; }
+.snel { display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: center; margin: 10px 0 0; }
+.snel .btn { font-size: .9rem; padding: 4px 12px; }
+.melding { background: var(--surface); border: 1px solid var(--warn); border-left-width: 4px; border-radius: var(--r); padding: 12px 16px; display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; }
+.melding p { margin: 0; flex: 1 1 320px; }
+.bar { height: 4px; background: var(--sunk); border-radius: 2px; overflow: hidden; }
+.bar i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .3s; }
+
+.lead { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 18px; }
+.lead .big { font-family: var(--f-display); font-stretch: 85%; font-size: 1.35rem; font-weight: 700; }
+.top4 { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+@media (min-width: 560px) { .top4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1000px) { .top4 { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.unit { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 12px 14px; display: grid; gap: 4px; min-width: 0; align-content: start; }
+.unit .u-val { font-family: var(--f-display); font-stretch: 85%; font-size: 1.5rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+.unit .u-sub { font-size: .8rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+.sectiekop { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 6px 16px; padding-top: 8px; }
+.sectiekop p { margin: 0; max-width: 75ch; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: var(--r); overflow: hidden; background: var(--surface); }
+.seg button { border: 0; background: none; padding: 6px 12px; cursor: pointer; color: var(--muted); }
+.seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); font-weight: 600; }
+
+.trio { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+@media (min-width: 760px) { .trio { grid-template-columns: repeat(2, minmax(0, 1fr)); } .trio > :last-child { grid-column: 1 / -1; } }
+@media (min-width: 1180px) { .trio { grid-template-columns: repeat(3, minmax(0, 1fr)); } .trio > :last-child { grid-column: auto; } }
+.duo { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+@media (min-width: 900px) { .duo { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); } }
+.chart { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 12px 14px; display: grid; gap: 6px; align-content: start; position: relative; }
+.chart svg { width: 100%; height: auto; display: block; overflow: visible; touch-action: pan-y; }
+.chart .ax { stroke: var(--line); }
+.chart .ax0 { stroke: var(--muted); }
+.chart .lbl { fill: var(--muted); font: 11px var(--f-mono); }
+.chart .dl { fill: var(--fg); font: 600 11px var(--f-body); }
+.chart .noemer { font-size: .78rem; color: var(--muted); }
+.chart-kop { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 12px; }
+.chart .noot { font-size: .82rem; margin: 0; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: .8rem; color: var(--muted); align-items: center; }
+.legend .sw { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -1px; margin-right: 6px; }
+.legend .sw.streep { height: 0; border-top: 2px dashed var(--muted); border-radius: 0; width: 16px; vertical-align: 3px; }
+
+#tip { position: fixed; z-index: 1000; pointer-events: none; background: var(--surface); color: var(--fg); border: 1px solid var(--line); border-radius: var(--r); padding: 6px 10px; font-size: .82rem; box-shadow: 0 4px 14px rgba(0,0,0,.15); max-width: 320px; }
+#tip b { font-weight: 600; }
+#tip .num { font-family: var(--f-mono); }
+#tip .sw { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: 0; }
+
+details.tabelview { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); }
+details.tabelview summary { cursor: pointer; padding: 10px 14px; font-size: .9rem; color: var(--accent); }
+details.tabelview .scroll { max-height: 420px; }
+
+.eig { display: grid; grid-template-columns: minmax(110px, auto) minmax(0, 1fr) auto; gap: 8px 12px; align-items: center; font-size: .88rem; }
+.eig .t { position: relative; height: 14px; background: var(--sunk); border-radius: 0 3px 3px 0; }
+.eig .t i { display: block; height: 100%; background: var(--seq-4); border-radius: 0 3px 3px 0; }
+.eig .t b { position: absolute; top: -4px; bottom: -4px; width: 0; border-left: 2px solid var(--fg); }
+.eig .v { font-family: var(--f-mono); font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+.eig .rij { display: contents; }
+
+.maten { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.split { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 12px; }
+#map { height: 540px; border: 1px solid var(--line); border-radius: var(--r); background: var(--sunk); }
+.mapwrap { display: grid; gap: 6px; }
+.dossier { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 14px 16px; display: grid; gap: 8px; align-content: start; }
+.dossier dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; font-size: .9rem; }
+.dossier dt { color: var(--muted); }
+.dossier dd { margin: 0; font-variant-numeric: tabular-nums; }
+.kruimel { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.kruimel .sep { color: var(--muted); font-size: .72rem; }
+.kruimel button.eyebrow { background: none; border: 0; padding: 0; cursor: pointer; color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
+.kruimel button.eyebrow:hover { color: var(--fg); }
+.focus { border-left: 3px solid var(--accent); padding: 4px 0 4px 10px; display: grid; gap: 1px; }
+.focus .fl { font-size: .82rem; color: var(--muted); }
+.focus .fv { font-family: var(--f-display); font-size: 1.6rem; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.focus .fc { font-size: .82rem; color: var(--muted); }
+.focus .fv small { font-size: 1rem; font-weight: 700; margin-left: 6px; }
+.dossier dl .uit { color: var(--fg); font-weight: 700; background: color-mix(in srgb, var(--accent) 12%, transparent); }
+.dossier dl dt.uit { box-shadow: -6px 0 0 color-mix(in srgb, var(--accent) 12%, transparent); }
+.dossier .legend span.uit { color: var(--fg); font-weight: 700; }
+@media (max-width: 860px) { .split { grid-template-columns: minmax(0, 1fr); } #map { height: 400px; } }
+
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); display: grid; }
+.tabs { display: flex; gap: 2px; border-bottom: 1px solid var(--line); padding: 0 8px; overflow-x: auto; }
+.tab { border: 0; background: none; padding: 10px 12px; cursor: pointer; border-bottom: 2px solid transparent; color: var(--muted); white-space: nowrap; }
+.tab[aria-selected="true"] { color: var(--fg); border-bottom-color: var(--accent); font-weight: 600; }
+.tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 10px 12px; }
+#search { padding: 6px 10px; border: 1px solid var(--line); border-radius: var(--r); background: var(--bg); width: min(320px, 100%); }
+.scroll { overflow: auto; max-height: 560px; }
+table { border-collapse: collapse; width: 100%; font-size: .88rem; }
+th, td { padding: 6px 10px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+th { position: sticky; top: 0; background: var(--surface); font-weight: 600; cursor: pointer; white-space: nowrap; user-select: none; z-index: 1; }
+th[aria-sort="ascending"]::after { content: " ▲"; font-size: .7em; }
+th[aria-sort="descending"]::after { content: " ▼"; font-size: .7em; }
+td.r, th.r { text-align: right; }
+td.r { font-family: var(--f-mono); font-variant-numeric: tabular-nums; }
+tbody tr.klik { cursor: pointer; }
+tbody tr.klik:hover { background: var(--sunk); }
+tbody tr.sel { background: color-mix(in srgb, var(--accent) 14%, transparent); }
+tbody tr.gm td { font-weight: 600; }
+tbody tr.voorl td { color: var(--muted); }
+.stack { display: flex; gap: 2px; height: 14px; min-width: 140px; border-radius: 3px; overflow: hidden; }
+.stack i { display: block; height: 100%; }
+
+.cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 14px 16px; display: grid; gap: 8px; align-content: start; }
+.card ul { margin: 0; padding-left: 1.1em; display: grid; gap: 4px; }
+footer { font-size: .8rem; color: var(--muted); border-top: 1px solid var(--line); padding-top: 12px; }
+.leaflet-container { font: inherit; }
+.leaflet-tooltip { font: 13px var(--f-body); }
+.maplegend { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: .8rem; color: var(--muted); align-items: center; }
+.maplegend .sw { display: inline-block; width: 14px; height: 14px; border-radius: 3px; vertical-align: -2px; margin-right: 4px; border: 1px solid var(--line); }
+
+/* Terug naar het productoverzicht op de homepage */
+.terug { justify-self: start; font-size: .85rem; color: var(--muted); text-decoration: none; }
+.terug:hover, .terug:focus-visible { color: var(--fg); text-decoration: underline; }
+.terug-onder { margin: 16px 0 0; }
+.herken { max-width: 84ch; justify-self: start; box-sizing: border-box; width: 100%; background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: var(--r, 8px); padding: 10px 16px; }
+.herken > summary { cursor: pointer; font-weight: 600; list-style-position: outside; }
+.herken > summary .muted { font-weight: 400; }
+.herken[open] > summary { margin-bottom: 10px; }
+.herken ol { margin: 0; padding-left: 1.3em; display: grid; gap: 8px; max-width: 76ch; }
+.herken .status { margin: 12px 0 0; max-width: 76ch; }
+.herken .meld { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
+.herken .meld > span:first-child { flex-basis: 100%; }
+.herken .meld a.btn { text-decoration: none; color: inherit; }
+.herken .meld a.btn.primary { background: var(--accent); color: var(--accent-fg, var(--accent-ink, #fff)); border-color: var(--accent); }
+.verantwoording { font-size: .82rem; color: var(--muted); display: grid; gap: 7px; margin: 28px 0 0; padding-top: 14px; border-top: 1px solid var(--line); max-width: 92ch; }
+.verantwoording h2 { font-size: .95rem; margin: 0 0 2px; }
+.verantwoording p { margin: 0; overflow-wrap: anywhere; }
+.verantwoording a { color: inherit; }
+
+/* Koppen in de accentkleur (eenheid met de visietekst op de homepage) */
+:where(h1, h2, h3, h4) { color: var(--accent); }
+
+.skip { position: absolute; left: -9999px; top: 8px; z-index: 3000; padding: 8px 14px; background: #0f5c66; color: #fff; border-radius: 4px; }
+.skip:focus { left: 12px; }
+main { display: contents; }
+main > * { min-width: 0; }
+#inhoud { position: absolute; }
+#inhoud:focus { outline: none; }
+
+th .kolomknop, td .rijknop { all: unset; cursor: pointer; }
+th .kolomknop:focus-visible, td .rijknop:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+td .rijknop { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
+/* Klimaat per buurt */
+:root { --w1: #f6e3c5; --w2: #efc086; --w3: #e39552; --w4: #cc6532; --w5: #9e3a1f;
+  --g1: #e3efd6; --g2: #bcdaa4; --g3: #8cbf73; --g4: #559a4c; --g5: #2b6f37;
+  --b1: #dcebf5; --b2: #aacfe8; --b3: #6fabd6; --b4: #3b82bd; --b5: #1b5791;
+  --s1: #ecebe6; --s2: #d3d0c6; --s3: #b2ada0; --s4: #8a8475; --s5: #5c574c;
+  --lb-gras: #9fcf7a; --lb-struik: #5f9f52; --lb-onv: #d9c79a; --lb-half: #c9bfae; --lb-verh: #8f8a80; --lb-geb: #5c574c; --lb-agr: #e9dfa6;
+  --sh-grijs: #8a8475; --sh-groen: #559a4c; --leeg: #e4e8e8; --nu: #0f5c66; --norm: #9fb0b3; --toek: #cc6532; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --w1: #4a3626; --w2: #7a5230; --w3: #b0703a; --w4: #dc8d52; --w5: #f4bd8c;
+  --g1: #233a28; --g2: #32593a; --g3: #47804c; --g4: #6dab69; --g5: #a8d79d;
+  --b1: #1c3246; --b2: #264f73; --b3: #3475a8; --b4: #5c9fd3; --b5: #a3cdee;
+  --s1: #2c2f2f; --s2: #454846; --s3: #666961; --s4: #8f9186; --s5: #c4c5b9;
+  --lb-gras: #6dab69; --lb-struik: #47804c; --lb-onv: #8f7f55; --lb-half: #7d7668; --lb-verh: #a09b90; --lb-geb: #d0ccc0; --lb-agr: #b5aa66;
+  --sh-grijs: #a09b90; --sh-groen: #6dab69; --leeg: #26333a; --nu: #5fb7c2; --norm: #5d6f72; --toek: #dc8d52; } }
+:root[data-theme="dark"] { --w1: #4a3626; --w2: #7a5230; --w3: #b0703a; --w4: #dc8d52; --w5: #f4bd8c;
+  --g1: #233a28; --g2: #32593a; --g3: #47804c; --g4: #6dab69; --g5: #a8d79d;
+  --b1: #1c3246; --b2: #264f73; --b3: #3475a8; --b4: #5c9fd3; --b5: #a3cdee;
+  --s1: #2c2f2f; --s2: #454846; --s3: #666961; --s4: #8f9186; --s5: #c4c5b9;
+  --lb-gras: #6dab69; --lb-struik: #47804c; --lb-onv: #8f7f55; --lb-half: #7d7668; --lb-verh: #a09b90; --lb-geb: #d0ccc0; --lb-agr: #b5aa66;
+  --sh-grijs: #a09b90; --sh-groen: #6dab69; --leeg: #26333a; --nu: #5fb7c2; --norm: #5d6f72; --toek: #dc8d52; }
+.ondertitel { margin: 0; font-family: var(--f-display); font-stretch: 85%; font-size: 1.05rem; font-weight: 600; color: var(--muted); }
+.leesregel { margin: 0; padding: 6px 12px; border-left: 3px solid var(--accent); background: var(--surface); border-radius: 0 var(--r) var(--r) 0; font-size: .88rem; max-width: 92ch; }
+.peil { margin: 0; font-size: .88rem; color: var(--muted); max-width: 92ch; }
+.peil b { color: var(--fg); font-weight: 600; }
+.blokkop { display: grid; gap: 2px; padding-top: 14px; }
+.blokkop p { margin: 0; max-width: 84ch; }
+.label { display: inline-block; font-family: var(--f-display); font-stretch: 80%; font-size: .68rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; padding: 1px 7px; border-radius: 10px; border: 1px solid var(--line); color: var(--muted); vertical-align: 2px; margin-left: 8px; white-space: nowrap; }
+.label.meting { border-color: var(--accent); color: var(--accent); }
+.weer { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+@media (min-width: 640px) { .weer { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1180px) { .weer { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.wk { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 12px 14px; display: grid; gap: 6px; align-content: start; min-width: 0; }
+.wk .u-val { font-family: var(--f-display); font-stretch: 85%; font-size: 1.7rem; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.1; }
+.wk .u-val small { font-size: .9rem; font-weight: 600; color: var(--muted); margin-left: 6px; }
+.wk .u-sub { font-size: .8rem; color: var(--muted); }
+.drie { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 4px 8px; align-items: center; font-size: .82rem; margin-top: 2px; }
+.drie .t { position: relative; height: 10px; background: var(--sunk); border-radius: 2px; }
+.drie .t i { position: absolute; top: 0; bottom: 0; left: 0; border-radius: 2px; }
+.drie .v { font-family: var(--f-mono); font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+.drie .l { color: var(--muted); white-space: nowrap; }
+.drie .l.nu { color: var(--fg); font-weight: 600; }
+.rijen { display: grid; grid-template-columns: minmax(90px, auto) minmax(0, 1fr); gap: 6px 12px; align-items: center; font-size: .88rem; }
+.rijen .nm { color: var(--muted); }
+.rijen .nm.sel { color: var(--fg); font-weight: 700; }
+.rijen .stack { height: 18px; min-width: 0; }
+.rijen .staaf { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: center; }
+.rijen .staaf .t { height: 14px; background: var(--sunk); border-radius: 0 3px 3px 0; }
+.rijen .staaf .t i { display: block; height: 100%; border-radius: 0 3px 3px 0; }
+.rijen .staaf .v { font-family: var(--f-mono); font-variant-numeric: tabular-nums; min-width: 4.5ch; text-align: right; }
+.kl { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: .8rem; color: var(--muted); }
+.kl i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+.kaarten { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+@media (min-width: 900px) { .kaarten { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.chart h3 .label { margin-left: 6px; }
+.chart .noot { color: var(--muted); }
+.nogniet { background: var(--surface); border: 1px dashed var(--line); border-radius: var(--r); padding: 12px 16px; max-width: 92ch; }
+.nogniet h2 { margin-bottom: 6px; }
+.nogniet ul { margin: 0; padding-left: 1.1em; display: grid; gap: 4px; font-size: .88rem; }
+.dossier .stack { min-width: 0; }
+.dossier h3 { font-size: .82rem; color: var(--muted); font-weight: 600; margin-top: 4px; }
+.mini { display: flex; height: 10px; width: 90px; border-radius: 2px; overflow: hidden; }
+.mini i { display: block; height: 100%; }
+</style>
+<script data-goatcounter="https://josephinel.goatcounter.com/count"
+        async src="https://gc.zgo.at/count.js"></script>
+<script src="zoeken/zoeken.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#inhoud" onclick="document.getElementById('inhoud').focus();return false">Naar de inhoud</a>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <a class="terug" href="./#producten">← Open Data Atelier · Gemeentebeeld</a>
+      <span class="eyebrow">Klimaatadaptatie · open data</span>
+      <h1 id="title">Klimaat per buurt</h1>
+      <p class="ondertitel">Hitte, regen en groen: wat er in 2025 gebeurde, en wat de kaarten over je buurt laten zien</p>
+      <span class="byline"><a href="./">Josephine Linders</a> · open data voor gemeentelijke vraagstukken</span>
+    </div>
+    <form class="picker" id="pickForm">
+      <div class="field">
+        <label for="gmInput">Gemeente</label>
+        <input id="gmInput" list="gmList" autocomplete="off" placeholder="Typ een gemeente">
+        <datalist id="gmList"></datalist>
+      </div>
+      <button class="btn primary" type="submit">Toon</button>
+      <button class="btn" id="themeBtn" type="button" title="Licht of donker" aria-label="Wissel tussen licht en donker">◐</button>
+    </form>
+  </header>
+<main>
+<span id="inhoud" tabindex="-1"></span>
+
+  <section class="intro" id="intro">
+    <p>Hoe heet en hoe nat was het vorig jaar in je gemeente, en hoe verhoudt dat zich tot wat gewoon was en tot wat het KNMI rond 2050 verwacht? En welke buurten zijn stenig, welke hebben bomen en schaduw? Kies een gemeente.</p>
+    <p>De pagina houdt twee dingen uit elkaar. Wat gemeten is: het weer van 2025 en wat de gemeente in 2025 aan riolering uitgaf. En wat berekend of van een luchtfoto afgeleid is: de kaarten van de Klimaateffectatlas over hitte, bomen, schaduw en verharding per buurt. Bij elk cijfer staat welk van de twee het is, en van welk jaar.</p>
+    <p class="muted small">De cijfers zijn vooraf verwerkt uit de dagkaarten en klimaatscenario's van het KNMI, de Klimaateffectatlas en de jaarrekeningen bij het CBS; de buurtgrenzen komen live van PDOK.</p>
+    <p class="snel" id="snel"><span class="muted">Of begin met</span><button class="btn linkish" type="button" data-gm="1783">Westland</button><button class="btn linkish" type="button" data-gm="1926">Pijnacker-Nootdorp</button><button class="btn linkish" type="button" data-gm="0518">Den Haag</button></p>
+  </section>
+
+  <section id="result" hidden>
+    <div class="wrap">
+      <div class="melding" id="melding" role="status" hidden>
+        <p id="meldingTekst"></p>
+        <button class="btn primary" id="retryBtn" type="button">Opnieuw proberen</button>
+      </div>
+      <div id="progress" hidden><div class="small muted" id="progTxt"></div><div class="bar"><i id="barFill"></i></div></div>
+
+      <div class="lead"><span class="big" id="leadBig"></span><span class="muted" id="leadSub"></span></div>
+      <p class="peil" id="peil"></p>
+
+      <div class="blokkop">
+        <h2>Het weer van <span class="wjaar">2025</span> <span class="label meting">gemeten</span></h2>
+        <p class="small muted">Per kaartje: wat het KNMI in <span class="wjaar">2025</span> mat, het gemiddelde jaar in 1991–2020, en wat het KNMI rond 2050 verwacht als de uitstoot hoog blijft.</p>
+      </div>
+      <div class="weer" id="weer"></div>
+      <p class="leesregel"><b>Zo lees je het.</b> Eén jaar is weer, geen klimaat: 2025 kan boven of onder het gemiddelde liggen zonder dat dat iets over de trend zegt. De temperatuur geldt voor de hele gemeente, want het KNMI meet op ruim dertig plekken in het land en rekent daartussen. De regen komt van de radar en verschilt wel per buurt.</p>
+
+      <div class="blokkop">
+        <h2>Wat de gemeente aan riolering uitgaf <span class="label meting">jaarrekening 2025</span></h2>
+      </div>
+      <div class="top4" id="riool"></div>
+
+      <details class="herken" id="herken">
+        <summary>Herken je je gemeente niet in deze cijfers? <span class="muted">Vier mogelijke oorzaken, en waar je een fout meldt</span></summary>
+        <ol>
+          <li><b>Een ander begrip.</b> Een tropische dag is hier een dag van 30 graden of meer, een warme nacht een nacht die niet onder de 20 graden komt. De gevoelstemperatuur op de kaart is iets anders: een berekening van hoe heet het op een hete zomermiddag buiten aanvoelt, in de zon of in de schaduw.</li>
+          <li><b>Een andere plek of indeling.</b> De temperatuur is een gemiddelde over de gemeente, berekend uit stations die kilometers verderop kunnen staan; in een binnenstad is het warmer dan op het meetveld. De kaarten staan op de buurtindeling van 2024; een buurt die sindsdien is gesplitst of hernoemd, staat er met de oude grens.</li>
+          <li><b>Model of luchtfoto.</b> Boomkronen, schaduw en verharding zijn afgeleid van luchtopnamen uit 2020 tot en met 2024. Een boom die sindsdien is geplant of gekapt, zit er niet in. De eigen stresstest van de gemeente gebruikt vaak nieuwere en fijnere gegevens.</li>
+          <li><b>Een fout in deze bewerking.</b> De dagkaarten van het KNMI en de tabel van de Klimaateffectatlas zijn hier per gemeente en buurt samengevat. Wijkt een cijfer af van de bron, meld het hieronder.</li>
+        </ol>
+        <p class="small muted status">Deze pagina is een bewerking van open data door Josephine Linders, op eigen titel. Het zijn geen officiële cijfers van een gemeente, waterschap, het KNMI of de Klimaateffectatlas.</p>
+        <div class="meld">
+          <span>Fout gezien, of een verschil dat je niet kunt verklaren?</span>
+          <a class="btn primary" id="herkenMail" href="./#samenwerken">Meld het per e-mail</a>
+          <a class="btn" id="herkenGh" href="https://github.com/josephinal/josephinal.github.io/issues/new" target="_blank" rel="noopener">Of openbaar op GitHub</a>
+          <span class="small muted">Een melding op GitHub is voor iedereen zichtbaar en vraagt een gratis GitHub-account. Zet er geen persoonsgegevens in.</span>
+        </div>
+      </details>
+
+      <div class="sectiekop">
+        <div><span class="eyebrow">Per buurt</span><h2 id="buurtKop">Per buurt</h2></div>
+      </div>
+      <p class="leesregel">Kies wat de kaart toont en klik een buurt, op de kaart of in de tabel. De grafieken eronder zetten de gekozen buurt naast de gemeente en Nederland. Een groot vlak met weinig huizen, zoals een polder, valt op de kaart meer op dan in het dagelijks leven.</p>
+      <div class="maten" id="maten" role="group" aria-label="Kies wat de kaart toont"></div>
+      <div class="split">
+        <div class="mapwrap">
+          <div id="map" role="region" aria-label="Kaart van de buurten"></div>
+          <div class="maplegend" id="mapLegend"></div>
+        </div>
+        <aside class="dossier" id="dossier" aria-live="polite"></aside>
+      </div>
+
+      <div class="blokkop">
+        <h2>Hitte, bomen en schaduw <span class="label">model en luchtopname</span></h2>
+        <p class="small muted">Uit de Klimaateffectatlas. De gevoelstemperatuur is een berekening voor een hete zomermiddag met de bomen en gebouwen van 2022; bomen en schaduw komen van luchtopnamen.</p>
+      </div>
+      <div class="kaarten" id="hitte"></div>
+
+      <div class="blokkop">
+        <h2>Regen en ondergrond <span class="label meting">regen gemeten</span> <span class="label">ondergrond 2024</span></h2>
+        <p class="small muted">Waar het in <span class="wjaar">2025</span> regende, en hoeveel van de grond water kan opnemen. Verharde grond en daken voeren regen af naar het riool; gras, struiken en open grond laten het in de bodem zakken.</p>
+      </div>
+      <div class="kaarten" id="regen"></div>
+
+      <div class="panel">
+        <div class="tools">
+          <input id="search" type="search" placeholder="Zoek buurt…" aria-label="Zoek buurt">
+          <span class="muted small" id="rowCount"></span>
+          <span style="flex:1"></span>
+          <button class="btn" id="csvBtn" type="button">CSV buurten</button>
+        </div>
+        <div class="scroll" id="tblWrap" tabindex="0" role="region" aria-label="Tabel met cijfers; scroll met de pijltjestoetsen"></div>
+      </div>
+
+      <div class="nogniet">
+        <h2>Wat hier nog niet staat, en waarom</h2>
+        <ul>
+          <li><b>Water op straat bij een hoosbui.</b> De Klimaateffectatlas heeft per buurt berekend hoeveel water er blijft staan. Bij de cijfers staat niet bij welke bui en in welke eenheid; dat is nagevraagd. Zonder dat antwoord komt het niet op de pagina.</li>
+          <li><b>Funderingen en overstroming.</b> Komen er alleen als telling per gemeente, zonder kaart en zonder buurtnamen: een kleur op een buurt wordt gelezen als een oordeel over de huizen die er staan, en dat zijn deze berekeningen niet. Ook hier wacht de pagina op uitleg van de bron.</li>
+          <li><b>Bodemdaling.</b> Wordt met satellieten gemeten; onder welke voorwaarden die metingen hergebruikt mogen worden, is nagevraagd.</li>
+          <li><b>Grondwater.</b> Het landelijke model geeft per buurt een gemiddelde dat in steden niet aannemelijk is. Staat er niet in.</li>
+        </ul>
+      </div>
+
+      <div class="cols">
+        <div class="card">
+          <h2>Zo is gerekend</h2>
+          <ul class="small">
+            <li><b>Tropische dagen en warme nachten <span class="wjaar">2025</span></b>: uit de dagkaarten van het KNMI met de hoogste en de laagste temperatuur (vakken van 1 km, berekend uit ruim dertig weerstations). Per vak geteld hoeveel dagen 30,0 graden of meer haalden en hoeveel nachten niet onder 20,0 kwamen, daarna het gemiddelde over de vakken in de gemeente. Daardoor kan er een half staan.</li>
+            <li><b>Regen <span class="wjaar">2025</span></b>: uit de radar van het KNMI, per dag bijgesteld met de 325 regenmeters (vakken van 1 km). Per vak de som over het jaar, het aantal dagen met 25 mm of meer en de natste dag; per buurt en gemeente het gemiddelde over de vakken, bij een kleine buurt het vak waar zij in ligt. Een dag loopt van middernacht tot middernacht in wereldtijd (in Nederland van 1 tot 1 uur, in de zomer van 2 tot 2).</li>
+            <li><b>Gemiddeld jaar 1991–2020 en rond 2050</b>: uit de klimaatkaarten bij de KNMI'23-scenario's. Rond 2050: het hoge scenario, in de droge en de natte variant; de pagina toont de laagste en de hoogste van die twee.</li>
+            <li><b>Riolering</b>: lasten en baten op taakveld 7.2 uit de jaarrekening 2025, gedeeld door de inwoners op 1 januari 2025. De baten zijn vooral de rioolheffing.</li>
+            <li><b>Kaarten per buurt</b>: overgenomen uit de tabel van de Klimaateffectatlas. De gevoelstemperatuur per klasse is het deel van de buurt waarvoor de kaart een waarde heeft (gebouwen en water tellen niet mee). Bij bomen en schaduw de nieuwste luchtopname die er voor de buurt is.</li>
+            <li><b>Gemeente en Nederland</b>: buurten gewogen naar hun oppervlakte land; "binnen de bebouwde kom" telt alleen het deel van elke buurt binnen de kom, zodat weilanden het beeld niet groener maken.</li>
+            <li><b>Kaartkleuren</b>: vaste klassen, voor elke gemeente gelijk; bij regen vijf even grote groepen van alle buurten in Nederland.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h2>Let op bij het lezen</h2>
+          <ul class="small">
+            <li><b>Geen voorspelling.</b> "Rond 2050" is een scenario: wat het KNMI verwacht als de uitstoot hoog blijft. De toekomstkaarten in de Klimaateffectatlas rekenen deels nog met de scenario's van 2014; die staan hier niet.</li>
+            <li><b>Twee methoden naast elkaar.</b> De cijfers van 2025 zijn hier geteld uit dagkaarten; het gemiddelde jaar en 2050 komen uit kaarten die het KNMI anders heeft gemaakt. Een verschil van een dag zegt daarom niets.</li>
+            <li><b>Gevoelstemperatuur is geen luchttemperatuur.</b> 45 graden op de kaart betekent niet dat het 45 graden wordt, maar dat het op een hete middag in de volle zon zo aanvoelt. De kaart laat zien waar schaduw ontbreekt.</li>
+            <li><b>Riolering is niet het budget voor klimaatadaptatie.</b> Dat heeft in de gemeentelijke boekhouding geen eigen plek; het zit verspreid over riolering, groen, wegen en water. Riolering is het grootste herkenbare deel.</li>
+            <li><b>Geen ranglijst</b> van buurten of gemeenten, en geen oordeel over een buurt. Een bedrijventerrein is stenig omdat het een bedrijventerrein is.</li>
+            <li><b>Niet de stresstest.</b> Elke gemeente maakt zelf een klimaatstresstest met lokale gegevens; die gaat verder dan deze pagina.</li>
+          </ul>
+        </div>
+      </div>
+      <footer id="foot"></footer>
+    </div>
+  </section>
+
+  <section class="verantwoording" aria-labelledby="vh">
+    <h2 id="vh">Verantwoording</h2>
+    <p><b>Bron en peildatum.</b> Weer: KNMI Data Platform, dagkaarten van de hoogste en laagste temperatuur (Tx1, Tn1) en de met regenmeters bijgestelde radarneerslag per etmaal (RAD_NL25_RAC_MFBS_24H); <span id="vWeer">het jaar en de periode staan na de gemeentekeuze bovenaan</span>. Gemiddeld jaar 1991–2020 en rond 2050: KNMI, klimaatkaarten bij de KNMI'23-klimaatscenario's (nl-climate-indices-KNMI24-gridded-precip-temp). Kaarten per buurt: Klimaateffectatlas, 2026, tabel van het Buurtdashboard<span id="vKea"></span>, buurtindeling 2024; op aanvraag verkregen. Riolering: CBS, onbewerkte Iv3-data gemeenten 2025 (<a href="https://dataderden.cbs.nl/ODataApi/OData/45071NED">45071NED</a>), jaarrekening, zoals opgenomen in de <a href="iv3spiegel.html">Iv3-spiegel</a>; inwoners 1 januari 2025 (CBS 70072ned). Alles vooraf verwerkt in de <a href="https://github.com/JosephinaL/bag-werkbank">werkbank</a> (mappen <code>knmi/</code> en <code>kea/</code>). Buurtgrenzen 2024 live via PDOK.</p>
+    <p><b>Licentie.</b> KNMI: CC BY 4.0. Klimaateffectatlas (Stichting Climate Adaptation Services): CC BY 4.0, bronvermelding "Klimaateffectatlas, 2026". CBS: CC BY 4.0. Buurtgrenzen (CBS) en achtergrondkaart (BRT, Kadaster) via PDOK: CC BY 4.0.</p>
+    <p><b>Methode.</b> Zie "Zo is gerekend". In de bron heten de tellingen tropdagen (hoogste temperatuur 30,0 °C of meer), tropnachten (laagste temperatuur 20,0 °C of meer) en pr_days25.0mm; de gevoelstemperatuur heet daar PET.</p>
+    <p><b>Wat dit niet is.</b> Geen risicoscore, geen ranglijst, geen oordeel over een woning of een buurt, geen voorspelling, niet de klimaatstresstest van de gemeente en geen uitspraak over wat een gemeente aan klimaatadaptatie doet of uitgeeft.</p>
+    <p><b>Bekende beperkingen.</b> De temperatuur per gemeente is berekend uit stations op afstand en mist het verschil tussen stad en buitengebied. De radar kan lokaal afwijken van wat er werkelijk viel. De luchtopnamen verschillen per buurt van jaar (2020 tot en met 2024). De gevoelstemperatuur is een model voor één soort dag. De jaarrekening 2025 kan bij het CBS nog worden bijgesteld.</p>
+    <p><b>Maker en status.</b> Gemaakt door Josephine Linders, op eigen titel. Een bewerking van open data, geen officiële publicatie van een gemeente, waterschap, het KNMI of de Klimaateffectatlas.</p>
+    <p><b>Gebruik.</b> © Josephine Linders voor de bewerking. Linken, citeren en screenshots gebruiken mag, met vermelding van de pagina en de bron van de cijfers. De pagina kopiëren, aanpassen of elders publiceren alleen na overleg, via <a href="./#samenwerken">Samenwerken</a>.</p>
+    <p><b>Contact en correcties.</b> Fout gezien in een cijfer of een tekst? Meld het openbaar via een <a href="https://github.com/josephinal/josephinal.github.io/issues/new">GitHub-issue</a> (gratis account nodig, geen persoonsgegevens) of bekijk <a href="https://github.com/josephinal/josephinal.github.io/issues">eerdere meldingen</a>. Na de gemeentekeuze staat onder de kerncijfers het blok "Herken je je gemeente niet?", met een melding per e-mail waarin gemeente en versie al zijn ingevuld. <a href="colofon.html">Colofon en privacy</a>.</p>
+    <p class="terug-onder"><a class="terug" href="gebied.html" id="naarGebied">Groen en hitte voor een gebied dat je zelf samenstelt uit buurten. Gebied in beeld →</a></p>
+    <p class="terug-onder"><a class="terug" href="iv3spiegel.html" id="naarIv3">Riolering naast alle andere uitgaven van de gemeente. Iv3-spiegel →</a></p>
+    <p class="terug-onder"><a class="terug" href="./#producten">← Terug naar alle instrumenten</a></p>
+  </section>
+</main>
+</div>
+<div id="tip" role="tooltip" hidden></div>
+
+<script>
+(function () {
+  'use strict';
+  const VERSIE = '1.0';
+  const PRODUCT = 'Klimaat per buurt';
+  const KEA = '/bag-werkbank/kea/', KNMI = '/bag-werkbank/knmi/';
+  const BRONREGEL = 'KNMI (CC BY 4.0); Klimaateffectatlas, 2026 (CC BY 4.0); CBS Iv3 (CC BY 4.0)';
+  /* Riolering uit de jaarrekening 2025 (taakveld 7.2), per gemeente [lasten, baten] in duizenden euro's en de inwoners op 1 januari 2025;
+     overgenomen uit de Iv3-spiegel bij het samenstellen (recepten/klimaat/samenstellen.py). */
+  const RIOOL = {"jaar":2025,"nl":[1760621,2228573,18017249,340],"gm":{"0014":[21023,23351,244441],"0034":[23606,25058,229574],"0037":[2941,3264,32038],"0047":[1528,2619,27687],"0050":[1499,1545,24291],"0059":[1967,2957,28200],"0060":[849,1203,3800],"0072":[1090,1895,16210],"0074":[6786,8001,51863],"0080":[11047,13116,129973],"0085":[2127,3122,25925],"0086":[2522,3092,30012],"0088":[123,226,971],"0090":[6251,9655,57084],"0093":[881,1276,4923],"0096":[186,261,1217],"0098":[2308,2430,26596],"0106":[6970,7494,70392],"0109":[2636,3955,35860],"0114":[8400,12348,109678],"0118":[3470,5404,56906],"0119":[2404,3403,36271],"0141":[14348,15273,74776],"0147":[1760,2618,24741],"0148":[1955,2306,30047],"0150":[8286,10067,104301],"0153":[20634,23817,162317],"0158":[3414,4372,24225],"0160":[6302,8940,63415],"0163":[3273,5016,36213],"0164":[10158,12549,83655],"0166":[3196,5148,56547],"0168":[3176,4150,23469],"0171":[2717,3995,50788],"0173":[2516,3902,32021],"0175":[1639,2026,19249],"0177":[4201,4671,38623],"0180":[1413,1641,17968],"0183":[2044,2522,21507],"0184":[1614,2438,22173],"0189":[3043,3984,25342],"0193":[6218,8081,133810],"0197":[1883,2198,27466],"0200":[10606,14390,168551],"0202":[13272,18083,169364],"0203":[4492,6525,63152],"0209":[1925,2739,26749],"0213":[2377,3630,21394],"0214":[2806,3481,27978],"0216":[4553,5924,30281],"0221":[1053,1604,11125],"0222":[5210,6988,60049],"0225":[2226,2537,19748],"0228":[21222,23001,124214],"0230":[1595,2737,23903],"0232":[2851,3561,33469],"0233":[3715,4120,28131],"0243":[3517,4430,50042],"0244":[1221,1609,12745],"0246":[1522,1715,19305],"0252":[1030,1454,16861],"0262":[6193,6581,34316],"0263":[3545,4207,26289],"0267":[3188,3669,45720],"0268":[12399,18194,189007],"0269":[1984,2567,24417],"0273":[2207,2744,24953],"0274":[3698,5215,31490],"0275":[4049,5582,43782],"0279":[1175,1349,10539],"0281":[3891,5094,42575],"0285":[2660,2789,25567],"0289":[3876,3293,42790],"0293":[1445,1895,15205],"0294":[7220,4601,29232],"0296":[4126,4908,41836],"0297":[3669,5620,30412],"0299":[4113,5145,45215],"0301":[7013,7513,49028],"0302":[1764,2197,29393],"0303":[3115,3976,44856],"0307":[12684,17145,163298],"0308":[7000,8095,25184],"0310":[4650,4864,43792],"0312":[1404,2026,16279],"0313":[2101,2135,22684],"0317":[623,1042,9927],"0321":[3238,4358,50945],"0327":[1956,2461,31911],"0331":[1457,2043,14800],"0335":[1414,1971,13772],"0339":[446,805,5782],"0340":[1313,1987,20392],"0342":[4835,5430,47999],"0344":[39127,51687,376757],"0345":[5159,5930,70352],"0351":[1213,1549,14760],"0352":[2111,3053,23831],"0353":[5790,6973,33339],"0355":[5034,6737,66671],"0356":[5144,6285,66788],"0358":[2815,3510,33250],"0361":[9183,12204,112896],"0362":[9342,11538,95822],"0363":[99456,112967,934526],"0373":[3329,4270,29722],"0375":[3461,4385,43040],"0376":[693,1514,12947],"0377":[3525,4452,23592],"0383":[3334,4068,36618],"0384":[3877,4382,33228],"0385":[3327,5178,37140],"0388":[1494,2216,18847],"0392":[12628,16308,168743],"0394":[8973,13830,165255],"0396":[2428,3975,39380],"0397":[2713,3816,27638],"0399":[1903,2619,24341],"0400":[4419,6600,56662],"0402":[8511,10754,94393],"0405":[5713,6856,76036],"0406":[4401,5480,41196],"0415":[1074,1597,11745],"0417":[1073,1673,11474],"0420":[3212,5183,45934],"0431":[1430,1593,9733],"0432":[1350,1917,12491],"0437":[1463,1839,14532],"0439":[8785,11362,95912],"0441":[3728,6061,48378],"0448":[4210,5147,13846],"0450":[947,1354,13427],"0451":[3226,4750,32115],"0453":[4284,6559,70026],"0473":[1628,2506,17374],"0479":[22872,26351,162828],"0482":[1622,1907,20242],"0484":[14456,16308,115773],"0489":[3430,4841,48550],"0498":[1272,1864,20476],"0502":[4971,5225,68624],"0503":[13632,16334,110173],"0505":[14526,17461,122796],"0512":[3014,3585,38842],"0513":[19472,21441,76514],"0518":[50417,57121,568945],"0523":[1517,2088,19123],"0531":[2551,3100,32859],"0532":[1735,2256,22253],"0534":[2071,2936,22786],"0537":[3564,5878,67089],"0542":[3057,4098,29793],"0546":[9453,14515,130638],"0547":[1720,2392,27751],"0553":[1551,2284,23582],"0556":[2844,3359,36436],"0569":[2526,3752,29521],"0575":[3901,5702,45929],"0579":[1943,3308,26058],"0589":[1875,2208,10355],"0590":[2232,3408,32299],"0597":[4605,5406,47999],"0599":[97690,116762,672960],"0603":[4618,6255,60717],"0606":[9449,11304,82232],"0610":[3337,3955,26601],"0613":[2527,3893,26707],"0622":[7947,8336,77260],"0626":[2486,3795,25900],"0627":[2604,3685,35031],"0629":[2078,3003,27525],"0632":[6494,8349,53976],"0637":[7480,8737,129862],"0638":[1177,1451,10141],"0642":[5732,8279,44669],"0654":[1682,2334,23125],"0664":[5553,6422,40120],"0668":[2029,2841,20594],"0677":[3228,4303,27378],"0678":[1620,1927,13012],"0687":[5251,6924,50152],"0703":[2693,3046,23335],"0715":[4540,7072,55653],"0716":[2065,2596,26942],"0717":[2221,2775,21945],"0718":[5643,7304,45755],"0736":[4452,5835,45921],"0737":[2016,2422,32821],"0743":[2651,3360,17385],"0744":[1115,828,7205],"0748":[12303,15567,70194],"0753":[2234,3025,31652],"0755":[1444,2311,11465],"0757":[3733,3824,34241],"0758":[15434,21106,188779],"0762":[4497,4655,33387],"0765":[928,1168,12459],"0766":[2231,2568,27495],"0770":[1843,2524,20389],"0772":[23856,26798,249035],"0777":[2484,3111,45457],"0779":[2201,2749,21944],"0784":[1531,1857,28531],"0785":[2274,2783,24468],"0794":[5120,8361,96551],"0796":[11048,14052,161530],"0797":[5104,5690,46365],"0798":[1634,2044,16149],"0809":[2119,2702,24151],"0820":[590,2172,24290],"0823":[1803,2061,19536],"0824":[2632,3598,33108],"0826":[6510,8497,58380],"0828":[7414,9181,95239],"0840":[1692,2896,23995],"0845":[2116,2145,30176],"0847":[1312,2187,20200],"0848":[1128,1804,18131],"0851":[1659,2232,24567],"0852":[1769,2462,17556],"0855":[12234,16677,230357],"0858":[2478,3663,31955],"0861":[5236,6273,47601],"0865":[4012,4847,33010],"0866":[1378,1796,17898],"0867":[3489,5258,51241],"0873":[2025,2389,22194],"0879":[2207,3404,22809],"0880":[2051,2263,16421],"0882":[4080,5459,36839],"0888":[1970,2115,16251],"0889":[1010,1262,13524],"0893":[1606,1858,13062],"0899":[3085,4517,27534],"0907":[1576,2038,17785],"0917":[11904,13225,87522],"0928":[3481,5657,45490],"0935":[11432,18627,125563],"0938":[2110,3365,18460],"0944":[598,716,8102],"0946":[2483,3561,17512],"0957":[5140,6754,61210],"0965":[1369,1780,10270],"0971":[2520,3423,24653],"0981":[1214,1547,10007],"0983":[8114,8519,103984],"0984":[4531,5460,44807],"0986":[1438,2115,12583],"0988":[5491,7068,51355],"0994":[2740,3206,16464],"0995":[6878,9400,84713],"1507":[4943,6254,44242],"1509":[9696,10170,39499],"1525":[2544,3770,38411],"1581":[7136,9370,50945],"1586":[2656,3180,30048],"1598":[1429,1755,23821],"1621":[6298,8168,66064],"1640":[3625,5092,36108],"1641":[2665,5142,24502],"1652":[2850,3430,31541],"1655":[2968,4047,31347],"1658":[2282,2760,17075],"1659":[1912,2769,23324],"1667":[1484,2036,13653],"1669":[1713,2630,20836],"1674":[11816,15785,77721],"1676":[6364,7542,34412],"1680":[1995,2436,25935],"1681":[2194,3260,26049],"1690":[2196,2919,24672],"1695":[920,1246,8046],"1696":[3199,5162,24670],"1699":[4068,5239,31751],"1700":[5945,5929,34113],"1701":[2485,2142,19983],"1705":[3336,4947,47684],"1706":[1781,2418,21665],"1708":[4312,6433,45716],"1709":[8414,9756,38273],"1711":[4137,4949,32269],"1714":[4134,5876,23094],"1719":[2241,3643,28295],"1721":[1996,2922,32606],"1723":[1567,1839,10539],"1724":[1614,2125,19263],"1728":[2264,2361,21006],"1729":[1804,2576,14017],"1730":[2812,3655,35011],"1731":[3354,4640,34021],"1734":[2844,4464,48945],"1735":[4672,5947,35660],"1740":[2317,2515,25781],"1742":[1993,3483,38836],"1771":[1876,4145,40754],"1773":[1556,2112,19003],"1774":[3053,3671,26728],"1783":[16635,17913,116916],"1842":[2784,2241,19423],"1859":[6217,7807,43917],"1876":[3418,4584,36012],"1883":[8911,12677,92491],"1884":[3722,4813,29316],"1891":[1420,2007,19137],"1892":[5282,6407,48726],"1894":[4540,6357,45881],"1895":[3739,4949,39586],"1896":[3216,3856,23507],"1900":[7922,10049,90534],"1901":[3374,5831,37209],"1903":[4081,4138,26181],"1904":[5788,8350,66130],"1911":[3558,4800,49982],"1916":[6086,9330,78318],"1924":[5183,6653,52185],"1926":[5391,6708,58126],"1930":[6588,8627,88341],"1931":[5279,6754,57798],"1940":[5360,6891,52235],"1942":[5671,7379,61003],"1945":[3081,4416,35558],"1948":[6545,9097,84711],"1949":[5291,7090,46857],"1950":[3627,4730,27421],"1952":[5486,6449,61387],"1954":[4179,6087,35824],"1955":[4420,4720,36996],"1959":[7794,9645,58726],"1960":[8043,11403,53253],"1961":[1651,5234,62554],"1963":[7289,11246,90747],"1966":[3941,5771,48178],"1969":[5554,7585,64841],"1970":[4126,5176,45864],"1978":[3848,5631,45363],"1979":[3964,5146,44795],"1980":[11783,14191,90747],"1982":[8036,12347,92817],"1991":[6186,7086,59671],"1992":[6861,8304,74527]}};
+  const BUURTJAAR = 2024;
+  function wbUrl(c) { return `https://api.pdok.nl/cbs/wijken-en-buurten-${BUURTJAAR}/ogc/v1/collections/buurten/items?f=json&limit=1000&gemeentecode=GM${c}`; }
+  const $ = s => document.querySelector(s);
+  const nf = new Intl.NumberFormat('nl-NL');
+  const nf1 = new Intl.NumberFormat('nl-NL', { maximumFractionDigits: 1 });
+  const nf1v = new Intl.NumberFormat('nl-NL', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  const fmt = v => v == null ? '–' : nf.format(Math.round(v));
+  const fP = v => v == null ? '–' : nf.format(Math.round(v)) + '%';
+  const fG = v => v == null ? '–' : nf1v.format(v) + ' °C';
+  const fD = v => v == null ? '–' : nf1.format(Math.round(v * 10) / 10);
+  const fMm = v => v == null ? '–' : nf.format(Math.round(v)) + ' mm';
+  const fE = v => v == null ? '–' : '€ ' + nf.format(Math.round(v));
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const MAANDEN = ['januari', 'februari', 'maart', 'april', 'mei', 'juni', 'juli', 'augustus', 'september', 'oktober', 'november', 'december'];
+  function datum(s, zonderJaar) {
+    if (!s) return '–';
+    const t = String(s).replace(/-/g, ''); const j = +t.slice(0, 4), m = +t.slice(4, 6), d = +t.slice(6, 8);
+    return `${d} ${MAANDEN[m - 1]}` + (zonderJaar ? '' : ` ${j}`);
+  }
+  const eerste = a => a ? (a[0] != null ? a[0] : a[1]) : null;
+
+  // ---------- gemeenten ----------
+  const GMRAW = "0014:Groningen|0034:Almere|0037:Stadskanaal|0047:Veendam|0050:Zeewolde|0059:Achtkarspelen|0060:Ameland|0072:Harlingen|0074:Heerenveen|0080:Leeuwarden|0085:Ooststellingwerf|0086:Opsterland|0088:Schiermonnikoog|0090:Smallingerland|0093:Terschelling|0096:Vlieland|0098:Weststellingwerf|0106:Assen|0109:Coevorden|0114:Emmen|0118:Hoogeveen|0119:Meppel|0141:Almelo|0147:Borne|0148:Dalfsen|0150:Deventer|0153:Enschede|0158:Haaksbergen|0160:Hardenberg|0163:Hellendoorn|0164:Hengelo (O.)|0166:Kampen|0168:Losser|0171:Noordoostpolder|0173:Oldenzaal|0175:Ommen|0177:Raalte|0180:Staphorst|0183:Tubbergen|0184:Urk|0189:Wierden|0193:Zwolle|0197:Aalten|0200:Apeldoorn|0202:Arnhem|0203:Barneveld|0209:Beuningen|0213:Brummen|0214:Buren|0216:Culemborg|0221:Doesburg|0222:Doetinchem|0225:Druten|0226:Duiven|0228:Ede|0230:Elburg|0232:Epe|0233:Ermelo|0243:Harderwijk|0244:Hattem|0246:Heerde|0252:Heumen|0262:Lochem|0263:Maasdriel|0267:Nijkerk|0268:Nijmegen|0269:Oldebroek|0273:Putten|0274:Renkum|0275:Rheden|0277:Rozendaal|0279:Scherpenzeel|0281:Tiel|0285:Voorst|0289:Wageningen|0293:Westervoort|0294:Winterswijk|0296:Wijchen|0297:Zaltbommel|0299:Zevenaar|0301:Zutphen|0302:Nunspeet|0303:Dronten|0307:Amersfoort|0308:Baarn|0310:De Bilt|0312:Bunnik|0313:Bunschoten|0317:Eemnes|0321:Houten|0327:Leusden|0331:Lopik|0335:Montfoort|0339:Renswoude|0340:Rhenen|0342:Soest|0344:Utrecht|0345:Veenendaal|0351:Woudenberg|0352:Wijk bij Duurstede|0353:IJsselstein|0355:Zeist|0356:Nieuwegein|0358:Aalsmeer|0361:Alkmaar|0362:Amstelveen|0363:Amsterdam|0373:Bergen (NH.)|0375:Beverwijk|0376:Blaricum|0377:Bloemendaal|0383:Castricum|0384:Diemen|0385:Edam-Volendam|0388:Enkhuizen|0392:Haarlem|0394:Haarlemmermeer|0396:Heemskerk|0397:Heemstede|0399:Heiloo|0400:Den Helder|0402:Hilversum|0405:Hoorn|0406:Huizen|0415:Landsmeer|0417:Laren (NH.)|0420:Medemblik|0431:Oostzaan|0432:Opmeer|0437:Ouder-Amstel|0439:Purmerend|0441:Schagen|0448:Texel|0450:Uitgeest|0451:Uithoorn|0453:Velsen|0473:Zandvoort|0479:Zaanstad|0482:Alblasserdam|0484:Alphen aan den Rijn|0489:Barendrecht|0498:Drechterland|0502:Capelle aan den IJssel|0503:Delft|0505:Dordrecht|0512:Gorinchem|0513:Gouda|0518:'s-Gravenhage|0523:Hardinxveld-Giessendam|0531:Hendrik-Ido-Ambacht|0532:Stede Broec|0534:Hillegom|0537:Katwijk|0542:Krimpen aan den IJssel|0546:Leiden|0547:Leiderdorp|0553:Lisse|0556:Maassluis|0569:Nieuwkoop|0575:Noordwijk|0579:Oegstgeest|0589:Oudewater|0590:Papendrecht|0597:Ridderkerk|0599:Rotterdam|0603:Rijswijk (ZH.)|0606:Schiedam|0610:Sliedrecht|0613:Albrandswaard|0622:Vlaardingen|0626:Voorschoten|0627:Waddinxveen|0629:Wassenaar|0632:Woerden|0637:Zoetermeer|0638:Zoeterwoude|0642:Zwijndrecht|0654:Borsele|0664:Goes|0668:West Maas en Waal|0677:Hulst|0678:Kapelle|0687:Middelburg (Z.)|0703:Reimerswaal|0715:Terneuzen|0716:Tholen|0717:Veere|0718:Vlissingen|0736:De Ronde Venen|0737:Tytsjerksteradiel|0743:Asten|0744:Baarle-Nassau|0748:Bergen op Zoom|0753:Best|0755:Boekel|0757:Boxtel|0758:Breda|0762:Deurne|0765:Pekela|0766:Dongen|0770:Eersel|0772:Eindhoven|0777:Etten-Leur|0779:Geertruidenberg|0784:Gilze en Rijen|0785:Goirle|0794:Helmond|0796:'s-Hertogenbosch|0797:Heusden|0798:Hilvarenbeek|0809:Loon op Zand|0820:Nuenen, Gerwen en Nederwetten|0823:Oirschot|0824:Oisterwijk|0826:Oosterhout|0828:Oss|0840:Rucphen|0845:Sint-Michielsgestel|0847:Someren|0848:Son en Breugel|0851:Steenbergen|0852:Waterland|0855:Tilburg|0858:Valkenswaard|0861:Veldhoven|0865:Vught|0866:Waalre|0867:Waalwijk|0873:Woensdrecht|0879:Zundert|0880:Wormerland|0882:Landgraaf|0888:Beek (L.)|0889:Beesel|0893:Bergen (L.)|0899:Brunssum|0907:Gennep|0917:Heerlen|0928:Kerkrade|0935:Maastricht|0938:Meerssen|0944:Mook en Middelaar|0946:Nederweert|0957:Roermond|0965:Simpelveld|0971:Stein (L.)|0981:Vaals|0983:Venlo|0984:Venray|0986:Voerendaal|0988:Weert|0994:Valkenburg aan de Geul|0995:Lelystad|1507:Horst aan de Maas|1509:Oude IJsselstreek|1525:Teylingen|1581:Utrechtse Heuvelrug|1586:Oost Gelre|1598:Koggenland|1621:Lansingerland|1640:Leudal|1641:Maasgouw|1652:Gemert-Bakel|1655:Halderberge|1658:Heeze-Leende|1659:Laarbeek|1667:Reusel-De Mierden|1669:Roerdalen|1674:Roosendaal|1676:Schouwen-Duiveland|1680:Aa en Hunze|1681:Borger-Odoorn|1690:De Wolden|1695:Noord-Beveland|1696:Wijdemeren|1699:Noordenveld|1700:Twenterand|1701:Westerveld|1705:Lingewaard|1706:Cranendonck|1708:Steenwijkerland|1709:Moerdijk|1711:Echt-Susteren|1714:Sluis|1719:Drimmelen|1721:Bernheze|1723:Alphen-Chaam|1724:Bergeijk|1728:Bladel|1729:Gulpen-Wittem|1730:Tynaarlo|1731:Midden-Drenthe|1734:Overbetuwe|1735:Hof van Twente|1740:Neder-Betuwe|1742:Rijssen-Holten|1771:Geldrop-Mierlo|1773:Olst-Wijhe|1774:Dinkelland|1783:Westland|1842:Midden-Delfland|1859:Berkelland|1876:Bronckhorst|1883:Sittard-Geleen|1884:Kaag en Braassem|1891:Dantumadiel|1892:Zuidplas|1894:Peel en Maas|1895:Oldambt|1896:Zwartewaterland|1900:Súdwest-Fryslân|1901:Bodegraven-Reeuwijk|1903:Eijsden-Margraten|1904:Stichtse Vecht|1911:Hollands Kroon|1916:Leidschendam-Voorburg|1924:Goeree-Overflakkee|1926:Pijnacker-Nootdorp|1930:Nissewaard|1931:Krimpenerwaard|1940:De Fryske Marren|1942:Gooise Meren|1945:Berg en Dal|1948:Meierijstad|1949:Waadhoeke|1950:Westerwolde|1952:Midden-Groningen|1954:Beekdaelen|1955:Montferland|1959:Altena|1960:West Betuwe|1961:Vijfheerenlanden|1963:Hoeksche Waard|1966:Het Hogeland|1969:Westerkwartier|1970:Noardeast-Fryslân|1978:Molenlanden|1979:Eemsdelta|1980:Dijk en Waard|1982:Land van Cuijk|1991:Maashorst|1992:Voorne aan Zee";
+  const ALIAS = { 'Den Haag': '0518', 'Den Bosch': '0796' };
+  const GM = GMRAW.split('|').map(x => { const i = x.indexOf(':'); return { c: x.slice(0, i), n: x.slice(i + 1) }; })
+    .sort((a, b) => a.n.replace(/^'s-/, '').localeCompare(b.n.replace(/^'s-/, ''), 'nl'));
+  const byName = new Map(GM.map(g => [g.n.toLowerCase(), g]));
+  Object.entries(ALIAS).forEach(([a, c]) => byName.set(a.toLowerCase(), GM.find(g => g.c === c)));
+  $('#gmList').innerHTML = GM.map(g => `<option value="${esc(g.n)}"></option>`).join('') + Object.keys(ALIAS).map(a => `<option value="${esc(a)}"></option>`).join('');
+
+  // ---------- thema ----------
+  try { const t = localStorage.getItem('jl-theme'); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+  $('#themeBtn').addEventListener('click', () => {
+    const dark = document.documentElement.dataset.theme ? document.documentElement.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+    document.documentElement.dataset.theme = dark ? 'light' : 'dark';
+    try { localStorage.setItem('jl-theme', document.documentElement.dataset.theme); } catch (e) {}
+    if (S && S.k) renderAlles();
+  });
+  const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+
+  // ---------- ophalen ----------
+  async function getJSON(u, pogingen = 3) {
+    let last;
+    for (let i = 0; i < pogingen; i++) {
+      const ac = new AbortController(); const to = setTimeout(() => ac.abort(), 30000);
+      try { const r = await fetch(u, { signal: ac.signal }); if (!r.ok) throw new Error('HTTP ' + r.status); return await r.json(); }
+      catch (e) { last = e; if (i < pogingen - 1) await new Promise(res => setTimeout(res, 700 * (i + 1))); }
+      finally { clearTimeout(to); }
+    }
+    throw last;
+  }
+  async function haalGz(u) {
+    const r = await fetch(u);
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const buf = await r.arrayBuffer();
+    if (typeof DecompressionStream === 'undefined') throw new Error('deze browser kan het bestand niet uitpakken');
+    const st = new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'));
+    return JSON.parse(await new Response(st).text());
+  }
+
+  // ---------- staat ----------
+  let S = null, KN = null, W = null;
+  let maat = 'pet', sortKey = null, sortDir = 1, selCode = null;
+  let map = null, layer = null, gjLayer = null;
+  const fouten = new Set();
+  function voortgang(stap, totaal, txt) { $('#progress').hidden = stap >= totaal; $('#barFill').style.width = Math.round(100 * stap / totaal) + '%'; $('#progTxt').textContent = txt; }
+  function toonMelding() {
+    if (!fouten.size) { $('#melding').hidden = true; return; }
+    const t = new Date().toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit' });
+    $('#meldingTekst').textContent = `Om ${t} kwam er geen antwoord voor: ${[...fouten].join(', ')}. De rest van de pagina werkt wel.`;
+    $('#melding').hidden = false;
+  }
+  const sel = () => S && S.k && selCode ? S.k.bu.find(o => o.c === selCode) : null;
+  const regen = o => S && S.rb ? S.rb.get(o.c) : null;
+  const wjaar = () => W && W.meta ? W.meta.jaar : 2025;
+
+  // ---------- kiezen ----------
+  async function kies(g) {
+    $('#intro').hidden = true; $('#result').hidden = false;
+    $('#gmInput').value = g.n;
+    document.title = `Klimaat per buurt ${g.n} · Open Data Atelier`;
+    try { localStorage.setItem('jl-gemeente', g.c); } catch (e) {}
+    S = { g, k: null, w: null, rb: null, geo: null, opgehaald: null, bounded: false };
+    const hk = (location.hash.match(/[#&]buurt=([^&]+)/) || [])[1];
+    selCode = hk ? decodeURIComponent(hk) : null; fouten.clear(); toonMelding();
+    const km = (location.hash.match(/kaart=(\w+)/) || [])[1]; if (km && MATEN.some(x => x.k === km)) maat = km;
+    $('#leadBig').textContent = g.n; $('#leadSub').textContent = 'cijfers ophalen…';
+    ['#weer', '#riool', '#hitte', '#regen', '#tblWrap', '#dossier', '#maten', '#mapLegend', '#peil'].forEach(s => { $(s).innerHTML = ''; });
+    voortgang(0, 2, 'Cijfers en buurtgrenzen ophalen…');
+    const pKN = KN ? Promise.resolve(KN) : getJSON(KEA + 'index.json').then(x => (KN = x)).catch(() => null);
+    const pW = W ? Promise.resolve(W) : getJSON(KNMI + 'index.json').then(x => (W = x)).catch(() => { fouten.add('het weer (KNMI)'); return null; });
+    const [k, w, geo] = await Promise.all([
+      haalGz(KEA + g.c + '.json.gz').catch(() => { fouten.add('de kaarten van de Klimaateffectatlas'); return null; }),
+      haalGz(KNMI + g.c + '.json.gz').catch(() => { fouten.add('de regen per buurt (KNMI)'); return null; }),
+      getJSON(wbUrl(g.c)).catch(() => { fouten.add('buurtgrenzen (PDOK)'); return null; }),
+      pKN, pW
+    ]);
+    if (S.g !== g) return;
+    S.opgehaald = new Date();
+    S.k = k && k.formaat === 1 && k.bu && k.bu.length && k.bu[0].lb ? k : null;
+    if (k && !S.k) fouten.add('de kaarten van de Klimaateffectatlas (oude vorm)');
+    S.w = w; S.rb = w ? new Map(w.bu.map(b => [b.c, b])) : null;
+    S.geo = geo ? { type: 'FeatureCollection', features: geo.features.filter(f => f.properties.water !== 'JA') } : null;
+    toonMelding();
+    if (selCode && !(S.k && S.k.bu.some(o => o.c === selCode))) selCode = null;
+    renderAlles();
+    voortgang(2, 2, '');
+  }
+  function renderAlles() {
+    document.querySelectorAll('.wjaar').forEach(e => { e.textContent = wjaar(); });
+    renderWeer(); renderRiool();
+    if (S.k) { renderMaten(); renderKaart(); renderDossier(sel()); renderBlokken(); renderTabel(); }
+    else { $('#dossier').innerHTML = '<p class="small muted" style="margin:0">De kaarten per buurt konden niet worden opgehaald.</p>'; }
+    renderVoet();
+  }
+
+  // ---------- het weer (kern) ----------
+  function drie(v, f, eenheid) {
+    // v = [jaar, gemiddeld 1991–2020, rond 2050 laagste, rond 2050 hoogste]
+    const mx = Math.max(...v.filter(x => x != null), 0.0001) * 1.08;
+    const p = x => Math.max(0, Math.min(100, 100 * x / mx));
+    const rij = (l, bar, val, nu) => `<span class="l${nu ? ' nu' : ''}">${l}</span><span class="t">${bar}</span><span class="v">${val}</span>`;
+    return `<div class="drie">
+      ${rij('1991–2020', v[1] == null ? '' : `<i style="width:${p(v[1])}%;background:var(--norm)"></i>`, f(v[1]))}
+      ${rij(wjaar(), v[0] == null ? '' : `<i style="width:${p(v[0])}%;background:var(--nu)"></i>`, f(v[0]), 1)}
+      ${rij('rond 2050', v[2] == null ? '' : `<i style="left:${p(Math.min(v[2], v[3]))}%;width:${Math.max(1.5, p(Math.abs(v[3] - v[2])))}%;background:var(--toek)"></i>`, v[2] == null ? '–' : (f(Math.min(v[2], v[3])) === f(Math.max(v[2], v[3])) ? f(v[2]) : `${f(Math.min(v[2], v[3]))}–${f(Math.max(v[2], v[3]))}`))}
+    </div>`;
+  }
+  function renderWeer() {
+    const g = W && W.gm ? W.gm[S.g.c] : null, m = W ? W.meta : null;
+    if (!g) { $('#weer').innerHTML = `<p class="small muted">${W ? 'Voor deze gemeente is er geen weer van het KNMI in de werkbank.' : 'Het weer van het KNMI kon niet worden opgehaald.'}</p>`; $('#peil').textContent = ''; $('#leadSub').textContent = S.k ? `${S.k.bu.length} buurten` : ''; return; }
+    const dag = v => v == null ? '–' : fD(v) + (Math.round(v * 10) / 10 === 1 ? ' dag' : ' dagen');
+    const kaart = (kop, uitleg, v, groot, f, extra) => `<div class="wk"><span class="eyebrow">${kop}</span><span class="u-val">${groot}</span><span class="u-sub">${uitleg}</span>${drie(v, f)}${extra ? `<span class="u-sub">${extra}</span>` : ''}</div>`;
+    const nacht = v => v == null ? '–' : fD(v) + (Math.round(v * 10) / 10 === 1 ? ' nacht' : ' nachten');
+    $('#weer').innerHTML =
+      kaart('Tropische dagen', 'dagen van 30 graden of meer', g.td, dag(g.td[0]), fD, g.tx ? `Warmste dag: ${fG(g.tx[0])} op ${datum(g.tx[1], 1)}` : '') +
+      kaart('Warme nachten', 'nachten die niet onder de 20 graden kwamen', g.tn, nacht(g.tn[0]), fD) +
+      kaart('Dagen met veel regen', 'dagen met 25 mm of meer', g.r25, dag(g.r25[0]), fD, g.rx ? `Natste dag: ${fMm(g.rx[0])} op ${datum(g.rx[1], 1)}, gemiddeld over de gemeente` : '') +
+      kaart('Regen in het hele jaar', 'millimeter, gemiddeld over de gemeente', g.rs, fMm(g.rs[0]), fmt);
+    $('#leadSub').textContent = S.k ? `${S.k.bu.length} buurten · ${nf.format(Math.round(S.k.gm.la / 10000))} hectare land` : '';
+    $('#peil').innerHTML = `Weer: KNMI, heel <b>${m.jaar}</b> (temperatuur ${datum(m.temp[0], 1)} tot en met ${datum(m.temp[1])}, buiten die periode komt 30 graden niet voor). Kaarten per buurt: Klimaateffectatlas, 2026${S.k ? `, tabel van ${esc(S.k.tabel)}` : ''}, buurtindeling ${BUURTJAAR}. Riolering: jaarrekening 2025.`;
+  }
+  function renderRiool() {
+    const r = RIOOL.gm[S.g.c], nl = RIOOL.nl;
+    const unit = (l, v, s) => `<div class="unit"><span class="eyebrow">${l}</span><span class="u-val">${v}</span><span class="u-sub">${s}</span></div>`;
+    if (!r) { $('#riool').innerHTML = `<p class="small muted" style="grid-column:1/-1;margin:0">Van ${esc(S.g.n)} staat er geen jaarrekening 2025 bij het CBS. Nederland: ${fE(1000 * nl[0] / nl[2])} per inwoner aan lasten.</p>`; return; }
+    const pi = k => 1000 * k / r[2], mln = k => nf1.format(k / 1000) + ' mln';
+    $('#riool').innerHTML =
+      unit('Lasten riolering', fE(pi(r[0])) + ' <small style="font-size:.9rem;font-weight:600;color:var(--muted)">per inwoner</small>', `€ ${mln(r[0])} in 2025 · alle gemeenten samen ${fE(1000 * nl[0] / nl[2])} per inwoner`) +
+      unit('Baten riolering', fE(pi(r[1])) + ' <small style="font-size:.9rem;font-weight:600;color:var(--muted)">per inwoner</small>', `€ ${mln(r[1])}, vooral rioolheffing · alle gemeenten samen ${fE(1000 * nl[1] / nl[2])} per inwoner`) +
+      `<p class="small muted" style="grid-column:span 2;margin:0;align-self:center;max-width:60ch">Riolering is het grootste herkenbare deel van wat een gemeente aan water en klimaat uitgeeft; klimaatadaptatie heeft in de boekhouding geen eigen plek. De lasten zijn inclusief rente en afschrijving op het riool. <a href="iv3spiegel.html#gm=${S.g.c}">Alle uitgaven in de Iv3-spiegel →</a></p>`;
+  }
+
+  // ---------- kaart ----------
+  const steen = o => o.lb && o.lb[4] != null ? Math.round((o.lb[4] + o.lb[5]) * 10) / 10 : null;
+  const MATEN = [
+    { k: 'pet', t: 'Gevoelstemperatuur', lang: 'Gevoelstemperatuur op een hete zomermiddag', v: o => o.pet, f: fG, gr: [42, 43.5, 45, 46.5], pal: 'w', eenh: '°C', soort: 'model, situatie 2022' },
+    { k: 'bk', t: 'Boomkronen', lang: 'Deel van het land onder een boomkroon', v: o => eerste(o.bk), f: fP, gr: [5, 10, 15, 25], pal: 'g', eenh: '%', soort: 'luchtopname' },
+    { k: 'sl', t: 'Schaduw op paden', lang: 'Schaduw op fiets- en wandelpaden', v: o => eerste(o.sl), f: fP, gr: [20, 30, 40, 50], pal: 'g', eenh: '%', soort: 'luchtopname' },
+    { k: 'gr', t: 'Groen', lang: 'Groen, deel van het land', v: o => o.gr, f: fP, gr: [10, 20, 30, 40], pal: 'g', eenh: '%', soort: '2024' },
+    { k: 'st', t: 'Verhard en bebouwd', lang: 'Verhard of bebouwd, deel van het land', v: steen, f: fP, gr: [20, 40, 55, 70], pal: 's', eenh: '%', soort: '2024' },
+    { k: 'rs', t: 'Regen in het jaar', lang: 'Regen in het hele jaar', v: o => { const r = regen(o); return r ? r.rs : null; }, f: fMm, gr: null, pal: 'b', eenh: 'mm', soort: 'gemeten', weer: 1 },
+    { k: 'rx', t: 'Natste dag', lang: 'Regen op de natste dag van het jaar', v: o => { const r = regen(o); return r && r.rx ? r.rx[0] : null; }, f: fMm, gr: null, pal: 'b', eenh: 'mm', soort: 'gemeten', weer: 1 }
+  ];
+  const grenzen = m => m.gr || (W && W.meta && W.meta.kl && W.meta.kl[m.k]) || [0, 0, 0, 0];
+  const klasse = (m, v) => { const g = grenzen(m); let i = 0; while (i < 4 && v >= g[i]) i++; return i; };
+  const kleur = (m, v) => v == null ? css('--leeg') : css(`--${m.pal}${klasse(m, v) + 1}`);
+  function legenda(m) {
+    const g = grenzen(m), e = m.eenh === '%' ? '%' : ' ' + m.eenh, n = x => nf1.format(x);
+    const t = [`minder dan ${n(g[0])}${e}`, `${n(g[0])} tot ${n(g[1])}`, `${n(g[1])} tot ${n(g[2])}`, `${n(g[2])} tot ${n(g[3])}`, `${n(g[3])}${e} of meer`];
+    return `<span>${esc(m.lang)}${m.weer ? ' ' + wjaar() : ''} <span class="muted">(${esc(m.soort)})</span>:</span>` + t.map((x, i) => `<span><i class="sw" style="background:${css(`--${m.pal}${i + 1}`)}"></i>${x}</span>`).join('') + `<span><i class="sw" style="background:${css('--leeg')};border:1px dashed var(--muted)"></i>geen cijfer</span>`;
+  }
+  function renderMaten() {
+    $('#maten').innerHTML = '<span class="muted small">Kaart</span>' + MATEN.filter(m => !m.weer || S.rb).map(m => `<button class="btn linkish${m.k === maat ? ' primary' : ''}" type="button" data-k="${m.k}" aria-pressed="${m.k === maat}">${esc(m.t)}${m.weer ? ' ' + wjaar() : ''}</button>`).join('');
+    $('#maten').querySelectorAll('button').forEach(b => b.addEventListener('click', () => { maat = b.dataset.k; renderMaten(); renderKaart(); renderDossier(sel()); zetHash(); }));
+  }
+  const huidig = () => { let m = MATEN.find(x => x.k === maat); if (m.weer && !S.rb) { maat = 'pet'; m = MATEN[0]; } return m; };
+  function renderKaart() {
+    if (typeof L === 'undefined') { $('#map').innerHTML = '<p class="small muted" style="padding:12px">De kaartbibliotheek kon niet laden. De tabel werkt wel.</p>'; return; }
+    if (!map) {
+      map = L.map('map', { scrollWheelZoom: false });
+      L.tileLayer('https://service.pdok.nl/brt/achtergrondkaart/wmts/v2_0/grijs/EPSG:3857/{z}/{x}/{y}.png', { maxZoom: 19, attribution: 'Kaart: <a href="https://www.pdok.nl">PDOK</a> BRT · Buurtgrenzen: CBS' }).addTo(map);
+      map.on('focus', () => map.scrollWheelZoom.enable());
+      map.setView([52.1, 5.3], 7);
+    }
+    if (layer) layer.remove(); layer = null; gjLayer = null;
+    const m = huidig();
+    $('#mapLegend').innerHTML = legenda(m);
+    layer = L.featureGroup().addTo(map);
+    if (!S.geo) { $('#mapLegend').insertAdjacentHTML('afterbegin', '<span>De buurtgrenzen konden niet worden opgehaald. De tabel werkt wel.</span>'); return; }
+    const byCode = new Map(S.k.bu.map(o => [o.c, o]));
+    gjLayer = L.geoJSON(S.geo, {
+      style: f => { const o = byCode.get(f.properties.buurtcode), isSel = o && o.c === selCode, v = o ? m.v(o) : null;
+        return { color: isSel ? css('--fg') : css('--surface'), weight: isSel ? 3 : 1, fillColor: kleur(m, v), fillOpacity: 0.85, dashArray: v == null ? '3 3' : null }; },
+      onEachFeature: (f, ly) => {
+        const o = byCode.get(f.properties.buurtcode);
+        ly.bindTooltip(`<b>${esc(o ? o.n : f.properties.buurtnaam)}</b><br>${o && m.v(o) != null ? `${esc(m.lang)}: ${m.f(m.v(o))}` : 'geen cijfer'}`, { sticky: true });
+        if (o) ly.on('click', () => kiesBuurt(o.c, false));
+      }
+    }).addTo(layer);
+    const passen = !S.bounded; S.bounded = true;
+    setTimeout(() => { map.invalidateSize(); if (passen && gjLayer && gjLayer.getLayers().length) { if (selCode) zoomSel(); else map.fitBounds(gjLayer.getBounds(), { padding: [16, 16] }); } }, 60);
+  }
+  function zoomSel() {
+    if (!gjLayer) return; const o = sel(); if (!o) return;
+    const ls = gjLayer.getLayers().filter(l => l.feature.properties.buurtcode === o.c);
+    if (ls.length) map.fitBounds(L.featureGroup(ls).getBounds(), { padding: [40, 40], maxZoom: 16 });
+  }
+
+  // ---------- stapels en staven ----------
+  const PETK = [['29–34 °C', '--w1'], ['35–40 °C', '--w2'], ['41–45 °C', '--w3'], ['46–50 °C', '--w4'], ['51 °C of meer', '--w5']];
+  const LBK = [['Gras', '--lb-gras'], ['Struiken', '--lb-struik'], ['Open grond', '--lb-onv'], ['Halfverhard', '--lb-half'], ['Verhard', '--lb-verh'], ['Gebouwen', '--lb-geb'], ['Akker en weiland', '--lb-agr']];
+  const P30K = [['30% of meer boomkroon', '--g5'], ['10 tot 30%', '--g3'], ['minder dan 10%', '--s2']];
+  const SHK = [['Schaduw van bomen', '--sh-groen'], ['Schaduw van gebouwen', '--sh-grijs'], ['Geen schaduw', '--leeg']];
+  function stack(v, K) {
+    if (!v || v.some(x => x == null)) return '<span class="small muted">geen cijfer</span>';
+    return `<div class="stack">${v.map((x, i) => `<i style="width:${Math.max(0, x)}%;background:${css(K[i][1])}" title="${esc(K[i][0])}: ${fP(x)}"></i>`).join('')}</div>`;
+  }
+  const kl = K => `<div class="kl">${K.map(k => `<span><i style="background:${css(k[1])}"></i>${esc(k[0])}</span>`).join('')}</div>`;
+  function schalen() {
+    const o = sel(), r = [];
+    if (o) r.push({ n: o.n, d: o, sel: 1, bu: 1 });
+    r.push({ n: S.g.n, d: S.k.gm });
+    if (KN && KN.nl) r.push({ n: 'Nederland', d: KN.nl });
+    return r;
+  }
+  const rijenStack = (f, K) => `<div class="rijen">${schalen().map(r => `<span class="nm${r.sel ? ' sel' : ''}">${esc(r.n)}</span>${stack(f(r.d, r), K)}`).join('')}</div>`;
+  function staven(rows, f, kleurVar, max) {
+    const mx = max || Math.max(...rows.map(r => r.v || 0), 1);
+    return `<div class="rijen">${rows.map(r => `<span class="nm${r.sel ? ' sel' : ''}">${esc(r.n)}</span><div class="staaf"><div class="t">${r.v == null ? '' : `<i style="width:${Math.min(100, 100 * r.v / mx)}%;background:${css(kleurVar)}"></i>`}</div><span class="v">${r.v == null ? '–' : f(r.v)}</span></div>`).join('')}</div>`;
+  }
+  const p30 = d => d.p30 == null || d.p10 == null ? null : [d.p30, d.p10, Math.max(0, 100 - d.p30 - d.p10)];
+  const shd = d => { const g = d.slg; return !g || g[0] == null || g[1] == null ? null : [g[1], g[0], Math.max(0, 100 - g[0] - g[1])]; };
+  function jarenOpname(i) {
+    const j = [...new Set(S.k.bu.map(b => (i === 0 || b.bk[0] != null || i === 2) ? b.j[i] : null).filter(Boolean).flatMap(x => x.split('–')))].sort();
+    return j.length ? (j[0] === j[j.length - 1] ? j[0] : j[0] + '–' + j[j.length - 1]) : null;
+  }
+  function renderBlokken() {
+    const o = sel(), K = S.k.gm, N = KN && KN.nl;
+    const kaart = (kop, noemer, inhoud, noot) => `<div class="chart"><div class="chart-kop"><h3>${kop}</h3><span class="noemer">${noemer}</span></div>${inhoud}${noot ? `<p class="noot small">${noot}</p>` : ''}</div>`;
+    // boomkroon in drie luchtopnamen
+    let bkRows;
+    if (o) bkRows = [0, 1, 2].map(i => ({ n: o.j[i] || ['nieuwste', '2020–2022', '2014–2019'][i], v: o.bk[i], sel: i === (o.bk[0] != null ? 0 : 1) })).filter(r => r.v != null);
+    else bkRows = [0, 1, 2].map(i => ({ n: jarenOpname(i) || ['nieuwste', '2020–2022', '2014–2019'][i], v: K.bk3 ? K.bk3[i] : null, sel: K.bk3 && i === (K.bk3[0] != null ? 0 : 1) })).filter(r => r.v != null);
+    const bkExtra = o ? [{ n: 'Openbaar gebied', v: o.bko }, { n: 'Niet openbaar', v: o.bkn }] : [{ n: 'Openbaar gebied', v: K.bko }, { n: 'Niet openbaar', v: K.bkn }, { n: 'Binnen de kom', v: K.kom ? K.kom[4] : null }, { n: 'Nederland, binnen de kom', v: N && N.kom ? N.kom[4] : null }];
+    const deels = !o && K.bk3 && K.bk3[3] > 0 && K.bk3[3] < 100 ? ` De drie opnamen naast elkaar gelden voor de buurten met de nieuwste opname (${K.bk3[3]}% van het land).` : '';
+    $('#hitte').innerHTML =
+      kaart('Gevoelstemperatuur op een hete zomermiddag', 'deel van de buitenruimte per klasse · model, situatie 2022',
+        rijenStack(d => d.pk, PETK) + kl(PETK),
+        `Gemiddeld: ${o ? esc(o.n) + ' ' + fG(o.pet) + ' · ' : ''}${esc(S.g.n)} ${fG(K.pet)}${N ? ' · Nederland ' + fG(N.pet) : ''}. Hoe het aanvoelt in de zon of de schaduw, niet de temperatuur van de lucht.`) +
+      kaart('Boomkronen', `deel van het land onder een boomkroon · ${o ? esc(o.n) : esc(S.g.n)}`,
+        staven(bkRows, fP, '--g4', Math.max(40, ...bkRows.map(r => r.v))) + '<h3 class="small muted" style="font-weight:600;margin-top:4px">Nieuwste opname, naar soort gebied</h3>' + staven(bkExtra, fP, '--g3', Math.max(40, ...bkExtra.map(r => r.v || 0))),
+        `Uit luchtopnamen; het jaar verschilt per buurt.${deels} Een verschil van een procentpunt tussen twee opnamen kan ook aan de opname liggen.`) +
+      kaart('Bomen rond gebouwen', 'gebouwen naar de boomkronen in hun omgeving · nieuwste luchtopname',
+        rijenStack(d => p30(d), P30K) + kl(P30K),
+        `Een vuistregel voor een koele buurt is dat 30% van de omgeving van een gebouw onder boomkronen ligt. ${o ? esc(o.n) + ': ' + fmt(o.pa) + ' gebouwen' : esc(S.g.n) + ': ' + fmt(K.pa) + ' gebouwen'}. Hoe groot "de omgeving" is, bepaalt de Klimaateffectatlas.`) +
+      kaart('Schaduw op fiets- en wandelpaden', 'deel van de paden in de schaduw · nieuwste luchtopname',
+        rijenStack(d => shd(d), SHK) + kl(SHK),
+        'Berekend voor een zomermiddag uit de hoogte van bomen en gebouwen.');
+    // regen en ondergrond
+    const wg = W && W.gm ? W.gm[S.g.c] : null, wn = W ? W.nl : null, ro = o ? regen(o) : null;
+    const rr = [];
+    if (o) rr.push({ n: o.n, v: ro ? ro.rs : null, sel: 1 });
+    rr.push({ n: S.g.n, v: wg ? wg.rs[0] : null }); rr.push({ n: 'Nederland', v: wn ? wn.rs[0] : null });
+    rr.push({ n: S.g.n + ', gemiddeld 1991–2020', v: wg ? wg.rs[1] : null });
+    const regenTxt = o ? (ro ? `${esc(o.n)}: ${fD(ro.r25)} ${ro.r25 === 1 ? 'dag' : 'dagen'} met 25 mm of meer; natste dag ${fMm(ro.rx[0])} op ${datum(ro.rx[1], 1)}.` : 'Voor deze buurt is er geen regencijfer.')
+      : (wg ? `${esc(S.g.n)}: ${fD(wg.r25[0])} dagen met 25 mm of meer; kies op de kaart "Natste dag" om te zien waar de zwaarste bui viel.` : '');
+    const komRij = (n, d) => d && d.kom && d.kom[1] != null ? `<span class="nm">${esc(n)}</span><span>${fP(d.kom[1])} groen · ${fP(d.kom[2])} verhard · ${fP(d.kom[3])} bebouwd</span>` : '';
+    $('#regen').innerHTML =
+      kaart(`Regen in ${wjaar()}`, 'millimeter in het hele jaar · radar en regenmeters', staven(rr, fMm, '--b4'), regenTxt + ' De radar ziet buien die tussen de regenmeters door vallen; per buurt blijft het een schatting.') +
+      kaart('Ondergrond', 'deel van het land per soort · 2024', rijenStack(d => d.lb, LBK) + kl(LBK) +
+        `<h3 class="small muted" style="font-weight:600;margin-top:4px">Alleen binnen de bebouwde kom</h3><div class="rijen">${komRij(S.g.n, K)}${komRij('Nederland', N)}</div>`,
+        'Gras, struiken en open grond nemen regen op; verharding en daken voeren hem af. Bomen staan hier niet apart: een boom boven een stoep telt als verhard.');
+  }
+
+  // ---------- dossier ----------
+  function renderDossier(o) {
+    const K = S.k, m = huidig();
+    const sep = '<span class="sep" aria-hidden="true">›</span>';
+    const rij = (mm, d, v) => `<dt${mm.k === m.k ? ' class="uit"' : ''}>${esc(mm.t)}${mm.weer ? ' ' + wjaar() : ''}</dt><dd${mm.k === m.k ? ' class="uit"' : ''}>${mm.f(v)}</dd>`;
+    if (!o) {
+      const wg = W && W.gm ? W.gm[S.g.c] : null;
+      const gv = { pet: K.gm.pet, bk: K.gm.bk, sl: K.gm.sl, gr: K.gm.gr, st: K.gm.lb && K.gm.lb[4] != null ? K.gm.lb[4] + K.gm.lb[5] : null, rs: wg ? wg.rs[0] : null, rx: wg && wg.rx ? wg.rx[0] : null };
+      $('#dossier').innerHTML = `<nav class="kruimel" aria-label="Niveau"><span class="eyebrow">Hele gemeente</span></nav><h2>${esc(S.g.n)}</h2>
+        <div class="focus"><span class="fl">${esc(m.lang)}${m.weer ? ' ' + wjaar() : ''}</span><span class="fv">${m.f(gv[m.k])}</span><span class="fc">${esc(m.soort)} · hele gemeente, buurten gewogen naar oppervlakte</span></div>
+        <dl>${MATEN.filter(x => !x.weer || S.rb).map(x => rij(x, null, gv[x.k])).join('')}</dl>
+        <p class="small muted" style="margin:0">De gemeente als geheel telt ook het buitengebied mee. Klik een buurt op de kaart of in de tabel.</p>`;
+      return;
+    }
+    const r = regen(o);
+    $('#dossier').innerHTML = `<nav class="kruimel" aria-label="Niveau"><button type="button" class="eyebrow" data-naar="gm">Hele gemeente</button>${sep}<span class="eyebrow">Buurt</span></nav><h2>${esc(o.n)}</h2>
+      <div class="focus"><span class="fl">${esc(m.lang)}${m.weer ? ' ' + wjaar() : ''}</span><span class="fv">${m.f(m.v(o))}</span><span class="fc">${esc(m.soort)} · ${esc(S.g.n)} ${m.f(m.k === 'pet' ? K.gm.pet : m.k === 'bk' ? K.gm.bk : m.k === 'sl' ? K.gm.sl : m.k === 'gr' ? K.gm.gr : m.k === 'st' ? (K.gm.lb[4] + K.gm.lb[5]) : (W && W.gm[S.g.c] ? (m.k === 'rs' ? W.gm[S.g.c].rs[0] : W.gm[S.g.c].rx[0]) : null))}</span></div>
+      <dl>${MATEN.filter(x => !x.weer || S.rb).map(x => rij(x, o, x.v(o))).join('')}
+        ${r ? `<dt>Dagen met 25 mm of meer</dt><dd>${fD(r.r25)}</dd><dt>Natste dag</dt><dd>${datum(r.rx[1], 1)}</dd>` : ''}
+        <dt>Luchtopname bomen</dt><dd>${esc(o.bk[0] != null ? o.j[0] : o.j[1] || '–')}</dd>
+        <dt>Oppervlakte land</dt><dd>${nf1.format(o.la / 10000)} ha</dd>
+      </dl>
+      <h3>Gevoelstemperatuur per klasse</h3>${stack(o.pk, PETK)}
+      <h3>Ondergrond</h3>${stack(o.lb, LBK)}
+      <p class="small muted" style="margin:0">De grafieken onder de kaart zetten deze buurt naast ${esc(S.g.n)} en Nederland.</p>`;
+    $('#dossier').querySelectorAll('[data-naar]').forEach(b => b.addEventListener('click', () => kiesBuurt(null, false)));
+  }
+  function kiesBuurt(key, vanTabel) {
+    selCode = key && key !== selCode ? key : (vanTabel ? key : null);
+    renderDossier(sel()); renderKaart(); renderBlokken(); markeerRij(); zetHash();
+    if (selCode) zoomSel(); else if (gjLayer && gjLayer.getLayers().length) map.fitBounds(gjLayer.getBounds(), { padding: [16, 16] });
+    if (vanTabel) document.getElementById('dossier').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+  function zetHash() {
+    if (!S) return;
+    history.replaceState(null, '', `#gm=${S.g.c}` + (selCode ? `&buurt=${encodeURIComponent(selCode)}` : '') + (maat !== 'pet' ? `&kaart=${maat}` : ''));
+  }
+
+  // ---------- tabel ----------
+  const COLS = [
+    { k: 'n', t: 'Buurt' },
+    { k: 'pet', t: 'Gevoelstemp.', r: 1, f: fG, v: o => o.pet },
+    { k: 'bk', t: 'Boomkronen', r: 1, f: fP, v: o => eerste(o.bk) },
+    { k: 'sl', t: 'Schaduw paden', r: 1, f: fP, v: o => eerste(o.sl) },
+    { k: 'gr', t: 'Groen', r: 1, f: fP, v: o => o.gr },
+    { k: 'st', t: 'Verhard en bebouwd', r: 1, f: fP, v: steen },
+    { k: 'rs', t: 'Regen', r: 1, f: fMm, v: o => { const r = regen(o); return r ? r.rs : null; }, weer: 1 },
+    { k: 'r25', t: 'Dagen ≥ 25 mm', r: 1, f: fD, v: o => { const r = regen(o); return r ? r.r25 : null; }, weer: 1 },
+    { k: 'rx', t: 'Natste dag', r: 1, f: fMm, v: o => { const r = regen(o); return r && r.rx ? r.rx[0] : null; }, weer: 1 },
+    { k: 'vd', t: 'Ondergrond', x: 1 }
+  ];
+  function renderTabel() {
+    const q = ($('#search').value || '').toLowerCase();
+    const cols = COLS.filter(c => !c.weer || S.rb);
+    let rows = S.k.bu.filter(o => !q || o.n.toLowerCase().includes(q));
+    if (sortKey) { const c = COLS.find(x => x.k === sortKey); rows = rows.slice().sort((a, b) => {
+      const x = c.v ? c.v(a) : a[sortKey], y = c.v ? c.v(b) : b[sortKey];
+      if (x == null && y == null) return 0; if (x == null) return 1; if (y == null) return -1;
+      return (typeof x === 'string' ? x.localeCompare(y, 'nl') : x - y) * sortDir; }); }
+    $('#rowCount').textContent = `${rows.length} buurten · regen ${wjaar()}, de rest uit de Klimaateffectatlas`;
+    const th = cols.map(c => `<th data-k="${c.k}"${c.r ? ' class="r"' : ''}${c.x ? ' style="cursor:default"' : ''}${sortKey === c.k ? ` aria-sort="${sortDir > 0 ? 'ascending' : 'descending'}"` : ''}>${esc(c.t)}</th>`).join('');
+    const tb = rows.map(o => `<tr class="klik${o.c === selCode ? ' sel' : ''}" data-key="${esc(o.c)}">` + cols.map(c => c.x ? `<td>${o.lb && o.lb[0] != null ? `<div class="mini">${o.lb.map((v, i) => `<i style="width:${v}%;background:${css(LBK[i][1])}"></i>`).join('')}</div>` : ''}</td>` : c.r ? `<td class="r">${c.f(c.v(o))}</td>` : `<td>${esc(o[c.k] || '')}</td>`).join('') + '</tr>').join('');
+    $('#tblWrap').innerHTML = `<table><thead><tr>${th}</tr></thead><tbody>${tb}</tbody></table>`;
+    $('#tblWrap').querySelectorAll('th').forEach(h => { const c = COLS.find(x => x.k === h.dataset.k); if (c.x) return; h.addEventListener('click', () => { const k = h.dataset.k; if (sortKey === k) sortDir = -sortDir; else { sortKey = k; sortDir = c.r ? -1 : 1; } renderTabel(); }); });
+    $('#tblWrap').querySelectorAll('tbody tr').forEach(r => r.addEventListener('click', () => kiesBuurt(r.dataset.key, true)));
+  }
+  function markeerRij() { $('#tblWrap').querySelectorAll('tbody tr').forEach(r => r.classList.toggle('sel', r.dataset.key === selCode)); }
+  $('#search').addEventListener('input', () => { if (S && S.k) renderTabel(); });
+
+  // ---------- CSV ----------
+  function csvDownload(naam, kop, rows) {
+    const q = v => { const s = v == null ? '' : String(v); return /[;"\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+    const csv = '﻿' + [kop].concat(rows).map(r => r.map(q).join(';')).join('\r\n');
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+    a.download = naam; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  }
+  $('#csvBtn').addEventListener('click', () => {
+    if (!S || !S.k) return;
+    const bron = `${PRODUCT}, Open Data Atelier, ${location.href}, versie ${VERSIE}; bron: ${BRONREGEL}; weer ${wjaar()}, tabel Klimaateffectatlas ${S.k.tabel}`;
+    const p = v => v == null ? '' : String(v).replace('.', ',');
+    const kop = ['gemeentecode', 'gemeente', 'buurtcode_2024', 'buurt', 'land_m2', 'gevoelstemperatuur_gem_c',
+      'pct_gevoelstemp_29_34', 'pct_gevoelstemp_35_40', 'pct_gevoelstemp_41_45', 'pct_gevoelstemp_46_50', 'pct_gevoelstemp_51_plus',
+      'pct_boomkroon', 'jaar_luchtopname', 'pct_boomkroon_2020_2022', 'pct_boomkroon_2014_2019', 'pct_boomkroon_openbaar', 'pct_boomkroon_niet_openbaar',
+      'gebouwen', 'pct_gebouwen_30pct_boomkroon', 'pct_gebouwen_10_30pct_boomkroon', 'pct_paden_schaduw', 'pct_paden_schaduw_gebouwen', 'pct_paden_schaduw_bomen',
+      'pct_groen', 'pct_gras', 'pct_struiken', 'pct_open_grond', 'pct_halfverhard', 'pct_verhard', 'pct_gebouwen_land', 'pct_akker_weiland',
+      `regen_${wjaar()}_mm`, `dagen_25mm_${wjaar()}`, `natste_dag_${wjaar()}_mm`, 'natste_dag_datum', 'bron'];
+    const rows = S.k.bu.map(o => { const r = regen(o) || {};
+      return ['GM' + S.g.c, S.g.n, o.c, o.n, o.la, p(o.pet)].concat((o.pk || [null, null, null, null, null]).map(p),
+        [p(eerste(o.bk)), o.bk[0] != null ? o.j[0] : o.j[1], p(o.bk[0] != null ? o.bk[1] : null), p(o.bk[2]), p(o.bko), p(o.bkn), o.pa, p(o.p30), p(o.p10), p(eerste(o.sl)), p(o.slg[0]), p(o.slg[1]), p(o.gr)],
+        o.lb.map(p), [p(r.rs), p(r.r25), r.rx ? p(r.rx[0]) : '', r.rx ? r.rx[1] : '', bron]); });
+    csvDownload(`open-data-atelier-klimaat-${S.g.n.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^\w-]+/g, '-').replace(/^-+|-+$/g, '').toLowerCase()}.csv`, kop, rows);
+  });
+
+  // ---------- herken en voet ----------
+  function renderHerken() {
+    const m = document.getElementById('herkenMail'), gh = document.getElementById('herkenGh'); if (!m || !gh) return;
+    const g = S && S.g;
+    const titel = PRODUCT + (g ? ' – ' + g.n : '');
+    const body = 'Pagina: ' + location.href + '\nVersie: ' + VERSIE + '\nGemeente: ' + (g ? g.n + ' (' + g.c + ')' : '') +
+      '\n\nWelk cijfer of welk deel van de pagina:\n\nWat de pagina laat zien:\n\nWat je verwacht, en waar dat cijfer vandaan komt:\n';
+    m.href = 'mailto:' + ['joselin', 'live.nl'].join('@') + '?subject=' + encodeURIComponent('Melding ' + titel) + '&body=' + encodeURIComponent(body);
+    gh.href = 'https://github.com/josephinal/josephinal.github.io/issues/new?title=' + encodeURIComponent(titel + ': ') + '&body=' + encodeURIComponent(body);
+  }
+  function renderVoet() {
+    renderHerken();
+    const t = S.opgehaald ? S.opgehaald.toLocaleString('nl-NL', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '–';
+    const m = W ? W.meta : null;
+    if (m) $('#vWeer').textContent = `gebruikt: heel ${m.jaar}; temperatuur ${datum(m.temp[0], 1)} tot en met ${datum(m.temp[1])}; radarbestand van ${datum(m.radar)}; berekend ${datum(m.gemaakt)}`;
+    if (S.k) $('#vKea').textContent = ` van ${S.k.tabel}`;
+    $('#naarGebied').href = 'gebied.html#gm=' + S.g.c; $('#naarIv3').href = 'iv3spiegel.html#gm=' + S.g.c;
+    $('#foot').innerHTML = `Bronnen: <a href="https://dataplatform.knmi.nl/">KNMI Data Platform</a> (CC BY 4.0)${m ? `, weer van ${m.jaar}, berekend ${esc(datum(m.gemaakt))}` : ''}; <a href="https://www.klimaateffectatlas.nl/">Klimaateffectatlas</a>, 2026 (CC BY 4.0)${S.k ? `, tabel van ${esc(S.k.tabel)}` : ''}; CBS, Iv3 jaarrekening 2025 (CC BY 4.0). Buurtgrenzen ${BUURTJAAR} via <a href="https://api.pdok.nl/cbs/wijken-en-buurten-${BUURTJAAR}/ogc/v1">PDOK</a> (CC BY 4.0). Achtergrondkaart: PDOK BRT. Opgehaald ${t}.<br>Josephine Linders · ${PRODUCT} · versie ${VERSIE}`;
+  }
+  $('#retryBtn').addEventListener('click', () => { if (S) kies(S.g); });
+
+  // ---------- start ----------
+  $('#pickForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const g = byName.get($('#gmInput').value.trim().toLowerCase());
+    if (g) kies(g); else { $('#gmInput').setCustomValidity('Kies een gemeente uit de lijst'); $('#gmInput').reportValidity(); }
+  });
+  $('#gmInput').addEventListener('input', () => {
+    $('#gmInput').setCustomValidity('');
+    const g = byName.get($('#gmInput').value.trim().toLowerCase());
+    if (g && (!S || S.g !== g)) kies(g);
+  });
+  document.querySelectorAll('#snel [data-gm]').forEach(b => b.addEventListener('click', () => { const g = GM.find(x => x.c === b.dataset.gm); if (g) kies(g); }));
+  let bewaard = null; try { bewaard = localStorage.getItem('jl-gemeente'); } catch (e) {}
+  const h = (location.hash.match(/gm=?(\d{4})/i) || [])[1] || bewaard;
+  const g0 = h && GM.find(g => g.c === h);
+  if (g0) kies(g0);
+})();
+</script>
+<!-- Bronvermelding: kant-en-klare verwijzing naar deze pagina -->
+<script>
+(function () {
+  function tekst() {
+    var d = new Date().toLocaleDateString('nl-NL', { day: 'numeric', month: 'long', year: 'numeric' });
+    var t = document.title.replace(/\s*[·|–-]\s*Josephine Linders\s*$/, '');
+    return 'Josephine Linders (2026). ' + t + '. ' + location.href + ' (geraadpleegd op ' + d + ').';
+  }
+  function bouw() {
+    var anker = document.querySelector('footer') || document.body.lastElementChild;
+    if (!anker || document.getElementById('citeer')) return;
+    var p = document.createElement('p');
+    p.id = 'citeer';
+    p.style.cssText = 'font-size:.82em;opacity:.8;margin:1.2em 0 2em;line-height:1.5;overflow-wrap:anywhere';
+    var s = document.createElement('span');
+    var k = document.createElement('button');
+    k.type = 'button';
+    k.textContent = 'Kopieer bronvermelding';
+    k.style.cssText = 'margin-left:.6em;font:inherit;font-size:.95em;padding:.15em .6em;cursor:pointer;border:1px solid currentColor;border-radius:4px;background:transparent;color:inherit';
+    function vul() { s.textContent = 'Citeer deze pagina: ' + tekst(); }
+    k.addEventListener('click', function () {
+      var v = tekst();
+      function ok() { k.textContent = 'Gekopieerd'; setTimeout(function () { k.textContent = 'Kopieer bronvermelding'; }, 1800); }
+      try {
+        if (navigator.clipboard) { navigator.clipboard.writeText(v).then(ok, function () { window.prompt('Kopieer de bronvermelding:', v); }); }
+        else { window.prompt('Kopieer de bronvermelding:', v); }
+      } catch (e) { window.prompt('Kopieer de bronvermelding:', v); }
+    });
+    vul();
+    window.addEventListener('hashchange', vul);
+    p.appendChild(s); p.appendChild(k);
+    anker.after(p);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bouw); else bouw();
+})();
+</script>
+<script>
+/* Toegankelijkheid: tabel bedienbaar met toetsenbord, kaartvlakken geen tabstops (de tabel is de toetsenbordroute). */
+(function () {
+  var RIJ = 'tbody tr.klik';
+  var w = document.getElementById('tblWrap'), m = document.getElementById('map');
+  var laatst = null;
+  function verrijk() {
+    w.querySelectorAll('th').forEach(function (th) {
+      var s = th.getAttribute('style') || '';
+      if (th.querySelector('.kolomknop') || !(th.dataset.k || th.dataset.sort) || /cursor:\s*default/.test(s)) return;
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'kolomknop';
+      while (th.firstChild) b.appendChild(th.firstChild);
+      th.appendChild(b);
+    });
+    w.querySelectorAll(RIJ).forEach(function (tr) {
+      if (tr.classList.contains('gm') || tr.querySelector('.rijknop')) return;
+      var td = Array.prototype.find.call(tr.cells, function (c) { return c.textContent.trim() && !c.querySelector('a,button,input,select'); });
+      if (!td) return;
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'rijknop';
+      while (td.firstChild) b.appendChild(td.firstChild);
+      td.appendChild(b);
+    });
+    if (laatst && document.activeElement === document.body) {
+      if (laatst === 'rij') { var r = w.querySelector('.rijknop'); if (r) r.focus(); }
+      else { var d = w.querySelector(laatst); var k = d && d.querySelector('.kolomknop'); if (k) k.focus(); }
+    }
+    laatst = null;
+  }
+  if (w) {
+    w.addEventListener('focusin', function (e) {
+      var th = e.target.closest && e.target.closest('th');
+      laatst = th ? (th.dataset.k ? 'th[data-k="' + th.dataset.k + '"]' : 'th[data-sort="' + th.dataset.sort + '"]') : (e.target.classList.contains('rijknop') ? 'rij' : null);
+    });
+    new MutationObserver(verrijk).observe(w, { childList: true });
+    verrijk();
+  }
+  if (m) {
+    var uit = function () { m.querySelectorAll('path.leaflet-interactive').forEach(function (p) { if (p.getAttribute('tabindex') !== '-1') p.setAttribute('tabindex', '-1'); }); };
+    new MutationObserver(uit).observe(m, { childList: true, subtree: true, attributes: true, attributeFilter: ['tabindex'] });
+    uit();
+    if (m.getAttribute('aria-label')) m.setAttribute('aria-label', m.getAttribute('aria-label') + '; dezelfde gegevens staan in de tabel');
+  }
+})();
+</script>
+</body>
+</html>

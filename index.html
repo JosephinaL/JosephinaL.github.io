@@ -252,7 +252,7 @@ main > * { min-width: 0; }
       </nav>
       <svg class="strata" viewBox="0 0 490 600" role="img" aria-labelledby="strata-t strata-d">
         <title id="strata-t">Werkwijze in vier lagen</title>
-        <desc id="strata-d">Bovenaan BAG en CBS-buurten en -wijken als skelet. Daaronder open domeindata: energie (EP-Online van RVO, via RIVM; verbruik en verwarming per buurt, CBS), stroomnet (stroom per buurt van de netbeheerders), klimaat (boomkroon, groen en gevoelstemperatuur per buurt, Klimaateffectatlas; groen en bomen, RIVM), erfgoed (RCE; gemeentelijke monumenten uit de Publiekrechtelijke Beperkingen, Kadaster), onderwijs (DUO), financiën (Iv3, Rijksfinanciën), werk en inkomen (CBS; bijstandsbudget van het ministerie van SZW), jeugd (CBS), Veilig Thuis (CBS), Wmo (CBS), schulden (CBS), inburgering (DUO), bevolking (CBS), wonen (CBS), vergunningen (KOOP), werklocaties (IBIS, het register van bedrijventerreinen van de provincies), verkeer (verkeersongevallen, Rijkswaterstaat), ov (dienstregeling, OVapi) en veiligheid (misdrijven en overlast, politie). Dan wat alleen de gemeente en haar uitvoeringspartners, zoals de omgevingsdienst, weten. Onderaan een navolgbaar antwoord per object.</desc>
+        <desc id="strata-d">Bovenaan BAG en CBS-buurten en -wijken als skelet. Daaronder open domeindata: energie (EP-Online van RVO, via RIVM; verbruik en verwarming per buurt, CBS), stroomnet (stroom per buurt van de netbeheerders), klimaat (het weer van het vorige jaar en de klimaatscenario's, KNMI; boomkroon, groen en gevoelstemperatuur per buurt, Klimaateffectatlas; groen en bomen, RIVM), erfgoed (RCE; gemeentelijke monumenten uit de Publiekrechtelijke Beperkingen, Kadaster), onderwijs (DUO), financiën (Iv3, Rijksfinanciën), werk en inkomen (CBS; bijstandsbudget van het ministerie van SZW), jeugd (CBS), Veilig Thuis (CBS), Wmo (CBS), schulden (CBS), inburgering (DUO), bevolking (CBS), wonen (CBS), vergunningen (KOOP), werklocaties (IBIS, het register van bedrijventerreinen van de provincies), verkeer (verkeersongevallen, Rijkswaterstaat), ov (dienstregeling, OVapi) en veiligheid (misdrijven en overlast, politie). Dan wat alleen de gemeente en haar uitvoeringspartners, zoals de omgevingsdienst, weten. Onderaan een navolgbaar antwoord per object.</desc>
         <line x1="360" y1="82" x2="360" y2="528" stroke="var(--muted)" stroke-dasharray="3 4"/>
         <g class="layer l1">
           <polygon points="240,50 360,82 480,50 360,18" fill="var(--layer-1)"/>
@@ -264,7 +264,7 @@ main > * { min-width: 0; }
           <text x="4" y="105" class="t-strong">2 · open domeindata</text>
           <text x="4" y="122">energie</text><text x="122" y="122" class="t-src">RVO · RIVM · CBS</text>
           <text x="4" y="139">stroomnet</text><text x="122" y="139" class="t-src">netbeheerders</text>
-          <text x="4" y="156">klimaat</text><text x="122" y="156" class="t-src">Klimaateffectatlas · RIVM</text>
+          <text x="4" y="156">klimaat</text><text x="122" y="156" class="t-src">KNMI · Klimaateffectatlas · RIVM</text>
           <text x="4" y="173">erfgoed</text><text x="122" y="173" class="t-src">RCE · Kadaster</text>
           <text x="4" y="190">onderwijs</text><text x="122" y="190" class="t-src">DUO</text>
           <text x="4" y="207">financiën</text><text x="122" y="207" class="t-src">Iv3 · Rijk</text>
@@ -369,6 +369,18 @@ main > * { min-width: 0; }
         <span class="meta">Per gemeente · sinds 2019 · RES-regio</span>
         <p>Wie wekt op, en waar: woningdaken, bedrijfsdaken, kassen of velden.</p>
         <div class="tile-links"><a class="btn btn-sm" href="zonnestroom.html">Open de pagina <span aria-hidden="true">→</span></a><button class="more" type="button" aria-expanded="false" aria-controls="info-zonnestroom">Meer weten?</button></div>
+      </article>
+        </div>
+      </div>
+      <div class="shelf thema">
+        <div class="shelf-head"><h3>Thema · Klimaatadaptatie</h3><span>Hitte, regen en groen: wat er gebeurde en wat de kaarten laten zien, per gemeente en per buurt. De Iv3 kent geen eigen taakveld voor klimaatadaptatie.</span></div>
+        <div class="rail">
+      <article class="tile">
+        <div class="vis" aria-hidden="true"><svg class="weer" viewBox="0 0 280 28" preserveAspectRatio="xMinYMid meet" width="100%" height="28"><circle cx="20" cy="13" r="7" fill="#eda100"/><g stroke="#eda100" stroke-width="1.6" stroke-linecap="round"><line x1="20" y1="2.5" x2="20" y2="0.5"/><line x1="9.5" y1="13" x2="7.5" y2="13"/><line x1="12.6" y1="5.6" x2="11.2" y2="4.2"/><line x1="27.4" y1="5.6" x2="28.8" y2="4.2"/><line x1="12.6" y1="20.4" x2="11.2" y2="21.8"/></g><path d="M30 20 a6 6 0 0 1 1.5-11.8 a8 8 0 0 1 15.2-1.6 a6.5 6.5 0 0 1 3.3 13.4 z" fill="#aab6b8"/><path d="M62 18 a5 5 0 0 1 1.2-9.8 a7 7 0 0 1 13.2-1.4 a5.6 5.6 0 0 1 2.8 11.2 z" fill="#6f7b84"/><g stroke="#3b82bd" stroke-width="2" stroke-linecap="round"><line x1="66" y1="21" x2="64.5" y2="25"/><line x1="72" y1="21" x2="70.5" y2="25"/><line x1="78" y1="21" x2="76.5" y2="25"/></g><g fill="#559a4c"><circle cx="104" cy="12" r="7"/><circle cx="113" cy="9" r="6"/><circle cx="121" cy="13" r="6.5"/></g><rect x="111" y="15" width="3" height="10" rx="1" fill="#7a5a3a"/><rect x="96" y="24" width="150" height="2.5" rx="1.2" fill="#8f8a80"/><rect x="140" y="12" width="12" height="12" fill="#5c574c"/><rect x="156" y="6" width="12" height="18" fill="#5c574c"/><rect x="172" y="14" width="14" height="10" fill="#5c574c"/><g fill="#559a4c"><circle cx="200" cy="15" r="5"/><circle cx="207" cy="13" r="5.5"/></g><rect x="202.5" y="17" width="2.5" height="8" rx="1" fill="#7a5a3a"/></svg></div>
+        <h4>Klimaat per buurt</h4>
+        <span class="meta">Kaart · per buurt en per gemeente · elke gemeente</span>
+        <p>Hoe heet en hoe nat was 2025, naast een gemiddeld jaar en wat het KNMI rond 2050 verwacht. En per buurt: gevoelstemperatuur, bomen, schaduw, verharding en regen.</p>
+        <div class="tile-links"><a class="btn btn-sm" href="klimaat.html">Open de kaart <span aria-hidden="true">→</span></a><button class="more" type="button" aria-expanded="false" aria-controls="info-klimaat">Meer weten?</button></div>
       </article>
         </div>
       </div>
@@ -765,6 +777,31 @@ main > * { min-width: 0; }
           <li>Zie naar wie en naar plek het vermogen verdeeld is, naast Nederland.</li>
           <li>Volg de groei sinds 2019, in megawattpiek of per inwoner.</li>
           <li>Bekijk de buurgemeenten in dezelfde RES-regio; een klik opent die gemeente.</li>
+        </ol>
+        <button class="close" type="button" hidden>Sluiten</button>
+      </div>
+    </article>
+    <article class="product" id="info-klimaat" aria-labelledby="h-klimaat">
+      <div class="product-body">
+        <h3 id="h-klimaat">Klimaat per buurt</h3>
+        <div class="spread" role="img" aria-label="Tropische dagen in Nederland: 5,1 in een gemiddeld jaar tussen 1991 en 2020, 6,4 in 2025, en 10,1 tot 12,8 rond 2050 bij hoge uitstoot">
+          <i style="flex:51;background:#9fb0b3"></i><i style="flex:64;background:#0f5c66"></i><i style="flex:128;background:#cc6532"></i>
+        </div>
+        <p>Wat er gemeten is en wat er berekend is, uit elkaar gehouden. Gemeten: het weer van 2025 uit de dagkaarten en de regenradar van het KNMI, naast het gemiddelde jaar in 1991–2020 en wat het KNMI rond 2050 verwacht, en wat de gemeente in 2025 aan riolering uitgaf. Berekend of van een luchtopname afgeleid: de kaarten van de Klimaateffectatlas per buurt, met gevoelstemperatuur, boomkronen, schaduw op fiets- en wandelpaden en verharding. Geen ranglijst en geen oordeel over een buurt; funderingen en overstroming staan er niet per buurt in.</p>
+        <div class="facts">
+          <div><b>6,4</b><span>tropische dagen in 2025, landelijk gemiddeld; 5,1 in een gemiddeld jaar</span></div>
+          <div><b>653 mm</b><span>regen in 2025; 856 mm in een gemiddeld jaar</span></div>
+          <div><b>14.574</b><span>buurten met kaarten over hitte, bomen en verharding</span></div>
+        </div>
+        <a class="btn" href="klimaat.html">Open de kaart <span aria-hidden="true">→</span></a>
+      </div>
+      <div class="product-aside">
+        <span class="eyebrow">Zo werkt het</span>
+        <ol>
+          <li>Kies een gemeente: tropische dagen, warme nachten en regen van 2025, naast 1991–2020 en rond 2050.</li>
+          <li>Kies wat de kaart toont: gevoelstemperatuur, boomkronen, schaduw, groen, verharding of de regen van 2025.</li>
+          <li>Klik een buurt: de grafieken zetten haar naast de gemeente en Nederland.</li>
+          <li>Download de buurten als CSV, met de bron in elke regel.</li>
         </ol>
         <button class="close" type="button" hidden>Sluiten</button>
       </div>
