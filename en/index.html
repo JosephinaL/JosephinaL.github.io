@@ -137,6 +137,8 @@ nav a.taal:hover { color: var(--accent); border-color: var(--accent); }
 .shelf-head span { font-size: .88rem; color: var(--muted); }
 .rail { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
 @media (max-width: 640px) { .rail { grid-template-columns: minmax(0, 1fr); } }
+/* Vanaf twee kolommen: alle tegels van een plank even hoog, ook een tegel die alleen op een rij staat */
+@media (min-width: 641px) { .rail { grid-auto-rows: 1fr; } }
 @media (min-width: 1100px) {
   .shelves { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 16px; margin-top: -32px; }
   .shelf { grid-column: 1 / -1; grid-template-columns: subgrid; row-gap: 0; }
