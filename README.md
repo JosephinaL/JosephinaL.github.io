@@ -14,17 +14,16 @@ Elke pagina heeft in de kop een knop Zoeken (ook met de toets `/`). Het zoeken g
 
 ## Instrumenten
 
-Ingedeeld naar de Iv3-hoofdtaakvelden: een instrument staat bij het taakveld waar de gemeente het boekt. Uitzonderingen: een thema-plank voor een dwarsdoorsnede die de Iv3 niet als taakveld kent (Energietransitie, Klimaatadaptatie), en de Werkbank.
+Ingedeeld naar de Iv3-hoofdtaakvelden: een instrument staat bij het taakveld waar de gemeente het boekt. Uitzonderingen: een thema-plank voor een dwarsdoorsnede die de Iv3 niet als taakveld kent (Energietransitie en klimaatadaptatie), en de Werkbank.
 
 | Instrument | Pagina | Vraag | Bronnen |
 |---|---|---|---|
-| **Thema · Energietransitie** (over de taakvelden heen; de Iv3 kent geen eigen taakveld) | | | |
+| **Thema · Energietransitie en klimaatadaptatie** (over de taakvelden heen; de Iv3 kent geen eigen taakveld voor energie of klimaatadaptatie) | | | |
 | Label C-kantoren | [labelc.html](https://josephinelinders.nl/labelc.html) | Welke kantoren voldoen aan de energielabel C-plicht, pand voor pand? | BAG, RIVM (energielabels), RCE (rijksmonumenten), Kadaster (gemeentelijke monumenten, Publiekrechtelijke Beperkingen Wkpb), CBS |
 | Gas en warmte per buurt | [warmte.html](https://josephinelinders.nl/warmte.html) | Van het gas af: hoe elke buurt nu verwarmt. Aardgas, aardgasvrij, gas- en stroomverbruik, stadsverwarming en zonnestroom per buurt. | CBS (Kerncijfers wijken en buurten, energie), PDOK |
 | Elektriciteit per buurt | [energie.html](https://josephinelinders.nl/energie.html) | Wat het stroomnet per buurt doet: afname, teruglevering en het moment van de piek, met een gemiddelde winter- en zomerdag. | Energiegebiedsprofielen (gezamenlijke netbeheerders), BAG-werkbank, PDOK |
 | Zonnestroom per gemeente | [zonnestroom.html](https://josephinelinders.nl/zonnestroom.html) | Wie wekt op, en waar: woningdaken, bedrijfsdaken, kassen of velden? Vermogen sinds 2019, met de eigen RES-regio. | CBS (zonnestroom 85005NED, wind per RES-regio 85004NED, Gebieden in Nederland, inwoners), PDOK |
 | Energielabelkalender | [energielabelkalender.html](https://josephinelinders.nl/energielabelkalender.html) | Welke energie-eis raakt welk gebouw, en wanneer: label C kantoren (2023), huurwoningen (2029), utiliteit (2030, 2033). Per gemeente, wijk en buurt; utiliteitspanden per pand. | BAG (Kadaster), energielabels (RIVM, nu en 1 juli 2022), rijksmonumenten (RCE), CBS (eigendom per buurt), PDOK |
-| **Thema · Klimaatadaptatie** (over de taakvelden heen; de Iv3 kent geen eigen taakveld) | | | |
 | Klimaat per buurt | [klimaat.html](https://josephinelinders.nl/klimaat.html) | Hoe heet en hoe nat was het vorige jaar, naast een gemiddeld jaar en wat het KNMI rond 2050 verwacht? En per buurt: gevoelstemperatuur, boomkronen, schaduw, verharding en regen. | KNMI (dagkaarten temperatuur, regenradar, klimaatkaarten bij KNMI'23), Klimaateffectatlas (op aanvraag), CBS (Iv3 riolering), CBS-buurtgrenzen via PDOK |
 | **0 · Bestuur en ondersteuning (financiën)** | | | |
 | Iv3-spiegel | [iv3spiegel.html](https://josephinelinders.nl/iv3spiegel.html) | Waar gaat het geld van een gemeente heen, en deed ze wat ze van plan was? | Iv3 (CBS) |
