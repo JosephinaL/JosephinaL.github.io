@@ -382,7 +382,7 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
             <li><b>Stroom per woning</b>: gemiddelde levering van het net; teruglevering is wat woningen met zonnepanelen aan het net teruggeven.</li>
             <li><b>Ca. woningen</b>: aandeel maal de woningvoorraad op 1 januari, afgerond op tientallen.</li>
             <li><b>Kaartkleuren</b>: vijf klassen met elk ongeveer evenveel buurten van de gekozen gemeente. Zo zie je verschillen binnen de gemeente.</li>
-            <li><b>Met ISDE-subsidie</b>: maatregelen bij particulieren waarvoor RVO de ISDE-subsidie heeft uitbetaald, per jaar van uitbetaling, 2021 tot en met september 2026. Een woning met twee maatregelen telt bij beide, dus de maatregelen zijn niet op te tellen. Per 100 woningen: het aantal maatregelen gedeeld door de woningen in de buurt volgens de BAG (verblijfsobjecten met een woonfunctie, in gebruik), pas vanaf 100 woningen. De buurt komt uit de buurtnaam van RVO; ontbreekt die, dan uit de postcode (de buurt met de meeste adressen in die postcode). De streep is de gemeente, of bij de hele gemeente Nederland.</li>
+            <li><b>Met ISDE-subsidie</b>: maatregelen bij particulieren waarvoor RVO de ISDE-subsidie heeft uitbetaald, per jaar van uitbetaling, 2021 tot en met november 2026. Een woning met twee maatregelen telt bij beide, dus de maatregelen zijn niet op te tellen. Per 100 woningen: het aantal maatregelen gedeeld door de woningen in de buurt volgens de BAG (verblijfsobjecten met een woonfunctie, in gebruik), pas vanaf 100 woningen. De buurt komt uit de buurtnaam van RVO; ontbreekt die, dan uit de postcode (de buurt met de meeste adressen in die postcode). De streep is de gemeente, of bij de hele gemeente Nederland.</li>
             <li><b>Opvallend</b>: aardgasvrij 50% of meer; gas per woning minstens 25% boven de gemeente, alleen bij buurten met minder dan 20% aardgasvrij; zonnestroom minstens 15 procentpunt boven of onder de gemeente. Hoogstens vijf buurten per soort.</li>
           </ul>
         </div>
@@ -406,7 +406,7 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
 
   <section class="verantwoording" aria-labelledby="vh">
     <h2 id="vh">Verantwoording</h2>
-    <p><b>Bron en peildatum.</b> CBS: Kerncijfers wijken en buurten, thema Energie en Wonen (2024: 85984NED; 2025: 86165NED; een nieuwere jaartabel komt vanzelf mee zodra de energiecijfers erin staan). Energiecijfers over het hele jaar, woningvoorraad op 1 januari. Wijk- en buurtgrenzen van hetzelfde jaar via PDOK. Alles live opgehaald bij de gemeentekeuze. Het tijdstip van ophalen staat onder de cijfers. ISDE: RVO, <a href="https://www.rvo.nl/subsidies-financiering/isde/budget">ISDE Downloadbestand</a> (versie oktober 2026: uitbetaalde aanvragen 2021 tot en met september 2026, peildatum 8 oktober 2026), per gemeente en buurt vooraf samengevat in de <a href="https://github.com/JosephinaL/bag-werkbank">BAG-werkbank</a> (map <code>isde/</code>), met de woningen per buurt uit dezelfde werkbank (BAG, stand 1 november 2026). Maandelijks ververst.</p>
+    <p><b>Bron en peildatum.</b> CBS: Kerncijfers wijken en buurten, thema Energie en Wonen (2024: 85984NED; 2025: 86165NED; een nieuwere jaartabel komt vanzelf mee zodra de energiecijfers erin staan). Energiecijfers over het hele jaar, woningvoorraad op 1 januari. Wijk- en buurtgrenzen van hetzelfde jaar via PDOK. Alles live opgehaald bij de gemeentekeuze. Het tijdstip van ophalen staat onder de cijfers. ISDE: RVO, <a href="https://www.rvo.nl/subsidies-financiering/isde/budget">ISDE Downloadbestand</a> (versie november 2026: uitbetaalde aanvragen 2021 tot en met november 2026, peildatum 4 december 2026), per gemeente en buurt vooraf samengevat in de <a href="https://github.com/JosephinaL/bag-werkbank">BAG-werkbank</a> (map <code>isde/</code>), met de woningen per buurt uit dezelfde werkbank (BAG, stand 30 november 2026). Maandelijks ververst.</p>
     <p><b>Licentie.</b> CBS: CC BY 4.0. Wijk- en buurtgrenzen (CBS) en achtergrondkaart (BRT, Kadaster) via PDOK: CC BY 4.0. ISDE Downloadbestand: openbaar gepubliceerd door RVO; hergebruik bevestigd door RVO per e-mail op 1 december 2026 (geen licentienaam). BAG: CC0.</p>
     <p><b>Methode.</b> De aandelen en gemiddelden zijn die van het CBS. Deze pagina rekent alleen het deel "gemengd of onbekend" uit (100% min aardgaswoningen min aardgasvrij), het verschil met het vorige jaar en het aantal woningen bij een aandeel (bij benadering). De ISDE-cijfers zijn eigen tellingen per buurt uit het bestand van RVO, gedeeld door het aantal woningen uit de BAG. De volledige uitleg staat na de gemeentekeuze onder "Zo is gerekend".</p>
     <p><b>Wat dit niet is.</b> Geen advies over het warmtealternatief per buurt, geen planning of volgorde van buurten die van het aardgas af gaan, geen ranglijst tussen buurten of gemeenten en geen oordeel over hoe ver een gemeente is. Nederland staat er alleen als referentiepunt. Alleen woningen: kantoren en andere gebouwen staan in <a href="labelc.html">Label C-kantoren</a>.</p>
@@ -440,7 +440,7 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
     return gj;
   }
 
-  const VERSIE = '1.2';
+  const VERSIE = '1.2.1';
   // ISDE per buurt: vooraf samengevat in de BAG-werkbank (map isde/), buurtindeling 2026
   const ISDE = '/bag-werkbank/isde/';
   const ITECH = [['wp', 'Warmtepomp'], ['glas', 'Glas, deuren en panelen'], ['vloer', 'Vloer- en bodemisolatie'], ['spouw', 'Spouwmuurisolatie'], ['dak', 'Dakisolatie'], ['gevel', 'Gevelisolatie'], ['zb', 'Zonneboiler']];
@@ -722,7 +722,7 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
   const fP1 = v => v == null ? '–' : nf.format(v);
   function jaarSvg(v, jaren) {
     const mx = Math.max(1, ...v), w = 84, h = 22, bw = w / v.length;
-    return `<svg class="jr" viewBox="0 0 ${w} ${h}" role="img" aria-label="${v.map((x, i) => `${jaren[i]}: ${fmt(x)}`).join(', ')}">${v.map((x, i) => `<rect class="${i === v.length - 1 ? 'lop' : ''}" x="${i * bw + 1}" y="${h - Math.max(x ? 1 : 0, Math.round((h - 2) * x / mx))}" width="${bw - 2}" height="${Math.max(x ? 1 : 0, Math.round((h - 2) * x / mx))}"><title>${jaren[i]}${i === v.length - 1 ? ' (t/m september)' : ''}: ${fmt(x)}</title></rect>`).join('')}</svg>`;
+    return `<svg class="jr" viewBox="0 0 ${w} ${h}" role="img" aria-label="${v.map((x, i) => `${jaren[i]}: ${fmt(x)}`).join(', ')}">${v.map((x, i) => `<rect class="${i === v.length - 1 ? 'lop' : ''}" x="${i * bw + 1}" y="${h - Math.max(x ? 1 : 0, Math.round((h - 2) * x / mx))}" width="${bw - 2}" height="${Math.max(x ? 1 : 0, Math.round((h - 2) * x / mx))}"><title>${jaren[i]}${i === v.length - 1 ? ' (t/m november)' : ''}: ${fmt(x)}</title></rect>`).join('')}</svg>`;
   }
   function renderIsde() {
     const el = $('#chIsde'), b = S.b, d = S.isde;
@@ -756,7 +756,7 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
     if (zb) noot.push(`${fmt(zb)} maatregelen in ${esc(S.g.n)} zijn niet aan een buurt toe te wijzen, vooral omdat er alleen een postcode van vier cijfers bij staat. Ze tellen hier wel mee, niet in de buurten.`);
     if (!fo && S.isdeNiet && b.jaar < 2026) noot.push(`${S.isdeNiet} ${S.isdeNiet === 1 ? 'buurt heeft' : 'buurten hebben'} in ${b.jaar} een andere indeling dan in 2026 en ${S.isdeNiet === 1 ? 'krijgt' : 'krijgen'} op de kaart geen ISDE-cijfer.`);
     if (zak) noot.push(`Daarnaast ${fmt(zak)} maatregelen van de zakelijke markt (alleen in de CSV).`);
-    el.innerHTML = h + `<p class="noot muted">${noot.join(' ')} De laatste balk is ${d.jaren[d.jaren.length - 1]} tot en met september.</p>`;
+    el.innerHTML = h + `<p class="noot muted">${noot.join(' ')} De laatste balk is ${d.jaren[d.jaren.length - 1]} tot en met november.</p>`;
     bindTips(el);
   }
 
@@ -834,7 +834,7 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
     { k: 'ev', t: 'Elektrisch verwarmd', leg: '% woningen hoofdzakelijk elektrisch verwarmd', f: fP0 },
     { k: 'sv', t: 'Stadsverwarming', leg: '% woningen op stadsverwarming', f: fP0 },
     { k: 'zon', t: 'Zonnestroom', leg: '% woningen met zonnepanelen', f: fP0 },
-    { k: 'iwp', t: 'Warmtepomp met ISDE', leg: 'warmtepompen met ISDE-subsidie per 100 woningen, 2021 t/m september 2026', f: v => v == null ? '–' : nf.format(v), leeg: 'geen cijfer: minder dan 100 woningen of andere indeling' }
+    { k: 'iwp', t: 'Warmtepomp met ISDE', leg: 'warmtepompen met ISDE-subsidie per 100 woningen, 2021 t/m november 2026', f: v => v == null ? '–' : nf.format(v), leeg: 'geen cijfer: minder dan 100 woningen of andere indeling' }
   ];
   function renderMaten() {
     $('#maten').innerHTML = '<span class="muted small">Kaart toont</span>' + MATEN.map(m => `<button class="btn linkish ${m.k === maat ? 'primary' : ''}" type="button" data-k="${m.k}" aria-pressed="${m.k === maat}">${esc(m.t)}</button>`).join('');
