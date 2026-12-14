@@ -358,7 +358,7 @@ main > * { min-width: 0; }
 <script>
 (function () {
   'use strict';
-  const VERSIE = '0.38.2';
+  const VERSIE = '0.38.3';
   const PRODUCT = 'Indicatoren belicht';
   const $ = s => document.querySelector(s);
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -1425,7 +1425,7 @@ main > * { min-width: 0; }
           niet: 'Hoeveel jongeren hulp zoeken: wie zich niet inschrijft, is geen werkzoekende. Het BBV telt werkloze jongeren van 16 tot en met 22 jaar.',
           niveau: 'Gemeente. Jaarlijks, peildatum 1 oktober.',
           norm: 'Nederland; eigen gemeente door de jaren.', vgl: 'Ja.',
-          bron: () => `${cbs('86223NED')}; ook in ${jm('20275NED')}.`,
+          bron: () => `${cbs('86444NED')}; ook in ${jm('20275NED')}.`,
           herkomst: 'BBV-verplicht (in gewijzigde vorm).',
           uit: { b: 'jm', w: r => r.WerkzameJongeren_7, f: 'pct', l: 'van de jongeren van 15 tot 27 jaar werkt' } },
         { k: 'inspanning', b: 'open', naam: 'Lopende re-integratievoorzieningen',
@@ -2051,7 +2051,7 @@ main > * { min-width: 0; }
           niet: "Auto's op naam van een bedrijf, zoals de meeste leaseauto's.",
           niveau: 'Gemeente, wijk, buurt; jaarlijks.',
           norm: 'Nederland.', vgl: 'Ja.',
-          bron: () => `${cbs('86165NED')} (Kerncijfers wijken en buurten 2025); per provincie ook naar brandstof in ${cbs('85237NED')}.`,
+          bron: () => `${cbs('86165NED')} (Kerncijfers wijken en buurten 2025); per provincie ook naar brandstof in ${cbs('85237NED')} (stopgezet, laatste stand 1 januari 2026).`,
           herkomst: 'Voorstel atelier.',
           uit: { b: 'kwb25', w: x => x.PersonenautoSParticulierenPerHh_107, f: 'd1', l: "personenauto's van particulieren per huishouden" } },
         { k: 'context', b: 'open', naam: 'Kilometers per personenauto',
@@ -3120,9 +3120,9 @@ main > * { min-width: 0; }
           def: 'Aandeel nieuwe woningen in sociale huur, middenhuur en betaalbare koop.',
           zegt: 'Of de plannen bijdragen aan de betaalbaarheidsafspraak van de regio.',
           niet: 'Of het zo blijft. Dat hangt af van de borging in omgevingsplan en contracten.',
-          niveau: 'Plan, gemeente, regio. Open alleen tot COROP-gebied en met andere grenzen.',
+          niveau: 'Plan, gemeente, regio. Open per gemeente alleen voor opgeleverde nieuwbouw, niet voor plannen.',
           norm: 'Twee derde betaalbaar en 30% sociale huur, per regio. De uitwerking in het Besluit kwaliteit leefomgeving en de Omgevingsregeling is voorzien per 1 januari 2027.', vgl: 'Nog niet (grenzen en uitwerking nog niet definitief).',
-          bron: () => `Eigen planregistratie. Ter vergelijking ${cbs('86084NED')}: nieuwbouw naar huur tot de liberalisatiegrens en koop tot de NHG-grens.`,
+          bron: () => `Eigen planregistratie. Ter vergelijking ${cbs('86471NED')}: opgeleverde nieuwbouw per gemeente, koop tot de betaalbaarheidsgrens en huur naar lage, midden- en hoge huur (huur vanaf 2024).`,
           ggm: '<code>huurwoningen.huurprijs</code>; <code>koopwoningen.koopprijs</code>; <code>studentenwoningen.huurprijs</code>; <code>gebouw.aantal</code>. De woningbouwcategorie heeft geen eigen attribuut: leid haar af uit de prijs.',
           herkomst: 'Wettelijke plicht (Wet versterking regie volkshuisvesting).' },
         { k: 'bereik', b: 'intern', akk: 1, naam: 'Woningen voor studenten, ouderen en tijdelijke bewoning',

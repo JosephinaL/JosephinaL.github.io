@@ -287,7 +287,7 @@ td.nw { white-space: nowrap; }
   <section class="intro" id="intro">
     <p>Hoeveel nieuwe woningen en andere gebouwen zijn er in een gemeente per jaar opgeleverd? Zijn de nieuwe woningen koopwoningen, of van een corporatie of een andere verhuurder? Wat voor woningen zijn het: in een pand met meer woningen of een eengezinswoning, klein of groot?</p>
     <p>De pagina laat zien wat open data daarover zeggen, voor elke gemeente, met Nederland ernaast. Het gaat om wat er klaar is, niet om plannen.</p>
-    <p class="muted small">Bronnen: CBS en de BAG. De aantallen per jaar en de cijfers over de regio worden live opgehaald bij de gemeentekeuze; de eigendom en de telling uit de BAG staan in de pagina of in de BAG-werkbank. De pagina kijkt drie jaar terug, plus het lopende jaar.</p>
+    <p class="muted small">Bronnen: CBS en de BAG. De aantallen per jaar en de cijfers over betaalbaarheid en bewoners worden live opgehaald bij de gemeentekeuze; de eigendom en de telling uit de BAG staan in de pagina of in de BAG-werkbank. De pagina kijkt drie jaar terug, plus het lopende jaar.</p>
     <p class="snel" id="snel"><span class="muted">Of begin met</span><button class="btn linkish" type="button" data-gm="0518">Den Haag</button><button class="btn linkish" type="button" data-gm="1783">Westland</button><button class="btn linkish" type="button" data-gm="1926">Pijnacker-Nootdorp</button></p>
   </section>
 
@@ -307,7 +307,7 @@ td.nw { white-space: nowrap; }
         <ol>
           <li><b>Opleverjaar en bouwjaar verschillen.</b> De aantallen per jaar tellen een woning in het jaar dat ze in de BAG gereed werd gemeld. De telling naar soort gebouw gebruikt het bouwjaar van het pand; een project dat over de jaargrens loopt, valt dan in een ander jaar.</li>
           <li><b>Eigendom bij oplevering.</b> Van wie een woning is, geldt op het moment van oplevering. Een woning die een ontwikkelaar later aan een belegger of corporatie verkoopt, staat in het jaar van oplevering bij de eerste eigenaar.</li>
-          <li><b>Regio in plaats van gemeente.</b> Betaalbaarheid en bewoners publiceert het CBS alleen per COROP-gebied. Dat cijfer gaat over de hele regio, niet over deze gemeente.</li>
+          <li><b>Regio in plaats van gemeente.</b> De bewoners publiceert het CBS alleen per COROP-gebied, en huur per gemeente pas vanaf 2024. Die cijfers gaan over de hele regio, niet over deze gemeente; de kolom Gebied zegt welk gebied.</li>
           <li><b>Een fout in deze bewerking.</b> De pagina telt de CBS-tabellen en de BAG op en rekent aandelen uit. Klopt een cijfer niet met de bron, meld het hieronder.</li>
         </ol>
         <p class="small muted status">Deze pagina is een bewerking van open data door Josephine Linders, op eigen titel. Het zijn geen officiële cijfers van een gemeente en geen oordeel over het woningbouwbeleid.</p>
@@ -355,8 +355,8 @@ td.nw { white-space: nowrap; }
       </div>
 
       <div class="sectiekop">
-        <div><span class="eyebrow">4 · In de regio</span><h2 id="regioKop">Betaalbaarheid en bewoners</h2></div>
-        <p class="small muted">Het CBS publiceert dit alleen per COROP-gebied: een regio van een of meer gemeenten. Het cijfer gaat over de hele regio.</p>
+        <div><span class="eyebrow">4 · Betaalbaarheid en bewoners</span><h2 id="regioKop">Betaalbaarheid en bewoners</h2></div>
+        <p class="small muted">Koop per gemeente. De bewoners publiceert het CBS alleen per COROP-gebied: een regio van een of meer gemeenten. De kolom Gebied zegt over welk gebied een cijfer gaat.</p>
       </div>
       <div class="card"><div id="regioWrap"></div></div>
 
@@ -369,7 +369,7 @@ td.nw { white-space: nowrap; }
             <li><b>Tot nu toe</b>: de kwartalen van het lopende jaar die het CBS heeft gepubliceerd (voorlopig), naast dezelfde kwartalen een jaar eerder.</li>
             <li><b>Van wie</b>: de nieuwbouwwoningen naar eigendom uit de maatwerktabellen die het CBS voor het ministerie van BZK maakt (tabel A). Dezelfde telling als 86098NED, met de eigenaar erbij; 2024 en 2025 afgerond op vijftallen.</li>
             <li><b>Naar bouwjaar</b>: verblijfsobjecten uit de BAG in een pand dat er staat, met het bouwjaar van het pand. Een woning in een pand met meer dan één woning telt als "pand met meer woningen". Oppervlakte is de gebruiksoppervlakte. Niet-woningen in m² per gebruiksfunctie; een object met meer dan één functie staat bij "meerdere functies".</li>
-            <li><b>In de regio</b>: nieuwbouw in het COROP-gebied op 31 december (CBS 86084NED). Huur tot en met de liberalisatiegrens en koop met een WOZ-waarde tot en met de NHG-kostengrens, als deel van de woningen waarvan de huur of WOZ bekend is. Bewoners: één particulier huishouden per woning.</li>
+            <li><b>Betaalbaarheid en bewoners</b>: nieuwbouw op 31 december van het jaar zelf. Koop met een WOZ-waarde tot en met de betaalbaarheidsgrens, per gemeente (CBS 86471NED), als deel van de koopwoningen waarvan de WOZ bekend is. Huur met een lage huur, tot en met de liberalisatiegrens, per gemeente uit dezelfde tabel zodra het CBS de huurklassen publiceert (vanaf 2024); tot dan het laatste cijfer per COROP-gebied uit de vorige tabel (86084NED, stopgezet). Bewoners: één particulier huishouden per woning, per COROP-gebied (86461NED).</li>
           </ul>
         </div>
         <div class="card">
@@ -379,6 +379,7 @@ td.nw { white-space: nowrap; }
             <li><b>Pand is niet hetzelfde als woningtype.</b> Een rij eengezinswoningen kan in de BAG één pand zijn; die woningen tellen dan als "pand met meer woningen".</li>
             <li><b>Kleine aantallen springen.</b> In een kleine gemeente bepaalt één project een jaar. Kijk naar meerdere jaren samen.</li>
             <li><b>Registratie.</b> Niet elke opgeleverde woning heeft eerst de status "bouw gestart" gehad; dat is een kwestie van registratie in de BAG, geen bouw zonder start.</li>
+            <li><b>Betaalbaarheidsgrens, niet de NHG-grens.</b> Sinds versie 1.3 telt de koopregel tot de betaalbaarheidsgrens die het ministerie van BZK elk jaar vaststelt (2023: € 355.000; 2024: € 390.000). Tot en met 1.2 was dat de NHG-kostengrens (2023: € 405.000; 2024: € 435.000). Sinds 2023 liggen ze uit elkaar, dus het aandeel is lager dan in 1.2.</li>
             <li><b>Geen oordeel.</b> De pagina zegt niet of een gemeente genoeg of betaalbaar genoeg bouwt en toetst niet aan een afspraak zoals "twee derde betaalbaar". Die afspraken gelden per regio en voor plannen, niet voor wat één gemeente in één jaar oplevert.</li>
           </ul>
         </div>
@@ -399,11 +400,11 @@ td.nw { white-space: nowrap; }
 
   <section class="verantwoording" aria-labelledby="vh">
     <h2 id="vh">Verantwoording</h2>
-    <p><b>Bron en peildatum.</b> CBS, live opgehaald bij de gemeentekeuze: levensloop van woningen en niet-woningen (<a href="https://opendata.cbs.nl/statline/#/CBS/nl/dataset/86098NED/table">86098NED</a>; de pagina toont de drie laatste volle jaren en de kwartalen van het lopende jaar) en nieuwbouw en transformaties, kenmerken woning en bewoning (<a href="https://opendata.cbs.nl/statline/#/CBS/nl/dataset/86084NED/table">86084NED</a>, 31 december 2018–2024, per COROP-gebied). In de pagina: de maatwerktabellen <a href="https://www.cbs.nl/nl-nl/reeksen/tijd/woningvoorraad-mutaties-en-statusontwikkelingen">Woningvoorraad, mutaties en statusontwikkelingen</a> over 2023 tot en met 2025 (tabel A, per gemeente). Gemeente naar COROP-gebied: CBS Gebieden in Nederland 2025 (<a href="https://opendata.cbs.nl/statline/#/CBS/nl/dataset/86059NED/table">86059NED</a>). Uit de BAG-werkbank: de BAG van 1 november 2026 (Kadaster, via PDOK), per gemeente samengevat naar bouwjaar. De periode van elk cijfer staat erbij; het tijdstip van ophalen onder de cijfers.</p>
+    <p><b>Bron en peildatum.</b> CBS, live opgehaald bij de gemeentekeuze: levensloop van woningen en niet-woningen (<a href="https://opendata.cbs.nl/statline/#/CBS/nl/dataset/86098NED/table">86098NED</a>; de pagina toont de drie laatste volle jaren en de kwartalen van het lopende jaar) kenmerken nieuwbouw en woningtransformaties (<a href="https://opendata.cbs.nl/statline/#/CBS/nl/dataset/86471NED/table">86471NED</a>, 31 december 2022–2024, per gemeente; 2024 voorlopig) en nieuwbouw bewoond door één particulier huishouden (<a href="https://opendata.cbs.nl/statline/#/CBS/nl/dataset/86461NED/table">86461NED</a>, 31 december 2022–2024, per COROP-gebied). Huur per COROP-gebied tot 2023 uit de vorige tabel (<a href="https://opendata.cbs.nl/statline/#/CBS/nl/dataset/86084NED/table">86084NED</a>, stopgezet), tot 86471NED huurklassen heeft (volgens het CBS in het tweede kwartaal van 2027). Grensbedragen: Rijksoverheid (betaalbaarheidsgrens) en de liberalisatiegrens per jaar. In de pagina: de maatwerktabellen <a href="https://www.cbs.nl/nl-nl/reeksen/tijd/woningvoorraad-mutaties-en-statusontwikkelingen">Woningvoorraad, mutaties en statusontwikkelingen</a> over 2023 tot en met 2025 (tabel A, per gemeente). Gemeente naar COROP-gebied: CBS Gebieden in Nederland 2025 (<a href="https://opendata.cbs.nl/statline/#/CBS/nl/dataset/86059NED/table">86059NED</a>). Uit de BAG-werkbank: de BAG van 1 november 2026 (Kadaster, via PDOK), per gemeente samengevat naar bouwjaar. De periode van elk cijfer staat erbij; het tijdstip van ophalen onder de cijfers.</p>
     <p><b>Licentie.</b> CBS: CC BY 4.0 (de maatwerktabellen vermelden "© CBS"; volgens de copyrightpagina van het CBS geldt CC BY 4.0, tenzij anders vermeld). BAG: CC0.</p>
     <p><b>Methode.</b> Aantallen per gemeente in de indeling van 2025, met Nederland ernaast. Gemeenten die na een jaar zijn samengevoegd, staan in hun huidige vorm. De volledige uitleg staat na de gemeentekeuze onder "Zo is gerekend".</p>
     <p><b>Wat dit niet is.</b> Geen oordeel of een gemeente genoeg of betaalbaar bouwt; geen toets aan een norm of woondeal; geen ranglijst; geen projecten, ontwikkelaars of plannen van vóór de vergunning; geen huurprijs of WOZ-waarde per gemeente.</p>
-    <p><b>Bekende beperkingen.</b> Betaalbaarheid en bewoners alleen per COROP-gebied; de huurklassen en de inkomens lopen een jaar achter op de rest van die tabel. De eigendom over 2024 en 2025 is afgerond op vijftallen. De telling naar bouwjaar volgt het pand, niet de woning.</p>
+    <p><b>Bekende beperkingen.</b> Bewoners alleen per COROP-gebied; huur per gemeente pas vanaf 2024 (nog niet gepubliceerd), tot dan per COROP-gebied uit een stopgezette tabel; de inkomens lopen een jaar achter op de rest. De eigendom over 2024 en 2025 is afgerond op vijftallen. De telling naar bouwjaar volgt het pand, niet de woning.</p>
     <p><b>Maker en status.</b> Gemaakt door Josephine Linders, op eigen titel. Een bewerking van open data, geen officiële publicatie van een gemeente.</p>
     <p><b>Gebruik.</b> © Josephine Linders. Linken, citeren en screenshots gebruiken mag, met vermelding van de pagina en de bron van de cijfers. De pagina kopiëren, aanpassen of elders publiceren alleen na overleg, via <a href="./#samenwerken">Samenwerken</a>.</p>
     <p><b>Contact en correcties.</b> Een cijfer dat niet klopt? Meld het openbaar via een <a href="https://github.com/josephinal/josephinal.github.io/issues/new">GitHub-issue</a> (gratis account nodig, geen persoonsgegevens) of bekijk <a href="https://github.com/josephinal/josephinal.github.io/issues">eerdere meldingen</a>. Na de gemeentekeuze staat onder de kerncijfers het blok "Herken je je gemeente niet?", met een melding per e-mail waarin gemeente en versie al zijn ingevuld. <a href="colofon.html">Colofon en privacy</a>.</p>
@@ -416,7 +417,7 @@ td.nw { white-space: nowrap; }
 <script>
 (function () {
   'use strict';
-  const VERSIE = '1.2';
+  const VERSIE = '1.3';
   const PRODUCT = 'Nieuwbouw per gemeente';
   const CBS = 'https://opendata.cbs.nl/ODataApi/OData/';
   const NB = '/bag-werkbank/nb/';
@@ -432,8 +433,9 @@ td.nw { white-space: nowrap; }
   const TERUG = 2;   // volle jaren vóór het laatste volle jaar
   // Gemeente naar COROP-gebied (CBS Gebieden in Nederland 2025, 86059NED): "code:nummer|…".
   const COROP = "0014:3|0034:40|0037:1|0047:1|0050:40|0059:4|0060:4|0072:4|0074:6|0080:4|0085:6|0086:6|0088:4|0090:6|0093:4|0096:4|0098:6|0106:7|0109:8|0114:8|0118:9|0119:9|0141:12|0147:12|0148:10|0150:11|0153:12|0158:12|0160:10|0163:12|0164:12|0166:10|0168:12|0171:40|0173:12|0175:10|0177:11|0180:10|0183:12|0184:40|0189:12|0193:10|0197:14|0200:13|0202:15|0203:13|0209:15|0213:14|0214:16|0216:16|0221:15|0222:14|0225:15|0226:15|0228:13|0230:13|0232:13|0233:13|0243:13|0244:13|0246:13|0252:15|0262:14|0263:16|0267:13|0268:15|0269:13|0273:13|0274:15|0275:15|0277:15|0279:13|0281:16|0285:13|0289:13|0293:15|0294:14|0296:15|0297:16|0299:15|0301:14|0302:13|0303:40|0307:17|0308:17|0310:17|0312:17|0313:17|0317:17|0321:17|0327:17|0331:17|0335:17|0339:17|0340:17|0342:17|0344:17|0345:17|0351:17|0352:17|0353:17|0355:17|0356:17|0358:23|0361:19|0362:23|0363:23|0373:19|0375:20|0376:24|0377:21|0383:20|0384:23|0385:23|0388:18|0392:21|0394:23|0396:20|0397:21|0399:19|0400:18|0402:24|0405:18|0406:24|0415:23|0417:24|0420:18|0431:23|0432:18|0437:23|0439:23|0441:18|0448:18|0450:20|0451:23|0453:20|0473:21|0479:22|0482:30|0484:28|0489:29|0498:18|0502:29|0503:27|0505:30|0512:30|0513:28|0518:26|0523:30|0531:30|0532:18|0534:25|0537:25|0542:29|0546:25|0547:25|0553:25|0556:29|0569:28|0575:25|0579:25|0589:17|0590:30|0597:29|0599:29|0603:26|0606:29|0610:30|0613:29|0622:29|0626:25|0627:28|0629:26|0632:17|0637:26|0638:25|0642:30|0654:32|0664:32|0668:16|0677:31|0678:32|0687:32|0703:32|0715:31|0716:32|0717:32|0718:32|0736:17|0737:4|0743:36|0744:34|0748:33|0753:36|0755:35|0757:35|0758:33|0762:36|0765:1|0766:34|0770:36|0772:36|0777:33|0779:33|0784:34|0785:34|0794:36|0796:35|0797:35|0798:34|0809:34|0820:36|0823:36|0824:34|0826:33|0828:35|0840:33|0845:35|0847:36|0848:36|0851:33|0852:23|0855:34|0858:36|0861:36|0865:35|0866:36|0867:34|0873:33|0879:33|0880:22|0882:39|0888:39|0889:37|0893:37|0899:39|0907:37|0917:39|0928:39|0935:39|0938:39|0944:37|0946:38|0957:38|0965:39|0971:39|0981:39|0983:37|0984:37|0986:39|0988:38|0994:39|0995:40|1507:37|1509:14|1525:25|1581:17|1586:14|1598:18|1621:29|1640:38|1641:38|1652:36|1655:33|1658:36|1659:36|1667:36|1669:38|1674:33|1676:32|1680:7|1681:8|1690:9|1695:32|1696:24|1699:7|1700:12|1701:9|1705:15|1706:36|1708:10|1709:33|1711:38|1714:31|1719:33|1721:35|1723:34|1724:36|1728:36|1729:39|1730:7|1731:7|1734:15|1735:12|1740:16|1742:12|1771:36|1773:11|1774:12|1783:27|1842:27|1859:14|1876:14|1883:39|1884:25|1891:4|1892:29|1894:37|1895:1|1896:10|1900:5|1901:28|1903:39|1904:17|1911:18|1916:26|1924:29|1926:26|1930:29|1931:28|1940:5|1942:24|1945:15|1948:35|1949:4|1950:1|1952:3|1954:39|1955:14|1959:34|1960:16|1961:17|1963:29|1966:3|1969:3|1970:4|1978:30|1979:2|1980:19|1982:35|1991:35|1992:29";
-  // Liberalisatiegrens (huur per maand) en NHG-kostengrens per jaar (Rijksoverheid, Kamerbrieven NHG).
-  const GRENS = { 2023: ['€ 808,06', '€ 405.000'], 2024: ['€ 879,66', '€ 435.000'] };
+  // Grenzen per jaar: liberalisatiegrens = bovengrens lage huur (huur per maand) en betaalbaarheidsgrens koop (BZK;
+  // Rijksoverheid 25 okt 2023: 2023 € 355.000, 2024 € 390.000). Een jaar zonder bedrag toont de regel zonder bedrag.
+  const GRENS = { 2023: ['€ 808,06', '€ 355.000'], 2024: ['€ 879,66', '€ 390.000'] };
 
   const $ = s => document.querySelector(s);
   const nf = new Intl.NumberFormat('nl-NL');
@@ -509,17 +511,24 @@ td.nw { white-space: nowrap; }
   const jr = (D, w, j, f, m) => { const o = D[w][j + 'JJ00']; return o && o[f] ? o[f][m] : null; };
   const kwSom = (D, w, j, n, f, m) => { let s = 0, ok = false; for (let k = 1; k <= n; k++) { const o = D[w][j + 'KW0' + k]; if (o && o[f] && o[f][m] != null) { s += o[f][m]; ok = true; } } return ok ? s : null; };
 
-  // 86084NED: regio
+  // Blok 4: 86471NED (per gemeente), 86461NED (bewoners, per COROP-gebied); 86084NED (stopgezet) alleen voor huur zolang 86471NED geen huurklassen heeft.
+  const W_KOOP = ['A069969', 'A069970'], W_LAAG = ['A069963', 'A069966'], W_HUUR = ['A069963', 'A069964', 'A069965', 'A069966', 'A069967', 'A069968'];
+  const zet = (rows, kk, vk, nlTo, gmTo) => rows.forEach(r => { const w = tr(r.RegioS) === 'NL01' ? nlTo : gmTo; ((w[+tr(r.Perioden).slice(0, 4)] ??= {})[tr(r[kk])] = num(r[vk])); });
   async function laadRegio(c) {
-    const cr = CR.get(c); if (!cr) return null;
-    const reg = `(startswith(RegioS,'${cr}') or startswith(RegioS,'NL01'))`;
-    const [a, b, n] = await Promise.all([
-      odata('86084NED', `TypedDataSet?$filter=${reg} and BewoningWoonruimte eq 'T001697' and startswith(Huishoudenskenmerken,'10000') and (startswith(Woningkenmerken,'A0529') or Woningkenmerken eq 'T001258')&$select=RegioS,Woningkenmerken,Perioden,Nieuwbouw_1`),
-      odata('86084NED', `TypedDataSet?$filter=${reg} and BewoningWoonruimte eq 'A052881' and Woningkenmerken eq 'T001258'&$select=RegioS,Huishoudenskenmerken,Perioden,Nieuwbouw_1`),
-      odata('86084NED', `RegioS?$filter=startswith(Key,'${cr}')&$select=Key,Title`)]);
-    const uit = { cr, naam: n[0] ? tr(n[0].Title).replace(/\s*\(CR\)$/, '') : cr, gm: {}, nl: {} };
-    a.forEach(r => { const w = tr(r.RegioS) === 'NL01' ? uit.nl : uit.gm; ((w[+tr(r.Perioden).slice(0, 4)] ??= {})['w' + tr(r.Woningkenmerken)] = num(r.Nieuwbouw_1)); });
-    b.forEach(r => { const w = tr(r.RegioS) === 'NL01' ? uit.nl : uit.gm; ((w[+tr(r.Perioden).slice(0, 4)] ??= {})['h' + tr(r.Huishoudenskenmerken)] = num(r.Nieuwbouw_1)); });
+    const cr = CR.get(c);
+    const nl = `startswith(RegioS,'NL01')`;
+    const cReg = cr ? `(startswith(RegioS,'${cr}') or ${nl})` : nl;
+    const [g, b, h, n, st] = await Promise.all([
+      odata('86471NED', `TypedDataSet?$filter=(startswith(RegioS,'GM${c}') or ${nl})&$select=RegioS,WoningkenmerkenEnBewoning,Perioden,Nieuwbouw_2`),
+      odata('86461NED', `TypedDataSet?$filter=${cReg} and Woningkenmerken eq 'T001100'&$select=RegioS,Huishoudenskenmerken,Perioden,NieuwbouwBewoondDoor1PartHh_1`),
+      odata('86084NED', `TypedDataSet?$filter=${cReg} and BewoningWoonruimte eq 'T001697' and startswith(Huishoudenskenmerken,'10000') and startswith(Woningkenmerken,'A05295')&$select=RegioS,Woningkenmerken,Perioden,Nieuwbouw_1`).catch(() => []),
+      cr ? odata('86461NED', `RegioS?$filter=startswith(Key,'${cr}')&$select=Key,Title`) : [],
+      odata('86471NED', `Perioden?$select=Key,Status`).catch(() => [])]);
+    const uit = { cr, naam: n[0] ? tr(n[0].Title).replace(/\s*\(CR\)$/, '') : '', g: {}, gnl: {}, c: {}, cnl: {}, h: {}, hnl: {},
+      vl: new Set(st.filter(p => /voorlopig/i.test(p.Status || '')).map(p => +tr(p.Key).slice(0, 4))) };
+    zet(g,'WoningkenmerkenEnBewoning', 'Nieuwbouw_2', uit.gnl, uit.g);
+    zet(b,'Huishoudenskenmerken', 'NieuwbouwBewoondDoor1PartHh_1', uit.cnl, uit.c);
+    zet(h,'Woningkenmerken', 'Nieuwbouw_1', uit.hnl, uit.h);
     return uit;
   }
 
@@ -550,7 +559,7 @@ td.nw { white-space: nowrap; }
       .catch(() => { if (S !== mijn) return; S.fout.push(naam); S[k] = false; render(); });
     await Promise.all([
       stap('J', laadJaren(g.c), 'opgeleverde nieuwbouw (86098NED)'),
-      stap('R', laadRegio(g.c), 'nieuwbouw in de regio (86084NED)'),
+      stap('R', laadRegio(g.c), 'betaalbaarheid en bewoners (86471NED, 86461NED)'),
       stap('B', laadBag(g.c), 'de telling uit de BAG-werkbank')]);
     if (S === mijn && S.fout.length) {
       $('#meldingTekst').textContent = `Niet alles kon worden opgehaald: ${S.fout.join(', ')}. De cijfers die in de pagina staan (eigendom), staan er wel.`;
@@ -674,27 +683,44 @@ td.nw { white-space: nowrap; }
   $('#bagNW').addEventListener('click', () => { modus3 = 'nw'; S && renderBag(); });
 
   // ---------- blok 4 ----------
+  const deel = (o, a, b) => { if (!o) return null; const t = a.concat(b); if (t.some(k => o[k] == null)) return null; const s = t.reduce((x, k) => x + o[k], 0); return s ? a.reduce((x, k) => x + o[k], 0) / s : null; };
+  const koopD = o => deel(o, ['A069969'], ['A069970']);
+  const huurD = o => deel(o, W_LAAG, W_HUUR.filter(k => !W_LAAG.includes(k)));
+  const huurOud = o => deel(o, ['A052956'], ['A052957']);
+  const INK = ['A028712', 'A028713', 'A028714', 'A028715', 'A028716'];
+  const inkD = o => deel(o, ['A028712', 'A028713'], ['A028714', 'A028715', 'A028716']);
+  const jongD = o => (o && o['41421'] != null && o['1050010']) ? o['41421'] / o['1050010'] : null;
+  const laatsteJ = (D, f) => Object.keys(D).map(Number).filter(j => f(D[j]) != null).sort((a, b) => b - a)[0];
+  // De regels van blok 4: [label, gebied, gegevens, Nederland, maat, uitleg, bron]
+  function regioRegels(R) {
+    const gn = S.g.n, rn = R.naam || 'het COROP-gebied';
+    const huurNieuw = laatsteJ(R.g, huurD) != null;
+    return [
+      [j => `Koopwoningen met een WOZ-waarde tot en met de betaalbaarheidsgrens${j && GRENS[j] ? ` (${GRENS[j][1]})` : ''}`, gn, R.g, R.gnl, koopD,
+        'Deel van de nieuwe koopwoningen waarvan de WOZ-waarde bekend is. De betaalbaarheidsgrens stelt het ministerie van BZK elk jaar vast; sinds 2023 ligt hij onder de NHG-grens.', '86471NED'],
+      huurNieuw
+        ? [j => `Huurwoningen met een lage huur (tot en met de liberalisatiegrens${j && GRENS[j] ? `, ${GRENS[j][0]}` : ''})`, gn, R.g, R.gnl, huurD,
+          'Deel van de nieuwe huurwoningen (corporatie en andere verhuurders) waarvan de huur bekend is.', '86471NED']
+        : [j => `Huurwoningen met een huur tot en met de liberalisatiegrens${j && GRENS[j] ? ` (${GRENS[j][0]})` : ''}`, rn, R.h, R.hnl, huurOud,
+          'Deel van de nieuwe huurwoningen waarvan de huur bekend is. Per gemeente publiceert het CBS de huurklassen pas vanaf 2024; tot die er zijn, staat hier het laatste cijfer voor de regio uit de vorige tabel (86084NED, stopgezet).', '86084NED'],
+      [() => 'Bewoners met een laag of lager inkomen (onderste 40% van Nederland)', rn, R.c, R.cnl, inkD,
+        'Deel van de huishoudens in de nieuwbouw met een inkomen in de 1e of 2e 20%-groep van Nederland, van de huishoudens met een bekend inkomen.', '86461NED'],
+      [() => 'Hoofdbewoner jonger dan 35 jaar', rn, R.c, R.cnl, jongD, 'Deel van de huishoudens in de nieuwbouw.', '86461NED']];
+  }
   function renderRegio() {
     const R = S.R;
     if (!R) { $('#regioKop').textContent = 'Betaalbaarheid en bewoners'; $('#regioWrap').innerHTML = `<p class="small">${R === false ? mis : laadt}</p>`; return; }
-    $('#regioKop').textContent = `Betaalbaarheid en bewoners in ${R.naam}`;
-    const laatste = f => Object.keys(R.gm).map(Number).filter(j => f(R.gm[j]) != null).sort((a, b) => b - a)[0];
-    const deel = (o, a, b) => (o && o[a] != null && o[b] != null && o[a] + o[b]) ? o[a] / (o[a] + o[b]) : null;
-    const huur = o => deel(o, 'wA052956', 'wA052957'), koop = o => deel(o, 'wA052974', 'wA052975');
-    const ink = o => { if (!o) return null; const k = ['hA028712', 'hA028713', 'hA028714', 'hA028715', 'hA028716']; if (k.some(x => o[x] == null)) return null; const t = k.reduce((s, x) => s + o[x], 0); return t ? (o.hA028712 + o.hA028713) / t : null; };
-    const jong = o => (o && o.h41421 != null && o.h10000) ? o.h41421 / o.h10000 : null;
+    $('#regioKop').textContent = `Betaalbaarheid en bewoners in ${S.g.n}`;
     const p = x => x != null ? Math.round(100 * x) + '%' : '–';
-    const rij = (lab, f, uitleg) => { const j = laatste(f); return j ? `<tr><td><span data-tip="${esc(uitleg(j))}">${lab(j)}</span></td><td class="r"><b>${p(f(R.gm[j]))}</b></td><td class="r muted">${p(f(R.nl[j]))}</td><td class="r">${j}</td></tr>` : `<tr><td>${lab(null)}</td><td class="r">–</td><td class="r muted">–</td><td class="r muted">geen cijfer</td></tr>`; };
-    const jn = Object.keys(R.gm).map(Number).filter(j => R.gm[j].wT001258 != null).sort((a, b) => b - a)[0];
+    const jtxt = (j, bron) => bron === '86471NED' && R.vl.has(j) ? `${j}, voorlopig` : String(j);
+    const rij = ([lab, geb, D, N, f, uitleg, bron]) => { const j = laatsteJ(D, f); return j ? `<tr><td><span data-tip="${esc(uitleg)}">${lab(j)}</span></td><td>${esc(geb)}</td><td class="r"><b>${p(f(D[j]))}</b></td><td class="r muted">${p(f(N[j]))}</td><td class="r">${jtxt(j, bron)}</td></tr>` : `<tr><td>${lab(null)}</td><td>${esc(geb)}</td><td class="r">–</td><td class="r muted">–</td><td class="r muted">geen cijfer</td></tr>`; };
+    const jn = Object.keys(R.g).map(Number).filter(j => R.g[j].T001697 != null).sort((a, b) => b - a)[0];
     $('#regioWrap').innerHTML = `
-      <p class="small">${jn ? `In ${esc(R.naam)} stonden op 31 december ${jn} ${nf.format(R.gm[jn].wT001258)} woningen die dat jaar nieuw waren gebouwd (bewoond en onbewoond). ` : ''}${esc(S.g.n)} hoort bij dit COROP-gebied; de cijfers hieronder gaan over het hele gebied.</p>
-      <div class="scroll"><table><thead><tr><th style="cursor:default">Nieuwbouw in het jaar zelf</th><th class="r" style="cursor:default">${esc(R.naam)}</th><th class="r" style="cursor:default">Nederland</th><th class="r" style="cursor:default">Jaar</th></tr></thead><tbody>
-        ${rij(j => `Huurwoningen met een huur tot en met de liberalisatiegrens${j && GRENS[j] ? ` (${GRENS[j][0]})` : ''}`, huur, j => 'Deel van de nieuwe huurwoningen waarvan de huur bekend is.')}
-        ${rij(j => `Koopwoningen met een WOZ-waarde tot en met de NHG-kostengrens${j && GRENS[j] ? ` (${GRENS[j][1]})` : ''}`, koop, j => 'Deel van de nieuwe koopwoningen waarvan de WOZ-waarde bekend is.')}
-        ${rij(() => 'Bewoners met een laag of lager inkomen (onderste 40% van Nederland)', ink, j => 'Deel van de huishoudens in de nieuwbouw met een inkomen in de 1e of 2e 20%-groep van Nederland, van de huishoudens met een bekend inkomen.')}
-        ${rij(() => 'Hoofdbewoner jonger dan 35 jaar', jong, j => 'Deel van de huishoudens in de nieuwbouw.')}
+      <p class="small">${jn ? `Nieuw gebouwd in ${esc(S.g.n)} in ${jn}: ${nf.format(R.g[jn].T001697)} woningen (stand op 31 december, bewoond en onbewoond). ` : ''}De bewoners publiceert het CBS alleen per COROP-gebied${R.naam ? `; ${esc(S.g.n)} hoort bij ${esc(R.naam)}` : ''}.</p>
+      <div class="scroll"><table><thead><tr><th style="cursor:default">Nieuwbouw in het jaar zelf</th><th style="cursor:default">Gebied</th><th class="r" style="cursor:default">Aandeel</th><th class="r" style="cursor:default">Nederland</th><th class="r" style="cursor:default">Jaar</th></tr></thead><tbody>
+        ${regioRegels(R).map(rij).join('')}
       </tbody></table></div>
-      <p class="small muted">Per kenmerk het laatste jaar met een cijfer voor dit gebied: de huurklassen en de inkomens lopen achter op de rest. Een leeg cijfer is door het CBS niet gepubliceerd, meestal omdat het aantal te klein is. Bron: CBS ${LNK('86084NED')}.</p>`;
+      <p class="small muted">Per kenmerk het laatste jaar met een cijfer: de huurklassen en de inkomens lopen achter op de rest. Een leeg cijfer is door het CBS niet gepubliceerd, meestal omdat het aantal te klein is. Bron: CBS ${LNK('86471NED')} (gemeente), ${LNK('86461NED')} (bewoners, COROP-gebied)${laatsteJ(R.g, huurD) != null ? '' : `, huur uit ${LNK('86084NED')} (COROP-gebied, stopgezet)`}.</p>`;
     bindTips($('#regioWrap'));
   }
 
@@ -722,6 +748,7 @@ td.nw { white-space: nowrap; }
       ['woningen', 'in pand met één woning', 'in pand met meer woningen'].concat(OPP.map(o => 'oppervlakte ' + o[0])).forEach((m, k) => R.push(['3 naar bouwjaar', gc, g.n, j, m, w[k], `${pag}; BAG ${S.B.g.peil}; CC0`]));
       Object.keys(S.B.g.nw).forEach(f => R.push(['3 naar bouwjaar', gc, g.n, j, 'niet-woningen m2: ' + NWF[f].toLowerCase(), S.B.g.nw[f][i][1], `${pag}; BAG ${S.B.g.peil}; CC0`]));
     });
+    if (S.R) regioRegels(S.R).forEach(([lab, geb, D, , f, , bron]) => Object.keys(D).map(Number).sort().forEach(j => { const v = f(D[j]); if (v != null) R.push(['4 betaalbaarheid en bewoners', gc, g.n, j, lab(j).toLowerCase() + ' (aandeel, ' + geb + ')', Math.round(1000 * v) / 10, `${pag}; CBS ${bron}; CC BY 4.0`]); }));
     csvDownload(`open-data-atelier-nieuwbouw-${slug(g.n)}.csv`, ['blok', 'gemeentecode', 'gemeente', 'jaar', 'maat', 'waarde', 'bron'], R);
   });
 
@@ -740,7 +767,7 @@ td.nw { white-space: nowrap; }
     renderHerken();
     const nu = new Date().toLocaleString('nl-NL', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' });
     const peil = S.B ? ` BAG van ${new Date(S.B.g.peil).toLocaleDateString('nl-NL', { day: 'numeric', month: 'long', year: 'numeric' })} (Kadaster, CC0), samengevat in de BAG-werkbank.` : '';
-    $('#foot').innerHTML = `Bron: CBS, CC BY 4.0. Live opgehaald op ${nu}: ${LNK('86098NED')}, ${LNK('86084NED')}. In de pagina: ${NBE_BRON}; COROP-indeling uit ${LNK('86059NED')}.${peil}<br>Josephine Linders · ${PRODUCT} · versie ${VERSIE}`;
+    $('#foot').innerHTML = `Bron: CBS, CC BY 4.0. Live opgehaald op ${nu}: ${LNK('86098NED')}, ${LNK('86471NED')}, ${LNK('86461NED')}, ${LNK('86084NED')} (stopgezet; alleen huur tot de nieuwe tabel huurklassen heeft). In de pagina: ${NBE_BRON}; COROP-indeling uit ${LNK('86059NED')}.${peil}<br>Josephine Linders · ${PRODUCT} · versie ${VERSIE}`;
   }
 
   $('#retryBtn').addEventListener('click', () => S && kies(S.g));
