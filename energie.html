@@ -320,6 +320,8 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
       <button class="btn" id="themeBtn" type="button" title="Licht of donker" aria-label="Wissel tussen licht en donker">◐</button>
     </form>
   </header>
+  <nav class="energierij" id="energierij" data-pagina="energie"></nav>
+  <script src="energierij/energierij.js" defer></script>
 <main>
 <span id="inhoud" tabindex="-1"></span>
 
@@ -456,7 +458,7 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
 <script>
 (function () {
   'use strict';
-  const VERSIE = '1.4.4';
+  const VERSIE = '1.4.5';
   const PRODUCT = 'Elektriciteit per buurt';
   const DATA = '/bag-werkbank/egp/';
   const LABEL = '/bag-werkbank/label/';

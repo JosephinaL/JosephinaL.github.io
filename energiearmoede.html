@@ -311,6 +311,8 @@ th.sep, td.sep { border-left: 1px solid var(--line); }
       <button class="btn" id="themeBtn" type="button" title="Licht of donker" aria-label="Wissel tussen licht en donker">◐</button>
     </form>
   </header>
+  <nav class="energierij" id="energierij" data-pagina="energiearmoede"></nav>
+  <script src="energierij/energierij.js" defer></script>
 <main>
 <span id="inhoud" tabindex="-1"></span>
 
@@ -536,7 +538,7 @@ th.sep, td.sep { border-left: 1px solid var(--line); }
     return gj;
   }
 
-  const VERSIE = '1.10.3';
+  const VERSIE = '1.10.4';
   // Sprong naar een blok vanuit een link van elders (#gm=…&deel=…), één keer bij het openen (sinds 1.5.7)
   const DEELKOP = { eigendom: 'eigKop', isolatie: 'isoKop', regelingen: 'regKop', noodfonds: 'nfKop' };
   let deelSprong = (location.hash.match(/[#&]deel=(\w+)/) || [])[1] || null;

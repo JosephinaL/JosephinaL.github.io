@@ -277,6 +277,8 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
       <button class="btn" id="themeBtn" type="button" title="Licht of donker" aria-label="Wissel tussen licht en donker">◐</button>
     </form>
   </header>
+  <nav class="energierij" id="energierij" data-pagina="warmte"></nav>
+  <script src="energierij/energierij.js" defer></script>
 <main>
 <span id="inhoud" tabindex="-1"></span>
 
@@ -440,7 +442,7 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
     return gj;
   }
 
-  const VERSIE = '1.2.2';
+  const VERSIE = '1.2.3';
   // ISDE per buurt: vooraf samengevat in de BAG-werkbank (map isde/), buurtindeling 2026
   const ISDE = '/bag-werkbank/isde/';
   const ITECH = [['wp', 'Warmtepomp'], ['glas', 'Glas, deuren en panelen'], ['vloer', 'Vloer- en bodemisolatie'], ['spouw', 'Spouwmuurisolatie'], ['dak', 'Dakisolatie'], ['gevel', 'Gevelisolatie'], ['zb', 'Zonneboiler']];

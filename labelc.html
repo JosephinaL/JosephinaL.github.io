@@ -245,6 +245,8 @@ footer { font-size: .8rem; color: var(--muted); }
       <button class="btn" id="themeBtn" type="button" title="Licht of donker">◐</button>
     </form>
   </header>
+  <nav class="energierij" id="energierij" data-pagina="labelc"></nav>
+  <script src="energierij/energierij.js" defer></script>
 <main>
 <span id="inhoud" tabindex="-1"></span>
 
@@ -1252,7 +1254,7 @@ footer { font-size: .8rem; color: var(--muted); }
 (function () {
   const $ = s => document.querySelector(s);
   const ST = LabelC.STATUS;
-  const VERSIE = '1.9.2';
+  const VERSIE = '1.9.3';
   const ES = LabelC.EIGEN_STATUS, ANN = ['in_behandeling', 'aangeschreven', 'niet_beoordeeld'];
   const ORDER = ['voldoet_niet', 'geen_label', 'label_onbekend', 'label_uiteen', 'voldoet_eigen', 'voldoet', 'onzeker_bedrijf', 'onzeker_gemengd', 'onzeker_monument', 'monument', 'eigen', 'buiten'];
   const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
