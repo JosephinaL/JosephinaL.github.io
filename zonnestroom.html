@@ -334,7 +334,7 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
           <div class="maplegend" id="mapLegend"></div>
         </div>
         <div class="panel">
-          <div class="tools"><span class="muted small" id="rowCount"></span><span style="flex:1"></span><button class="btn" id="csvBtn" type="button">CSV deze gemeente</button></div>
+          <div class="tools"><span class="muted small" id="rowCount"></span><span style="flex:1"></span><button class="btn" id="csvBtn" type="button" style="border-color:var(--accent);color:var(--accent);font-weight:600"><span aria-hidden="true">↓</span> CSV deze gemeente</button></div>
           <div class="scroll" id="tblWrap" tabindex="0" role="region" aria-label="Tabel met de gemeenten in de RES-regio; scroll met de pijltjestoetsen"></div>
         </div>
       </div>
@@ -859,7 +859,7 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
       const N = 10;
       nogKaart = `<div class="chart"><div class="chart-kop"><h3>Nog niet gebouwd: ${fmt(nogP.length)} ${nogP.length === 1 ? 'project' : 'projecten'}</h3></div><span class="noemer">op volgorde van maximale subsidie (miljoen euro, over de hele looptijd); zonder naam: een particulier of eenmanszaak, door RVO zo gepubliceerd</span><div class="scroll"><table id="sdeNog">${kopP}<tbody>${nogP.slice(0, N).map(rijP).join('')}</tbody></table></div>${nogP.length > N ? `<details class="tabelview"><summary>Toon de andere ${fmt(nogP.length - N)}</summary><div class="scroll"><table>${kopP}<tbody>${nogP.slice(N).map(rijP).join('')}</tbody></table></div></details>` : ''}</div>`;
     }
-    $('#sdeBlok').innerHTML = `${zin}<div class="sde-grid">${soortKaart}${jaarKaart}</div>${nogKaart}<div class="tools"><span class="small muted">${fmt(tot)} projecten in de download, ook de gebouwde, zonder adressen.</span><span style="flex:1"></span><button class="btn" id="sdeCsv" type="button">CSV SDE-projecten</button></div>`;
+    $('#sdeBlok').innerHTML = `${zin}<div class="sde-grid">${soortKaart}${jaarKaart}</div>${nogKaart}<div class="tools"><span class="small muted">${fmt(tot)} projecten in de download, ook de gebouwde, zonder adressen.</span><span style="flex:1"></span><button class="btn" id="sdeCsv" type="button" style="border-color:var(--accent);color:var(--accent);font-weight:600"><span aria-hidden="true">↓</span> CSV SDE-projecten</button></div>`;
     $('#sdeBlok').style.display = 'grid'; $('#sdeBlok').style.gap = '12px';
     const jc = $('#sdeJaren');
     if (jc) jc.querySelectorAll('.hb').forEach(hb => { const j = +hb.dataset.j, [z, ov] = o.jaar[j]; const html = `<b>In gebruik genomen in ${j}</b><br>Zonnepanelen: <span class="num">${fmt(z)}</span><br>Andere soorten: <span class="num">${fmt(ov)}</span>`; hb.addEventListener('pointermove', e => toonTip(e, html)); hb.addEventListener('pointerdown', e => toonTip(e, html)); hb.addEventListener('pointerleave', verbergTip); });

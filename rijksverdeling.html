@@ -313,7 +313,7 @@ details.alle .scroll { max-height: 420px; margin-top: 8px; }
       <div class="chart reken">
         <div class="uitkomst" id="uitkomst" aria-live="polite"></div>
         <div class="scroll" style="max-height:none" tabindex="0" role="region" aria-label="Maatstaven om zelf te wijzigen; scroll met de pijltjestoetsen"><table id="rekenTabel"></table></div>
-        <div class="tools"><button class="btn" id="meerBtn" type="button" aria-expanded="false">Toon alle maatstaven</button><button class="btn" id="resetBtn" type="button">Terug naar het rekenmodel</button><button class="btn" id="csvBtn" type="button">Download als CSV</button></div>
+        <div class="tools"><button class="btn" id="meerBtn" type="button" aria-expanded="false">Toon alle maatstaven</button><button class="btn" id="resetBtn" type="button">Terug naar het rekenmodel</button><button class="btn" id="csvBtn" type="button" style="border-color:var(--accent);color:var(--accent);font-weight:600"><span aria-hidden="true">↓</span> Download als CSV</button></div>
         <p class="small muted">Dit rekent per maatstaf. Meer inwoners betekent meestal ook meer woonruimten of jongeren; die pas je zelf aan. Bij maatstaven met een drempel vul je het aantal boven de drempel in. Bedragen per eenheid en uitkeringsfactor blijven gelijk. In werkelijkheid bewegen ze mee als het landelijke bedrag of de aantallen van andere gemeenten veranderen.</p>
       </div>
 
@@ -548,7 +548,7 @@ details.alle .scroll { max-height: 420px; margin-top: 8px; }
       + `</div>`
       + (regio.length ? `<p class="small">${esc(S.g.n)} ontvangt het geld voor ${regio.join(', ').replace(/, ([^,]*)$/, ' en $1')} als centrumgemeente, voor alle gemeenten in de regio. Per inwoner van ${esc(S.g.n)} alleen ziet dat bedrag er groot uit.</p>` : '')
       + (JAAR === 2026 ? `<p class="small muted">Stand septembercirculaire 2026. De decembercirculaire wijzigt vaak decentralisatie-uitkeringen voor het lopende jaar; die heeft geen rekenmodel en staat hier nog niet in.</p>` : `<p class="small muted">Stand septembercirculaire 2026. Voor 2027 zijn nog niet alle decentralisatie-uitkeringen verdeeld; in latere circulaires komen er vaak regelingen bij. Er staan er nu ${FD[2027].DUN.length}, tegen ${FD[2026].DUN.length} in 2026.</p>`)
-      + `<div class="tools" style="padding:0"><button class="btn" id="fondsCsv" type="button">Download het gemeentefonds als CSV</button></div>`;
+      + `<div class="tools" style="padding:0"><button class="btn" id="fondsCsv" type="button" style="border-color:var(--accent);color:var(--accent);font-weight:600"><span aria-hidden="true">↓</span> Download het gemeentefonds als CSV</button></div>`;
     $('#fondsCsv').addEventListener('click', fondsCsv);
   }
   function fondsCsv() {

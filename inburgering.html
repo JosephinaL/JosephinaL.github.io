@@ -251,7 +251,7 @@ main > * { min-width: 0; }
         <div class="tools">
           <span class="muted small" id="csvTxt">Alle cijfers van deze gemeente, met jaargroep, doelgroep, status, uitstroomreden en leerroute.</span>
           <span style="flex:1"></span>
-          <button class="btn" id="csvGm" type="button">CSV gemeente</button>
+          <button class="btn" id="csvGm" type="button" style="border-color:var(--accent);color:var(--accent);font-weight:600"><span aria-hidden="true">↓</span> CSV gemeente</button>
         </div>
       </div>
 
@@ -700,7 +700,7 @@ main > * { min-width: 0; }
     let body = HJ.filter(x => o.h[x]).map(x => rij(HJ_KORT(x) + (x === m.lopend ? '*' : ''), o.h[x], '')).join('');
     body += HJ.map((x, i) => rij('Nederland ' + HJ_KORT(x) + (x === m.lopend ? '*' : ''), VHD.nl.h[x], 'nl' + (i === 0 ? ' sep' : ''))).join('');
     h += `<details class="tabelview"><summary>Toon als tabel</summary><div class="scroll"><table><thead><tr>${kop.map((t, i) => `<th class="${i ? 'r' : ''}">${t}</th>`).join('')}</tr></thead><tbody>${body}</tbody></table><p class="small muted" style="padding:0 12px">Een negatief getal bij achterstand is een voorsprong.${m.lopend ? ` * Lopend halfjaar, stand ${esc(peilTekst(m.peildatum))}.` : ''}</p></div></details>`;
-    h += `<div class="panel"><div class="tools"><span class="muted small">Taakstelling en huisvesting per halfjaar, met Nederland.</span><span style="flex:1"></span><button class="btn" id="csvVh" type="button">CSV huisvesting</button></div></div>`;
+    h += `<div class="panel"><div class="tools"><span class="muted small">Taakstelling en huisvesting per halfjaar, met Nederland.</span><span style="flex:1"></span><button class="btn" id="csvVh" type="button" style="border-color:var(--accent);color:var(--accent);font-weight:600"><span aria-hidden="true">↓</span> CSV huisvesting</button></div></div>`;
     h += `<p class="vh-bron">Bron: ministerie van BZK, Overzicht huisvesting vergunninghouders, ${esc(peilTekst(m.peildatum))} (telling van het COA). Aantallen personen, geen oordeel over de gemeente.</p>`;
     el.innerHTML = h;
     tekenVh(o, HJ, m);
