@@ -24,6 +24,7 @@
   --fg: #172426; --muted: #5a6b6e; --accent: #0f5c66; --accent-fg: #ffffff; --warn: #d2462c;
   --seq-1: #d6ecee; --seq-2: #a7d3d8; --seq-3: #6fb3bc; --seq-4: #3a8f9a; --seq-5: #0f5c66;
   --hh-1: #2a78d6; --hh-2: #eda100; --hh-3: #1baf7a;
+  --lg-15: #eda100; --lg-25: #b8336a; --lg-45: #5b4bc4; --lg-65: #008f9c; --lg-geen: #7d8b8d;
   --f-display: "Archivo", "Arial Narrow", system-ui, sans-serif;
   --f-body: "Source Sans 3", system-ui, -apple-system, "Segoe UI", sans-serif;
   --f-mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
@@ -34,12 +35,14 @@
   --bg: #0f1719; --surface: #162123; --sunk: #1d2a2d; --line: #2b3b3e;
   --fg: #e4ecec; --muted: #93a6a9; --accent: #5fb7c2; --accent-fg: #0b1416; --warn: #ef6a4f;
   --seq-1: #1f3a3e; --seq-2: #2c5d63; --seq-3: #3f8790; --seq-4: #62b0ba; --seq-5: #a6dde3;
-  --hh-1: #3987e5; --hh-2: #c98500; --hh-3: #199e70; color-scheme: dark; } }
+  --hh-1: #3987e5; --hh-2: #c98500; --hh-3: #199e70;
+  --lg-15: #c98500; --lg-25: #d4477f; --lg-45: #9085e9; --lg-65: #2aa3b0; --lg-geen: #7d8b8d; color-scheme: dark; } }
 :root[data-theme="dark"] {
   --bg: #0f1719; --surface: #162123; --sunk: #1d2a2d; --line: #2b3b3e;
   --fg: #e4ecec; --muted: #93a6a9; --accent: #5fb7c2; --accent-fg: #0b1416; --warn: #ef6a4f;
   --seq-1: #1f3a3e; --seq-2: #2c5d63; --seq-3: #3f8790; --seq-4: #62b0ba; --seq-5: #a6dde3;
-  --hh-1: #3987e5; --hh-2: #c98500; --hh-3: #199e70; color-scheme: dark; }
+  --hh-1: #3987e5; --hh-2: #c98500; --hh-3: #199e70;
+  --lg-15: #c98500; --lg-25: #d4477f; --lg-45: #9085e9; --lg-65: #2aa3b0; --lg-geen: #7d8b8d; color-scheme: dark; }
 
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
@@ -109,6 +112,14 @@ header.top { display: flex; flex-wrap: wrap; align-items: flex-end; justify-cont
 .chart-kop { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 12px; }
 .chart .noot { font-size: .82rem; margin: 0; }
 #chOpbouw svg { max-width: 560px; }
+.duo { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+@media (min-width: 760px) { .duo { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.duo .chart svg { max-width: 500px; }
+.alleenzin { margin: 0; max-width: 84ch; font-size: 1.05rem; }
+#map.leaflet-container { background: #fff; } /* geen naden tussen de kaarttegels bij een tussenmaat */
+#map .leaflet-tile { width: 257px !important; height: 257px !important; mix-blend-mode: darken; }
+.kaartlabel { pointer-events: none; }
+.kaartlabel span { position: absolute; transform: translate(-50%, -50%); font: 700 11px var(--f-body); white-space: nowrap; padding: 0 4px; border-radius: 3px; background: var(--surface); color: var(--fg); }
 .legend { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: .8rem; color: var(--muted); align-items: center; }
 .legend .sw { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -1px; margin-right: 6px; }
 .legend .sw.leeg { background: transparent; border: 2px solid var(--muted); }
@@ -229,7 +240,7 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
 <span id="inhoud" tabindex="-1"></span>
 
   <section class="intro" id="intro">
-    <p>Wie wonen er in je gemeente, en hoe verandert dat? Kies een gemeente. Je ziet hoe de huishoudens zijn samengesteld, hoe snel de gemeente vergrijst sinds 1995, en waar de alleenwonenden en de ouderen wonen, buurt voor buurt.</p>
+    <p>Wie wonen er in je gemeente, en hoe verandert dat? Kies een gemeente. Je ziet hoe de huishoudens zijn samengesteld, hoe snel de gemeente vergrijst sinds 1995, hoeveel ouderen alleen wonen, en in welke buurten de ouderen en de alleenwonenden wonen.</p>
     <p class="muted small">De cijfers komen live van het CBS en PDOK op het moment dat je een gemeente kiest.</p>
     <p class="snel" id="snel"><span class="muted">Of begin met</span><button class="btn linkish" type="button" data-gm="0518">Den Haag</button><button class="btn linkish" type="button" data-gm="1783">Westland</button><button class="btn linkish" type="button" data-gm="1926">Pijnacker-Nootdorp</button></p>
   </section>
@@ -255,8 +266,8 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
       <details class="herken" id="herken">
         <summary>Herken je je gemeente niet in deze cijfers? <span class="muted">Vier mogelijke oorzaken, en waar je een fout meldt</span></summary>
         <ol>
-          <li><b>Een ander begrip.</b> Dit zijn particuliere huishoudens van inwoners die in de BRP staan. Bewoners van instellingen, zoals verpleeghuizen, tellen niet als particulier huishouden. Wie niet ingeschreven is, telt niet mee.</li>
-          <li><b>Een andere peildatum of indeling.</b> Stand op 1 januari; de huishoudens lopen een jaar achter op de leeftijden. Buurtpercentages zijn door het CBS afgerond op hele procenten. Een fusiegemeente begint haar reeks in het fusiejaar. Buurten in de indeling van het gekozen jaar.</li>
+          <li><b>Een ander begrip.</b> Dit zijn particuliere huishoudens van inwoners die in de BRP staan. Bewoners van instellingen, zoals verpleeghuizen, tellen niet als particulier huishouden. Wie een adres deelt maar een eigen huishouding voert, zoals in een studentenhuis, telt als alleenwonend. Wie niet ingeschreven is, telt niet mee.</li>
+          <li><b>Een andere peildatum of indeling.</b> Stand op 1 januari. Aantallen per wijk en buurt zijn door het CBS afgerond op vijftallen. Een fusiegemeente begint haar reeks in het fusiejaar. Buurten in de indeling van het gekozen jaar.</li>
           <li><b>Registratie bij de bron.</b> Het CBS leidt de samenstelling van een huishouden af uit de BRP. Studenten die op hun ouderlijk adres ingeschreven blijven, of samenwonenden die op twee adressen staan, verschuiven het beeld.</li>
           <li><b>Een fout in deze bewerking.</b> Wijkt een cijfer af van <a href="https://opendata.cbs.nl/statline/#/CBS/nl/dataset/70072ned/table" target="_blank" rel="noopener">de CBS-tabel zelf</a>, dan zit de fout hier. Meld het hieronder.</li>
         </ol>
@@ -284,6 +295,22 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
         <div class="chart" id="chOpbouw"></div>
       </div>
       <details class="tabelview"><summary>Toon als tabel</summary><div class="scroll" id="trendTabel"></div></details>
+
+      <!-- ouderen die alleen wonen -->
+      <div id="alleenBlok" hidden>
+        <div class="wrap">
+          <div class="sectiekop">
+            <div><span class="eyebrow">Ouderen</span><h2>Hoeveel ouderen wonen alleen?</h2></div>
+            <button class="btn" id="csvAlleen" type="button" style="border-color:var(--accent);color:var(--accent);font-weight:600"><span aria-hidden="true">↓</span> CSV ouderen die alleen wonen</button>
+          </div>
+          <p class="alleenzin" id="alleenZin"></p>
+          <div class="duo">
+            <div class="chart" id="chAlleen"></div>
+            <div class="chart" id="chAlleenLft"></div>
+          </div>
+          <details class="tabelview"><summary>Toon als tabel</summary><div class="scroll" id="alleenTabel"></div></details>
+        </div>
+      </div>
 
       <!-- per buurt -->
       <div class="sectiekop">
@@ -316,24 +343,26 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
         <div class="card">
           <h2>Zo is gerekend</h2>
           <ul class="small">
-            <li><b>Huishouden</b>: mensen die samen een woning bewonen. Alleen particuliere huishoudens; bewoners van een verpleeghuis of studentencomplex met gedeelde voorzieningen tellen als institutioneel en vallen erbuiten.</li>
-            <li><b>Drie soorten</b>: alleenwonend (eenpersoonshuishouden), samen zonder kinderen, en met kinderen (paren én eenoudergezinnen met thuiswonende kinderen).</li>
-            <li><b>Ouderen</b>: inwoners van 65 jaar of ouder, gesplitst in 65 tot 80 en 80 of ouder. Aandeel = deel van alle inwoners.</li>
-            <li><b>Peildatum</b>: steeds 1 januari van het jaar. De gemeentereeks loopt tot het laatste jaar dat het CBS heeft; huishoudens lopen meestal een jaar achter op leeftijd.</li>
+            <li><b>Huishouden</b>: mensen die samen een woning bewonen. Alleen particuliere huishoudens; bewoners van een instelling, zoals een verpleeghuis of een asielzoekerscentrum, vallen erbuiten.</li>
+            <li><b>Alleenwonend</b>: een eenpersoonshuishouden. Dat is niet altijd iemand die alleen op een adres woont: wie een adres deelt maar een eigen huishouding voert, telt ook mee. Denk aan bewoners van een studentenhuis of aan mensen die een kamer huren.</li>
+            <li><b>Drie soorten</b>: alleenwonend, samen zonder kinderen, en met kinderen (paren én eenoudergezinnen met thuiswonende kinderen).</li>
+            <li><b>Ouderen</b>: inwoners van 65 jaar of ouder, gesplitst in 65 tot 80 en 80 of ouder. Aandeel = deel van alle inwoners. Per wijk en buurt staat 80 of ouder apart vanaf 2026.</li>
+            <li><b>Ouderen die alleen wonen</b>: inwoners van 65 jaar of ouder met een eenpersoonshuishouden, gedeeld door alle inwoners van 65 jaar of ouder. Bewoners van een verpleeghuis tellen mee in dat totaal, maar niet als alleenwonend. Een groep van minder dan 20 mensen krijgt geen punt in de grafiek.</li>
+            <li><b>Peildatum</b>: steeds 1 januari van het jaar. De gemeentereeks loopt tot het laatste jaar dat het CBS heeft. Staan de huishoudens van dat jaar nog niet in de reeks, dan komen ze uit de Kerncijfers wijken en buurten van hetzelfde jaar.</li>
             <li><b>Kaartkleuren</b>: vijf klassen met elk ongeveer evenveel buurten van de gekozen gemeente. Zo zie je verschillen binnen de gemeente, ook als alle buurten dicht bij elkaar liggen.</li>
-            <li><b>Ouderen én alleenwonend</b>: buurten waar beide aandelen boven het gemeentelijk gemiddelde liggen. Dat zijn niet per se dezelfde mensen: de buurtcijfers zeggen niet hoeveel ouderen alleen wonen.</li>
+            <li><b>Wie woont er alleen?</b> De kaart kleurt buurten waar het aandeel alleenwonenden minstens een vijfde hoger ligt dan in de hele gemeente. De kleur is de leeftijdsgroep die er het meest uitspringt: haar aandeel ligt minstens een kwart en minstens 5 procentpunt hoger dan in de gemeente. Springt er geen groep uit, dan zegt de kaart dat. Het gaat om alle inwoners van de buurt, dus niet per se om de mensen die alleen wonen.</li>
+            <li><b>Kleine buurten</b>: onder 200 inwoners staan alleen aantallen, geen percentages en geen kleur. Percentages over huishoudens vragen ook minstens 50 huishoudens.</li>
           </ul>
         </div>
         <div class="card">
           <h2>Let op bij het lezen</h2>
           <ul class="small">
-            <li><b>Een wijk of buurt kiezen</b>: kerncijfers, kaart en dossier volgen je keuze, met de link mee. De reeks sinds 1995 en de 80-plussers bestaan alleen voor de hele gemeente. Aantallen per wijk of buurt zijn berekend uit afgeronde percentages, dus "ca.".</li>
-            <li><b>Afgerond</b>: de buurtpercentages zijn door het CBS afgerond op hele procenten. Een aantal ouderen per buurt is daarom bij benadering.</li>
-            <li><b>Kleine buurten</b>: het CBS laat cijfers weg bij weinig inwoners of huishoudens. Zo'n buurt is grijs met een stippelrand.</li>
+            <li><b>Een wijk of buurt kiezen</b>: kerncijfers, kaart en dossier volgen je keuze, met de link mee. De reeks sinds 1995 en het aantal ouderen dat alleen woont, bestaan alleen voor de hele gemeente.</li>
+            <li><b>Afgerond</b>: het CBS rondt aantallen per wijk en buurt af op vijftallen. Opgeteld wijken de buurten daardoor iets af van de gemeente. De percentages rekent de pagina uit die aantallen.</li>
             <li><b>Grenzen</b>: de buurtindeling verschilt per jaar. Vergelijk een buurt daarom niet zonder meer tussen jaren.</li>
             <li><b>Fusiegemeenten</b>: de reeks begint in het jaar dat de gemeente in haar huidige vorm bestaat.</li>
             <li><b>Geen prognose</b>: de regionale prognose van PBL en CBS staat in de open data alleen als totaal aantal inwoners, in de gemeentegrenzen van 2021. Een vooruitblik op de vergrijzing per gemeente is daarom niet opgenomen. Het blok "Leeftijdsopbouw" laat wel zien wie de komende jaren 65 wordt.</li>
-            <li><b>Geen oordeel</b>: veel alleenwonenden kan studenten betekenen, of ouderen na het overlijden van een partner. Kijk naar de leeftijdsopbouw van de buurt.</li>
+            <li><b>Geen oordeel</b>: veel alleenwonenden kan studenten betekenen, of ouderen na het overlijden van een partner. De kaart "Wie woont er alleen?" laat zien welke leeftijd in de buurt opvalt, niet waarom.</li>
           </ul>
         </div>
       </div>
@@ -343,11 +372,11 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
 
   <section class="verantwoording" aria-labelledby="vh">
     <h2 id="vh">Verantwoording</h2>
-    <p><b>Bron en peildatum.</b> CBS: Regionale kerncijfers Nederland (70072ned, 1995 tot nu, peildatum 1 januari) en de Kerncijfers wijken en buurten met grenzen via PDOK. Alles live opgehaald bij de gemeentekeuze. Het tijdstip van ophalen staat onder de cijfers.</p>
+    <p><b>Bron en peildatum.</b> CBS: Regionale kerncijfers Nederland (70072ned, 1995 tot nu, peildatum 1 januari); Huishoudens; personen naar geslacht, leeftijd en regio (86411NED, 2014 tot nu, peildatum 1 januari) voor de ouderen die alleen wonen; en de Kerncijfers wijken en buurten (2023: 85618NED, 2024: 85984NED, 2025: 86165NED, 2026: 86358NED; een nieuwere jaartabel komt vanzelf mee), met grenzen via PDOK. Alles live opgehaald bij de gemeentekeuze. Het tijdstip van ophalen staat onder de cijfers.</p>
     <p><b>Licentie.</b> CBS: CC BY 4.0. Wijk- en buurtgrenzen (CBS) en achtergrondkaart (BRT, Kadaster) via PDOK: CC BY 4.0.</p>
-    <p><b>Methode.</b> Aandelen in de gemeentereeks rekent deze pagina zelf uit de CBS-aantallen; buurtpercentages zoals het CBS ze levert. Het signaal "ouderen én alleenwonend" geldt voor buurten waar beide boven het gemeentegemiddelde liggen. De volledige uitleg staat na de gemeentekeuze onder "Zo is gerekend".</p>
-    <p><b>Wat dit niet is.</b> Geen prognose: de regionale prognose is niet bruikbaar beschikbaar. Het signaal wijst geen mensen aan; ouderen en alleenwonenden in een buurt hoeven niet dezelfde mensen te zijn. Geen ranglijst en geen oordeel over een buurt.</p>
-    <p><b>Bekende beperkingen.</b> Afgeronde buurtpercentages, dus aantallen per buurt bij benadering. Kleine buurten zonder cijfers. De buurtindeling verschilt per jaar.</p>
+    <p><b>Methode.</b> Aandelen rekent deze pagina zelf uit de aantallen van het CBS, voor de gemeente, de wijken en de buurten. De kaart "Wie woont er alleen?" vergelijkt een buurt alleen met de eigen gemeente. De volledige uitleg staat na de gemeentekeuze onder "Zo is gerekend".</p>
+    <p><b>Wat dit niet is.</b> Geen prognose: de regionale prognose is niet bruikbaar beschikbaar. De kaart wijst geen mensen aan: hoeveel ouderen alleen wonen is per gemeente bekend, niet per buurt. Geen ranglijst en geen oordeel over een buurt.</p>
+    <p><b>Bekende beperkingen.</b> Aantallen per buurt zijn afgerond op vijftallen. Buurten onder 200 inwoners zonder percentages. De buurtindeling verschilt per jaar.</p>
     <p><b>Maker en status.</b> Gemaakt door Josephine Linders, op eigen titel. Een bewerking van open data, geen officiële publicatie van een gemeente of van de bronhouder.</p>
     <p><b>Gebruik.</b> © Josephine Linders. Linken, citeren en screenshots gebruiken mag, met vermelding van de pagina en de bron van de cijfers. De pagina kopiëren, aanpassen of elders publiceren alleen na overleg, via <a href="./#samenwerken">Samenwerken</a>.</p>
     <p><b>Contact en correcties.</b> Fout gezien in een cijfer of een tekst? Meld het openbaar via een <a href="https://github.com/josephinal/josephinal.github.io/issues/new">GitHub-issue</a> (gratis account nodig, geen persoonsgegevens) of bekijk <a href="https://github.com/josephinal/josephinal.github.io/issues">eerdere meldingen</a>. Na de gemeentekeuze staat onder de kerncijfers het blok "Herken je je gemeente niet?", met een melding per e-mail waarin gemeente en versie al zijn ingevuld. <a href="colofon.html">Colofon en privacy</a>.</p>
@@ -374,12 +403,20 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
     return gj;
   }
 
-  const VERSIE = '1.4.1';
+  const VERSIE = '1.5';
   const PRODUCT = 'Huishoudens en vergrijzing';
   const CBS = 'https://opendata.cbs.nl/ODataApi/OData/';
   const T_REEKS = '70072ned';
-  const PDOK = j => `https://api.pdok.nl/cbs/wijken-en-buurten-${j}/ogc/v1/collections/`;
-  const EERSTE_KWB = 2023; // oudste jaargang met wijk- en buurtcijfers bij PDOK
+  const T_ALLEEN = '86411NED'; // personen in huishoudens naar geslacht, leeftijd en regio, 2014 tot nu
+  // Kerncijfers wijken en buurten: de aantallen komen uit de jaartabel van het CBS, PDOK levert alleen de grenzen.
+  const KWB0 = { 2023: '85618NED', 2024: '85984NED', 2025: '86165NED', 2026: '86358NED' };
+  const CATALOGUS = "https://opendata.cbs.nl/ODataCatalog/Tables?$format=json&$select=Identifier,Title&$filter=substringof('Kerncijfers wijken en buurten',Title)";
+  // veldnamen zonder volgnummer; het nummer verschilt per jaartabel
+  const KWBVELD = {
+    inw: 'AantalInwoners', a0: 'k_0Tot15Jaar', a15: 'k_15Tot25Jaar', a25: 'k_25Tot45Jaar', a45: 'k_45Tot65Jaar', a65: 'k_65JaarTot80Jaar', a80: 'k_80JaarOfOuder', a65p: 'k_65JaarOfOuder',
+    wed: 'Verweduwd', hh: 'HuishoudensTotaal', een: 'Eenpersoonshuishoudens', zonder: 'HuishoudensZonderKinderen', met: 'HuishoudensMetKinderen', gr: 'GemiddeldeHuishoudensgrootte', aow: 'PersonenPerSoortUitkeringAOW'
+  };
+  const MIN_INW = 200, MIN_HH = 50; // daaronder geen percentages en geen kleur
 
   const $ = s => document.querySelector(s);
   const nf = new Intl.NumberFormat('nl-NL');
@@ -387,7 +424,8 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
   const nf2 = new Intl.NumberFormat('nl-NL', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const fmt = v => v == null ? '–' : nf.format(Math.round(v));
   const fP = v => v == null ? '–' : nf1.format(v) + '%';
-  const fP0 = v => v == null ? '–' : nf.format(v) + '%';
+  const fP0 = v => v == null ? '–' : nf.format(Math.round(v)) + '%';
+  const fGr = r => r.gr == null ? '–' : (r.gr1 ? nf1 : nf2).format(r.gr); // Kerncijfers geven één decimaal, de reeks twee
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const tr = s => String(s == null ? '' : s).trim();
   const num = v => (v == null || typeof v !== 'number' || v < 0) ? null : v; // CBS: -99995/-99997 = geheim of onbekend
@@ -468,13 +506,14 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
     $('#gmInput').value = g.n;
     document.title = 'Huishoudens en vergrijzing ' + g.n;
     try { localStorage.setItem('jl-gemeente', g.c); } catch (e) {}
-    S = { g, reeks: null, nl: null, jaren: [], jaar: null, b: null, opgehaald: null };
+    S = { g, reeks: null, nl: null, alleen: null, gmKwb: {}, jaren: [], jaar: null, b: null, opgehaald: null };
     selCode = null; fouten.clear(); toonMelding(); $('#focusbar').hidden = true; toonInfo(''); renderNoot();
     $('#leadBig').textContent = g.n; $('#leadSub').textContent = 'cijfers ophalen…';
-    ['#top4', '#chHh', '#chOud', '#chOpbouw', '#trendTabel', '#tblWrap', '#dossier', '#jaren', '#mapLegend'].forEach(s => { $(s).innerHTML = ''; });
+    ['#top4', '#chHh', '#chOud', '#chOpbouw', '#trendTabel', '#chAlleen', '#chAlleenLft', '#alleenTabel', '#alleenZin', '#tblWrap', '#dossier', '#jaren', '#mapLegend'].forEach(s => { $(s).innerHTML = ''; });
     voortgang(0, 3, 'Reeks ophalen bij het CBS…');
-    const [_, jaren] = await Promise.all([laadReeks(), zoekJaren(g.c)]);
+    const [_, jaren] = await Promise.all([laadReeks(), zoekJaren(g.c), laadAlleen()]);
     if (S.g !== g) return;
+    vulReeks();
     renderKern(); renderReeks();
     voortgang(2, 3, 'Buurten ophalen bij PDOK…');
     S.jaren = jaren;
@@ -483,7 +522,7 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
     const hk = location.hash.match(/[#&](?:wijk|buurt)=((?:WK|BU)\w+)/);
     const wens = hk && hk[1].startsWith((hk[1].startsWith('WK') ? 'WK' : 'BU') + g.c) ? hk[1] : null;
     const km = (location.hash.match(/kaart=(\w+)/) || [])[1];
-    if (km && MATEN.some(x => x.k === km)) maat = km;
+    if (km === 'beide') maat = 'wie'; else if (km && MATEN.some(x => x.k === km)) maat = km;
     if (jaren.length) await kiesJaar(jaren.includes(gevraagd) ? gevraagd : jaren[0], wens);
     else { fouten.add('buurtcijfers (PDOK)'); toonMelding(); renderVoet(); }
     voortgang(3, 3, '');
@@ -511,6 +550,83 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
       if (!S.reeks.length) S.reeks = null;
     } catch (e) { S.reeks = null; fouten.add('reeks door de jaren (CBS)'); toonMelding(); }
   }
+  // Huishoudens van het nieuwste jaar staan later in de reeks dan in de Kerncijfers; vul dat jaar dan daaruit aan.
+  function vulReeks() {
+    if (!S.reeks) return;
+    S.reeks.forEach(r => { const k = S.gmKwb[r.j]; if (r.hh == null && k && k.hh) Object.assign(r, { hh: k.hh, een: k.een, zonder: k.zonder, met: k.met, gr: k.gr, gr1: true }); });
+  }
+  // ---------- ouderen die alleen wonen (CBS, personen in huishoudens) ----------
+  const LF65 = [['71400', '65–70'], ['71500', '70–75'], ['71600', '75–80'], ['71700', '80–85'], ['71800', '85–90'], ['71900', '90–95'], ['72000', '95–100'], ['22200', '100+']];
+  async function laadAlleen() {
+    const g = S.g;
+    const u = reg => CBS + T_ALLEEN + '/TypedDataSet?$filter=' + encodeURIComponent(`startswith(RegioS,'${reg}') and (Leeftijd ge '71400' or Leeftijd eq '22200') and (PositieInHuishouden eq 'T001105' or PositieInHuishouden eq '1015100')`) + '&$select=Geslacht,Leeftijd,PositieInHuishouden,Perioden,PersonenInHuishoudens_1';
+    const lees = d => {
+      const m = {};
+      d.value.forEach(r => {
+        const j = +r.Perioden.slice(0, 4), v = num(r.PersonenInHuishoudens_1) || 0, gs = { T001038: 't', 3000: 'm', 4000: 'v' }[tr(r.Geslacht)], l = tr(r.Leeftijd);
+        if (!gs || !LF65.some(x => x[0] === l)) return;
+        const o = ((m[j] = m[j] || { j, t: {}, m: {}, v: {} })[gs][l] = m[j][gs][l] || { alle: 0, al: 0 });
+        o[tr(r.PositieInHuishouden) === 'T001105' ? 'alle' : 'al'] = v;
+      });
+      return Object.values(m).filter(x => som(x, 't').alle > 0).sort((a, b) => a.j - b.j);
+    };
+    try {
+      const [a, b] = await Promise.all([getJSON(u('GM' + g.c)), getJSON(u('NL01')).catch(() => null)]);
+      if (S.g !== g) return;
+      const rs = lees(a); S.alleen = rs.length ? { rs, nl: b ? lees(b) : [] } : null;
+    } catch (e) { if (S.g === g) { S.alleen = null; fouten.add('ouderen die alleen wonen (CBS)'); toonMelding(); } }
+  }
+  const OUD = { alle: LF65.map(x => x[0]), jong: ['71400', '71500', '71600'], hoog: ['71700', '71800', '71900', '72000', '22200'] };
+  function som(x, gs, ks = OUD.alle) { const o = ks.reduce((z, k) => { const q = x[gs][k]; if (q) { z.alle += q.alle; z.al += q.al; } return z; }, { alle: 0, al: 0 }); o.p = o.alle ? 100 * o.al / o.alle : null; return o; }
+  function renderAlleen() {
+    const A = S.alleen; $('#alleenBlok').hidden = !A; if (!A) return;
+    const pct = modus === 'pct', nu = A.rs[A.rs.length - 1], toen = A.rs[0], n = som(nu, 't'), o = som(toen, 't'), h = som(nu, 't', OUD.hoog);
+    const nlR = A.nl.find(x => x.j === nu.j), nlP = nlR ? som(nlR, 't').p : null;
+    $('#alleenZin').innerHTML = `Op 1 januari ${nu.j} woonden in ${esc(S.g.n)} <b>${fmt(n.al)}</b> van de ${fmt(n.alle)} inwoners van 65 jaar of ouder alleen: <b>${fP(n.p)}</b>.${nlP != null ? ` In Nederland was dat ${fP(nlP)}.` : ''} Van de 80-plussers woonde ${fP(h.p)} alleen (${fmt(h.al)} van de ${fmt(h.alle)}).${toen.j < nu.j ? ` In ${toen.j} ging het om ${fmt(o.al)} ouderen van 65 jaar of ouder, ${fP(o.p)}.` : ''}`;
+    const w = ks => x => { const q = som(x, 't', ks); return pct ? q.p : q.al; };
+    lijnen($('#chAlleen'), 'Alleenwonende ouderen door de jaren', pct ? 'aandeel van de inwoners in die leeftijdsgroep dat alleen woont' : 'aantal inwoners dat alleen woont', A.rs, [
+      { naam: '65 tot 80 jaar', kort: '65–80', kleur: 'var(--seq-3)', w: w(OUD.jong) },
+      { naam: '80 jaar of ouder', kort: '80+', kleur: 'var(--seq-5)', w: w(OUD.hoog) }
+    ], pct);
+    alleenLft($('#chAlleenLft'), nu, pct);
+    const G = [['65–80', OUD.jong], ['80+', OUD.hoog], ['65+', OUD.alle]];
+    $('#alleenTabel').innerHTML = `<table><thead><tr><th>Jaar</th>${G.map(x => `<th class="r">${x[0]} alleen</th><th class="r">% van ${x[0]}</th>`).join('')}<th class="r">Vrouwen 65+</th><th class="r">Mannen 65+</th><th class="r">Nederland 65+</th></tr></thead><tbody>` +
+      A.rs.slice().reverse().map(x => { const z = A.nl.find(q => q.j === x.j); return `<tr><td class="mono">${x.j}</td>${G.map(q => { const t = som(x, 't', q[1]); return `<td class="r">${fmt(t.al)}</td><td class="r">${fP(t.p)}</td>`; }).join('')}<td class="r">${fP(som(x, 'v').p)}</td><td class="r">${fP(som(x, 'm').p)}</td><td class="r">${z ? fP(som(z, 't').p) : '–'}</td></tr>`; }).join('') + '</tbody></table>';
+  }
+  // per leeftijdsgroep: vrouwen dichte stip, mannen open stip
+  function alleenLft(el, x, pct) {
+    const K = LF65.slice(0, 5).map(([k, t]) => [t, [k]]).concat([['90+', ['71900', '72000', '22200']]]);
+    const rij = K.map(([t, ks]) => ({ t, v: som(x, 'v', ks), m: som(x, 'm', ks) }));
+    const val = q => q.alle < 20 ? null : pct ? q.p : q.al;
+    const alle = rij.flatMap(r => [val(r.v), val(r.m)]).filter(v => v != null);
+    if (!alle.length) { el.innerHTML = '<h3>Vrouwen en mannen</h3><p class="small muted" style="margin:0">Te weinig ouderen om per leeftijd te tonen.</p>'; return; }
+    const W = 420, rowH = 29, L = 52, R = 24, B = 22, H = K.length * rowH + B, stap = nice(Math.max(...alle) / 4), hi = Math.max(...alle) * 1.1;
+    const X = v => L + (W - L - R) * v / hi;
+    let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Alleenwonende ouderen naar leeftijd, vrouwen en mannen, ${x.j}">`;
+    for (let t = 0; t <= hi; t += stap) s += `<line class="ax" x1="${X(t)}" x2="${X(t)}" y1="4" y2="${H - B}"/><text class="lbl" x="${X(t)}" y="${H - 6}" text-anchor="middle">${nf.format(t)}${pct ? '%' : ''}</text>`;
+    rij.forEach((r, i) => {
+      const y = 4 + i * rowH + rowH / 2 - 2, a = val(r.v), b = val(r.m);
+      s += `<text class="lbl" x="${L - 8}" y="${y + 4}" text-anchor="end">${r.t}</text>`;
+      if (a != null && b != null) s += `<line x1="${X(a)}" x2="${X(b)}" y1="${y}" y2="${y}" stroke="var(--seq-2)" stroke-width="3"/>`;
+      if (b != null) s += `<circle cx="${X(b)}" cy="${y}" r="5" fill="var(--surface)" stroke="var(--seq-5)" stroke-width="2"/>`;
+      if (a != null) s += `<circle cx="${X(a)}" cy="${y}" r="5.5" fill="var(--seq-5)" stroke="var(--surface)" stroke-width="1"/>`;
+      s += `<rect class="hb" data-i="${i}" x="0" y="${y - rowH / 2}" width="${W}" height="${rowH}" fill="transparent"/>`;
+    });
+    el.innerHTML = `<div class="chart-kop"><h3>Vrouwen en mannen, ${x.j}</h3></div><span class="noemer">${pct ? 'aandeel dat alleen woont, per leeftijdsgroep' : 'aantal dat alleen woont, per leeftijdsgroep'}</span>${s}</svg>
+      <div class="legend"><span><i class="sw" style="background:var(--seq-5);border-radius:50%"></i>Vrouwen</span><span><i class="sw" style="background:none;border:2px solid var(--seq-5);border-radius:50%"></i>Mannen</span></div>`;
+    el.querySelectorAll('.hb').forEach(q => {
+      const r = rij[+q.dataset.i], z = (t, d) => `<br>${t}: <span class="num">${fmt(d.al)}</span> van ${fmt(d.alle)}${d.alle >= 20 ? ` · <span class="num">${fP(d.p)}</span>` : ''}`;
+      q.addEventListener('pointermove', e => toonTip(e, `<b>${r.t} jaar</b>${z('Vrouwen alleen', r.v)}${z('Mannen alleen', r.m)}`));
+      q.addEventListener('pointerleave', verbergTip);
+    });
+  }
+  $('#csvAlleen').addEventListener('click', () => {
+    const A = S && S.alleen; if (!A) return; const rows = [];
+    [['GM' + S.g.c, S.g.n, A.rs], ['NL01', 'Nederland', A.nl]].forEach(([c, n, rs]) => rs.forEach(x => [['t', 'totaal'], ['v', 'vrouwen'], ['m', 'mannen']].forEach(([g, gn]) => LF65.forEach(([k, t]) => {
+      const q = x[g][k]; if (q) rows.push([`${x.j}-01-01`, c, n, gn, t, q.alle, q.al, `CBS ${T_ALLEEN}`]);
+    }))));
+    csvDownload(`ouderen_alleenwonend_${S.g.n.replace(/[^\w-]+/g, '_').toLowerCase()}.csv`, ['peildatum', 'regiocode', 'regio', 'geslacht', 'leeftijd', 'inwoners', 'alleenwonend', 'bron'], rows);
+  });
   const laatsteMet = (rs, k) => { if (!rs) return null; for (let i = rs.length - 1; i >= 0; i--) if (rs[i][k] != null) return rs[i]; return null; };
   const eersteMet = (rs, k) => rs ? rs.find(r => r[k] != null) || null : null;
   const p65 = r => r && r.inw ? 100 * ((r.a65 || 0) + (r.a80 || 0)) / r.inw : null;
@@ -521,18 +637,18 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
     const unit = (titel, val, sub) => `<div class="unit"><span class="eyebrow">${titel}</span><span class="u-val">${val}</span><span class="u-sub">${sub}</span></div>`;
     const fo = focusObj(), gmB = S.b && S.b.gm;
     if (fo) {
-      const isB = /^BU/.test(fo.code), ca = (v, pct) => v == null || pct == null ? null : Math.round(v * pct / 100);
+      const isB = /^BU/.test(fo.code);
       const nv = (v, f) => v == null ? 'geen cijfer' : f(v);
-      const gmz = k => gmB && gmB[k] != null ? ` Hele gemeente: ${fP0(gmB[k])}.` : '';
+      const gmz = k => gmB && gmB[k] != null && fo[k] != null ? ` Hele gemeente: ${fP0(gmB[k])}.` : '';
       $('#leadBig').textContent = fo.hh != null ? `${fo.naam}: ${fmt(fo.hh)} huishoudens op 1 januari ${S.b.jaar}` : fo.naam;
-      $('#leadSub').textContent = [`${isB ? 'buurt' : 'wijk'} in ${g.n}`, fo.gr != null ? `gemiddeld ${nf1.format(fo.gr)} personen per huishouden` : '', fo.inw != null ? `${fmt(fo.inw)} inwoners` : ''].filter(Boolean).join(' · ');
-      const nEen = ca(fo.hh, fo.een), nMet = ca(fo.hh, fo.met);
+      $('#leadSub').textContent = [`${isB ? 'buurt' : 'wijk'} in ${g.n}`, fo.gr != null ? `gemiddeld ${nf1.format(fo.gr)} personen per huishouden` : '', fo.inw != null ? `${fmt(fo.inw)} inwoners` : '', fo.klein ? 'te klein voor percentages' : ''].filter(Boolean).join(' · ');
       const deel = gmB && gmB.inw && fo.inw != null ? 100 * fo.inw / gmB.inw : null;
       $('#top4').innerHTML =
-        unit('Alleenwonend', nv(fo.een, fP0), `${nEen != null ? `Ca. ${fmt(nEen)} van de ${fmt(fo.hh)} huishoudens.` : ''}${gmz('een')}`) +
-        unit('Met kinderen', nv(fo.met, fP0), `${nMet != null ? `Ca. ${fmt(nMet)} huishoudens.` : ''}${gmz('met')}`) +
-        unit('65 jaar of ouder', nv(fo.p65, fP0), `${fo.n65 != null ? `Ca. ${fmt(fo.n65)} inwoners.` : ''}${gmz('p65')}`) +
-        unit('Deel van de gemeente', nv(deel, fP), `van de inwoners van ${esc(g.n)}.`);
+        unit('Alleenwonend', nv(fo.een, fP0), `${fo.n.een != null ? `${fmt(fo.n.een)} van de ${fmt(fo.hh)} huishoudens.` : ''}${gmz('een')}`) +
+        unit('Met kinderen', nv(fo.met, fP0), `${fo.n.met != null ? `${fmt(fo.n.met)} huishoudens.` : ''}${gmz('met')}`) +
+        unit('65 jaar of ouder', nv(fo.p65, fP0), `${fo.n65 != null ? `${fmt(fo.n65)} inwoners.` : ''}${gmz('p65')}`) +
+        (fo.n80 != null ? unit('80 jaar of ouder', fmt(fo.n80), `${fo.p80 != null ? `${fP0(fo.p80)} van de inwoners.` : ''}${gmz('p80')}`)
+          : unit('Deel van de gemeente', nv(deel, fP), `van de inwoners van ${esc(g.n)}.`));
       return;
     }
     if (!rs) { $('#leadBig').textContent = g.n; $('#leadSub').textContent = 'de reeks kon niet worden opgehaald'; $('#top4').innerHTML = ''; return; }
@@ -540,7 +656,7 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
     const nlL = S.nl && iL ? S.nl.find(r => r.j === iL.j) : null;
     $('#vanJaar').textContent = rs[0].j;
     $('#leadBig').textContent = hL ? `${g.n}: ${fmt(hL.hh)} huishoudens op 1 januari ${hL.j}` : g.n;
-    $('#leadSub').textContent = [hL && hL.gr != null ? `gemiddeld ${nf2.format(hL.gr)} personen per huishouden` : '', iL ? `${fmt(iL.inw)} inwoners op 1 januari ${iL.j}` : ''].filter(Boolean).join(' · ');
+    $('#leadSub').textContent = [hL && hL.gr != null ? `gemiddeld ${fGr(hL)} personen per huishouden` : '', iL ? `${fmt(iL.inw)} inwoners op 1 januari ${iL.j}` : ''].filter(Boolean).join(' · ');
     const pr = (a, b) => a.hh ? 100 * a[b] / a.hh : null;
     const dpp = (x, y) => x == null || y == null ? '' : ` (${y - x >= 0 ? '+' : '−'}${nf1.format(Math.abs(y - x))} procentpunt)`;
     let h = '';
@@ -639,6 +755,7 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
   }
 
   function renderReeks() {
+    renderAlleen();
     const rs = S.reeks;
     if (!rs) { $('#chHh').innerHTML = '<p class="small muted" style="margin:0">De reeks kon niet worden opgehaald.</p>'; $('#chOud').innerHTML = ''; $('#chOpbouw').innerHTML = ''; $('#trendTabel').innerHTML = ''; return; }
     const pct = modus === 'pct';
@@ -654,33 +771,54 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
     ], pct);
     opbouw($('#chOpbouw'));
     $('#trendTabel').innerHTML = `<table><thead><tr><th>Jaar</th><th class="r">Inwoners</th><th class="r">65–80</th><th class="r">80+</th><th class="r">% 65+</th><th class="r">Huishoudens</th><th class="r">Alleenwonend</th><th class="r">Zonder kinderen</th><th class="r">Met kinderen</th><th class="r">Gem. grootte</th></tr></thead><tbody>` +
-      rs.slice().reverse().map(r => `<tr><td class="mono">${r.j}</td><td class="r">${fmt(r.inw)}</td><td class="r">${fmt(r.a65)}</td><td class="r">${fmt(r.a80)}</td><td class="r">${fP(p65(r))}</td><td class="r">${fmt(r.hh)}</td><td class="r">${fmt(r.een)}</td><td class="r">${fmt(r.zonder)}</td><td class="r">${fmt(r.met)}</td><td class="r">${r.gr == null ? '–' : nf2.format(r.gr)}</td></tr>`).join('') + '</tbody></table>';
+      rs.slice().reverse().map(r => `<tr><td class="mono">${r.j}</td><td class="r">${fmt(r.inw)}</td><td class="r">${fmt(r.a65)}</td><td class="r">${fmt(r.a80)}</td><td class="r">${fP(p65(r))}</td><td class="r">${fmt(r.hh)}</td><td class="r">${fmt(r.een)}</td><td class="r">${fmt(r.zonder)}</td><td class="r">${fmt(r.met)}</td><td class="r">${fGr(r)}</td></tr>`).join('') + '</tbody></table>';
   }
 
   // ---------- buurtcijfers (CBS Kerncijfers wijken en buurten via PDOK) ----------
+  let tabellen = null; const veldCache = {};
+  async function kwbTabellen() {
+    if (tabellen) return tabellen;
+    const t = { ...KWB0 };
+    try { (await getJSON(CATALOGUS, 1)).value.forEach(x => { const m = tr(x.Title).match(/^Kerncijfers wijken en buurten (\d{4})$/); if (m && +m[1] > 2026) t[m[1]] = tr(x.Identifier); }); } catch (e) {}
+    return (tabellen = t);
+  }
+  async function kwbRijen(j, filter) {
+    const t = (await kwbTabellen())[j];
+    if (!veldCache[t]) {
+      const ks = (await getJSON(CBS + t + '/DataProperties?$select=Key')).value.map(x => x.Key || ''), m = {};
+      for (const k in KWBVELD) { const v = ks.find(x => x.replace(/_\d+$/, '') === KWBVELD[k]); if (v) m[k] = v; }
+      veldCache[t] = m;
+    }
+    const m = veldCache[t];
+    const d = await getJSON(CBS + t + '/TypedDataSet?$filter=' + encodeURIComponent(filter) + '&$select=WijkenEnBuurten,' + Object.values(m).join(','));
+    return d.value.map(r => { const o = { code: tr(r.WijkenEnBuurten) }; for (const k in KWBVELD) o[k] = m[k] ? num(r[m[k]]) : null; return o; });
+  }
   async function zoekJaren(c) {
-    const kand = []; for (let j = new Date().getFullYear(); j >= EERSTE_KWB; j--) kand.push(j);
+    const kand = Object.keys(await kwbTabellen()).map(Number).sort((a, b) => b - a), st = S;
     const ok = await Promise.all(kand.map(async j => {
       try {
-        const gj = await getJSON(wbUrl(j, 'buurten', c, 20), 1).then(wbOud);
-        return (gj.features || []).some(f => num(f.properties.aantal_huishoudens) && num(f.properties.percentage_personen_65_jaar_en_ouder) != null) ? j : null;
+        const [k, gr] = await Promise.all([kwbRijen(j, `startswith(WijkenEnBuurten,'GM${c}')`), getJSON(wbUrl(j, 'gemeenten', c, 1), 2)]);
+        if (!k.length || !k[0].hh || oud65(k[0]) == null) return null;
+        st.gmKwb[j] = k[0];
+        return (gr.features || []).length ? j : null;
       } catch (e) { return null; }
     }));
     return ok.filter(Boolean);
   }
+  const oud65 = r => r.a65p != null ? r.a65p : r.a65 != null && r.a80 != null ? r.a65 + r.a80 : null;
   function renderJaren() {
     $('#jaren').innerHTML = S.jaren.length > 1 ? '<span class="muted small">Peildatum 1 januari</span>' + S.jaren.map(j => `<button class="btn linkish" type="button" data-j="${j}" aria-pressed="false">${j}</button>`).join('') : '';
     $('#jaren').querySelectorAll('button').forEach(b => b.addEventListener('click', () => kiesJaar(+b.dataset.j)));
   }
-  function obj(p, niveau) {
-    const o = {
-      code: niveau === 'buurt' ? p.buurtcode : p.wijkcode, naam: niveau === 'buurt' ? p.buurtnaam : p.wijknaam, wijk: p.wijkcode,
-      inw: num(p.aantal_inwoners), hh: num(p.aantal_huishoudens), gr: num(p.gemiddelde_huishoudsgrootte),
-      een: num(p.percentage_eenpersoonshuishoudens), zonder: num(p.percentage_huishoudens_zonder_kinderen), met: num(p.percentage_huishoudens_met_kinderen),
-      a0: num(p.percentage_personen_0_tot_15_jaar), a15: num(p.percentage_personen_15_tot_25_jaar), a25: num(p.percentage_personen_25_tot_45_jaar), a45: num(p.percentage_personen_45_tot_65_jaar), p65: num(p.percentage_personen_65_jaar_en_ouder),
-      wed: num(p.percentage_verweduwd), aow: num(p.aantal_personen_met_een_aow_uitkering_totaal)
-    };
-    o.n65 = o.inw != null && o.p65 != null ? Math.round(o.inw * o.p65 / 100) : null;
+  // r = aantallen van het CBS, p = naam en codes van de kaart. Percentages rekent de pagina zelf, in hele procenten.
+  function obj(r, p, niveau) {
+    const n65 = oud65(r), gem = niveau === 'gemeente';
+    const klein = !gem && !(r.inw >= MIN_INW), kleinHh = klein || (!gem && !(r.hh >= MIN_HH));
+    const x = {}; // niet afgerond, voor de vergelijking met de gemeente
+    [['a0', r.a0], ['a15', r.a15], ['a25', r.a25], ['a45', r.a45], ['a65', r.a65], ['p80', r.a80], ['p65', n65], ['wed', r.wed]].forEach(([k, v]) => { x[k] = klein || v == null || !r.inw ? null : 100 * v / r.inw; });
+    [['een', r.een], ['zonder', r.zonder], ['met', r.met]].forEach(([k, v]) => { x[k] = kleinHh || v == null || !r.hh ? null : 100 * v / r.hh; });
+    const o = { code: r.code, naam: niveau === 'buurt' ? p.buurtnaam : p.wijknaam, wijk: p.wijkcode, inw: r.inw, hh: r.hh, gr: kleinHh ? null : r.gr, aow: r.aow, n65, n80: r.a80, n: r, x, klein };
+    for (const k in x) o[k] = x[k] == null ? null : Math.round(x[k]);
     return o;
   }
   async function kiesJaar(j, wens) {
@@ -694,24 +832,20 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
     $('#tblWrap').innerHTML = '<p class="small muted" style="padding:0 12px">Buurten ophalen…</p>';
     fouten.delete('buurtcijfers (PDOK)');
     try {
-      const [bu, wk, gm] = await Promise.all([
+      const [bu, wk, kw] = await Promise.all([
         getJSON(wbUrl(j, 'buurten', g.c, 1000)).then(wbOud),
         getJSON(wbUrl(j, 'wijken', g.c, 1000)).then(wbOud),
-        getJSON(wbUrl(j, 'gemeenten', g.c, 10)).then(wbOud)
+        kwbRijen(j, `startswith(WijkenEnBuurten,'GM${g.c}') or startswith(WijkenEnBuurten,'WK${g.c}') or startswith(WijkenEnBuurten,'BU${g.c}')`)
       ]);
       if (S.g !== g || S.jaar !== j) return;
-      const buurten = bu.features.filter(f => f.properties.water !== 'JA').map(f => obj(f.properties, 'buurt'));
-      const wijken = wk.features.filter(f => f.properties.water !== 'JA').map(f => obj(f.properties, 'wijk'));
-      // een gemeente kan ook als watervlak in de laag staan; neem het landdeel met de cijfers
-      const gmf = gm.features.filter(f => f.properties.water !== 'JA' && num(f.properties.aantal_inwoners)).sort((a, c) => c.properties.aantal_inwoners - a.properties.aantal_inwoners)[0];
-      const gmo = gmf ? obj(gmf.properties, 'gemeente') : null;
-      if (gmo) {
-        gmo.naam = g.n; gmo.code = 'GM' + g.c;
-        // aantal ouderen voor de hele gemeente exact uit de CBS-reeks, niet uit het afgeronde percentage
-        const r = S.reeks && S.reeks.find(x => x.j === j);
-        if (r && r.a65 != null) gmo.n65 = r.a65 + r.a80;
-      }
-      const geo = { type: 'FeatureCollection', features: bu.features.filter(f => f.properties.water !== 'JA') };
+      const per = new Map(kw.map(r => [r.code, r])), leeg = code => ({ code });
+      const land = gj => gj.features.filter(f => f.properties.water !== 'JA');
+      const uniek = l => [...new Map(l.map(o => [o.code, o])).values()];
+      const buurten = uniek(land(bu).map(f => obj(per.get(f.properties.buurtcode) || leeg(f.properties.buurtcode), f.properties, 'buurt')));
+      const wijken = uniek(land(wk).map(f => obj(per.get(f.properties.wijkcode) || leeg(f.properties.wijkcode), f.properties, 'wijk')));
+      const gr = per.get('GM' + g.c), gmo = gr ? obj(gr, {}, 'gemeente') : null;
+      if (gmo) gmo.naam = g.n;
+      const geo = { type: 'FeatureCollection', features: land(bu) };
       S.b = { jaar: j, buurten, wijken, gm: gmo, geo };
       S.opgehaald = new Date();
     } catch (e) {
@@ -736,13 +870,22 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
     { k: 'een', t: 'Alleenwonend', leg: '% van de huishoudens alleenwonend', f: fP0 },
     { k: 'met', t: 'Met kinderen', leg: '% van de huishoudens met kinderen', f: fP0 },
     { k: 'gr', t: 'Huishoudensgrootte', leg: 'gemiddeld aantal personen per huishouden', f: v => v == null ? '–' : nf1.format(v) },
-    { k: 'beide', t: 'Ouderen én alleenwonend', leg: '', f: v => v ? 'ja' : 'nee' }
+    { k: 'wie', t: 'Wie woont er alleen?', leg: '' }
   ];
   function renderMaten() {
     $('#maten').innerHTML = '<span class="muted small">Kaart toont</span>' + MATEN.map(m => `<button class="btn linkish ${m.k === maat ? 'primary' : ''}" type="button" data-k="${m.k}" aria-pressed="${m.k === maat}">${m.t}</button>`).join('');
     $('#maten').querySelectorAll('button').forEach(b => b.addEventListener('click', () => { maat = b.dataset.k; zetHash(); renderMaten(); renderKaart(); }));
   }
-  const beide = o => S.b.gm && o.p65 != null && o.een != null && S.b.gm.p65 != null && S.b.gm.een != null && o.p65 > S.b.gm.p65 && o.een > S.b.gm.een;
+  // Buurt met veel alleenwonenden, en de leeftijdsgroep die er opvalt ten opzichte van de gemeente
+  const GROEP = [['a15', '15–25', '15 tot 25 jaar', '--lg-15'], ['a25', '25–45', '25 tot 45 jaar', '--lg-25'], ['a45', '45–65', '45 tot 65 jaar', '--lg-45'], ['p65', '65+', '65 jaar of ouder', '--lg-65']];
+  function wie(o) {
+    const g = S.b.gm; if (!g || !o || o.x.een == null || g.x.een == null) return null;
+    if (o.x.een < 1.2 * g.x.een) return { veel: false };
+    const k = GROEP.filter(([a]) => o.x[a] != null && g.x[a] && o.x[a] >= 1.25 * g.x[a] && o.x[a] - g.x[a] >= 5).sort((p, q) => o.x[q[0]] / g.x[q[0]] - o.x[p[0]] / g.x[p[0]])[0];
+    return { veel: true, g: k || null };
+  }
+  const wieTekst = w => !w ? 'geen cijfer' : !w.veel ? 'niet opvallend veel alleenwonenden' : w.g ? `veel alleenwonenden, opvallend veel ${w.g[2]}` : 'veel alleenwonenden, geen leeftijd valt op';
+  const wieKort = w => w && w.veel ? ` <span class="vlag" title="${wieTekst(w)}">veel alleen${w.g ? ' · ' + w.g[1] : ''}</span>` : '';
   function klassen(k) {
     const v = S.b.buurten.map(o => o[k]).filter(x => x != null).sort((a, b) => a - b);
     if (!v.length) return null;
@@ -757,45 +900,63 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
     const stap = kl.n === 5 ? i + 1 : Math.round(1 + i * 4 / Math.max(1, kl.n - 1));
     return css('--seq-' + stap);
   }
+  // een leeftijdslabel alleen tonen als het in de buurt past
+  let labels = [];
+  function labelsPassen() {
+    labels.forEach(({ m, b }) => {
+      const p = map.latLngToLayerPoint(b.getNorthWest()), q = map.latLngToLayerPoint(b.getSouthEast()), el = m.getElement();
+      if (el) el.style.display = q.x - p.x >= 42 && q.y - p.y >= 26 ? '' : 'none';
+    });
+  }
   function renderKaart() {
     if (typeof L === 'undefined') { $('#map').innerHTML = '<p class="small muted" style="padding:12px">De kaartbibliotheek kon niet laden. De tabel werkt wel.</p>'; return; }
     if (!map) {
-      map = L.map('map', { scrollWheelZoom: false });
+      map = L.map('map', { scrollWheelZoom: false, zoomSnap: 0.25 });
+      map.on('zoomend', labelsPassen);
       L.tileLayer('https://service.pdok.nl/brt/achtergrondkaart/wmts/v2_0/grijs/EPSG:3857/{z}/{x}/{y}.png', { maxZoom: 19, attribution: 'Kaart: <a href="https://www.pdok.nl">PDOK</a> BRT · Buurtgrenzen: CBS' }).addTo(map);
       map.on('focus', () => map.scrollWheelZoom.enable());
       map.setView([52.1, 5.3], 7);
     }
-    if (layer) layer.remove(); layer = null; gjLayer = null;
+    if (layer) layer.remove(); layer = null; gjLayer = null; labels = [];
     const b = S.b;
     if (!b) { $('#mapLegend').innerHTML = '<span>Geen buurtcijfers opgehaald.</span>'; setTimeout(() => map.invalidateSize(), 50); return; }
     const m = MATEN.find(x => x.k === maat);
     const byCode = new Map(b.buurten.map(o => [o.code, o]));
-    const kl = maat === 'beide' ? null : klassen(maat);
+    const kl = maat === 'wie' ? null : klassen(maat);
     const lijn = css('--surface') || '#fff';
     layer = L.featureGroup().addTo(map);
     gjLayer = L.geoJSON(b.geo, {
       style: f => {
         const o = byCode.get(f.properties.buurtcode); const sel = o && (o.code === selCode || o.wijk === selCode);
         let fill, leeg = false;
-        if (maat === 'beide') { const ok = o && o.p65 != null && o.een != null; leeg = !ok; fill = ok ? (beide(o) ? css('--accent') : css('--seq-1')) : css('--sunk'); }
+        if (maat === 'wie') { const w = wie(o); leeg = !w; fill = !w ? css('--sunk') : !w.veel ? css('--line') : css(w.g ? w.g[3] : '--lg-geen'); }
         else { fill = o ? kleurVoor(o[maat], kl) : null; if (!fill) { fill = css('--sunk'); leeg = true; } }
         return { color: sel ? css('--fg') : lijn, weight: sel ? 3 : 1.2, fillColor: fill, fillOpacity: 0.85, dashArray: leeg ? '3 3' : null };
       },
       onEachFeature: (f, ly) => {
         const o = byCode.get(f.properties.buurtcode);
-        const val = !o ? '–' : maat === 'beide' ? (o.p65 == null || o.een == null ? 'geen cijfer' : `65+ ${fP0(o.p65)} · alleenwonend ${fP0(o.een)}`) : (o[maat] == null ? 'geen cijfer' : m.f(o[maat]));
+        const val = !o ? '–' : maat === 'wie' ? (o.klein ? 'te klein voor percentages' : wieTekst(wie(o)) + (o.een != null ? ` (${fP0(o.een)} alleenwonend, ${fP0(o.p65)} 65+)` : '')) : o.klein ? 'te klein voor percentages' : (o[maat] == null ? 'geen cijfer' : m.f(o[maat]));
         ly.bindTooltip(`<b>${esc(o ? o.naam : f.properties.buurtnaam)}</b><br>${esc(m.t)}: ${val}<br>${o ? fmt(o.inw) : '–'} inwoners · ${o ? fmt(o.hh) : '–'} huishoudens`, { sticky: true });
         ly.on('click', () => kiesBuurt(f.properties.buurtcode, false));
       }
     }).addTo(layer);
     // legenda
-    if (maat === 'beide') {
-      $('#mapLegend').innerHTML = `<span><i class="sw" style="background:${css('--accent')}"></i>65+ én alleenwonend boven het gemeentegemiddelde (${fP0(b.gm && b.gm.p65)} en ${fP0(b.gm && b.gm.een)})</span><span><i class="sw" style="background:${css('--seq-1')}"></i>niet allebei</span><span><i class="sw" style="background:${css('--sunk')};border-style:dashed"></i>geen cijfer</span>`;
+    if (maat === 'wie') {
+      const ws = b.buurten.map(wie), tel = f => ws.filter(f).length;
+      const sw = (kleur, t, n, st) => `<span><i class="sw" style="background:${kleur}${st || ''}"></i>${t} (${n})</span>`;
+      $('#mapLegend').innerHTML = `<span>Buurten met veel alleenwonenden (gemeente: ${fP0(b.gm && b.gm.een)}), naar de leeftijd die opvalt:</span>` +
+        GROEP.map(q => sw(css(q[3]), q[2], tel(w => w && w.g === q))).join('') + sw(css('--lg-geen'), 'geen leeftijd valt op', tel(w => w && w.veel && !w.g)) +
+        sw(css('--line'), 'niet opvallend veel alleenwonenden', tel(w => w && !w.veel)) + sw(css('--sunk'), 'te klein of geen cijfer', tel(w => !w), ';border-style:dashed');
+      gjLayer.eachLayer(ly => {
+        const w = wie(byCode.get(ly.feature.properties.buurtcode));
+        if (w && w.g) labels.push({ b: ly.getBounds(), m: L.marker(ly.getBounds().getCenter(), { interactive: false, keyboard: false, icon: L.divIcon({ className: 'kaartlabel', iconSize: [0, 0], html: `<span>${w.g[1]}</span>` }) }).addTo(layer) });
+      });
+      labelsPassen();
     } else if (kl) {
       let h = `<span>${esc(m.leg)}:</span>`;
       if (kl.n === 1) h += `<span><i class="sw" style="background:${css('--seq-3')}"></i>${m.f(kl.g[0])}</span>`;
       else for (let i = 0; i < kl.n; i++) h += `<span><i class="sw" style="background:${kleurVoor(kl.g[i], kl)}"></i>${m.f(kl.g[i])}${i === kl.n - 1 ? '–' + m.f(kl.g[i + 1]) : ' tot ' + m.f(kl.g[i + 1])}</span>`;
-      h += `<span><i class="sw" style="background:${css('--sunk')};border-style:dashed"></i>geen cijfer</span>`;
+      h += `<span><i class="sw" style="background:${css('--sunk')};border-style:dashed"></i>minder dan ${MIN_INW} inwoners, of geen cijfer</span>`;
       if (b.gm && b.gm[maat] != null) h += `<span>gemeente: ${m.f(b.gm[maat])}</span>`;
       $('#mapLegend').innerHTML = h;
     } else $('#mapLegend').innerHTML = '<span>Geen cijfers voor deze maat.</span>';
@@ -827,7 +988,7 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
     const b = S.b;
     if (!b) { $('#dossier').innerHTML = '<span class="eyebrow">Buurt</span><p class="muted" style="margin:0">Geen buurtcijfers beschikbaar.</p>'; return; }
     const x = o || b.gm; if (!x) { $('#dossier').innerHTML = ''; return; }
-    const lft = [['a0', '0–15'], ['a15', '15–25'], ['a25', '25–45'], ['a45', '45–65'], ['p65', '65+']];
+    const lft = [['a0', '0–15'], ['a15', '15–25'], ['a25', '25–45'], ['a45', '45–65']].concat(x.p80 != null && x.a65 != null ? [['a65', '65–80'], ['p80', '80+']] : [['p65', '65+']]);
     const hiL = Math.max(1, ...lft.map(([k]) => x[k] || 0));
     const isBuurt = o && /^BU/.test(o.code);
     const wijknaam = isBuurt ? ((b.wijken.find(w => w.code === o.wijk) || {}).naam || '') : '';
@@ -836,14 +997,16 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
         <dt>Inwoners</dt><dd>${fmt(x.inw)}</dd>
         <dt>Huishoudens</dt><dd>${fmt(x.hh)}</dd>
         <dt>Gemiddelde grootte</dt><dd>${x.gr == null ? '–' : nf1.format(x.gr) + ' personen'}</dd>
-        <dt>65 jaar of ouder</dt><dd>${fP0(x.p65)}${x.n65 != null ? ` · ${o ? 'ca. ' : ''}${fmt(x.n65)}` : ''}${o && beide(o) ? ' <span class="vlag">én veel alleenwonend</span>' : ''}</dd>
+        <dt>65 jaar of ouder</dt><dd>${fP0(x.p65)}${x.n65 != null ? ` · ${fmt(x.n65)}` : ''}</dd>
+        ${x.n80 != null ? `<dt>80 jaar of ouder</dt><dd>${fP0(x.p80)} · ${fmt(x.n80)}</dd>` : ''}
         ${x.wed != null ? `<dt>Weduwe of weduwnaar</dt><dd>${fP0(x.wed)} van de inwoners</dd>` : ''}
         ${x.aow != null ? `<dt>AOW-uitkering</dt><dd>${fmt(x.aow)} personen</dd>` : ''}
       </dl>
+      ${o && wie(o) && wie(o).veel ? `<p class="small" style="margin:0"><b>Veel alleenwonenden.</b> ${wie(o).g ? `In deze ${isBuurt ? 'buurt' : 'wijk'} wonen naar verhouding veel mensen van ${wie(o).g[2]}.` : 'Er is geen leeftijdsgroep die opvalt.'} Dat hoeven niet dezelfde mensen te zijn.</p>` : ''}${x.klein ? `<p class="small muted" style="margin:0">Minder dan ${MIN_INW} inwoners: te klein voor percentages.</p>` : ''}
       <span class="eyebrow">Huishoudens</span>${hhStack(x)}
       <div class="legend"><span><i class="sw" style="background:var(--hh-1)"></i>Alleen ${fP0(x.een)}</span><span><i class="sw" style="background:var(--hh-2)"></i>Zonder kinderen ${fP0(x.zonder)}</span><span><i class="sw" style="background:var(--hh-3)"></i>Met kinderen ${fP0(x.met)}</span></div>
       <span class="eyebrow">Leeftijd</span>
-      <div class="hbar">${lft.map(([k, t]) => `<span class="muted">${t}</span><span class="t"><i style="width:${100 * (x[k] || 0) / hiL}%;background:${k === 'p65' ? 'var(--seq-5)' : 'var(--seq-2)'}"></i></span><span class="v">${fP0(x[k])}</span>`).join('')}</div>
+      <div class="hbar">${lft.map(([k, t]) => `<span class="muted">${t}</span><span class="t"><i style="width:${100 * (x[k] || 0) / hiL}%;background:${/^(p65|a65|p80)$/.test(k) ? 'var(--seq-5)' : 'var(--seq-2)'}"></i></span><span class="v">${fP0(x[k])}</span>`).join('')}</div>
       ${o ? `<button class="btn linkish" type="button" id="dosTerug">← Terug naar ${esc(S.g.n)}</button>` : '<p class="small muted" style="margin:0">Klik een buurt op de kaart of in de tabel.</p>'}`;
     bindTips($('#dossier'));
     const tb = document.getElementById('dosTerug'); if (tb) tb.addEventListener('click', () => kiesBuurt(null));
@@ -863,7 +1026,7 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
   function renderNoot() {
     const fo = focusObj();
     $('#reeksNoot').hidden = !fo;
-    $('#reeksNoot').textContent = fo ? `De reeks door de jaren en het aantal 80-plussers bestaan alleen voor de hele gemeente. Deze drie grafieken tonen ${S.g.n}, niet ${fo.naam}.` : '';
+    $('#reeksNoot').textContent = fo ? `De reeks door de jaren en het aantal ouderen dat alleen woont, bestaan alleen voor de hele gemeente. Deze grafieken tonen ${S.g.n}, niet ${fo.naam}.` : '';
   }
   function renderFocus() {
     const bar = $('#focusbar');
@@ -904,7 +1067,7 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
     { k: 'inw', t: 'Inwoners', r: 1 }, { k: 'hh', t: 'Huishoudens', r: 1 }, { k: 'gr', t: 'Gem. grootte', r: 1, f: v => v == null ? '–' : nf1.format(v) },
     { k: 'stack', t: 'Samenstelling', nosort: 1 },
     { k: 'een', t: '% alleen', r: 1, f: fP0 }, { k: 'met', t: '% met kinderen', r: 1, f: fP0 },
-    { k: 'p65', t: '% 65+', r: 1, f: fP0 }, { k: 'n65', t: '65+ (ca.)', r: 1 }
+    { k: 'p65', t: '% 65+', r: 1, f: fP0 }, { k: 'n65', t: '65+', r: 1 }, { k: 'n80', t: '80+', r: 1, als: 1 }
   ];
   function zetView(v) {
     view = v; sortKey = null;
@@ -917,14 +1080,14 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
     if (!S || !S.b) { $('#tblWrap').innerHTML = ''; $('#rowCount').textContent = ''; return; }
     const b = S.b;
     const wn = new Map(b.wijken.map(w => [w.code, w.naam]));
-    const cols = COLS.filter(c => view === 'buurt' || !c.alleenBuurt);
+    const cols = COLS.filter(c => (view === 'buurt' || !c.alleenBuurt) && (!c.als || (b.gm && b.gm[c.k] != null)));
     const q = $('#search').value.trim().toLowerCase();
     let rest = (view === 'buurt' ? b.buurten : b.wijken).map(o => ({ ...o, wijknaam: wn.get(o.wijk) || '' }));
     if (q) rest = rest.filter(r => [r.naam, r.wijknaam, r.code].join(' ').toLowerCase().includes(q));
     if (sortKey) rest.sort((a, c) => { const x = a[sortKey], y = c[sortKey]; if (x == null) return 1; if (y == null) return -1; return (typeof x === 'string' ? x.localeCompare(y, 'nl') : x - y) * sortDir; });
     else rest.sort((a, c) => a.code.localeCompare(c.code));
     const rs = (b.gm ? [{ ...b.gm, isGm: true }] : []).concat(rest);
-    const cel = (r, c) => c.k === 'stack' ? hhStack(r) : c.f ? c.f(r[c.k]) : c.r ? fmt(r[c.k]) : esc(r[c.k]) + (c.k === 'naam' && !r.isGm && beide(r) ? ' <span class="vlag" title="65+ én alleenwonend boven het gemeentegemiddelde">signaal</span>' : '');
+    const cel = (r, c) => c.k === 'stack' ? hhStack(r) : c.f ? c.f(r[c.k]) : c.r ? fmt(r[c.k]) : esc(r[c.k]) + (c.k === 'naam' && !r.isGm ? wieKort(wie(r)) : '');
     $('#tblWrap').innerHTML = `<table><thead><tr>${cols.map(c => `<th class="${c.r ? 'r' : ''}" data-k="${c.k}" ${c.nosort ? 'style="cursor:default"' : ''} ${c.k === sortKey ? `aria-sort="${sortDir > 0 ? 'ascending' : 'descending'}"` : ''}>${c.t}</th>`).join('')}</tr></thead>
       <tbody>${rs.map(r => `<tr class="${r.isGm ? 'gm' : 'klik'} ${r.code === selCode ? 'sel' : ''}" data-code="${esc(r.code)}">${cols.map(c => `<td class="${c.r ? 'r' : ''}">${cel(r, c)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
     $('#rowCount').textContent = `${rest.length} ${view === 'buurt' ? 'buurten' : 'wijken'} · 1 januari ${b.jaar}`;
@@ -950,8 +1113,11 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
   $('#csvBtn').addEventListener('click', () => {
     if (!S || !S.b) return;
     const b = S.b;
-    const kop = ['peildatum', 'gemeentecode', 'gemeente', 'niveau', 'code', 'naam', 'wijkcode', 'inwoners', 'huishoudens', 'gem_huishoudensgrootte', 'pct_alleenwonend', 'pct_zonder_kinderen', 'pct_met_kinderen', 'pct_0_15', 'pct_15_25', 'pct_25_45', 'pct_45_65', 'pct_65_plus', 'aantal_65_plus_ca', 'pct_verweduwd', 'aow_uitkeringen', 'signaal_65plus_en_alleenwonend'];
-    const rij = (niv, o) => [`${b.jaar}-01-01`, 'GM' + S.g.c, S.g.n, niv, o.code, o.naam, niv === 'gemeente' ? '' : o.wijk, o.inw, o.hh, komma(o.gr), o.een, o.zonder, o.met, o.a0, o.a15, o.a25, o.a45, o.p65, o.n65, o.wed, o.aow, niv === 'gemeente' ? '' : (beide(o) ? 'ja' : 'nee')];
+    const bron = `CBS Kerncijfers wijken en buurten ${b.jaar} (${tabellen[b.jaar]})`;
+    const AANT = ['inw', 'a0', 'a15', 'a25', 'a45', 'n65', 'a65', 'a80', 'wed', 'aow', 'hh', 'een', 'zonder', 'met'], PCT = ['a0', 'a15', 'a25', 'a45', 'p65', 'p80', 'een', 'zonder', 'met'];
+    const kop = ['peildatum', 'gemeentecode', 'gemeente', 'niveau', 'code', 'naam', 'wijkcode', 'inwoners', 'inwoners_0_15', 'inwoners_15_25', 'inwoners_25_45', 'inwoners_45_65', 'inwoners_65_plus', 'inwoners_65_80', 'inwoners_80_plus', 'verweduwd', 'aow_uitkeringen', 'huishoudens', 'alleenwonend', 'zonder_kinderen', 'met_kinderen', 'gem_huishoudensgrootte',
+      'pct_0_15', 'pct_15_25', 'pct_25_45', 'pct_45_65', 'pct_65_plus', 'pct_80_plus', 'pct_alleenwonend', 'pct_zonder_kinderen', 'pct_met_kinderen', 'veel_alleenwonenden', 'leeftijd_die_opvalt', 'bron'];
+    const rij = (niv, o) => { const w = niv === 'gemeente' ? null : wie(o); return [`${b.jaar}-01-01`, 'GM' + S.g.c, S.g.n, niv, o.code, o.naam, niv === 'gemeente' ? '' : o.wijk, ...AANT.map(k => k === 'n65' ? o.n65 : o.n[k]), komma(o.gr), ...PCT.map(k => o[k]), w ? (w.veel ? 'ja' : 'nee') : '', w && w.g ? w.g[2] : '', bron]; };
     const rows = (b.gm ? [rij('gemeente', b.gm)] : []).concat(b.wijken.map(o => rij('wijk', o))).concat(b.buurten.map(o => rij('buurt', o)));
     csvDownload(`huishoudens_buurten_${b.jaar}_${S.g.n.replace(/[^\w-]+/g, '_').toLowerCase()}.csv`, kop, rows);
   });
@@ -974,13 +1140,13 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
     const rs = S.reeks;
     const per = rs ? `${rs[0].j}–${rs[rs.length - 1].j}` : '';
     const j = S.b ? S.b.jaar : (S.jaren[0] || '');
-    $('#foot').innerHTML = `Bronnen: CBS (CC-BY 4.0). Gemeente door de jaren: Regionale kerncijfers Nederland, <a href="https://opendata.cbs.nl/statline/#/CBS/nl/dataset/70072ned/table">70072ned</a> (${per}, peildatum 1 januari). Buurten en wijken: Kerncijfers wijken en buurten ${j}, met grenzen, via <a href="https://api.pdok.nl/cbs/wijken-en-buurten-${j}/ogc/v1">PDOK</a> (peildatum 1 januari ${j}). Achtergrondkaart: PDOK BRT. Opgehaald ${t}.<br>Josephine Linders · Huishoudens en vergrijzing · versie ${VERSIE}`;
+    $('#foot').innerHTML = `Bronnen: CBS (CC-BY 4.0). Gemeente door de jaren: Regionale kerncijfers Nederland, <a href="https://opendata.cbs.nl/statline/#/CBS/nl/dataset/70072ned/table">70072ned</a> (${per}, peildatum 1 januari). Ouderen die alleen wonen: <a href="https://opendata.cbs.nl/statline/#/CBS/nl/dataset/${T_ALLEEN}/table">${T_ALLEEN}</a>. Buurten en wijken: Kerncijfers wijken en buurten ${j}, <a href="https://opendata.cbs.nl/statline/#/CBS/nl/dataset/${(tabellen || KWB0)[j]}/table">${(tabellen || KWB0)[j]}</a> (peildatum 1 januari ${j}), met grenzen via <a href="https://api.pdok.nl/cbs/wijken-en-buurten-${j}/ogc/v1">PDOK</a>. Achtergrondkaart: PDOK BRT. Opgehaald ${t}.<br>Josephine Linders · Huishoudens en vergrijzing · versie ${VERSIE}`;
   }
 
   // ---------- opnieuw proberen ----------
   $('#retryBtn').addEventListener('click', async () => {
     const g = S.g; const was = [...fouten]; fouten.clear(); toonMelding();
-    if (was.some(x => /reeks/.test(x))) { await laadReeks(); if (S.g !== g) return; renderKern(); renderReeks(); }
+    if (was.some(x => /reeks|ouderen/.test(x))) { await Promise.all([S.reeks ? null : laadReeks(), S.alleen ? null : laadAlleen()]); if (S.g !== g) return; vulReeks(); renderKern(); renderReeks(); }
     if (was.some(x => /PDOK/.test(x))) {
       if (!S.jaren.length) { S.jaren = await zoekJaren(g.c); renderJaren(); }
       if (S.jaren.length) await kiesJaar(S.jaar || S.jaren[0]); else fouten.add('buurtcijfers (PDOK)');
