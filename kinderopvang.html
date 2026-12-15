@@ -1,0 +1,755 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kinderopvang per buurt · Open Data Atelier</title>
+<link rel="icon" type="image/svg+xml" href="beeldmerk/beeldmerk-stil.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="beeldmerk/favicon-32.png">
+<link rel="apple-touch-icon" href="beeldmerk/apple-touch-icon.png">
+<meta name="author" content="Josephine Linders">
+<meta name="description" content="Kinderopvang per buurt. Per buurt de dagopvang en buitenschoolse opvang met het aantal plaatsen, naast de kinderen die er wonen, en het gebruik sinds 2007, voor elke Nederlandse gemeente.">
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="vendor/leaflet-1.9.4/leaflet.css">
+<script src="vendor/leaflet-1.9.4/leaflet.js"></script>
+<style>
+.focusbar { position: sticky; top: 0; z-index: 1001; display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: var(--r); padding: 8px 12px; font-size: .9rem; box-shadow: 0 2px 10px rgba(0,0,0,.06); }
+.focusbar label { margin: 0; }
+.focusbar select { padding: 4px 8px; border: 1px solid var(--line); border-radius: var(--r); background: var(--bg); max-width: 100%; font-weight: 600; }
+.focusbar #focusTxt { flex: 1 1 260px; }
+@media (max-width: 640px) { .focusbar #focusTxt { display: none; } .focusbar select { flex: 1 1 140px; } }
+.focusinfo, .reeksnoot { margin: 0 0 10px; }
+:root {
+  --bg: #f3f5f5; --surface: #ffffff; --sunk: #e8eded; --line: #d3dcdc;
+  --fg: #172426; --muted: #5a6b6e; --accent: #0f5c66; --accent-fg: #ffffff; --warn: #d2462c;
+  --seq-1: #d6ecee; --seq-2: #a7d3d8; --seq-3: #6fb3bc; --seq-4: #3a8f9a; --seq-5: #0f5c66;
+  --hh-1: #2a78d6; --hh-2: #eda100; --hh-3: #1baf7a;
+  --dn-1: #b4492a; --dn-2: #de8b5c; --dn-3: #f0c4a3; --ov: #aab6b8;
+  --f-display: "Archivo", "Arial Narrow", system-ui, sans-serif;
+  --f-body: "Source Sans 3", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+  --r: 6px;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0f1719; --surface: #162123; --sunk: #1d2a2d; --line: #2b3b3e;
+  --fg: #e4ecec; --muted: #93a6a9; --accent: #5fb7c2; --accent-fg: #0b1416; --warn: #ef6a4f;
+  --seq-1: #1f3a3e; --seq-2: #2c5d63; --seq-3: #3f8790; --seq-4: #62b0ba; --seq-5: #a6dde3;
+  --hh-1: #3987e5; --hh-2: #c98500; --hh-3: #199e70;
+  --dn-1: #e2734f; --dn-2: #b9673f; --dn-3: #7a4a33; --ov: #4f5f62; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #0f1719; --surface: #162123; --sunk: #1d2a2d; --line: #2b3b3e;
+  --fg: #e4ecec; --muted: #93a6a9; --accent: #5fb7c2; --accent-fg: #0b1416; --warn: #ef6a4f;
+  --seq-1: #1f3a3e; --seq-2: #2c5d63; --seq-3: #3f8790; --seq-4: #62b0ba; --seq-5: #a6dde3;
+  --hh-1: #3987e5; --hh-2: #c98500; --hh-3: #199e70;
+  --dn-1: #e2734f; --dn-2: #b9673f; --dn-3: #7a4a33; --ov: #4f5f62; color-scheme: dark; }
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; }
+body { background: var(--bg); color: var(--fg); font: 15px/1.5 var(--f-body);
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 0 48px; }
+.wrap { max-width: 1440px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+.wrap > *, .split > *, .panel { min-width: 0; }
+h1, h2, h3 { font-family: var(--f-display); font-stretch: 85%; text-wrap: balance; margin: 0; letter-spacing: .005em; }
+h1 { font-size: 1.6rem; font-weight: 800; }
+h2 { font-size: 1.15rem; font-weight: 700; }
+h3 { font-size: 1rem; font-weight: 700; }
+.mono { font-family: var(--f-mono); font-variant-numeric: tabular-nums; }
+.muted { color: var(--muted); }
+.small { font-size: .85rem; }
+.eyebrow { font-family: var(--f-display); font-stretch: 80%; font-size: .72rem; font-weight: 600; letter-spacing: .09em; text-transform: uppercase; color: var(--muted); }
+a { color: var(--accent); }
+button, input, select { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+header.top { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px; padding-top: 20px; padding-bottom: 16px; border-bottom: 1px solid var(--line); }
+.brand { display: grid; gap: 4px; min-width: 0; }
+.byline { font-size: .82rem; color: var(--muted); }
+.picker { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-end; }
+.field { display: grid; gap: 4px; }
+.field label { font-size: .8rem; color: var(--muted); }
+#gmInput { width: min(280px, 100%); padding: 8px 10px; border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); }
+.btn { border: 1px solid var(--line); background: var(--surface); padding: 8px 14px; border-radius: var(--r); cursor: pointer; }
+.btn:hover { border-color: var(--accent); }
+.btn.primary { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; }
+.btn.linkish { padding: 2px 10px; font-size: .82rem; color: var(--accent); }
+.btn.linkish.primary { color: var(--accent-fg); }
+
+.intro { max-width: 70ch; }
+.intro p { margin: 0 0 8px; }
+.snel { display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: center; margin: 10px 0 0; }
+.snel .btn { font-size: .9rem; padding: 4px 12px; }
+.melding { background: var(--surface); border: 1px solid var(--warn); border-left-width: 4px; border-radius: var(--r); padding: 12px 16px; display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; }
+.melding p { margin: 0; flex: 1 1 320px; }
+.bar { height: 4px; background: var(--sunk); border-radius: 2px; overflow: hidden; }
+.bar i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .3s; }
+
+.lead { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 18px; }
+.lead .big { font-family: var(--f-display); font-stretch: 85%; font-size: 1.35rem; font-weight: 700; }
+.top4 { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+@media (min-width: 560px) { .top4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1000px) { .top4 { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.unit { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 12px 14px; display: grid; gap: 4px; min-width: 0; align-content: start; }
+.unit .u-val { font-family: var(--f-display); font-stretch: 85%; font-size: 1.5rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+.unit .u-sub { font-size: .8rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+.sectiekop { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 6px 16px; padding-top: 8px; }
+.sectiekop p { margin: 0; max-width: 75ch; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: var(--r); overflow: hidden; background: var(--surface); }
+.seg button { border: 0; background: none; padding: 6px 12px; cursor: pointer; color: var(--muted); }
+.seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); font-weight: 600; }
+
+.trio { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+@media (min-width: 760px) { .trio { grid-template-columns: repeat(2, minmax(0, 1fr)); } .trio > :last-child { grid-column: 1 / -1; } }
+@media (min-width: 1180px) { .trio { grid-template-columns: repeat(3, minmax(0, 1fr)); } .trio > :last-child { grid-column: auto; } }
+.duo { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+@media (min-width: 900px) { .duo { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); } }
+.chart { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 12px 14px; display: grid; gap: 6px; align-content: start; position: relative; }
+.chart svg { width: 100%; height: auto; display: block; overflow: visible; touch-action: pan-y; }
+.chart .ax { stroke: var(--line); }
+.chart .ax0 { stroke: var(--muted); }
+.chart .lbl { fill: var(--muted); font: 11px var(--f-mono); }
+.chart .dl { fill: var(--fg); font: 600 11px var(--f-body); }
+.chart .noemer { font-size: .78rem; color: var(--muted); }
+.chart-kop { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 12px; }
+.chart .noot { font-size: .82rem; margin: 0; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: .8rem; color: var(--muted); align-items: center; }
+.legend .sw { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -1px; margin-right: 6px; }
+.legend .sw.streep { height: 0; border-top: 2px dashed var(--muted); border-radius: 0; width: 16px; vertical-align: 3px; }
+
+#tip { position: fixed; z-index: 1000; pointer-events: none; background: var(--surface); color: var(--fg); border: 1px solid var(--line); border-radius: var(--r); padding: 6px 10px; font-size: .82rem; box-shadow: 0 4px 14px rgba(0,0,0,.15); max-width: 320px; }
+#tip b { font-weight: 600; }
+#tip .num { font-family: var(--f-mono); }
+#tip .sw { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: 0; }
+
+details.tabelview { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); }
+details.tabelview summary { cursor: pointer; padding: 10px 14px; font-size: .9rem; color: var(--accent); }
+details.tabelview .scroll { max-height: 420px; }
+
+.eig { display: grid; grid-template-columns: minmax(110px, auto) minmax(0, 1fr) auto; gap: 8px 12px; align-items: center; font-size: .88rem; }
+.eig .t { position: relative; height: 14px; background: var(--sunk); border-radius: 0 3px 3px 0; }
+.eig .t i { display: block; height: 100%; background: var(--seq-4); border-radius: 0 3px 3px 0; }
+.eig .t b { position: absolute; top: -4px; bottom: -4px; width: 0; border-left: 2px solid var(--fg); }
+.eig .v { font-family: var(--f-mono); font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+.eig .rij { display: contents; }
+
+.maten { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.split { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 12px; }
+#map { height: 540px; border: 1px solid var(--line); border-radius: var(--r); background: var(--sunk); }
+.mapwrap { display: grid; gap: 6px; }
+.dossier { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 14px 16px; display: grid; gap: 8px; align-content: start; }
+.dossier dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; font-size: .9rem; }
+.dossier dt { color: var(--muted); }
+.dossier dd { margin: 0; font-variant-numeric: tabular-nums; }
+.kruimel { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.kruimel .sep { color: var(--muted); font-size: .72rem; }
+.kruimel button.eyebrow { background: none; border: 0; padding: 0; cursor: pointer; color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
+.kruimel button.eyebrow:hover { color: var(--fg); }
+.focus { border-left: 3px solid var(--accent); padding: 4px 0 4px 10px; display: grid; gap: 1px; }
+.focus .fl { font-size: .82rem; color: var(--muted); }
+.focus .fv { font-family: var(--f-display); font-size: 1.6rem; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.focus .fc { font-size: .82rem; color: var(--muted); }
+.focus .fv small { font-size: 1rem; font-weight: 700; margin-left: 6px; }
+.dossier dl .uit { color: var(--fg); font-weight: 700; background: color-mix(in srgb, var(--accent) 12%, transparent); }
+.dossier dl dt.uit { box-shadow: -6px 0 0 color-mix(in srgb, var(--accent) 12%, transparent); }
+.dossier .legend span.uit { color: var(--fg); font-weight: 700; }
+@media (max-width: 860px) { .split { grid-template-columns: minmax(0, 1fr); } #map { height: 400px; } }
+
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); display: grid; }
+.tabs { display: flex; gap: 2px; border-bottom: 1px solid var(--line); padding: 0 8px; overflow-x: auto; }
+.tab { border: 0; background: none; padding: 10px 12px; cursor: pointer; border-bottom: 2px solid transparent; color: var(--muted); white-space: nowrap; }
+.tab[aria-selected="true"] { color: var(--fg); border-bottom-color: var(--accent); font-weight: 600; }
+.tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 10px 12px; }
+#search { padding: 6px 10px; border: 1px solid var(--line); border-radius: var(--r); background: var(--bg); width: min(320px, 100%); }
+.scroll { overflow: auto; max-height: 560px; }
+table { border-collapse: collapse; width: 100%; font-size: .88rem; }
+th, td { padding: 6px 10px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+th { position: sticky; top: 0; background: var(--surface); font-weight: 600; cursor: pointer; white-space: nowrap; user-select: none; z-index: 1; }
+th[aria-sort="ascending"]::after { content: " ▲"; font-size: .7em; }
+th[aria-sort="descending"]::after { content: " ▼"; font-size: .7em; }
+td.r, th.r { text-align: right; }
+td.r { font-family: var(--f-mono); font-variant-numeric: tabular-nums; }
+tbody tr.klik { cursor: pointer; }
+tbody tr.klik:hover { background: var(--sunk); }
+tbody tr.sel { background: color-mix(in srgb, var(--accent) 14%, transparent); }
+tbody tr.gm td { font-weight: 600; }
+tbody tr.voorl td { color: var(--muted); }
+.stack { display: flex; gap: 2px; height: 14px; min-width: 140px; border-radius: 3px; overflow: hidden; }
+.stack i { display: block; height: 100%; }
+
+.cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 14px 16px; display: grid; gap: 8px; align-content: start; }
+.card ul { margin: 0; padding-left: 1.1em; display: grid; gap: 4px; }
+footer { font-size: .8rem; color: var(--muted); border-top: 1px solid var(--line); padding-top: 12px; }
+.leaflet-container { font: inherit; }
+.leaflet-tooltip { font: 13px var(--f-body); }
+.maplegend { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: .8rem; color: var(--muted); align-items: center; }
+.maplegend .sw { display: inline-block; width: 14px; height: 14px; border-radius: 3px; vertical-align: -2px; margin-right: 4px; border: 1px solid var(--line); }
+
+/* Terug naar het productoverzicht op de homepage */
+.terug { justify-self: start; font-size: .85rem; color: var(--muted); text-decoration: none; }
+.terug:hover, .terug:focus-visible { color: var(--fg); text-decoration: underline; }
+.terug-onder { margin: 16px 0 0; }
+.herken { max-width: 84ch; justify-self: start; box-sizing: border-box; width: 100%; background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: var(--r, 8px); padding: 10px 16px; }
+.herken > summary { cursor: pointer; font-weight: 600; list-style-position: outside; }
+.herken > summary .muted { font-weight: 400; }
+.herken[open] > summary { margin-bottom: 10px; }
+.herken ol { margin: 0; padding-left: 1.3em; display: grid; gap: 8px; max-width: 76ch; }
+.herken .status { margin: 12px 0 0; max-width: 76ch; }
+.herken .meld { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
+.herken .meld > span:first-child { flex-basis: 100%; }
+.herken .meld a.btn { text-decoration: none; color: inherit; }
+.herken .meld a.btn.primary { background: var(--accent); color: var(--accent-fg, var(--accent-ink, #fff)); border-color: var(--accent); }
+.verantwoording { font-size: .82rem; color: var(--muted); display: grid; gap: 7px; margin: 28px 0 0; padding-top: 14px; border-top: 1px solid var(--line); max-width: 92ch; }
+.verantwoording h2 { font-size: .95rem; margin: 0 0 2px; }
+.verantwoording p { margin: 0; overflow-wrap: anywhere; }
+.verantwoording a { color: inherit; }
+
+/* Koppen in de accentkleur (eenheid met de visietekst op de homepage) */
+:where(h1, h2, h3, h4) { color: var(--accent); }
+
+.skip { position: absolute; left: -9999px; top: 8px; z-index: 3000; padding: 8px 14px; background: #0f5c66; color: #fff; border-radius: 4px; }
+.skip:focus { left: 12px; }
+main { display: contents; }
+main > * { min-width: 0; }
+#inhoud { position: absolute; }
+#inhoud:focus { outline: none; }
+
+th .kolomknop, td .rijknop { all: unset; cursor: pointer; }
+th .kolomknop:focus-visible, td .rijknop:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+td .rijknop { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
+/* Kinderopvang per buurt */
+:root { --ko-k: #c2410c; --ko-b: #7c3aed; --q0: #f7fafa; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --ko-k: #eb6834; --ko-b: #9085e9; --q0: #17262a; } }
+:root[data-theme="dark"] { --ko-k: #eb6834; --ko-b: #9085e9; --q0: #17262a; }
+.ondertitel { margin: 0; font-family: var(--f-display); font-stretch: 85%; font-size: 1.05rem; font-weight: 600; color: var(--muted); }
+.leesregel { margin: 0; padding: 6px 12px; border-left: 3px solid var(--accent); background: var(--surface); border-radius: 0 var(--r) var(--r) 0; font-size: .88rem; max-width: 92ch; }
+.peil { margin: 0; font-size: .88rem; color: var(--muted); max-width: 92ch; }
+.keuzes { display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: center; }
+.keuzes label { display: inline-flex; gap: 8px; align-items: center; font-size: .88rem; color: var(--muted); max-width: 100%; }
+.keuzes select { padding: 6px 10px; border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); color: var(--fg); min-width: 0; max-width: 260px; }
+.mapwrap { align-content: start; }
+.maplegend i.vk, .maplegend i.rond { display: inline-block; width: 12px; height: 12px; margin-right: 5px; vertical-align: -1px; border: 1px solid var(--line); border-radius: 2px; }
+.maplegend i.rond, .stipje { border-radius: 50%; border: 0; }
+.stipje { display: inline-block; width: 9px; height: 9px; margin-right: 6px; }
+.loclijst { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; max-height: 330px; overflow: auto; }
+.loclijst li { border-top: 1px solid var(--line); padding-top: 6px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 10px; font-size: .9rem; }
+.loclijst b { font-family: var(--f-mono); font-weight: 600; }
+.loclijst .sub, td .sub { font-size: .8rem; color: var(--muted); display: inline-block; width: 100%; }
+td.naam { min-width: 220px; }
+.gebruik svg { height: 220px; }
+.nalopen { margin: 0; padding-left: 1.1em; display: grid; gap: 6px; max-width: 92ch; }
+@media (max-width: 640px) { td.naam { min-width: 170px; } }
+</style>
+<script data-goatcounter="https://josephinel.goatcounter.com/count"
+        async src="https://gc.zgo.at/count.js"></script>
+<script src="zoeken/zoeken.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#inhoud" onclick="document.getElementById('inhoud').focus();return false">Naar de inhoud</a>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <a class="terug" href="./#producten">← Open Data Atelier · Gemeentebeeld</a>
+      <span class="eyebrow">Onderwijs · open data</span>
+      <h1 id="title">Kinderopvang per buurt</h1>
+      <p class="ondertitel">Waar dagopvang en buitenschoolse opvang zitten, en hoeveel kinderen er wonen</p>
+      <span class="byline"><a href="./">Josephine Linders</a> · open data voor gemeentelijke vraagstukken</span>
+    </div>
+    <form class="picker" id="pickForm">
+      <div class="field">
+        <label for="gmInput">Gemeente</label>
+        <input id="gmInput" list="gmList" autocomplete="off" placeholder="Typ een gemeente">
+        <datalist id="gmList"></datalist>
+      </div>
+      <button class="btn primary" type="submit">Toon</button>
+      <button class="btn" id="themeBtn" type="button" title="Licht of donker" aria-label="Wissel tussen licht en donker">◐</button>
+    </form>
+  </header>
+<main>
+<span id="inhoud" tabindex="-1"></span>
+
+  <section class="intro" id="intro">
+    <p>Kies een gemeente. Je ziet per buurt waar dagopvang en buitenschoolse opvang (bso) zitten, hoeveel plaatsen er zijn en hoeveel kinderen er wonen. En hoeveel kinderen uit de gemeente naar de opvang gaan, sinds 2007.</p>
+    <p>Het register van de kinderopvang is hier gekoppeld aan de adressen, de buurten en de schoolgebouwen. Zo zie je ook welke bso in het gebouw van een basisschool zit.</p>
+    <p class="snel" id="snel"><span class="muted">Of begin met</span><button class="btn linkish" type="button" data-gm="1783">Westland</button><button class="btn linkish" type="button" data-gm="1926">Pijnacker-Nootdorp</button><button class="btn linkish" type="button" data-gm="0518">Den Haag</button></p>
+  </section>
+
+  <section id="result" hidden>
+    <div class="wrap">
+      <div class="melding" id="melding" role="status" hidden>
+        <p id="meldingTekst"></p>
+        <button class="btn primary" id="retryBtn" type="button">Opnieuw proberen</button>
+      </div>
+
+      <div class="lead"><span class="big" id="leadBig"></span><span class="muted" id="leadSub" role="status"></span></div>
+      <p class="peil" id="peil"></p>
+      <div class="top4" id="top4"></div>
+
+      <details class="herken" id="herken">
+        <summary>Herken je je gemeente niet in deze cijfers? <span class="muted">Vier mogelijke oorzaken, en waar je een fout meldt</span></summary>
+        <ol>
+          <li><b>Een ander begrip.</b> Een voorziening is één vermelding in het register. Op één adres kunnen er meer zijn, bijvoorbeeld dagopvang, peuteropvang en bso. Gastouders staan niet in de lijst.</li>
+          <li><b>Een andere datum.</b> Het register verandert elke week. Een voorziening die net is geopend, verhuisd of gesloten, kan hier anders staan. Bij elke bron staat de datum.</li>
+          <li><b>De registratie bij de bron.</b> De houder geeft wijzigingen door aan de gemeente, en die werkt het register bij.</li>
+          <li><b>Een fout in deze bewerking.</b> Staat een voorziening in de verkeerde buurt of bij de verkeerde school, meld het hieronder.</li>
+        </ol>
+        <p class="small muted status">Deze pagina is een bewerking van open data door Josephine Linders, op eigen titel. Het zijn geen officiële cijfers van een gemeente, het ministerie van SZW of het CBS.</p>
+        <div class="meld">
+          <span>Fout gezien, of een verschil dat je niet kunt verklaren?</span>
+          <a class="btn primary" id="herkenMail" href="./#samenwerken">Meld het per e-mail</a>
+          <a class="btn" id="herkenGh" href="https://github.com/josephinal/josephinal.github.io/issues/new" target="_blank" rel="noopener">Of openbaar op GitHub</a>
+          <span class="small muted">Een melding op GitHub is voor iedereen zichtbaar en vraagt een gratis GitHub-account. Zet er geen persoonsgegevens in.</span>
+        </div>
+      </details>
+
+      <div class="sectiekop"><div><span class="eyebrow">Per buurt</span><h2 id="kaartKop">Waar de opvang zit</h2></div></div>
+      <p class="leesregel"><b>Zo lees je het.</b> Hoe donkerder de buurt, hoe meer kinderen tot 15 jaar er wonen. Elke cirkel is een adres met opvang; hoe groter, hoe meer plaatsen. Klik op een buurt voor de voorzieningen.</p>
+      <div class="keuzes">
+        <div class="seg" id="segSoort" role="group" aria-label="Kies de soort opvang"><button type="button" data-t="K">Dagopvang</button><button type="button" data-t="B">Bso</button></div>
+        <label for="buSel">Buurt <select id="buSel"></select></label>
+      </div>
+      <div class="split">
+        <div class="mapwrap">
+          <div id="map" role="region" aria-label="Kaart met kinderen per buurt en voorzieningen van de opvang"></div>
+          <div class="maplegend" id="mapLegend"></div>
+        </div>
+        <aside class="dossier" id="dossier" aria-live="polite"></aside>
+      </div>
+
+      <div class="sectiekop"><div><span class="eyebrow">Gebruik</span><h2>Hoeveel kinderen naar de opvang gaan</h2></div></div>
+      <p class="peil" id="gebTekst"></p>
+      <div class="duo gebruik" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))">
+        <div class="chart"><h3>Dagopvang</h3><svg id="gK" role="img" aria-label="Kinderen in de dagopvang per jaar"></svg></div>
+        <div class="chart"><h3>Bso</h3><svg id="gB" role="img" aria-label="Kinderen in de bso per jaar"></svg></div>
+      </div>
+      <details class="tabelview"><summary>Het gebruik als tabel</summary><div class="scroll" id="gebTabel" tabindex="0" role="region" aria-label="Tabel met het gebruik per jaar"></div></details>
+
+      <div class="panel">
+        <div class="tabs" role="tablist" aria-label="Kies een lijst">
+          <button class="tab" role="tab" type="button" data-t="l" aria-selected="true" aria-controls="tblWrap">Voorzieningen</button>
+          <button class="tab" role="tab" type="button" data-t="b" aria-selected="false" aria-controls="tblWrap">Buurten</button>
+        </div>
+        <div class="tools">
+          <input id="search" type="search" placeholder="Zoek naam, straat of buurt…" aria-label="Zoek naam, straat of buurt">
+          <span class="muted small" id="rowCount"></span>
+          <span style="flex:1"></span>
+          <button class="btn" id="csvBtn" type="button" style="border-color:var(--accent);color:var(--accent);font-weight:600"><span aria-hidden="true">↓</span> CSV</button>
+        </div>
+        <div class="scroll" id="tblWrap" tabindex="0" role="region" aria-label="Tabel; scroll met de pijltjestoetsen"></div>
+      </div>
+
+      <div class="card">
+        <h2 id="naKop">Zelf nalopen</h2>
+        <ul class="nalopen" id="nalopen"></ul>
+      </div>
+
+      <div class="cols">
+        <div class="card">
+          <h2>Zo is gerekend</h2>
+          <ul class="small">
+            <li><b>Dagopvang</b>: voorzieningen die als kinderdagverblijf in het register staan. Peuteropvang hoort daarbij, want het register maakt geen onderscheid.</li>
+            <li><b>Voorziening</b>: één vermelding in het register. Op één adres kunnen er meer zijn. Het is dus niet het aantal kinderen en niet het aantal adressen.</li>
+            <li><b>Plaatsen</b>: het aantal kindplaatsen in het register, per voorziening.</li>
+            <li><b>Per 100 kinderen</b>: plaatsen dagopvang gedeeld door de kinderen van 0 tot en met 3 jaar, plaatsen bso door de kinderen van 4 tot en met 11 jaar. Alleen voor de hele gemeente.</li>
+            <li><b>Buurt</b>: die van het adres in de BAG, met de buurtindeling van 2026.</li>
+            <li><b>In het gebouw van een basisschool</b>: het adres ligt in hetzelfde pand als een schooladres van DUO.</li>
+            <li><b>Gebruik</b>: kinderen voor wie kinderopvangtoeslag is aangevraagd, met het gemiddelde aantal uren per jaar. Een kind dat beide soorten gebruikt, telt bij beide.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h2>Let op bij het lezen</h2>
+          <ul class="small">
+            <li><b>Geen tekort en geen wachtlijst.</b> Meer kinderen delen één plaats over de week. Kinderen min plaatsen zegt dus niets.</li>
+            <li><b>Geen bezetting.</b> Het register noemt het aantal plaatsen waarvoor een voorziening is ingeschreven, niet hoeveel er open of bezet zijn.</li>
+            <li><b>Tel dagopvang en bso niet bij elkaar op.</b> Op één adres kunnen ze dezelfde ruimte gebruiken. Dat staat niet in het register.</li>
+            <li><b>Gebruik telt waar het kind woont</b>, de plaatsen staan waar de opvang is. Ouders kiezen ook opvang bij school of werk, soms in een andere gemeente.</li>
+            <li><b>Voorschoolse educatie</b>: het register zegt of een voorziening het aanbiedt, niet hoeveel kinderen meedoen.</li>
+            <li><b>Geen ranglijst</b> en geen oordeel over de kwaliteit van een voorziening.</li>
+          </ul>
+        </div>
+      </div>
+      <footer id="foot"></footer>
+    </div>
+  </section>
+
+  <section class="verantwoording" aria-labelledby="vh">
+    <h2 id="vh">Verantwoording</h2>
+    <p><b>Bron en peildatum.</b> Voorzieningen en plaatsen: <a href="https://data.overheid.nl/dataset/gegevens-kinderopvanglocaties-lrk">Landelijk Register Kinderopvang</a><span id="vReg"></span>. Adressen en buurten: BAG (Kadaster), uit de <a href="https://github.com/JosephinaL/bag-werkbank">BAG-werkbank</a><span id="vBag"></span>. Schooladressen: DUO, via Schoolgebouwen per gemeente. Van het CBS: kinderen per buurt op 1 januari 2026 (<a href="https://opendata.cbs.nl/statline/#/CBS/nl/dataset/86358NED/table">86358NED</a>), kinderen per leeftijd op 1 januari 2026 (<a href="https://opendata.cbs.nl/statline/#/CBS/nl/dataset/03759ned/table">03759ned</a>) en gebruik 2007–2025 (20214NED, Landelijke Jeugdmonitor; 2025 voorlopig). Per gemeente vooraf berekend in de BAG-werkbank (map <code>ko/</code>).</p>
+    <p><b>Licentie.</b> Register en BAG: CC0. CBS en DUO: CC BY 4.0. Buurtgrenzen (CBS en Kadaster) en achtergrondkaart (BRT, Kadaster) via PDOK: CC BY 4.0.</p>
+    <p><b>Methode.</b> Elke voorziening heeft in het register het nummer van een adres in de BAG. Daarmee komt zij in een buurt en in een pand. Van de 17.996 voorzieningen van dagopvang en bso vinden er 17.933 een adres; 87 hadden geen nummer, waarvan 24 op postcode en huisnummer zijn gevonden. De andere 63 staan per gemeente onder Zelf nalopen. Ze tellen mee in het totaal van de gemeente, niet in een buurt.</p>
+    <p><b>Wat dit niet is.</b> Geen uitspraak over een tekort, een wachtlijst of de kwaliteit van opvang, geen vergelijking van gemeenten of aanbieders, en geen vervanging van het register. Wil je weten of een voorziening nu is ingeschreven, kijk dan in het <a href="https://www.landelijkregisterkinderopvang.nl/">register zelf</a>.</p>
+    <p><b>Bekende beperkingen.</b> Gastouders staan alleen als aantal per gemeente op de pagina, zonder adres, omdat het vaak een woonadres is. Een voorziening kan in het register staan voordat zij open is. Wie stopte, staat er niet meer in; een reeks van het aanbod is dus niet te maken. Bij een gefuseerde gemeente begint het gebruik bij de fusie.</p>
+    <p><b>Maker en status.</b> Gemaakt door Josephine Linders, op eigen titel. Een bewerking van open data, geen officiële publicatie van een gemeente, het ministerie van SZW, DUO of het CBS.</p>
+    <p><b>Gebruik.</b> © Josephine Linders voor de bewerking. Linken, citeren en screenshots gebruiken mag, met vermelding van de pagina en de bron van de cijfers. De pagina kopiëren, aanpassen of elders publiceren alleen na overleg, via <a href="./#samenwerken">Samenwerken</a>.</p>
+    <p><b>Contact en correcties.</b> Klopt een vermelding niet, dan moet de houder dat bij de gemeente melden; het register volgt daarna. Fout gezien in de bewerking of een tekst? Meld het openbaar via een <a href="https://github.com/josephinal/josephinal.github.io/issues/new">GitHub-issue</a> (gratis account nodig, geen persoonsgegevens) of bekijk <a href="https://github.com/josephinal/josephinal.github.io/issues">eerdere meldingen</a>. <a href="colofon.html#gebouwen">Gegevens over gebouwen: een fout melden of bezwaar maken</a>. <a href="colofon.html">Colofon en privacy</a>.</p>
+    <p class="terug-onder"><a class="terug" href="onderwijs.html" id="naarBo">Leerlingen en schooladvies per basisschool. Basisonderwijs per buurt →</a></p>
+    <p class="terug-onder"><a class="terug" href="schoolgebouwen.html" id="naarSg">Hoe oud de schoolgebouwen zijn. Schoolgebouwen per gemeente →</a></p>
+    <p class="terug-onder"><a class="terug" href="./#producten">← Terug naar alle instrumenten</a></p>
+  </section>
+</main>
+</div>
+<div id="tip" role="tooltip" hidden></div>
+<script>
+(function () {
+  'use strict';
+  const VERSIE = '1.0';
+  const PRODUCT = 'Kinderopvang per buurt';
+  const DATA = '/bag-werkbank/ko/';
+  const $ = s => document.querySelector(s);
+  const nf = new Intl.NumberFormat('nl-NL');
+  const fmt = v => v == null ? '–' : nf.format(Math.round(v));
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const MAANDEN = ['januari', 'februari', 'maart', 'april', 'mei', 'juni', 'juli', 'augustus', 'september', 'oktober', 'november', 'december'];
+  const datum = s => { if (!s) return '–'; const [j, m, d] = s.split('-'); return `${+d} ${MAANDEN[m - 1]} ${j}`; };
+  const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+  const NM = { K: 'Dagopvang', B: 'Bso' }, nm = t => NM[t].toLowerCase(), KL = { K: '--ko-k', B: '--ko-b' };
+  const KIND = [50, 200, 400, 600], Q = ['--q0', '--seq-1', '--seq-2', '--seq-3', '--seq-4'], QT = ['minder dan 50', '50–199', '200–399', '400–599', '600 of meer'];
+
+  // ---------- gemeenten ----------
+  const GMRAW = "0014:Groningen|0034:Almere|0037:Stadskanaal|0047:Veendam|0050:Zeewolde|0059:Achtkarspelen|0060:Ameland|0072:Harlingen|0074:Heerenveen|0080:Leeuwarden|0085:Ooststellingwerf|0086:Opsterland|0088:Schiermonnikoog|0090:Smallingerland|0093:Terschelling|0096:Vlieland|0098:Weststellingwerf|0106:Assen|0109:Coevorden|0114:Emmen|0118:Hoogeveen|0119:Meppel|0141:Almelo|0147:Borne|0148:Dalfsen|0150:Deventer|0153:Enschede|0158:Haaksbergen|0160:Hardenberg|0163:Hellendoorn|0164:Hengelo (O.)|0166:Kampen|0168:Losser|0171:Noordoostpolder|0173:Oldenzaal|0175:Ommen|0177:Raalte|0180:Staphorst|0183:Tubbergen|0184:Urk|0189:Wierden|0193:Zwolle|0197:Aalten|0200:Apeldoorn|0202:Arnhem|0203:Barneveld|0209:Beuningen|0213:Brummen|0214:Buren|0216:Culemborg|0221:Doesburg|0222:Doetinchem|0225:Druten|0226:Duiven|0228:Ede|0230:Elburg|0232:Epe|0233:Ermelo|0243:Harderwijk|0244:Hattem|0246:Heerde|0252:Heumen|0262:Lochem|0263:Maasdriel|0267:Nijkerk|0268:Nijmegen|0269:Oldebroek|0273:Putten|0274:Renkum|0275:Rheden|0277:Rozendaal|0279:Scherpenzeel|0281:Tiel|0285:Voorst|0289:Wageningen|0293:Westervoort|0294:Winterswijk|0296:Wijchen|0297:Zaltbommel|0299:Zevenaar|0301:Zutphen|0302:Nunspeet|0303:Dronten|0307:Amersfoort|0308:Baarn|0310:De Bilt|0312:Bunnik|0313:Bunschoten|0317:Eemnes|0321:Houten|0327:Leusden|0331:Lopik|0335:Montfoort|0339:Renswoude|0340:Rhenen|0342:Soest|0344:Utrecht|0345:Veenendaal|0351:Woudenberg|0352:Wijk bij Duurstede|0353:IJsselstein|0355:Zeist|0356:Nieuwegein|0358:Aalsmeer|0361:Alkmaar|0362:Amstelveen|0363:Amsterdam|0373:Bergen (NH.)|0375:Beverwijk|0376:Blaricum|0377:Bloemendaal|0383:Castricum|0384:Diemen|0385:Edam-Volendam|0388:Enkhuizen|0392:Haarlem|0394:Haarlemmermeer|0396:Heemskerk|0397:Heemstede|0399:Heiloo|0400:Den Helder|0402:Hilversum|0405:Hoorn|0406:Huizen|0415:Landsmeer|0417:Laren (NH.)|0420:Medemblik|0431:Oostzaan|0432:Opmeer|0437:Ouder-Amstel|0439:Purmerend|0441:Schagen|0448:Texel|0450:Uitgeest|0451:Uithoorn|0453:Velsen|0473:Zandvoort|0479:Zaanstad|0482:Alblasserdam|0484:Alphen aan den Rijn|0489:Barendrecht|0498:Drechterland|0502:Capelle aan den IJssel|0503:Delft|0505:Dordrecht|0512:Gorinchem|0513:Gouda|0518:'s-Gravenhage|0523:Hardinxveld-Giessendam|0531:Hendrik-Ido-Ambacht|0532:Stede Broec|0534:Hillegom|0537:Katwijk|0542:Krimpen aan den IJssel|0546:Leiden|0547:Leiderdorp|0553:Lisse|0556:Maassluis|0569:Nieuwkoop|0575:Noordwijk|0579:Oegstgeest|0589:Oudewater|0590:Papendrecht|0597:Ridderkerk|0599:Rotterdam|0603:Rijswijk (ZH.)|0606:Schiedam|0610:Sliedrecht|0613:Albrandswaard|0622:Vlaardingen|0626:Voorschoten|0627:Waddinxveen|0629:Wassenaar|0632:Woerden|0637:Zoetermeer|0638:Zoeterwoude|0642:Zwijndrecht|0654:Borsele|0664:Goes|0668:West Maas en Waal|0677:Hulst|0678:Kapelle|0687:Middelburg (Z.)|0703:Reimerswaal|0715:Terneuzen|0716:Tholen|0717:Veere|0718:Vlissingen|0736:De Ronde Venen|0737:Tytsjerksteradiel|0743:Asten|0744:Baarle-Nassau|0748:Bergen op Zoom|0753:Best|0755:Boekel|0757:Boxtel|0758:Breda|0762:Deurne|0765:Pekela|0766:Dongen|0770:Eersel|0772:Eindhoven|0777:Etten-Leur|0779:Geertruidenberg|0784:Gilze en Rijen|0785:Goirle|0794:Helmond|0796:'s-Hertogenbosch|0797:Heusden|0798:Hilvarenbeek|0809:Loon op Zand|0820:Nuenen, Gerwen en Nederwetten|0823:Oirschot|0824:Oisterwijk|0826:Oosterhout|0828:Oss|0840:Rucphen|0845:Sint-Michielsgestel|0847:Someren|0848:Son en Breugel|0851:Steenbergen|0852:Waterland|0855:Tilburg|0858:Valkenswaard|0861:Veldhoven|0865:Vught|0866:Waalre|0867:Waalwijk|0873:Woensdrecht|0879:Zundert|0880:Wormerland|0882:Landgraaf|0888:Beek (L.)|0889:Beesel|0893:Bergen (L.)|0899:Brunssum|0907:Gennep|0917:Heerlen|0928:Kerkrade|0935:Maastricht|0938:Meerssen|0944:Mook en Middelaar|0946:Nederweert|0957:Roermond|0965:Simpelveld|0971:Stein (L.)|0981:Vaals|0983:Venlo|0984:Venray|0986:Voerendaal|0988:Weert|0994:Valkenburg aan de Geul|0995:Lelystad|1507:Horst aan de Maas|1509:Oude IJsselstreek|1525:Teylingen|1581:Utrechtse Heuvelrug|1586:Oost Gelre|1598:Koggenland|1621:Lansingerland|1640:Leudal|1641:Maasgouw|1652:Gemert-Bakel|1655:Halderberge|1658:Heeze-Leende|1659:Laarbeek|1667:Reusel-De Mierden|1669:Roerdalen|1674:Roosendaal|1676:Schouwen-Duiveland|1680:Aa en Hunze|1681:Borger-Odoorn|1690:De Wolden|1695:Noord-Beveland|1696:Wijdemeren|1699:Noordenveld|1700:Twenterand|1701:Westerveld|1705:Lingewaard|1706:Cranendonck|1708:Steenwijkerland|1709:Moerdijk|1711:Echt-Susteren|1714:Sluis|1719:Drimmelen|1721:Bernheze|1723:Alphen-Chaam|1724:Bergeijk|1728:Bladel|1729:Gulpen-Wittem|1730:Tynaarlo|1731:Midden-Drenthe|1734:Overbetuwe|1735:Hof van Twente|1740:Neder-Betuwe|1742:Rijssen-Holten|1771:Geldrop-Mierlo|1773:Olst-Wijhe|1774:Dinkelland|1783:Westland|1842:Midden-Delfland|1859:Berkelland|1876:Bronckhorst|1883:Sittard-Geleen|1884:Kaag en Braassem|1891:Dantumadiel|1892:Zuidplas|1894:Peel en Maas|1895:Oldambt|1896:Zwartewaterland|1900:Súdwest-Fryslân|1901:Bodegraven-Reeuwijk|1903:Eijsden-Margraten|1904:Stichtse Vecht|1911:Hollands Kroon|1916:Leidschendam-Voorburg|1924:Goeree-Overflakkee|1926:Pijnacker-Nootdorp|1930:Nissewaard|1931:Krimpenerwaard|1940:De Fryske Marren|1942:Gooise Meren|1945:Berg en Dal|1948:Meierijstad|1949:Waadhoeke|1950:Westerwolde|1952:Midden-Groningen|1954:Beekdaelen|1955:Montferland|1959:Altena|1960:West Betuwe|1961:Vijfheerenlanden|1963:Hoeksche Waard|1966:Het Hogeland|1969:Westerkwartier|1970:Noardeast-Fryslân|1978:Molenlanden|1979:Eemsdelta|1980:Dijk en Waard|1982:Land van Cuijk|1991:Maashorst|1992:Voorne aan Zee";
+  const ALIAS = { 'Den Haag': '0518', 'Den Bosch': '0796' };
+  const GM = GMRAW.split('|').map(x => { const i = x.indexOf(':'); return { c: x.slice(0, i), n: x.slice(i + 1) }; })
+    .sort((a, b) => a.n.replace(/^'s-/, '').localeCompare(b.n.replace(/^'s-/, ''), 'nl'));
+  const byName = new Map(GM.map(g => [g.n.toLowerCase(), g]));
+  Object.entries(ALIAS).forEach(([a, c]) => byName.set(a.toLowerCase(), GM.find(g => g.c === c)));
+  $('#gmList').innerHTML = GM.map(g => `<option value="${esc(g.n)}"></option>`).join('') + Object.keys(ALIAS).map(a => `<option value="${esc(a)}"></option>`).join('');
+
+  // ---------- thema ----------
+  try { const t = localStorage.getItem('jl-theme'); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+  $('#themeBtn').addEventListener('click', () => {
+    const dark = document.documentElement.dataset.theme ? document.documentElement.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+    document.documentElement.dataset.theme = dark ? 'light' : 'dark';
+    try { localStorage.setItem('jl-theme', document.documentElement.dataset.theme); } catch (e) {}
+    if (S && S.B) renderKaart();
+  });
+
+  // ---------- ophalen ----------
+  async function haalGz(u) {
+    const r = await fetch(u);
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    if (typeof DecompressionStream === 'undefined') throw new Error('deze browser kan het bestand niet uitpakken');
+    return JSON.parse(await new Response((await r.blob()).stream().pipeThrough(new DecompressionStream('gzip'))).text());
+  }
+  const geoUrl = c => 'https://api.pdok.nl/cbs/wijken-en-buurten-2026/ogc/v1/collections/buurten/items?f=json&limit=1000&filter=' + encodeURIComponent(`bu_code LIKE 'BU${c}%'`);
+
+  // ---------- staat ----------
+  let S = null, NL = null, t = 'K', bu = '', tab = 'l', sortKey = null, sortDir = 1, map = null, gj = null, cirkels = null;
+  const sel = () => S && S.B && bu ? S.B.find(b => b.c === bu) : null;
+  const hash = k => { const m = location.hash.match(new RegExp('[#&]' + k + '=([^&]+)')); return m ? decodeURIComponent(m[1]) : null; };
+
+  async function kies(g) {
+    $('#intro').hidden = true; $('#result').hidden = false; $('#melding').hidden = true;
+    $('#gmInput').value = g.n;
+    document.title = `Kinderopvang ${g.n} · Open Data Atelier`;
+    try { localStorage.setItem('jl-gemeente', g.c); } catch (e) {}
+    S = { g, B: null, L: [], geo: null, passen: true };
+    const zelfde = hash('gm') === g.c;
+    bu = zelfde && hash('buurt') || ''; if (zelfde && hash('soort') === 'bso') t = 'B';
+    $('#search').value = '';
+    $('#leadBig').textContent = g.n; $('#leadSub').textContent = 'opvang ophalen…';
+    ['#peil', '#top4', '#dossier', '#tblWrap', '#nalopen', '#mapLegend', '#rowCount', '#gebTekst', '#gebTabel', '#gK', '#gB', '#buSel'].forEach(s => { $(s).innerHTML = ''; });
+    if (gj) { gj.remove(); gj = null; } if (cirkels) cirkels.clearLayers();
+    if (!NL) fetch(DATA + 'index.json').then(r => r.ok ? r.json() : Promise.reject()).then(x => { NL = x.nl; if (S && S.B) renderKern(); }).catch(() => {});
+    let d;
+    try { d = await haalGz(DATA + g.c + '.json.gz'); }
+    catch (e) {
+      if (S.g !== g) return;
+      $('#leadSub').textContent = ''; $('#meldingTekst').textContent = 'De opvang kon niet worden opgehaald. Probeer het over een paar minuten opnieuw.'; $('#melding').hidden = false; renderVoet(); return;
+    }
+    if (S.g !== g) return;
+    S.d = d;
+    S.B = d.bu.map((r, i) => ({ i, c: r[0], n: r[1], w: r[2], wn: r[3], k: r[4], K: 0, B: 0, nK: 0, nB: 0 }));
+    S.L = d.l.map((r, i) => { const b = S.B[r[7]]; b[r[0]] += r[2]; b['n' + r[0]]++; return { i, t: r[0], n: r[1], p: r[2], ve: r[3], dat: r[4], ad: r[5], pc: r[6], b, ll: [r[8], r[9]], s: r[10], dub: r[11], nr: r[12] }; });
+    if (!sel()) bu = '';
+    const W = new Map(); S.B.forEach(b => { if (!W.has(b.w)) W.set(b.w, [b.wn, []]); W.get(b.w)[1].push(b); });
+    $('#buSel').innerHTML = '<option value="">Hele gemeente</option>' + [...W.values()].sort((a, b) => a[0].localeCompare(b[0], 'nl', { numeric: true })).map(([n, l]) => `<optgroup label="${esc(n)}">${l.sort((a, b) => a.n.localeCompare(b.n, 'nl')).map(b => `<option value="${b.c}">${esc(b.n)}</option>`).join('')}</optgroup>`).join('');
+    $('#peil').textContent = `Voorzieningen: Landelijk Register Kinderopvang, ${datum(d.reg)}. Adressen: BAG, ${datum(d.bag)}. Kinderen: CBS, 1 januari 2026.`;
+    $('#vReg').textContent = `, bestand van ${datum(d.reg)}`; $('#vBag').textContent = `, stand ${datum(d.bag)}`;
+    $('#naarBo').href = 'onderwijs.html#gm=' + g.c; $('#naarSg').href = 'schoolgebouwen.html#gm=' + g.c;
+    renderAlles();
+    fetch(geoUrl(g.c)).then(r => r.ok ? r.json() : Promise.reject()).then(x => { if (S.g !== g) return; S.geo = x; S.passen = true; renderKaart(); }).catch(() => { if (S.g === g) { S.geenGeo = true; renderLegenda(); } });
+  }
+  function renderAlles() { renderKern(); renderKaart(); renderDossier(); renderGebruik(); renderTabel(); renderNalopen(); renderVoet(); zetHash(); }
+  function zetHash() {
+    if (!S) return;
+    history.replaceState(null, '', `#gm=${S.g.c}` + (bu ? `&buurt=${bu}` : '') + (t === 'B' ? '&soort=bso' : ''));
+    renderHerken();
+  }
+  function kiesBuurt(c, scroll) {
+    bu = c || ''; $('#buSel').value = bu; stijlKaart(); renderDossier(); renderTabel(); zetHash();
+    if (scroll) $('#kaartKop').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+  }
+  $('#buSel').addEventListener('change', e => kiesBuurt(e.target.value));
+  document.querySelectorAll('#segSoort button').forEach(b => b.addEventListener('click', () => { t = b.dataset.t; if (S && S.B) { renderKaart(); renderDossier(); zetHash(); } }));
+
+  // ---------- kern ----------
+  const tot = s => { const a = S.L.filter(l => l.t === s), m = S.d.mis.filter(r => r[0] === s); return { n: a.length + m.length, p: a.reduce((x, l) => x + l.p, 0) + m.reduce((x, r) => x + r[2], 0) }; };
+  function renderKern() {
+    const K = tot('K'), B = tot('B'), ki = S.d.ki, per = (p, k) => k ? Math.round(100 * p / k) : null, ve = S.L.filter(l => l.t === 'K' && l.ve).length + S.d.mis.filter(r => r[0] === 'K' && r[6]).length, nK = K.n, nB = S.L.filter(l => l.t === 'B').length, sc = S.L.filter(l => l.t === 'B' && l.s).length;
+    const ref = v => NL ? `; Nederland ${v}` : '';
+    const na = new Set(S.L.map(l => l.ad + l.pc)).size;
+    $('#leadSub').textContent = `${fmt(K.n + B.n)} ${K.n + B.n === 1 ? 'voorziening' : 'voorzieningen'} op ${fmt(na)} ${na === 1 ? 'adres' : 'adressen'}: ${fmt(K.n)} dagopvang en ${fmt(B.n)} bso`;
+    const unit = (l, v, s) => `<div class="unit"><span class="eyebrow">${l}</span><span class="u-val">${v}</span><span class="u-sub">${s}</span></div>`;
+    $('#top4').innerHTML = unit('Plaatsen dagopvang', fmt(K.p), `${per(K.p, ki[0]) ?? '–'} per 100 kinderen van 0 tot en met 3 jaar${ref(NL && per(NL.K[1], NL.ki[0]))}`) +
+      unit('Plaatsen bso', fmt(B.p), `${per(B.p, ki[1]) ?? '–'} per 100 kinderen van 4 tot en met 11 jaar${ref(NL && per(NL.B[1], NL.ki[1]))}`) +
+      unit('Voorschoolse educatie', nK ? `${fmt(ve)} van ${fmt(nK)}` : '–', `${nK ? per(ve, nK) + '% van de' : 'geen'} voorzieningen dagopvang${ref(NL && per(NL.ve, NL.K[0]) + '%')}`) +
+      unit('Bso bij een basisschool', nB ? `${fmt(sc)} van ${fmt(nB)}` : '–', `${nB ? per(sc, nB) + '% zit' : 'geen bso'} in het gebouw van een basisschool${ref(NL && per(NL.school, NL.B[0]) + '%')}`);
+  }
+
+  // ---------- kaart ----------
+  const klas = k => KIND.filter(g => k >= g).length;
+  function stijl(c) { const b = S.B.find(x => x.c === c), aan = c === bu; return { color: css(aan ? '--fg' : '--surface'), weight: aan ? 3 : 1, opacity: 1, fillColor: css(b && b.k != null ? Q[klas(b.k)] : '--sunk'), fillOpacity: .82 }; }
+  function stijlKaart() {
+    if (!gj) return;
+    gj.setStyle(f => stijl(f.properties.bu_code));
+    gj.eachLayer(l => { if (l.feature.properties.bu_code === bu) l.bringToFront(); });
+  }
+  function renderLegenda() {
+    document.querySelectorAll('#segSoort button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.t === t)));
+    const n = S.B.filter(b => b['n' + t]).length;
+    $('#kaartKop').textContent = `${NM[t]} zit in ${fmt(n)} van de ${fmt(S.B.length)} buurten`;
+    $('#mapLegend').innerHTML = `<span><i class="rond" style="background:var(${KL[t]})"></i>${NM[t]}</span>` + QT.map((x, i) => `<span><i class="vk" style="background:var(${Q[i]})"></i>${x}${i === 4 ? ' kinderen' : ''}</span>`).join('') + (S.geenGeo ? '<span>De buurtgrenzen konden niet laden; de lijsten werken wel.</span>' : '');
+  }
+  function renderKaart() {
+    renderLegenda();
+    if (typeof L === 'undefined') { $('#map').innerHTML = '<p class="small muted" style="padding:12px">De kaart kon niet laden. De lijsten werken wel.</p>'; return; }
+    if (!map) {
+      map = L.map('map', { scrollWheelZoom: false, zoomSnap: .25 });
+      L.tileLayer('https://service.pdok.nl/brt/achtergrondkaart/wmts/v2_0/grijs/EPSG:3857/{z}/{x}/{y}.png', { maxZoom: 19, attribution: 'Kaart: <a href="https://www.pdok.nl">PDOK</a> BRT' }).addTo(map);
+      map.on('focus', () => map.scrollWheelZoom.enable());
+      map.setView([52.1, 5.3], 7);
+      cirkels = L.featureGroup().addTo(map);
+    }
+    if (gj) { gj.remove(); gj = null; }
+    if (S.geo) {
+      gj = L.geoJSON(S.geo, { filter: f => f.properties.water !== 'JA', style: f => stijl(f.properties.bu_code), onEachFeature: (f, l) => {
+        const b = S.B.find(x => x.c === f.properties.bu_code); if (!b) return;
+        l.bindTooltip(`<b>${esc(b.n)}</b><br>${fmt(b.k)} kinderen tot 15 jaar`, { sticky: true }); l.on('click', () => kiesBuurt(b.c === bu ? '' : b.c));
+      } }).addTo(map); gj.bringToBack();
+    }
+    cirkels.clearLayers();
+    const m = new Map(); S.L.filter(l => l.t === t).forEach(l => { const k = l.ll.join(), o = m.get(k) || { ...l, p: 0, q: [] }; o.p += l.p; o.q.push(l); m.set(k, o); });
+    [...m.values()].sort((a, b) => b.p - a.p).forEach(o => L.circleMarker(o.ll, { radius: 3 + Math.sqrt(o.p) * .75, color: css('--surface'), weight: 1.5, fillColor: css(KL[t]), fillOpacity: .9 })
+      .bindTooltip(`${o.q.slice(0, 4).map(l => `<b>${esc(l.n)}</b>: ${fmt(l.p)} plaatsen`).join('<br>')}${o.q.length > 4 ? `<br>en nog ${o.q.length - 4}` : ''}<br>${esc(o.ad)}`).on('click', () => kiesBuurt(o.b.c)).addTo(cirkels));
+    stijlKaart();
+    const passen = S.passen; S.passen = false;
+    setTimeout(() => { map.invalidateSize(); const l = gj || (cirkels.getLayers().length ? cirkels : null); if (passen && l) map.fitBounds(l.getBounds(), { padding: [10, 10] }); }, 60);
+  }
+
+  // ---------- dossier ----------
+  const locLi = l => `<li><span><i class="stipje" style="background:var(${KL[l.t]})"></i>${esc(l.n)}</span><b>${fmt(l.p)}</b><span class="sub">${NM[l.t]} · ${esc(l.ad)}${l.ve ? ' · voorschoolse educatie' : ''}${l.s ? ` · in het gebouw van ${esc(l.s)}` : ''}</span></li>`;
+  function renderDossier() {
+    const b = sel(), D = $('#dossier'), rij = (a, v) => `<dt>${a}</dt><dd>${v}</dd>`;
+    if (!b) {
+      const K = tot('K'), B = tot('B');
+      D.innerHTML = `<nav class="kruimel" aria-label="Niveau"><span class="eyebrow">Hele gemeente</span></nav><h2>${esc(S.g.n)}</h2>
+        <dl>${rij('Voorzieningen dagopvang', fmt(K.n))}${rij('Plaatsen dagopvang', fmt(K.p))}${rij('Voorzieningen bso', fmt(B.n))}${rij('Plaatsen bso', fmt(B.p))}${rij('Kinderen van 0 tot en met 3 jaar', fmt(S.d.ki[0]))}${rij('Kinderen van 4 tot en met 11 jaar', fmt(S.d.ki[1]))}${rij('Gastouders in het register', fmt(S.d.vgo))}</dl>
+        <p class="small muted" style="margin:0">Klik een buurt op de kaart of kies er een in de lijst. Je ziet dan welke opvang er zit.</p>`;
+      return;
+    }
+    const l = S.L.filter(x => x.b === b).sort((x, y) => (x.t !== 'K') - (y.t !== 'K') || y.p - x.p);
+    D.innerHTML = `<nav class="kruimel" aria-label="Niveau"><button type="button" class="eyebrow" data-terug="1">Hele gemeente</button><span class="sep" aria-hidden="true">›</span><span class="eyebrow">Buurt</span></nav>
+      <h2>${esc(b.n)}</h2><p class="small muted" style="margin:0">${esc(b.wn)}</p>
+      <dl>${rij('Kinderen tot 15 jaar', fmt(b.k))}${rij('Plaatsen dagopvang', fmt(b.K))}${rij('Plaatsen bso', fmt(b.B))}</dl>
+      ${l.length ? `<ul class="loclijst" tabindex="0" aria-label="Voorzieningen in deze buurt">${l.map(locLi).join('')}</ul>` : '<p class="small" style="margin:0">In deze buurt is geen dagopvang of bso ingeschreven.</p>'}
+      <p class="small" style="margin:0"><span class="muted">Dezelfde buurt in:</span> <a href="huishoudens.html#gm=${S.g.c}&buurt=${b.c}">Huishoudens en vergrijzing</a></p>`;
+    D.querySelector('[data-terug]').addEventListener('click', () => kiesBuurt(''));
+  }
+
+  // ---------- gebruik ----------
+  const tip = $('#tip');
+  function lijn(k) {
+    const s = $('#g' + k), r = S.d.ser[k], j = Object.keys(r).sort(), w = Math.max(260, s.clientWidth || 500), h = 220, l = 58, re = 62, b = h - 26, t0 = 14;
+    if (!j.length) { s.innerHTML = ''; return; }
+    const mx0 = Math.max(...j.map(x => r[x][0])), st = [1, 2, 2.5, 5, 10].map(q => q * 10 ** Math.floor(Math.log10(Math.max(1, mx0 / 2)))).find(q => q * 2 >= mx0) || mx0, mx = st * 2;
+    const X = i => j.length < 2 ? l : l + i * (w - l - re) / (j.length - 1), Y = v => b - (b - t0) * v / mx, n = j.length - 1, stap = Math.max(1, Math.ceil(j.length / (w < 400 ? 3 : 5)));
+    s.setAttribute('viewBox', `0 0 ${w} ${h}`);
+    s.innerHTML = [0, st, mx].map(v => `<line class="${v ? 'ax' : 'ax0'}" x1="${l}" x2="${w - re}" y1="${Y(v)}" y2="${Y(v)}"/><text class="lbl" x="${l - 6}" y="${Y(v) + 4}" text-anchor="end">${fmt(v)}</text>`).join('') +
+      `<polyline fill="none" stroke="var(${KL[k]})" stroke-width="2" stroke-linejoin="round" points="${j.map((x, i) => X(i).toFixed(1) + ',' + Y(r[x][0]).toFixed(1)).join(' ')}"/><circle cx="${X(n)}" cy="${Y(r[j[n]][0])}" r="4.5" fill="var(${KL[k]})"/><text class="dl" x="${X(n) + 9}" y="${Y(r[j[n]][0]) + 4}">${fmt(r[j[n]][0])}</text>` +
+      j.map((x, i) => (n - i) % stap === 0 ? `<text class="lbl" x="${X(i)}" y="${h - 6}" text-anchor="middle">${x}</text>` : '').join('');
+    s.onpointermove = e => {
+      const i = Math.max(0, Math.min(n, Math.round((e.clientX - s.getBoundingClientRect().left - l) / Math.max(1, w - l - re) * n))), v = r[j[i]];
+      tip.innerHTML = `<b>${j[i]}</b><br>${fmt(v[0])} kinderen, gemiddeld ${fmt(v[1])} uur per jaar`; tip.hidden = false;
+      tip.style.left = Math.max(8, Math.min(e.clientX + 12, innerWidth - tip.offsetWidth - 8)) + 'px'; tip.style.top = Math.max(8, e.clientY - tip.offsetHeight - 10) + 'px';
+    };
+    s.onpointerleave = () => { tip.hidden = true; };
+  }
+  addEventListener('scroll', () => { tip.hidden = true; }, { passive: true });
+  function renderGebruik() {
+    const r = S.d.ser, j = Object.keys(r.K).sort(), j0 = j[0];
+    $('#gebTekst').textContent = `Kinderen uit ${S.g.n} met kinderopvangtoeslag, naar woonplaats.${j0 > '2007' ? ` De cijfers beginnen in ${j0}: daarvoor bestond deze gemeente nog niet in de huidige vorm.` : ''} ${j[j.length - 1]} is voorlopig. Een kind dat beide soorten gebruikt, telt in beide grafieken.`;
+    lijn('K'); lijn('B');
+    $('#gebTabel').innerHTML = `<table><thead><tr><th>Jaar</th><th class="r">Dagopvang, kinderen</th><th class="r">uren per jaar</th><th class="r">Bso, kinderen</th><th class="r">uren per jaar</th></tr></thead><tbody>${j.slice().reverse().map(x => `<tr><td>${x}</td>${['K', 'B'].map(k => `<td class="r">${fmt((r[k][x] || [])[0])}</td><td class="r">${fmt((r[k][x] || [])[1])}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+  }
+  let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { if (S && S.B) { lijn('K'); lijn('B'); } }, 120); });
+
+  // ---------- tabel ----------
+  const COLS = {
+    l: [{ k: 'n', t: 'Voorziening', c: 'naam', v: o => o.n, h: o => `${esc(o.n)}<span class="sub">${esc(o.ad)}</span>` }, { k: 't', t: 'Soort', v: o => NM[o.t] }, { k: 'p', t: 'Plaatsen', r: 1, v: o => o.p, h: o => fmt(o.p) }, { k: 'b', t: 'Buurt', v: o => o.b.n }, { k: 've', t: 'Voorschoolse educatie', v: o => o.t === 'K' ? (o.ve ? 'ja' : 'nee') : null, h: o => o.t === 'K' ? (o.ve ? 'ja' : 'nee') : '–' }, { k: 's', t: 'In het gebouw van', v: o => o.s || null, h: o => esc(o.s) || '–' }],
+    b: [{ k: 'n', t: 'Buurt', c: 'naam', v: o => o.n }, { k: 'w', t: 'Wijk', v: o => o.wn }, { k: 'k', t: 'Kinderen tot 15 jaar', r: 1, v: o => o.k, h: o => fmt(o.k) }, { k: 'K', t: 'Plaatsen dagopvang', r: 1, v: o => o.K, h: o => fmt(o.K) }, { k: 'B', t: 'Plaatsen bso', r: 1, v: o => o.B, h: o => fmt(o.B) }]
+  };
+  function rijen() {
+    const q = $('#search').value.trim().toLowerCase(), c = COLS[tab].find(x => x.k === sortKey);
+    let R = tab === 'l' ? S.L.filter(o => (!bu || o.b.c === bu) && (!q || `${o.n} ${o.ad} ${o.pc} ${o.b.n} ${o.b.wn} ${o.s}`.toLowerCase().includes(q))) : S.B.filter(o => !q || `${o.n} ${o.wn}`.toLowerCase().includes(q));
+    if (c) R = R.slice().sort((a, b) => { const x = c.v(a), y = c.v(b); if (x == null || y == null) return (x == null) - (y == null); return (typeof x === 'string' ? x.localeCompare(y, 'nl', { numeric: true }) : x - y) * sortDir; });
+    return R;
+  }
+  function renderTabel() {
+    const C = COLS[tab], R = rijen(), b = sel();
+    document.querySelectorAll('.tab').forEach(x => x.setAttribute('aria-selected', String(x.dataset.t === tab)));
+    $('#rowCount').textContent = tab === 'l' ? `${fmt(R.length)} ${R.length === 1 ? 'voorziening' : 'voorzieningen'}${b ? ' in ' + b.n : ''}` : `${fmt(R.length)} buurten`;
+    $('#csvBtn').innerHTML = `<span aria-hidden="true">↓</span> CSV ${tab === 'l' ? 'voorzieningen' : 'buurten'}`;
+    $('#tblWrap').innerHTML = `<table><thead><tr>${C.map(c => `<th data-k="${c.k}"${c.r ? ' class="r"' : ''}${sortKey === c.k ? ` aria-sort="${sortDir > 0 ? 'ascending' : 'descending'}"` : ''}>${c.t}</th>`).join('')}</tr></thead><tbody>${R.map(o => `<tr class="klik${tab === 'b' && o.c === bu ? ' sel' : ''}" data-b="${tab === 'l' ? o.b.c : o.c}">${C.map(c => `<td${c.r || c.c ? ` class="${c.r ? 'r' : c.c}"` : ''}>${c.h ? c.h(o) : esc(c.v(o))}</td>`).join('')}</tr>`).join('') || `<tr><td colspan="${C.length}">Niets gevonden.</td></tr>`}</tbody></table>`;
+    $('#tblWrap').querySelectorAll('th').forEach(h => h.addEventListener('click', () => { const k = h.dataset.k; if (sortKey === k) sortDir = -sortDir; else { sortKey = k; sortDir = 1; } renderTabel(); }));
+    $('#tblWrap').querySelectorAll('tbody tr.klik').forEach(r => r.addEventListener('click', () => kiesBuurt(r.dataset.b, true)));
+  }
+  document.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => { tab = b.dataset.t; sortKey = null; if (S && S.B) renderTabel(); }));
+  $('#search').addEventListener('input', () => { if (S && S.B) renderTabel(); });
+
+  // ---------- zelf nalopen ----------
+  function renderNalopen() {
+    const li = [], d = S.d;
+    $('#naKop').textContent = `Zelf nalopen in ${S.g.n}`;
+    const D = new Map(); S.L.filter(l => l.dub).forEach(l => { const k = l.ad + l.t + l.p; D.set(k, (D.get(k) || []).concat(l)); });
+    [...D.values()].forEach(v => li.push(`<b>${esc(v[0].ad)}</b> (${esc(v[0].b.n)}) heeft ${v.length} voorzieningen ${nm(v[0].t)} met elk ${fmt(v[0].p)} plaatsen: ${v.map(l => esc(l.n)).join('; ')}. Dat kan kloppen, of een dubbele telling zijn.`));
+    if (d.mis.length) li.push(`<b>${fmt(d.mis.length)}</b> ${d.mis.length === 1 ? 'voorziening staat' : 'voorzieningen staan'} niet op de kaart, omdat het adres niet in de BAG is gevonden: ${d.mis.map(r => `${esc(r[1])} (${nm(r[0])}, ${fmt(r[2])} plaatsen${r[3] ? ', ' + esc(r[3].trim()) : ''})`).join('; ')}.`);
+    const m = new Map(); S.L.forEach(l => { const k = l.ad + l.pc; m.set(k, (m.get(k) || new Set()).add(l.t)); }); const n = [...m.values()].filter(x => x.size > 1).length;
+    if (n) li.push(`Op <b>${fmt(n)}</b> ${n === 1 ? 'adres staan' : 'adressen staan'} dagopvang en bso samen. Of ze dezelfde ruimte gebruiken, staat niet in het register.`);
+    $('#nalopen').innerHTML = li.length ? li.map(x => `<li>${x}</li>`).join('') : '<li>Geen bijzonderheden gevonden.</li>';
+  }
+
+  // ---------- CSV ----------
+  function csvDownload(naam, kop, rows) {
+    const q = v => { const s = v == null ? '' : String(v); return /[;"\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob(['﻿' + [kop].concat(rows).map(r => r.map(q).join(';')).join('\r\n')], { type: 'text/csv;charset=utf-8' }));
+    a.download = naam; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  }
+  $('#csvBtn').addEventListener('click', () => {
+    if (!S || !S.B) return;
+    const slug = S.g.n.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^\w-]+/g, '-').replace(/^-+|-+$/g, '').toLowerCase();
+    const bron = `${PRODUCT}, Open Data Atelier, ${location.href}, versie ${VERSIE}; bron: Landelijk Register Kinderopvang ${S.d.reg}, BAG ${S.d.bag}, CBS, DUO`, g = ['GM' + S.g.c, S.g.n];
+    if (tab === 'b') return csvDownload(`open-data-atelier-kinderopvang-buurten-${slug}.csv`, ['gemeentecode', 'gemeente', 'wijk', 'buurtcode_2026', 'buurt', 'kinderen_0_tot_15_jaar_2026', 'voorzieningen_dagopvang', 'plaatsen_dagopvang', 'voorzieningen_bso', 'plaatsen_bso', 'bron'],
+      rijen().map(b => g.concat([b.wn, b.c, b.n, b.k, b.nK, b.K, b.nB, b.B, bron])));
+    const r = rijen().map(l => g.concat([l.b.wn, l.b.c, l.b.n, l.nr, l.n, nm(l.t), l.p, l.t === 'K' ? (l.ve ? 'ja' : 'nee') : '', l.dat, l.ad, l.pc, l.s, bron]));
+    if (!bu && !$('#search').value.trim()) S.d.mis.forEach(x => r.push(g.concat(['', '', 'niet gevonden in de BAG', '', x[1], nm(x[0]), x[2], '', '', x[3], x[4], '', bron])));
+    csvDownload(`open-data-atelier-kinderopvang-voorzieningen-${slug}.csv`, ['gemeentecode', 'gemeente', 'wijk', 'buurtcode_2026', 'buurt', 'registernummer', 'naam', 'soort', 'kindplaatsen', 'voorschoolse_educatie', 'inschrijfdatum', 'adres', 'postcode', 'basisschool_in_hetzelfde_gebouw', 'bron'], r);
+  });
+
+  // ---------- herken en voet ----------
+  function renderHerken() {
+    const g = S && S.g, titel = PRODUCT + (g ? ' – ' + g.n : '');
+    const body = 'Pagina: ' + location.href + '\nVersie: ' + VERSIE + '\nGemeente: ' + (g ? g.n + ' (' + g.c + ')' : '') + '\n\nWelk cijfer of welk deel van de pagina:\n\nWat de pagina laat zien:\n\nWat je verwacht, en waar dat cijfer vandaan komt:\n';
+    $('#herkenMail').href = 'mailto:' + ['joselin', 'live.nl'].join('@') + '?subject=' + encodeURIComponent('Melding ' + titel) + '&body=' + encodeURIComponent(body);
+    $('#herkenGh').href = 'https://github.com/josephinal/josephinal.github.io/issues/new?title=' + encodeURIComponent(titel + ': ') + '&body=' + encodeURIComponent(body);
+  }
+  function renderVoet() {
+    renderHerken();
+    const d = S.d, n = new Date().toLocaleString('nl-NL', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+    $('#foot').innerHTML = `Bron: Landelijk Register Kinderopvang (CC0)${d ? `, ${datum(d.reg)}` : ''}; BAG (CC0)${d ? `, ${datum(d.bag)}` : ''}; CBS en DUO (CC BY 4.0); buurtgrenzen en achtergrondkaart via PDOK. Opgehaald ${n}.<br>Josephine Linders · ${PRODUCT} · versie ${VERSIE}`;
+  }
+  $('#retryBtn').addEventListener('click', () => { if (S) kies(S.g); });
+
+  // ---------- start ----------
+  $('#pickForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const g = byName.get($('#gmInput').value.trim().toLowerCase());
+    if (g) kies(g); else { $('#gmInput').setCustomValidity('Kies een gemeente uit de lijst'); $('#gmInput').reportValidity(); }
+  });
+  $('#gmInput').addEventListener('input', () => {
+    $('#gmInput').setCustomValidity('');
+    const g = byName.get($('#gmInput').value.trim().toLowerCase());
+    if (g && (!S || S.g !== g)) kies(g);
+  });
+  document.querySelectorAll('#snel [data-gm]').forEach(b => b.addEventListener('click', () => { const g = GM.find(x => x.c === b.dataset.gm); if (g) kies(g); }));
+  let bewaard = null; try { bewaard = localStorage.getItem('jl-gemeente'); } catch (e) {}
+  const h = (location.hash.match(/gm=?(\d{4})/i) || [])[1] || bewaard;
+  const g0 = h && GM.find(g => g.c === h);
+  if (g0) kies(g0);
+})();
+</script>
+<!-- Bronvermelding: kant-en-klare verwijzing naar deze pagina -->
+<script>
+(function () {
+  function tekst() {
+    var d = new Date().toLocaleDateString('nl-NL', { day: 'numeric', month: 'long', year: 'numeric' });
+    var t = document.title.replace(/\s*[·|–-]\s*Josephine Linders\s*$/, '');
+    return 'Josephine Linders (2026). ' + t + '. ' + location.href + ' (geraadpleegd op ' + d + ').';
+  }
+  function bouw() {
+    var anker = document.querySelector('footer') || document.body.lastElementChild;
+    if (!anker || document.getElementById('citeer')) return;
+    var p = document.createElement('p');
+    p.id = 'citeer';
+    p.style.cssText = 'font-size:.82em;opacity:.8;margin:1.2em 0 2em;line-height:1.5;overflow-wrap:anywhere';
+    var s = document.createElement('span');
+    var k = document.createElement('button');
+    k.type = 'button';
+    k.textContent = 'Kopieer bronvermelding';
+    k.style.cssText = 'margin-left:.6em;font:inherit;font-size:.95em;padding:.15em .6em;cursor:pointer;border:1px solid currentColor;border-radius:4px;background:transparent;color:inherit';
+    function vul() { s.textContent = 'Citeer deze pagina: ' + tekst(); }
+    k.addEventListener('click', function () {
+      var v = tekst();
+      function ok() { k.textContent = 'Gekopieerd'; setTimeout(function () { k.textContent = 'Kopieer bronvermelding'; }, 1800); }
+      try {
+        if (navigator.clipboard) { navigator.clipboard.writeText(v).then(ok, function () { window.prompt('Kopieer de bronvermelding:', v); }); }
+        else { window.prompt('Kopieer de bronvermelding:', v); }
+      } catch (e) { window.prompt('Kopieer de bronvermelding:', v); }
+    });
+    vul();
+    window.addEventListener('hashchange', vul);
+    p.appendChild(s); p.appendChild(k);
+    anker.after(p);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bouw); else bouw();
+})();
+</script>
+<script>
+/* Toegankelijkheid: tabel bedienbaar met toetsenbord, kaartvlakken geen tabstops (de tabel is de toetsenbordroute). */
+(function () {
+  var RIJ = 'tbody tr.klik';
+  var w = document.getElementById('tblWrap'), m = document.getElementById('map');
+  var laatst = null;
+  function verrijk() {
+    w.querySelectorAll('th').forEach(function (th) {
+      var s = th.getAttribute('style') || '';
+      if (th.querySelector('.kolomknop') || !(th.dataset.k || th.dataset.sort) || /cursor:\s*default/.test(s)) return;
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'kolomknop';
+      while (th.firstChild) b.appendChild(th.firstChild);
+      th.appendChild(b);
+    });
+    w.querySelectorAll(RIJ).forEach(function (tr) {
+      if (tr.classList.contains('gm') || tr.querySelector('.rijknop')) return;
+      var td = Array.prototype.find.call(tr.cells, function (c) { return c.textContent.trim() && !c.querySelector('a,button,input,select'); });
+      if (!td) return;
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'rijknop';
+      while (td.firstChild) b.appendChild(td.firstChild);
+      td.appendChild(b);
+    });
+    if (laatst && document.activeElement === document.body) {
+      if (laatst === 'rij') { var r = w.querySelector('.rijknop'); if (r) r.focus(); }
+      else { var d = w.querySelector(laatst); var k = d && d.querySelector('.kolomknop'); if (k) k.focus(); }
+    }
+    laatst = null;
+  }
+  if (w) {
+    w.addEventListener('focusin', function (e) {
+      var th = e.target.closest && e.target.closest('th');
+      laatst = th ? (th.dataset.k ? 'th[data-k="' + th.dataset.k + '"]' : 'th[data-sort="' + th.dataset.sort + '"]') : (e.target.classList.contains('rijknop') ? 'rij' : null);
+    });
+    new MutationObserver(verrijk).observe(w, { childList: true });
+    verrijk();
+  }
+  if (m) {
+    var uit = function () { m.querySelectorAll('path.leaflet-interactive').forEach(function (p) { if (p.getAttribute('tabindex') !== '-1') p.setAttribute('tabindex', '-1'); }); };
+    new MutationObserver(uit).observe(m, { childList: true, subtree: true, attributes: true, attributeFilter: ['tabindex'] });
+    uit();
+    if (m.getAttribute('aria-label')) m.setAttribute('aria-label', m.getAttribute('aria-label') + '; dezelfde gegevens staan in de tabel');
+  }
+})();
+</script>
+</body>
+</html>

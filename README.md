@@ -43,6 +43,7 @@ Ingedeeld naar de Iv3-hoofdtaakvelden: een instrument staat bij het taakveld waa
 | Bedrijvigheid per buurt *(in ontwikkeling)* | [bedrijvigheid.html](https://josephinelinders.nl/bedrijvigheid.html) | Hoe gemengd zijn wonen en werken per buurt? | CBS, BAG, Iv3 |
 | Gebied in beeld | [gebied.html](https://josephinelinders.nl/gebied.html) | Wat staat er op een bedrijventerrein of in een innovatiedistrict, en wat verandert er? | BAG, IBIS, CBS-buurten, RIVM |
 | **4 · Onderwijs** | | | |
+| Kinderopvang per buurt | [kinderopvang.html](https://josephinelinders.nl/kinderopvang.html) | Waar zitten dagopvang en bso, hoeveel plaatsen zijn er en hoeveel kinderen wonen er? | Landelijk Register Kinderopvang, BAG (Kadaster), CBS, DUO, PDOK |
 | Basisonderwijs per buurt | [onderwijs.html](https://josephinelinders.nl/onderwijs.html) | Waar krimpen en groeien basisscholen tot 2035, en welk schooladvies krijgt groep 8 naast de achterstandsscore per school? | DUO, BAG/PDOK, CBS |
 | Schoolgebouwen per gemeente | [schoolgebouwen.html](https://josephinelinders.nl/schoolgebouwen.html) | Welke schoolgebouwen staan er, hoe oud zijn ze, hoeveel leerlingen komen eraan, en wat vraagt het integraal huisvestingsplan per gebouw? | BAG (Kadaster), DUO (adressen, leerlingen, prognoses), energielabels (RIVM), Kadastrale kaart en PDOK |
 | Hoger onderwijs: studenten per gemeente | [studenten.html](https://josephinelinders.nl/studenten.html) | Waar wonen de studenten van een stad, en waar studeren de jongeren uit een gemeente? | DUO (studenten per woon- en studeergemeente), CBS, PDOK |
