@@ -350,7 +350,7 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
             <li><b>Ouderen die alleen wonen</b>: inwoners van 65 jaar of ouder met een eenpersoonshuishouden, gedeeld door alle inwoners van 65 jaar of ouder. Bewoners van een verpleeghuis tellen mee in dat totaal, maar niet als alleenwonend. Een groep van minder dan 20 mensen krijgt geen punt in de grafiek.</li>
             <li><b>Peildatum</b>: steeds 1 januari van het jaar. De gemeentereeks loopt tot het laatste jaar dat het CBS heeft. Staan de huishoudens van dat jaar nog niet in de reeks, dan komen ze uit de Kerncijfers wijken en buurten van hetzelfde jaar.</li>
             <li><b>Kaartkleuren</b>: vijf klassen met elk ongeveer evenveel buurten van de gekozen gemeente. Zo zie je verschillen binnen de gemeente, ook als alle buurten dicht bij elkaar liggen.</li>
-            <li><b>Wie woont er alleen?</b> De kaart kleurt buurten waar het aandeel alleenwonenden minstens een vijfde hoger ligt dan in de hele gemeente. De kleur is de leeftijdsgroep die er het meest uitspringt: haar aandeel ligt minstens een kwart en minstens 5 procentpunt hoger dan in de gemeente. Springt er geen groep uit, dan zegt de kaart dat. Het gaat om alle inwoners van de buurt, dus niet per se om de mensen die alleen wonen.</li>
+            <li><b>Alleenwonend: welke leeftijd.</b> De kaart kleurt buurten waar het aandeel alleenwonenden minstens een vijfde hoger ligt dan in de hele gemeente. De kleur is de leeftijdsgroep die er het meest uitspringt: haar aandeel ligt minstens een kwart en minstens 5 procentpunt hoger dan in de gemeente. Springt er geen groep uit, dan zegt de kaart dat. Het gaat om alle inwoners van de buurt, dus niet per se om de mensen die alleen wonen.</li>
             <li><b>Kleine buurten</b>: onder 200 inwoners staan alleen aantallen, geen percentages en geen kleur. Percentages over huishoudens vragen ook minstens 50 huishoudens.</li>
           </ul>
         </div>
@@ -362,7 +362,7 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
             <li><b>Grenzen</b>: de buurtindeling verschilt per jaar. Vergelijk een buurt daarom niet zonder meer tussen jaren.</li>
             <li><b>Fusiegemeenten</b>: de reeks begint in het jaar dat de gemeente in haar huidige vorm bestaat.</li>
             <li><b>Geen prognose</b>: de regionale prognose van PBL en CBS staat in de open data alleen als totaal aantal inwoners, in de gemeentegrenzen van 2021. Een vooruitblik op de vergrijzing per gemeente is daarom niet opgenomen. Het blok "Leeftijdsopbouw" laat wel zien wie de komende jaren 65 wordt.</li>
-            <li><b>Geen oordeel</b>: veel alleenwonenden kan studenten betekenen, of ouderen na het overlijden van een partner. De kaart "Wie woont er alleen?" laat zien welke leeftijd in de buurt opvalt, niet waarom.</li>
+            <li><b>Geen oordeel</b>: veel alleenwonenden kan studenten betekenen, of ouderen na het overlijden van een partner. De kaart "Alleenwonend: welke leeftijd" laat zien welke leeftijd in de buurt opvalt, niet waarom.</li>
           </ul>
         </div>
       </div>
@@ -374,7 +374,7 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
     <h2 id="vh">Verantwoording</h2>
     <p><b>Bron en peildatum.</b> CBS: Regionale kerncijfers Nederland (70072ned, 1995 tot nu, peildatum 1 januari); Huishoudens; personen naar geslacht, leeftijd en regio (86411NED, 2014 tot nu, peildatum 1 januari) voor de ouderen die alleen wonen; en de Kerncijfers wijken en buurten (2023: 85618NED, 2024: 85984NED, 2025: 86165NED, 2026: 86358NED; een nieuwere jaartabel komt vanzelf mee), met grenzen via PDOK. Alles live opgehaald bij de gemeentekeuze. Het tijdstip van ophalen staat onder de cijfers.</p>
     <p><b>Licentie.</b> CBS: CC BY 4.0. Wijk- en buurtgrenzen (CBS) en achtergrondkaart (BRT, Kadaster) via PDOK: CC BY 4.0.</p>
-    <p><b>Methode.</b> Aandelen rekent deze pagina zelf uit de aantallen van het CBS, voor de gemeente, de wijken en de buurten. De kaart "Wie woont er alleen?" vergelijkt een buurt alleen met de eigen gemeente. De volledige uitleg staat na de gemeentekeuze onder "Zo is gerekend".</p>
+    <p><b>Methode.</b> Aandelen rekent deze pagina zelf uit de aantallen van het CBS, voor de gemeente, de wijken en de buurten. De kaart "Alleenwonend: welke leeftijd" vergelijkt een buurt alleen met de eigen gemeente. De volledige uitleg staat na de gemeentekeuze onder "Zo is gerekend".</p>
     <p><b>Wat dit niet is.</b> Geen prognose: de regionale prognose is niet bruikbaar beschikbaar. De kaart wijst geen mensen aan: hoeveel ouderen alleen wonen is per gemeente bekend, niet per buurt. Geen ranglijst en geen oordeel over een buurt.</p>
     <p><b>Bekende beperkingen.</b> Aantallen per buurt zijn afgerond op vijftallen. Buurten onder 200 inwoners zonder percentages. De buurtindeling verschilt per jaar.</p>
     <p><b>Maker en status.</b> Gemaakt door Josephine Linders, op eigen titel. Een bewerking van open data, geen officiële publicatie van een gemeente of van de bronhouder.</p>
@@ -403,7 +403,7 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
     return gj;
   }
 
-  const VERSIE = '1.5';
+  const VERSIE = '1.5.1';
   const PRODUCT = 'Huishoudens en vergrijzing';
   const CBS = 'https://opendata.cbs.nl/ODataApi/OData/';
   const T_REEKS = '70072ned';
@@ -867,14 +867,17 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
   // ---------- kaart ----------
   const MATEN = [
     { k: 'p65', t: '65 jaar of ouder', leg: '% van de inwoners 65 jaar of ouder', f: fP0 },
-    { k: 'een', t: 'Alleenwonend', leg: '% van de huishoudens alleenwonend', f: fP0 },
+    { k: 'een', t: 'Alleenwonend: hoeveel', leg: '% van de huishoudens alleenwonend', f: fP0 },
+    { k: 'wie', t: 'Alleenwonend: welke leeftijd', leg: '' },
     { k: 'met', t: 'Met kinderen', leg: '% van de huishoudens met kinderen', f: fP0 },
     { k: 'gr', t: 'Huishoudensgrootte', leg: 'gemiddeld aantal personen per huishouden', f: v => v == null ? '–' : nf1.format(v) },
-    { k: 'wie', t: 'Wie woont er alleen?', leg: '' }
   ];
   function renderMaten() {
     $('#maten').innerHTML = '<span class="muted small">Kaart toont</span>' + MATEN.map(m => `<button class="btn linkish ${m.k === maat ? 'primary' : ''}" type="button" data-k="${m.k}" aria-pressed="${m.k === maat}">${m.t}</button>`).join('');
-    $('#maten').querySelectorAll('button').forEach(b => b.addEventListener('click', () => { maat = b.dataset.k; zetHash(); renderMaten(); renderKaart(); }));
+    $('#maten').querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+      maat = b.dataset.k; zetHash(); renderMaten(); renderKaart();
+      const n = document.querySelector(`#maten button[data-k="${maat}"]`); if (n) n.focus({ preventScroll: true });
+    }));
   }
   // Buurt met veel alleenwonenden, en de leeftijdsgroep die er opvalt ten opzichte van de gemeente
   const GROEP = [['a15', '15–25', '15 tot 25 jaar', '--lg-15'], ['a25', '25–45', '25 tot 45 jaar', '--lg-25'], ['a45', '45–65', '45 tot 65 jaar', '--lg-45'], ['p65', '65+', '65 jaar of ouder', '--lg-65']];
