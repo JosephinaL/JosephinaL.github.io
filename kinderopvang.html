@@ -305,7 +305,7 @@ td.naam { min-width: 220px; }
       </details>
 
       <div class="sectiekop"><div><span class="eyebrow">Per buurt</span><h2 id="kaartKop">Waar de opvang zit</h2></div></div>
-      <p class="leesregel"><b>Zo lees je het.</b> Hoe donkerder de buurt, hoe meer kinderen tot 15 jaar er wonen. Elke cirkel is een adres met opvang; hoe groter, hoe meer plaatsen. Klik op een buurt voor de voorzieningen.</p>
+      <p class="leesregel"><b>Zo lees je het.</b> Hoe donkerder de buurt, hoe meer kinderen tot 15 jaar er wonen. Elke cirkel is een adres met opvang; hoe groter, hoe meer plaatsen. Klik op een buurt: de kaart zoomt in en je ziet de voorzieningen. Klik nog een keer, of kies Hele gemeente, om terug te gaan.</p>
       <div class="keuzes">
         <div class="seg" id="segSoort" role="group" aria-label="Kies de soort opvang"><button type="button" data-t="K">Dagopvang</button><button type="button" data-t="B">Bso</button></div>
         <label for="buSel">Buurt <select id="buSel"></select></label>
@@ -394,7 +394,7 @@ td.naam { min-width: 220px; }
 <script>
 (function () {
   'use strict';
-  const VERSIE = '1.0';
+  const VERSIE = '1.0.1';
   const PRODUCT = 'Kinderopvang per buurt';
   const DATA = '/bag-werkbank/ko/';
   const $ = s => document.querySelector(s);
@@ -478,7 +478,7 @@ td.naam { min-width: 220px; }
     renderHerken();
   }
   function kiesBuurt(c, scroll) {
-    bu = c || ''; $('#buSel').value = bu; stijlKaart(); renderDossier(); renderTabel(); zetHash();
+    bu = c || ''; $('#buSel').value = bu; stijlKaart(); zoomKaart(); renderDossier(); renderTabel(); zetHash();
     if (scroll) $('#kaartKop').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
   }
   $('#buSel').addEventListener('change', e => kiesBuurt(e.target.value));
@@ -505,6 +505,15 @@ td.naam { min-width: 220px; }
     if (!gj) return;
     gj.setStyle(f => stijl(f.properties.bu_code));
     gj.eachLayer(l => { if (l.feature.properties.bu_code === bu) l.bringToFront(); });
+    cirkels.bringToFront();
+  }
+  // Gekozen buurt: daarop inzoomen. Geen buurt: de hele gemeente. Zonder buurtgrenzen (PDOK weg) op de adressen met opvang.
+  function zoomKaart() {
+    if (!map) return;
+    const l = [], rust = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (gj) gj.eachLayer(x => { if (!bu || x.feature.properties.bu_code === bu) l.push(x); });
+    else cirkels.eachLayer(x => { if (!bu || x.buurt === bu) l.push(x); });
+    if (l.length) map.fitBounds(L.featureGroup(l).getBounds(), bu ? { padding: [30, 30], maxZoom: 16, animate: !rust } : { padding: [10, 10], animate: !rust });
   }
   function renderLegenda() {
     document.querySelectorAll('#segSoort button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.t === t)));
@@ -531,11 +540,11 @@ td.naam { min-width: 220px; }
     }
     cirkels.clearLayers();
     const m = new Map(); S.L.filter(l => l.t === t).forEach(l => { const k = l.ll.join(), o = m.get(k) || { ...l, p: 0, q: [] }; o.p += l.p; o.q.push(l); m.set(k, o); });
-    [...m.values()].sort((a, b) => b.p - a.p).forEach(o => L.circleMarker(o.ll, { radius: 3 + Math.sqrt(o.p) * .75, color: css('--surface'), weight: 1.5, fillColor: css(KL[t]), fillOpacity: .9 })
-      .bindTooltip(`${o.q.slice(0, 4).map(l => `<b>${esc(l.n)}</b>: ${fmt(l.p)} plaatsen`).join('<br>')}${o.q.length > 4 ? `<br>en nog ${o.q.length - 4}` : ''}<br>${esc(o.ad)}`).on('click', () => kiesBuurt(o.b.c)).addTo(cirkels));
+    [...m.values()].sort((a, b) => b.p - a.p).forEach(o => { const c = L.circleMarker(o.ll, { radius: 3 + Math.sqrt(o.p) * .75, color: css('--surface'), weight: 1.5, fillColor: css(KL[t]), fillOpacity: .9 })
+      .bindTooltip(`${o.q.slice(0, 4).map(l => `<b>${esc(l.n)}</b>: ${fmt(l.p)} plaatsen`).join('<br>')}${o.q.length > 4 ? `<br>en nog ${o.q.length - 4}` : ''}<br>${esc(o.ad)}`).on('click', () => kiesBuurt(o.b.c)); c.buurt = o.b.c; c.addTo(cirkels); });
     stijlKaart();
     const passen = S.passen; S.passen = false;
-    setTimeout(() => { map.invalidateSize(); const l = gj || (cirkels.getLayers().length ? cirkels : null); if (passen && l) map.fitBounds(l.getBounds(), { padding: [10, 10] }); }, 60);
+    setTimeout(() => { map.invalidateSize(); if (passen) zoomKaart(); }, 60);
   }
 
   // ---------- dossier ----------
