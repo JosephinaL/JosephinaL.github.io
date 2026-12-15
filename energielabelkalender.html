@@ -491,7 +491,7 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
     return gj;
   }
 
-  const VERSIE = '1.5.2';
+  const VERSIE = '1.5.3';
   const PRODUCT = 'Energielabelkalender';
   // Per gemeente vooraf samengevat (BAG-maandstand, RIVM-labels nu en 1 juli 2022, rijksmonumenten, CBS-eigendom),
   // in de data van de BAG-werkbank. Recept: recepten/energielabelkalender/.
@@ -777,9 +777,11 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
       <div class="inh"><h3>${esc(r.titel)} <span class="chip ${r.status === 'geldt' ? 'geldt' : ''}">${esc(r.chip)}</span></h3>${inhoud[r.id]()}</div></article>`);
     // 1.4: geen eis maar een regeling; het volle blok staat op Energiearmoede per buurt (ontwerp/isolatie-doelgroep-ontwerp.md).
     // 1.4.1: tussen kantoren 2023 en huurwoningen 2029 (in de tijd t/m 2028, en direct boven de eis voor woningen), niet meer onderaan.
+    // 1.5.3 (15 dec 2026): zeker en mogelijk label D t/m G, gelijk aan dat blok (ontwerp/zeker-mogelijk-ontwerp.md).
+    const isoOnz = (x.t.wp_dg_deels || 0) + (x.t.wp_dg_beter || 0), isoZeker = (x.t.wp_d || 0) + (x.t.wp_efg || 0) - isoOnz, isoMog = isoOnz + (x.t.wp_abc_ook || 0);
     const isoRegel = `<article class="regel regeling" id="regel-iso"><div class="wanneer">t/m 2028<small>geen eis: regeling</small></div>
       <div class="inh"><h3>Isolatiesubsidie voor eigenaar-bewoners <span class="chip">geen eis: regeling</span></h3>
-      <p>De rijksregeling voor lokale isolatie is bedoeld voor slecht geïsoleerde woningen van eigenaar-bewoners: label D, E, F of G, of twee slecht geïsoleerde bouwdelen. In ${esc(waar)} bevinden zich <b>${fmt((x.t.wp_d || 0) + (x.t.wp_efg || 0))}</b> woningen in een pand waar de meeste labels D tot en met G zijn, koop en huur samen; ${fmt(x.t.wp_geen || 0)} woningen bevinden zich in een pand zonder labels. Hier telt elke woning van het pand, ook als niet elke woning een eigen label heeft, zoals bij de eisen; rijksmonumenten tellen hier wel mee, anders dan bij de eisen. Of een woning in aanmerking komt, hangt ook af van de WOZ-waarde en of de eigenaar er zelf woont. Gemeenten besteden het geld tot en met 2028.</p>
+      <p>De rijksregeling voor lokale isolatie is bedoeld voor slecht geïsoleerde woningen van eigenaar-bewoners: label D, E, F of G, of twee slecht geïsoleerde bouwdelen. In ${esc(waar)} hebben <b>${fmt(isoZeker)}</b> woningen zeker een label D tot en met G, koop en huur samen.${isoMog ? ` Nog eens ${fmt(isoMog)} woningen hebben dat mogelijk: zij staan in een pand waar label D, E, F of G voorkomt; welke woning het heeft, staat niet in open data.` : ''} ${fmt(x.t.wp_geen || 0)} woningen bevinden zich in een pand zonder labels. Rijksmonumenten tellen hier mee, anders dan bij de eisen. Of een woning in aanmerking komt, hangt ook af van de WOZ-waarde en of de eigenaar er zelf woont. Gemeenten besteden het geld tot en met 2028.</p>
       <p><a href="energiearmoede.html#gm=${c}${selCode ? (/^BU/.test(selCode) ? '&buurt=' : '&wijk=') + selCode : ''}&deel=isolatie">Voor wie isolatiesubsidie bedoeld is: per buurt, met koop en de WOZ-grens →</a></p></div></article>`;
     const iK = REGELS.findIndex(r => r.id === 'k2023');
     kalRegels.splice(iK + 1, 0, isoRegel);
