@@ -137,7 +137,7 @@ details.tabelview .scroll { max-height: 420px; }
 .maten { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .split { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 12px; }
 #map { height: 540px; border: 1px solid var(--line); border-radius: var(--r); background: var(--sunk); }
-.mapwrap { display: grid; gap: 6px; }
+.mapwrap { display: grid; gap: 6px; align-content: start; }
 .dossier { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 14px 16px; display: grid; gap: 8px; align-content: start; }
 .dossier dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; font-size: .9rem; }
 .dossier dt { color: var(--muted); }
@@ -257,7 +257,7 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
 .wnnr { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--wn); color: #fff; font: 700 12px/1 var(--f-body); border: 2px solid var(--surface); box-sizing: border-box; }
 :root[data-theme="dark"] .wnnr { color: #0f1719; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .wnnr { color: #0f1719; } }
-.wnlijn { display: inline-block; width: 18px; height: 0; border-top: 3px solid var(--wn); vertical-align: 3px; margin-right: 4px; }
+.wnlijn { display: inline-block; width: 26px; height: 0; border-top: 3px solid var(--wn); vertical-align: 3px; margin-right: 4px; }
 .wnlijn.onz { border-top-style: dashed; }
 #wnBlok { display: grid; gap: 8px; }
 #wnBlok p { margin: 0; max-width: 92ch; }
@@ -465,7 +465,7 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
     return gj;
   }
 
-  const VERSIE = '1.3';
+  const VERSIE = '1.3.1';
   // ISDE per buurt: vooraf samengevat in de BAG-werkbank (map isde/), buurtindeling 2026
   const ISDE = '/bag-werkbank/isde/';
   const ITECH = [['wp', 'Warmtepomp'], ['glas', 'Glas, deuren en panelen'], ['vloer', 'Vloer- en bodemisolatie'], ['spouw', 'Spouwmuurisolatie'], ['dak', 'Dakisolatie'], ['gevel', 'Gevelisolatie'], ['zb', 'Zonneboiler']];
@@ -739,6 +739,22 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
       for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) { const x = b[0] + (i + .5) * dx, y = b[1] + (j + .5) * dy; if (binnen(x, y, vs)) uit.push([x, y, dx * dy]); } });
     return uit;
   }
+  // plek van het nummer: het midden van het gebied in de gemeente, gewogen naar oppervlakte; kleine gebieden eerst,
+  // en een nummer dat op een ander zou vallen schuift op binnen het eigen gebied (projecten kunnen elkaar overlappen)
+  function wnNummers(lijst, gem) {
+    const bx = gem.reduce((a, { b }) => [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[2], b[2]), Math.max(a[3], b[3])], [Infinity, Infinity, -Infinity, -Infinity]);
+    const afst = (a, b) => Math.hypot((a[0] - b[0]) * 0.62, a[1] - b[1]); // een graad lengte is hier 0,62 graad breedte
+    const ruimte = 0.07 * Math.max((bx[2] - bx[0]) * 0.62, bx[3] - bx[1]), gezet = [];
+    const opp = x => x.q.reduce((s, p) => s + p[2], 0);
+    lijst.slice().sort((x, y) => opp(x) - opp(y)).forEach(x => {
+      const o = opp(x); if (!o) return;
+      const m = [x.q.reduce((s, p) => s + p[0] * p[2], 0) / o, x.q.reduce((s, p) => s + p[1] * p[2], 0) / o];
+      const k = x.q.slice().sort((a, b) => afst(a, m) - afst(b, m));
+      const c = k.find(p => gezet.every(g => afst(g, p) >= ruimte)) || k[0];
+      gezet.push(c); x.punt = [c[1], c[0]];
+    });
+    lijst.forEach(x => { delete x.q; });
+  }
   function laadWn() {
     if (!WN) WN = getJSON(WNURL, 2).then(d => { if (!d || !Array.isArray(d.features) || !d.features.length) throw new Error('leeg antwoord'); return d.features; }).catch(e => { WN = null; throw e; });
     return WN;
@@ -762,11 +778,10 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
         const erin = pt.filter(p => binnen(p[0], p[1], gem)), deel = tot ? erin.reduce((s, p) => s + p[2], 0) / tot : 0;
         const genoemd = wnDelen(f.properties.gemeente).some(x => namen.has(x));
         if (!genoemd && deel < WNDEEL) return null;
-        const q = erin.length ? erin : pt; if (!q.length) return { f, p: f.properties, deel, punt: null };
-        const mx = q.reduce((s, p) => s + p[0], 0) / q.length, my = q.reduce((s, p) => s + p[1], 0) / q.length;
-        const c = q.reduce((a, p) => Math.hypot(p[0] - mx, p[1] - my) < Math.hypot(a[0] - mx, a[1] - my) ? p : a);
-        return { f, p: f.properties, deel, punt: [c[1], c[0]] };
-      }).filter(Boolean).sort((x, y) => tr(x.p.wijkdorp).localeCompare(tr(y.p.wijkdorp), 'nl'));
+        return { f, p: f.properties, deel, q: erin.length ? erin : pt, punt: null };
+      }).filter(Boolean);
+      wnNummers(S.wn, gem);
+      S.wn.sort((x, y) => tr(x.p.wijkdorp).localeCompare(tr(y.p.wijkdorp), 'nl'));
       fouten.delete(foutnaam);
     } catch (e) {
       if (S.g !== g || S.wnGeo !== b.geo) return;
@@ -788,10 +803,10 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
     if (!r.length) { el.innerHTML = kop + `<p>RVO kent in ${esc(S.g.n)} geen warmtenet in ontwikkeling. Dat betekent niet dat er geen plannen zijn: het overzicht is een momentopname en niet volledig. Het warmteprogramma van de gemeente is leidend.</p>`; return; }
     const namen = wnNamen(S.g);
     const rij = (x, i) => {
-      const p = x.p, alleen = namen.has(wnPlat(p.gemeente)), w = wnLink(p.Lees_meer);
+      const p = x.p, alleen = namen.has(wnPlat(p.gemeente)) || wnPlat(p.gemeente) === wnPlat(p.wijkdorp), w = wnLink(p.Lees_meer);
       return `<tr><td><span class="wnnr">${i + 1}</span></td><td>${/^(nb|-)?$/i.test(tr(p.wijkdorp)) ? '<span class="muted">wijk niet vermeld</span>' : esc(tr(p.wijkdorp))}${alleen ? '' : `<br><span class="muted small">volgens RVO in: ${esc(tr(p.gemeente))}</span>`}</td><td>${esc(wnFase(p.V_planfase))}</td><td class="r">${wnAantal(p.K_n_woning)}</td><td>${wnTekst(p.V_verw_ger)}</td><td>${wnStand(p.Datum_stat)}</td><td>${w ? `<a href="${esc(w)}" target="_blank" rel="noopener" aria-label="Meer over project ${i + 1}">Lees meer</a>` : '–'}</td></tr>`;
     };
-    el.innerHTML = kop + `<p class="small muted">${r.length === 1 ? 'Eén project dat' : fmt(r.length) + ' projecten die'} RVO kent, voor de hele gemeente. De nummers staan ook op de kaart. Aantallen woningen zijn plannen en niet op te tellen. Staat een wijk er niet bij, dan betekent dat niet dat er geen plannen zijn.</p>
+    el.innerHTML = kop + `<p class="small muted">${r.length === 1 ? 'Eén project dat' : fmt(r.length) + ' projecten die'} RVO kent, voor de hele gemeente. De nummers staan ook op de kaart; de gebieden zijn bij benadering, soms niet meer dan een ovaal. Aantallen woningen zijn plannen en niet op te tellen. Staat een wijk er niet bij, dan betekent dat niet dat er geen plannen zijn.</p>
       <div class="scroll" tabindex="0" role="region" aria-label="Warmtenetten in ontwikkeling; scroll met de pijltjestoetsen"><table><thead><tr><th>Nr.</th><th>Wijk of dorp</th><th>Fase</th><th class="r">Woningen (plan)</th><th>Verwacht jaar</th><th>Stand</th><th>Bron</th></tr></thead><tbody>${r.map(rij).join('')}</tbody></table></div>`;
   }
   function renderWnKaart() {
@@ -800,8 +815,11 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
     if (!map || !S || !S.b || !Array.isArray(S.wn) || !S.wn.length || !wnAan) return;
     if (!map.getPane('wn')) { map.createPane('wn'); map.getPane('wn').style.zIndex = 450; map.getPane('wn').style.pointerEvents = 'none'; map.createPane('wnnr').style.zIndex = 460; }
     wnLaag = L.layerGroup().addTo(map);
+    // "realisatie onzeker" bovenop met een lichte onderlijn: twee projecten kunnen precies dezelfde grens hebben
+    const lijn = (x, kleur, streep) => L.geoJSON(x.f, { pane: 'wn', interactive: false, style: { pane: 'wn', color: kleur, weight: 3, fill: false, lineCap: 'butt', dashArray: streep } }).addTo(wnLaag);
+    S.wn.filter(x => !wnOnzeker(x.p)).forEach(x => lijn(x, css('--wn'), null));
+    S.wn.filter(x => wnOnzeker(x.p)).forEach(x => { lijn(x, css('--surface'), null); lijn(x, css('--wn'), '7 6'); });
     S.wn.forEach((x, i) => {
-      L.geoJSON(x.f, { pane: 'wn', interactive: false, style: { pane: 'wn', color: css('--wn'), weight: 3, fill: false, dashArray: wnOnzeker(x.p) ? '7 6' : null } }).addTo(wnLaag);
       if (x.punt) L.marker(x.punt, { pane: 'wnnr', keyboard: false, icon: L.divIcon({ className: '', html: `<span class="wnnr">${i + 1}</span>`, iconSize: [22, 22] }) })
         .bindTooltip(`<b>${i + 1}. ${esc(/^(nb|-)?$/i.test(tr(x.p.wijkdorp)) ? 'Wijk niet vermeld' : tr(x.p.wijkdorp))}</b><br>Warmtenet in ontwikkeling: ${esc(wnFase(x.p.V_planfase).toLowerCase())}`).addTo(wnLaag);
     });
