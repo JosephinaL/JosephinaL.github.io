@@ -327,6 +327,8 @@ td.nrs { max-width: 60ch; overflow-wrap: anywhere; }
 .wnlijn.onz { border-top-style: dashed; }
 .wntbl td { min-width: 7em; }
 .wntbl td:first-child { min-width: 0; }
+#mapLegend .wnmeld { flex-basis: 100%; color: var(--fg); }
+#wnKop { scroll-margin-top: 90px; }
 </style>
 <script data-goatcounter="https://josephinel.goatcounter.com/count"
         async src="https://gc.zgo.at/count.js"></script>
@@ -515,7 +517,7 @@ td.nrs { max-width: 60ch; overflow-wrap: anywhere; }
       <div class="chart" id="labels"></div>
       <h3 class="subkop">Warmte, stroom en subsidie</h3>
       <div id="energie"></div>
-      <h3 class="subkop">Warmtenetten in ontwikkeling</h3>
+      <h3 class="subkop" id="wnKop">Warmtenetten in ontwikkeling</h3>
       <p class="small muted submuted">Projecten voor een warmtenet die RVO kent en die dit gebied raken, ook als het gebied uit bedrijventerreinen bestaat. De grenzen zijn bij benadering.</p>
       <div id="wn" class="stapel"></div>
 
@@ -604,7 +606,7 @@ td.nrs { max-width: 60ch; overflow-wrap: anywhere; }
 <script>
 (function () {
   'use strict';
-  const VERSIE = '2.2';
+  const VERSIE = '2.2.1';
   const PRODUCT = 'Gebied in beeld';
   // BAG-maandstand per gemeente uit de data van de BAG-werkbank (gm/) en Bouwstroom (bouw/).
   const WB = '/bag-werkbank/gm/';
@@ -1481,9 +1483,10 @@ td.nrs { max-width: 60ch; overflow-wrap: anywhere; }
           R.wn.filter(x => wnOnzeker(x.p)).forEach(x => { lijn2(x, surf, {}); lijn2(x, kl, { dashArray: '7 6' }); });
           R.wn.filter(wnIn).forEach(x => x.pt.forEach(c => L.marker(rd2wgs(c[0], c[1]), { keyboard: false, icon: L.divIcon({ className: '', html: `<span class="wnnr">${x.nr}</span>`, iconSize: [22, 22] }) })
             .bindTooltip(`<b>${x.nr}. ${wnLeeg(x.p.wijkdorp) ? 'Wijk niet vermeld' : esc(tr(x.p.wijkdorp))}</b><br>${esc(wnFase(x.p.V_planfase))}`).addTo(lagen)));
+          if (!R.wn.some(wnIn)) leg.push(`<span class="wnmeld"><b>RVO kent in ${esc(kaartNaam(R.D[focus].naam))} geen warmtenet in ontwikkeling.</b> Dat betekent niet dat er geen plannen zijn. De lichte lijnen horen bij een ander deel van je gebied.</span>`);
           leg.push(`<span><span class="wnlijn"></span>warmtenet in ontwikkeling (RVO)</span>`);
           if (R.wn.some(x => wnOnzeker(x.p))) leg.push('<span><span class="wnlijn onz"></span>realisatie onzeker</span>');
-          leg.push('<span>De nummers staan in de lijst bij thema 7. De grenzen zijn bij benadering, soms niet meer dan een ovaal; geen besluit en geen belofte per gebouw.</span>');
+          leg.push('<span>De nummers staan in <a href="#wn" class="naarWn">de lijst bij thema 7</a>. De grenzen zijn bij benadering, soms niet meer dan een ovaal; geen besluit en geen belofte per gebouw.</span>');
         }
       }
       if (laag === 'boom') {
@@ -1495,6 +1498,8 @@ td.nrs { max-width: 60ch; overflow-wrap: anywhere; }
       if (S.ibis && S.ibis.length) leg.push(`<span><span class="sw" style="border:1px dashed ${muted}"></span>bedrijventerrein (IBIS): klik om toe te voegen</span>`);
     }
     $('#mapLegend').innerHTML = leg.join('');
+    // geen gewone sprong: het gebied staat in het adres na #
+    const nw = $('#mapLegend .naarWn'); if (nw) nw.addEventListener('click', e => { e.preventDefault(); $('#wnKop').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
   }
   // ---------- uitkomst ----------
   function renderUitkomst() { if (!R) return; renderFocus(); renderKern(); renderOpv(); renderThemas(); }
