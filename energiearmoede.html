@@ -377,8 +377,16 @@ th.sep, td.sep { border-left: 1px solid var(--line); }
       </div>
       <p class="eigenzin" id="isoZin"></p>
       <div class="eigen drie" id="iso"></div>
+      <div class="card" id="eigenReg" style="border-left:4px solid var(--accent);margin:12px 0">
+        <h3>Werk je bij een gemeente? Gebruik voor de woning zelf je eigen registratie</h3>
+        <p class="small" style="max-width:75ch">Deze pagina laat zien in welke wijken en buurten het de moeite loont om te kijken. Welke woning in aanmerking komt, staat niet in open data. Binnen de gemeente is dat wel te vinden:</p>
+        <ul class="small" style="max-width:75ch;margin:0 0 8px;padding-left:20px">
+          <li><b>WOZ-administratie:</b> de WOZ-waarde van elke woning en of de eigenaar er zelf woont. Dit is de bron voor de WOZ-grens.</li>
+          <li><b>Energielabel per adres:</b> uit EP-Online van RVO. Vraag na of het label al in de WOZ-administratie is overgenomen.</li>
+        </ul>
+        <p class="small" style="max-width:75ch;margin:0"><b>Verschilt jullie registratie van deze pagina? Ga dan voor een woning uit van jullie registratie.</b> Het gaat om gegevens over personen: stem het gebruik af met de privacyfunctionaris. Hoe dak, gevel, vloer en glas geïsoleerd zijn, staat in geen van deze bronnen.</p>
+      </div>
       <div class="isodrie" id="isoDrie"></div>
-      <p class="small muted regniet"><b>Wat niet in open data staat.</b> De WOZ-waarde van elke woning, of de eigenaar er zelf woont, en hoe dak, gevel, vloer en glas geïsoleerd zijn. Per woning koop of huur staat er ook niet in: alleen het aandeel per buurt. Die gegevens heeft de gemeente zelf, in de WOZ-administratie. Daarvoor is het blok hieronder.</p>
       <div class="tools"><button class="btn" id="csvIso" type="button" style="border-color:var(--accent);color:var(--accent);font-weight:600"><span aria-hidden="true">↓</span> CSV isolatiesubsidie (tellingen per buurt)</button></div>
 
       <!-- WOZ-uitvraag (1.8) -->
@@ -387,7 +395,7 @@ th.sep, td.sep { border-left: 1px solid var(--line); }
         <p class="small">Eén knop: de woningen in <span class="wozGm">de gemeente</span> die zeker een label D, E, F of G hebben, met het label, het bouwjaar en de buurt. Drie kolommen zijn leeg, voor de WOZ-administratie: <b>woz_waarde</b>, <b>woz_peildatum</b> en <b>eigenaar_woont_zelf</b> (ja of nee). De collega's van de WOZ koppelen op de kolom <b>object_id</b>, het BAG-nummer van de woning.</p>
         <div class="tools"><button class="btn primary" id="wozLijst" type="button">Download de woningen met zeker label D tot en met G</button></div>
         <p class="small muted" id="wozLijstInfo"></p>
-        <p class="small muted" style="margin:0">De lijst heeft bewust geen straat, huisnummer en postcode, alleen BAG-nummers: de WOZ-administratie heeft de adressen zelf, en zo is de lijst geen kant-en-klare adressenlijst voor wie langs de deur wil. <b>De lijst is niet volledig.</b> Woningen die mogelijk een label D tot en met G hebben, staan er niet in; dat zijn vooral flats. Heeft de gemeente zelf het label per adres, gebruik dan die gegevens voor de selectie.</p>
+        <p class="small muted" style="margin:0">De lijst heeft bewust geen straat, huisnummer en postcode, alleen BAG-nummers: de WOZ-administratie heeft de adressen zelf, en zo is de lijst geen kant-en-klare adressenlijst voor wie langs de deur wil. <b>De lijst is niet volledig.</b> Woningen die mogelijk een label D tot en met G hebben, staan er niet in; dat zijn vooral flats. Heeft de gemeente het label per adres, maak de selectie dan daarmee en niet met deze lijst.</p>
       </div>
 
       <!-- regelingen (1.3) -->
@@ -539,7 +547,7 @@ th.sep, td.sep { border-left: 1px solid var(--line); }
     return gj;
   }
 
-  const VERSIE = '1.11';
+  const VERSIE = '1.11.1';
   // Sprong naar een blok vanuit een link van elders (#gm=…&deel=…), één keer bij het openen (sinds 1.5.7)
   const DEELKOP = { eigendom: 'eigKop', isolatie: 'isoKop', regelingen: 'regKop', noodfonds: 'nfKop' };
   let deelSprong = (location.hash.match(/[#&]deel=(\w+)/) || [])[1] || null;
