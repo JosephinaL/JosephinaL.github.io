@@ -250,6 +250,24 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
 .isde svg.jr { width: 84px; height: 22px; display: block; }
 .isde svg.jr rect { fill: var(--seq-3); }
 .isde svg.jr rect.lop { fill: var(--seq-2); }
+/* Warmtenetten in ontwikkeling */
+:root { --wn: #b4492a; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --wn: #ff9a73; } }
+:root[data-theme="dark"] { --wn: #ff9a73; }
+.wnnr { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--wn); color: #fff; font: 700 12px/1 var(--f-body); border: 2px solid var(--surface); box-sizing: border-box; }
+:root[data-theme="dark"] .wnnr { color: #0f1719; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .wnnr { color: #0f1719; } }
+.wnlijn { display: inline-block; width: 18px; height: 0; border-top: 3px solid var(--wn); vertical-align: 3px; margin-right: 4px; }
+.wnlijn.onz { border-top-style: dashed; }
+#wnBlok { display: grid; gap: 8px; }
+#wnBlok p { margin: 0; max-width: 92ch; }
+#wnBlok th { cursor: default; }
+#wnBlok .scroll { max-height: 420px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); }
+#wnBlok .wnnr { display: inline-grid; }
+#wnBlok td { min-width: 8em; }
+#wnBlok td:first-child { min-width: 0; }
+#wnBlok td:nth-child(5) { min-width: 11em; }
+#wnBlok td.r .muted { font-family: var(--f-body); }
 @media (max-width: 640px) { .isde { grid-template-columns: minmax(0, 1.3fr) auto auto minmax(0, 1fr); gap: 6px 10px; } .isde .jrk { display: none; } .isde .t { min-width: 0; } }
 </style>
 <script data-goatcounter="https://josephinel.goatcounter.com/count"
@@ -283,9 +301,9 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
 <span id="inhoud" tabindex="-1"></span>
 
   <section class="intro" id="intro">
-    <p>Hoe worden de woningen in je gemeente nu verwarmd, en hoeveel gas en stroom gaat erdoorheen? Kies een gemeente. Je ziet per wijk en buurt hoeveel woningen nog op aardgas zitten, hoeveel al aardgasvrij zijn, wat het gemiddelde gasverbruik is, hoeveel woningen zonnepanelen hebben en hoeveel warmtepompen en isolatie er met ISDE-subsidie zijn aangebracht.</p>
-    <p>Elke gemeente maakt een warmteprogramma: welke buurten op termijn van het aardgas af gaan, en waarmee. Onder de Wet gemeentelijke instrumenten warmtetransitie moet het eerste programma naar verwachting uiterlijk eind 2027 vastgesteld zijn. Deze pagina laat zien waar elke buurt nu staat. Geen advies en geen planning.</p>
-    <p class="muted small">De cijfers komen live van het CBS en PDOK op het moment dat je een gemeente kiest; de ISDE-subsidies zijn vooraf per buurt samengevat uit het bestand van RVO. Alleen woningen; kantoren staan in <a href="labelc.html">Label C-kantoren</a>.</p>
+    <p>Hoe worden de woningen in je gemeente nu verwarmd, en hoeveel gas en stroom gaat erdoorheen? Kies een gemeente. Je ziet per wijk en buurt hoeveel woningen nog op aardgas zitten, hoeveel al aardgasvrij zijn, wat het gemiddelde gasverbruik is, hoeveel woningen zonnepanelen hebben en hoeveel warmtepompen en isolatie er met ISDE-subsidie zijn aangebracht. Ook zie je waar volgens RVO een warmtenet in voorbereiding is.</p>
+    <p>Elke gemeente maakt een warmteprogramma: welke buurten op termijn van het aardgas af gaan, en waarmee. Onder de Wet gemeentelijke instrumenten warmtetransitie moet het eerste programma naar verwachting uiterlijk eind 2027 vastgesteld zijn. Deze pagina laat zien waar elke buurt nu staat. Geen advies en geen planning; de warmtenetten in voorbereiding komen uit een overzicht van RVO, niet uit het warmteprogramma.</p>
+    <p class="muted small">De cijfers komen live van het CBS en PDOK op het moment dat je een gemeente kiest; de ISDE-subsidies zijn vooraf per buurt samengevat uit het bestand van RVO, en de warmtenetten in ontwikkeling komen live uit de WarmteAtlas van RVO. Alleen woningen; kantoren staan in <a href="labelc.html">Label C-kantoren</a>.</p>
     <p class="snel" id="snel"><span class="muted">Of begin met</span><button class="btn linkish" type="button" data-gm="0518">Den Haag</button><button class="btn linkish" type="button" data-gm="1783">Westland</button><button class="btn linkish" type="button" data-gm="1926">Pijnacker-Nootdorp</button></p>
   </section>
 
@@ -349,8 +367,9 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
         <div><span class="eyebrow">Per buurt</span><h2 id="buurtKop">Per buurt</h2></div>
         <div class="maten" id="jaren" role="group" aria-label="Kies een jaar"></div>
       </div>
-      <p class="leesregel">De kaart laat zien hoe het nu is. Het is geen advies over het warmtealternatief en geen planning van buurten die van het aardgas af gaan.</p>
+      <p class="leesregel">De kleuren laten zien hoe het nu is. De omlijnde gebieden zijn projecten voor een warmtenet die RVO kent, geen besluit en geen belofte per woning. De kaart is geen advies over het warmtealternatief.</p>
       <div class="maten" id="maten" role="group" aria-label="Kies wat de kaart toont"></div>
+      <div class="maten" id="wnKnop" hidden></div>
       <div class="split">
         <div class="mapwrap">
           <div id="map" role="region" aria-label="Kaart van de buurten"></div>
@@ -358,6 +377,7 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
         </div>
         <aside class="dossier" id="dossier" aria-live="polite"></aside>
       </div>
+      <div id="wnBlok" aria-live="polite"></div>
       <div class="panel">
         <div class="tabs" role="tablist">
           <button class="tab" role="tab" aria-selected="true" data-view="buurt">Buurten</button>
@@ -385,6 +405,7 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
             <li><b>Ca. woningen</b>: aandeel maal de woningvoorraad op 1 januari, afgerond op tientallen.</li>
             <li><b>Kaartkleuren</b>: vijf klassen met elk ongeveer evenveel buurten van de gekozen gemeente. Zo zie je verschillen binnen de gemeente.</li>
             <li><b>Met ISDE-subsidie</b>: maatregelen bij particulieren waarvoor RVO de ISDE-subsidie heeft uitbetaald, per jaar van uitbetaling, <span data-isde="periode">2021 tot en met november 2026</span>. Een woning met twee maatregelen telt bij beide, dus de maatregelen zijn niet op te tellen. Per 100 woningen: het aantal maatregelen gedeeld door de woningen in de buurt volgens de BAG (verblijfsobjecten met een woonfunctie, in gebruik), pas vanaf 100 woningen. De buurt komt uit de buurtnaam van RVO; ontbreekt die, dan uit de postcode (de buurt met de meeste adressen in die postcode). De streep is de gemeente, of bij de hele gemeente Nederland.</li>
+            <li><b>Warmtenetten in ontwikkeling</b>: projecten uit de WarmteAtlas van RVO. Een project staat bij de gemeente als RVO die gemeente noemt, of als minstens 5% van het projectgebied in de gemeente ligt. Fase, aantal woningen en verwacht jaar staan er zoals RVO ze schrijft; deze pagina telt niets op.</li>
             <li><b>Opvallend</b>: aardgasvrij 50% of meer; gas per woning minstens 25% boven de gemeente, alleen bij buurten met minder dan 20% aardgasvrij; zonnestroom minstens 15 procentpunt boven of onder de gemeente. Hoogstens vijf buurten per soort.</li>
           </ul>
         </div>
@@ -397,6 +418,8 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
             <li><b>Korte reeks</b>: aardgasvrij, elektrisch verwarmd en zonnestroom bestaan in deze vorm pas vanaf 2024. Een verschil van een of twee procentpunt kan afronding zijn.</li>
             <li><b>ISDE is niet alles</b>: alleen uitbetaalde ISDE, geen maatregelen zonder subsidie of met een andere regeling (zoals de subsidie voor VvE's, het Warmtefonds of een gemeentelijke regeling). Een warmtepomp is hybride of volledig elektrisch; met een hybride blijft de cv-ketel staan en telt de woning hierboven als gemengd. Het CBS gebruikt ISDE zelf als een van de bronnen voor de verwarmingswijze, dus de twee zijn geen losse metingen.</li>
             <li><b>ISDE en de buurtindeling</b>: de ISDE-cijfers volgen de buurten van 2026. In een jaar met een andere indeling krijgt een buurt alleen een ISDE-cijfer als code en naam gelijk zijn; een wijk alleen als dat voor al haar buurten geldt. Maatregelen met alleen een postcode van vier cijfers (circa 3%) tellen mee in de gemeente, niet in een buurt.</li>
+            <li><b>Geen project is niet "geen plannen"</b>: het overzicht van warmtenetten in ontwikkeling is een momentopname en niet volledig. Netten onder 50 aansluitingen en netten voor alleen nieuwbouw staan er niet in. Projecten kunnen stoppen of vertragen; elk project heeft een eigen standdatum.</li>
+            <li><b>Een projectgebied is geen aansluitgebied</b>: RVO nam de gebieden over uit subsidieaanvragen en openbare stukken en tekende ze deels met de hand in. Een woning binnen de lijn krijgt niet vanzelf een warmtenet, en een woning erbuiten kan er wel bij horen. Projecten kunnen elkaar overlappen, dus tel de woningen niet op.</li>
             <li><b>Grenzen</b>: de buurtindeling verschilt per jaar. Een buurt die in het andere jaar niet bestaat, krijgt geen vergelijking.</li>
             <li><b>Wat er in het warmteprogramma komt</b>, en wat het warmtealternatief per buurt wordt, beslist de gemeente. Het Rijk rekent per buurt mogelijke strategieën door in de <a href="https://startanalyse.pbl.nl/" target="_blank" rel="noopener">Startanalyse aardgasvrije buurten</a> (PBL); die uitkomsten staan nog niet op deze pagina.</li>
           </ul>
@@ -408,11 +431,11 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
 
   <section class="verantwoording" aria-labelledby="vh">
     <h2 id="vh">Verantwoording</h2>
-    <p><b>Bron en peildatum.</b> CBS: Kerncijfers wijken en buurten, thema Energie en Wonen (2024: 85984NED; 2025: 86165NED; een nieuwere jaartabel komt vanzelf mee zodra de energiecijfers erin staan). Energiecijfers over het hele jaar, woningvoorraad op 1 januari. Wijk- en buurtgrenzen van hetzelfde jaar via PDOK. Alles live opgehaald bij de gemeentekeuze. Het tijdstip van ophalen staat onder de cijfers. ISDE: RVO, <a href="https://www.rvo.nl/subsidies-financiering/isde/budget">ISDE Downloadbestand</a> (versie <span data-isde="versie">november 2026</span>: uitbetaalde aanvragen <span data-isde="periode">2021 tot en met november 2026</span>, peildatum <span data-isde="peildatum">4 december 2026</span>), per gemeente en buurt vooraf samengevat in de <a href="https://github.com/JosephinaL/bag-werkbank">BAG-werkbank</a> (map <code>isde/</code>), met de woningen per buurt uit dezelfde werkbank (BAG, stand <span data-isde="bag">30 november 2026</span>). Maandelijks ververst.</p>
-    <p><b>Licentie.</b> CBS: CC BY 4.0. Wijk- en buurtgrenzen (CBS) en achtergrondkaart (BRT, Kadaster) via PDOK: CC BY 4.0. ISDE Downloadbestand: openbaar gepubliceerd door RVO; hergebruik bevestigd door RVO per e-mail op 1 december 2026 (geen licentienaam). BAG: CC0.</p>
+    <p><b>Bron en peildatum.</b> CBS: Kerncijfers wijken en buurten, thema Energie en Wonen (2024: 85984NED; 2025: 86165NED; een nieuwere jaartabel komt vanzelf mee zodra de energiecijfers erin staan). Energiecijfers over het hele jaar, woningvoorraad op 1 januari. Wijk- en buurtgrenzen van hetzelfde jaar via PDOK. Alles live opgehaald bij de gemeentekeuze. Het tijdstip van ophalen staat onder de cijfers. ISDE: RVO, <a href="https://www.rvo.nl/subsidies-financiering/isde/budget">ISDE Downloadbestand</a> (versie <span data-isde="versie">november 2026</span>: uitbetaalde aanvragen <span data-isde="periode">2021 tot en met november 2026</span>, peildatum <span data-isde="peildatum">4 december 2026</span>), per gemeente en buurt vooraf samengevat in de <a href="https://github.com/JosephinaL/bag-werkbank">BAG-werkbank</a> (map <code>isde/</code>), met de woningen per buurt uit dezelfde werkbank (BAG, stand <span data-isde="bag">30 november 2026</span>). Maandelijks ververst. Warmtenetten in ontwikkeling: RVO, <a href="https://data.overheid.nl/dataset/78166-warmtenetten-in-ontwikkeling">WarmteAtlas</a>, live opgehaald; de standdatum verschilt per project en staat in de lijst. RVO noemt geen vast ritme voor het bijwerken.</p>
+    <p><b>Licentie.</b> CBS: CC BY 4.0. Wijk- en buurtgrenzen (CBS) en achtergrondkaart (BRT, Kadaster) via PDOK: CC BY 4.0. ISDE Downloadbestand: openbaar gepubliceerd door RVO; hergebruik bevestigd door RVO per e-mail op 1 december 2026 (geen licentienaam). Warmtenetten in ontwikkeling (RVO): publiek domein. BAG: CC0.</p>
     <p><b>Methode.</b> De aandelen en gemiddelden zijn die van het CBS. Deze pagina rekent alleen het deel "gemengd of onbekend" uit (100% min aardgaswoningen min aardgasvrij), het verschil met het vorige jaar en het aantal woningen bij een aandeel (bij benadering). De ISDE-cijfers zijn eigen tellingen per buurt uit het bestand van RVO, gedeeld door het aantal woningen uit de BAG. De volledige uitleg staat na de gemeentekeuze onder "Zo is gerekend".</p>
-    <p><b>Wat dit niet is.</b> Geen advies over het warmtealternatief per buurt, geen planning of volgorde van buurten die van het aardgas af gaan, geen ranglijst tussen buurten of gemeenten en geen oordeel over hoe ver een gemeente is. Nederland staat er alleen als referentiepunt. Alleen woningen: kantoren en andere gebouwen staan in <a href="labelc.html">Label C-kantoren</a>.</p>
-    <p><b>Bekende beperkingen.</b> Verwarmingswijze en zonnestroom per buurt pas vanaf 100 woningen, stadsverwarming vanaf tien. De verwarmingswijze is afgeleid uit registraties, niet opgenomen in de woning. De reeks begint in 2024. Gas per woning telt aardgasvrije woningen mee met 0. ISDE: alleen uitbetaalde subsidie; hybride en volledig elektrische warmtepompen zijn niet te onderscheiden; circa 3% van de maatregelen heeft geen buurt; de ISDE-buurten volgen de indeling 2026.</p>
+    <p><b>Wat dit niet is.</b> Geen advies over het warmtealternatief per buurt, geen planning of volgorde van buurten die van het aardgas af gaan (ook de projecten voor een warmtenet zijn dat niet), geen ranglijst tussen buurten of gemeenten en geen oordeel over hoe ver een gemeente is. Nederland staat er alleen als referentiepunt. Alleen woningen: kantoren en andere gebouwen staan in <a href="labelc.html">Label C-kantoren</a>.</p>
+    <p><b>Bekende beperkingen.</b> Verwarmingswijze en zonnestroom per buurt pas vanaf 100 woningen, stadsverwarming vanaf tien. De verwarmingswijze is afgeleid uit registraties, niet opgenomen in de woning. De reeks begint in 2024. Gas per woning telt aardgasvrije woningen mee met 0. ISDE: alleen uitbetaalde subsidie; hybride en volledig elektrische warmtepompen zijn niet te onderscheiden; circa 3% van de maatregelen heeft geen buurt; de ISDE-buurten volgen de indeling 2026. Warmtenetten in ontwikkeling: niet volledig, gebieden bij benadering; RVO legt de fasen niet uit in de stukken die voor deze pagina zijn gelezen.</p>
     <p><b>Maker en status.</b> Gemaakt door Josephine Linders, op eigen titel. Een bewerking van open data, geen officiële publicatie van een gemeente of van de bronhouder.</p>
     <p><b>Gebruik.</b> © Josephine Linders. Linken, citeren en screenshots gebruiken mag, met vermelding van de pagina en de bron van de cijfers. De pagina kopiëren, aanpassen of elders publiceren alleen na overleg, via <a href="./#samenwerken">Samenwerken</a>.</p>
     <p><b>Contact en correcties.</b> Fout gezien in een cijfer of een tekst? Meld het openbaar via een <a href="https://github.com/josephinal/josephinal.github.io/issues/new">GitHub-issue</a> (gratis account nodig, geen persoonsgegevens) of bekijk <a href="https://github.com/josephinal/josephinal.github.io/issues">eerdere meldingen</a>. Na de gemeentekeuze staat onder de kerncijfers het blok "Herken je je gemeente niet?", met een melding per e-mail waarin gemeente en versie al zijn ingevuld. <a href="colofon.html">Colofon en privacy</a>.</p>
@@ -442,12 +465,15 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
     return gj;
   }
 
-  const VERSIE = '1.2.3';
+  const VERSIE = '1.3';
   // ISDE per buurt: vooraf samengevat in de BAG-werkbank (map isde/), buurtindeling 2026
   const ISDE = '/bag-werkbank/isde/';
   const ITECH = [['wp', 'Warmtepomp'], ['glas', 'Glas, deuren en panelen'], ['vloer', 'Vloer- en bodemisolatie'], ['spouw', 'Spouwmuurisolatie'], ['dak', 'Dakisolatie'], ['gevel', 'Gevelisolatie'], ['zb', 'Zonneboiler']];
   const IOVERIG = ['vent', 'kook', 'wn'];
   const IDREMPEL = 100; // per 100 woningen pas vanaf zoveel woningen
+  // Warmtenetten in ontwikkeling: WarmteAtlas (RVO), publiek domein; alle projecten in één keer (135 op 15 dec 2026)
+  const WNURL = 'https://www.warmteatlas.nl/geoserver/WarmteAtlas/wfs?service=WFS&version=2.0.0&request=GetFeature&typeNames=WarmteAtlas:WarmtenettenInOntwikkeling&outputFormat=application/json&srsName=EPSG:4326&propertyName=the_geom,gemeente,wijkdorp,K_n_woning,V_planfase,V_verw_ger,Datum_stat,Lees_meer';
+  const WNDEEL = 0.05; // deel van het projectgebied dat minstens in de gemeente ligt
   const PRODUCT = 'Gas en warmte per buurt';
   const CBS = 'https://opendata.cbs.nl/ODataApi/OData/';
   const CATALOGUS = "https://opendata.cbs.nl/ODataCatalog/Tables?$format=json&$select=Identifier,Title&$filter=substringof('Kerncijfers wijken en buurten',Title)";
@@ -612,7 +638,8 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
     });
     selCode = null; fouten.clear(); toonMelding(); $('#focusbar').hidden = true; toonInfo('');
     $('#leadBig').textContent = g.n; $('#leadSub').textContent = 'cijfers ophalen…';
-    ['#top4', '#chVerd', '#opv', '#tblWrap', '#dossier', '#jaren', '#maten', '#mapLegend'].forEach(s => { $(s).innerHTML = ''; });
+    ['#top4', '#chVerd', '#opv', '#tblWrap', '#dossier', '#jaren', '#maten', '#mapLegend', '#wnBlok'].forEach(s => { $(s).innerHTML = ''; });
+    $('#wnKnop').hidden = true; if (wnLaag) { wnLaag.remove(); wnLaag = null; }
     voortgang(0, 3, 'Jaren met energiecijfers zoeken bij het CBS…');
     let jaren = [];
     try { jaren = await zoekJaren(g.c); } catch (e) { jaren = []; }
@@ -684,6 +711,103 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
     zetHash();
     renderMaten(); renderKaart(); renderDossier(huidig()); renderTabel(); renderOpv(); renderVoet();
     renderFocus(); renderKern(); renderVerd(); renderIsde();
+    haalWn();
+  }
+
+  // ---------- warmtenetten in ontwikkeling ----------
+  let WN = null, wnAan = !/[#&]wn=0/.test(location.hash), wnLaag = null;
+  const wnPlat = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
+  // RVO schrijft namen vrij: "Den Haag", "Hengelo", "Midden-Groningen (Hoogezand)", "Twente (Hengelo, Borne, ...)"
+  // (heel vóór gesplitst: "Dijk en Waard" is één gemeente, "Midden-Drenthe en Assen" zijn er twee)
+  const wnDelen = s => [...new Set(String(s || '').split(/[,()\/]/).flatMap(x => [x, ...x.split(/\s+en\s+/)]).map(x => wnPlat(x.replace(/^\s*nu\s+/, ''))).filter(Boolean))];
+  const wnKort = n => n.replace(/\s*\(.*$/, ''); // "Hengelo (O.)" wordt Hengelo, behalve bij Bergen (twee keer)
+  const wnNamen = g => new Set([wnPlat(g.n), ...(wnKort(g.n) !== g.n && GM.filter(x => wnKort(x.n) === wnKort(g.n)).length === 1 ? [wnPlat(wnKort(g.n))] : []), ...Object.entries(ALIAS).filter(([, c]) => c === g.c).map(([a]) => wnPlat(a))]);
+  function inRing(x, y, r) {
+    let i, j, uit = false;
+    for (i = 0, j = r.length - 1; i < r.length; j = i++) if ((r[i][1] > y) !== (r[j][1] > y) && x < (r[j][0] - r[i][0]) * (y - r[i][1]) / (r[j][1] - r[i][1]) + r[i][0]) uit = !uit;
+    return uit;
+  }
+  const vlakken = g => !g ? [] : g.type === 'Polygon' ? [g.coordinates] : g.type === 'MultiPolygon' ? g.coordinates : [];
+  function metBox(g) {
+    return vlakken(g).map(p => { const b = [Infinity, Infinity, -Infinity, -Infinity]; p[0].forEach(c => { b[0] = Math.min(b[0], c[0]); b[1] = Math.min(b[1], c[1]); b[2] = Math.max(b[2], c[0]); b[3] = Math.max(b[3], c[1]); }); return { p, b }; });
+  }
+  const binnen = (x, y, vs) => vs.some(({ p, b }) => x >= b[0] && x <= b[2] && y >= b[1] && y <= b[3] && inRing(x, y, p[0]) && !p.slice(1).some(r => inRing(x, y, r)));
+  // rasterpunten binnen het projectgebied: het deel dat in de gemeente ligt, en een punt voor het nummer
+  function wnPunten(vs) {
+    const uit = [];
+    vs.forEach(({ b }) => { const n = vs.length > 8 ? 8 : 20, dx = (b[2] - b[0]) / n, dy = (b[3] - b[1]) / n;
+      for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) { const x = b[0] + (i + .5) * dx, y = b[1] + (j + .5) * dy; if (binnen(x, y, vs)) uit.push([x, y, dx * dy]); } });
+    return uit;
+  }
+  function laadWn() {
+    if (!WN) WN = getJSON(WNURL, 2).then(d => { if (!d || !Array.isArray(d.features) || !d.features.length) throw new Error('leeg antwoord'); return d.features; }).catch(e => { WN = null; throw e; });
+    return WN;
+  }
+  const wnStand = s => { const d = s ? new Date(s) : null; return d && !isNaN(d) ? d.toLocaleDateString('nl-NL', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Amsterdam' }) : 'niet vermeld'; };
+  const wnTekst = s => { const t = tr(s); return !t || t === '-' || /^nb$/i.test(t) ? '<span class="muted">niet vermeld</span>' : esc(t); };
+  const wnAantal = s => { const t = tr(s); return /^\d+$/.test(t) ? nf.format(+t) : wnTekst(t); };
+  const wnFase = s => { const t = tr(s); return t ? t.charAt(0).toUpperCase() + t.slice(1) : 'Niet vermeld'; };
+  const wnOnzeker = p => /onzeker/i.test(p.V_planfase || '');
+  const wnLink = s => { const m = tr(s).match(/https?:\/\/[^\s"'<>]+/); return m ? m[0] : null; };
+  async function haalWn() {
+    const g = S.g, b = S.b; if (!b) return;
+    const foutnaam = 'warmtenetten in ontwikkeling (WarmteAtlas, RVO)';
+    S.wn = 'bezig'; S.wnGeo = b.geo; renderWn();
+    try {
+      const fs = await laadWn();
+      if (S.g !== g || S.wnGeo !== b.geo) return;
+      const gem = b.geo.features.flatMap(f => metBox(f.geometry)), namen = wnNamen(g);
+      S.wn = fs.map(f => {
+        const vs = metBox(f.geometry), pt = wnPunten(vs), tot = pt.reduce((s, p) => s + p[2], 0);
+        const erin = pt.filter(p => binnen(p[0], p[1], gem)), deel = tot ? erin.reduce((s, p) => s + p[2], 0) / tot : 0;
+        const genoemd = wnDelen(f.properties.gemeente).some(x => namen.has(x));
+        if (!genoemd && deel < WNDEEL) return null;
+        const q = erin.length ? erin : pt; if (!q.length) return { f, p: f.properties, deel, punt: null };
+        const mx = q.reduce((s, p) => s + p[0], 0) / q.length, my = q.reduce((s, p) => s + p[1], 0) / q.length;
+        const c = q.reduce((a, p) => Math.hypot(p[0] - mx, p[1] - my) < Math.hypot(a[0] - mx, a[1] - my) ? p : a);
+        return { f, p: f.properties, deel, punt: [c[1], c[0]] };
+      }).filter(Boolean).sort((x, y) => tr(x.p.wijkdorp).localeCompare(tr(y.p.wijkdorp), 'nl'));
+      fouten.delete(foutnaam);
+    } catch (e) {
+      if (S.g !== g || S.wnGeo !== b.geo) return;
+      S.wn = 'fout'; fouten.add(foutnaam);
+    }
+    toonMelding(); renderWn(); renderWnKaart();
+  }
+  function renderWn() {
+    const el = $('#wnBlok'), kn = $('#wnKnop');
+    if (!S || !S.b || !S.wn) { el.innerHTML = ''; kn.hidden = true; return; }
+    const kop = '<div class="sectiekop"><div><span class="eyebrow">In voorbereiding</span><h2>Warmtenetten in ontwikkeling · ' + esc(S.g.n) + '</h2></div></div>';
+    const r = S.wn, lijst = Array.isArray(r);
+    kn.hidden = !(lijst && r.length);
+    if (!kn.hidden) {
+      kn.innerHTML = `<span class="muted small">Toon ook</span><button class="btn linkish${wnAan ? ' primary' : ''}" type="button" aria-pressed="${wnAan}">Warmtenetten in ontwikkeling (${r.length})</button>`;
+      kn.querySelector('button').addEventListener('click', () => { wnAan = !wnAan; zetHash(); renderWn(); renderWnKaart(); kn.querySelector('button').focus(); });
+    }
+    if (!lijst) { el.innerHTML = kop + `<p class="small muted">${r === 'bezig' ? 'Projecten ophalen bij de WarmteAtlas van RVO…' : 'Het overzicht van RVO kon niet worden opgehaald. Dat zegt niets over de plannen in deze gemeente. De rest van de pagina werkt wel.'}</p>`; return; }
+    if (!r.length) { el.innerHTML = kop + `<p>RVO kent in ${esc(S.g.n)} geen warmtenet in ontwikkeling. Dat betekent niet dat er geen plannen zijn: het overzicht is een momentopname en niet volledig. Het warmteprogramma van de gemeente is leidend.</p>`; return; }
+    const namen = wnNamen(S.g);
+    const rij = (x, i) => {
+      const p = x.p, alleen = namen.has(wnPlat(p.gemeente)), w = wnLink(p.Lees_meer);
+      return `<tr><td><span class="wnnr">${i + 1}</span></td><td>${/^(nb|-)?$/i.test(tr(p.wijkdorp)) ? '<span class="muted">wijk niet vermeld</span>' : esc(tr(p.wijkdorp))}${alleen ? '' : `<br><span class="muted small">volgens RVO in: ${esc(tr(p.gemeente))}</span>`}</td><td>${esc(wnFase(p.V_planfase))}</td><td class="r">${wnAantal(p.K_n_woning)}</td><td>${wnTekst(p.V_verw_ger)}</td><td>${wnStand(p.Datum_stat)}</td><td>${w ? `<a href="${esc(w)}" target="_blank" rel="noopener" aria-label="Meer over project ${i + 1}">Lees meer</a>` : '–'}</td></tr>`;
+    };
+    el.innerHTML = kop + `<p class="small muted">${r.length === 1 ? 'Eén project dat' : fmt(r.length) + ' projecten die'} RVO kent, voor de hele gemeente. De nummers staan ook op de kaart. Aantallen woningen zijn plannen en niet op te tellen. Staat een wijk er niet bij, dan betekent dat niet dat er geen plannen zijn.</p>
+      <div class="scroll" tabindex="0" role="region" aria-label="Warmtenetten in ontwikkeling; scroll met de pijltjestoetsen"><table><thead><tr><th>Nr.</th><th>Wijk of dorp</th><th>Fase</th><th class="r">Woningen (plan)</th><th>Verwacht jaar</th><th>Stand</th><th>Bron</th></tr></thead><tbody>${r.map(rij).join('')}</tbody></table></div>`;
+  }
+  function renderWnKaart() {
+    if (wnLaag) { wnLaag.remove(); wnLaag = null; }
+    const leg = document.getElementById('wnLegenda'); if (leg) leg.remove();
+    if (!map || !S || !S.b || !Array.isArray(S.wn) || !S.wn.length || !wnAan) return;
+    if (!map.getPane('wn')) { map.createPane('wn'); map.getPane('wn').style.zIndex = 450; map.getPane('wn').style.pointerEvents = 'none'; map.createPane('wnnr').style.zIndex = 460; }
+    wnLaag = L.layerGroup().addTo(map);
+    S.wn.forEach((x, i) => {
+      L.geoJSON(x.f, { pane: 'wn', interactive: false, style: { pane: 'wn', color: css('--wn'), weight: 3, fill: false, dashArray: wnOnzeker(x.p) ? '7 6' : null } }).addTo(wnLaag);
+      if (x.punt) L.marker(x.punt, { pane: 'wnnr', keyboard: false, icon: L.divIcon({ className: '', html: `<span class="wnnr">${i + 1}</span>`, iconSize: [22, 22] }) })
+        .bindTooltip(`<b>${i + 1}. ${esc(/^(nb|-)?$/i.test(tr(x.p.wijkdorp)) ? 'Wijk niet vermeld' : tr(x.p.wijkdorp))}</b><br>Warmtenet in ontwikkeling: ${esc(wnFase(x.p.V_planfase).toLowerCase())}`).addTo(wnLaag);
+    });
+    const s = document.createElement('span'); s.id = 'wnLegenda';
+    s.innerHTML = '<i class="wnlijn"></i>warmtenet in ontwikkeling (RVO)' + (S.wn.some(x => wnOnzeker(x.p)) ? ' <i class="wnlijn onz" style="margin-left:8px"></i>realisatie onzeker' : '');
+    $('#mapLegend').appendChild(s);
   }
 
   // ---------- ISDE ----------
@@ -910,6 +1034,7 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
       if (b.gm && b.gm[maat] != null) h += `<span>gemeente: ${m.f(b.gm[maat])}</span>`;
       $('#mapLegend').innerHTML = h;
     } else $('#mapLegend').innerHTML = maat === 'iwp' ? `<span>Geen ISDE-cijfers per buurt in de indeling van ${b.jaar}${S.isde ? '' : ' (niet opgehaald)'}.</span>` : `<span>Voor deze maat publiceert het CBS in ${b.jaar} geen buurtcijfers in ${esc(S.g.n)}.</span>`;
+    renderWnKaart();
     const passen = !S.bounded; S.bounded = true;
     setTimeout(() => { map.invalidateSize(); if (passen && gjLayer && gjLayer.getLayers().length) { if (selCode) zoomSel(); else map.fitBounds(gjLayer.getBounds(), { padding: [16, 16] }); } }, 60);
   }
@@ -987,7 +1112,7 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
   }
   function zetHash() {
     if (!S) return;
-    const h = '#gm=' + S.g.c + (S.jaar ? '&jaar=' + S.jaar : '') + (selCode ? (/^BU/.test(selCode) ? '&buurt=' : '&wijk=') + selCode : '') + (maat !== MAAT0 ? '&kaart=' + maat : '');
+    const h = '#gm=' + S.g.c + (S.jaar ? '&jaar=' + S.jaar : '') + (selCode ? (/^BU/.test(selCode) ? '&buurt=' : '&wijk=') + selCode : '') + (maat !== MAAT0 ? '&kaart=' + maat : '') + (wnAan ? '' : '&wn=0');
     try { if (location.hash !== h) history.replaceState(null, '', h); } catch (e) {}
     const nw = document.getElementById('naarWoningen');
     const nz = document.getElementById('naarZon'); if (nz) nz.href = 'zonnestroom.html#gm=' + S.g.c;
@@ -1110,7 +1235,7 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
     const t = S.opgehaald ? S.opgehaald.toLocaleString('nl-NL', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '–';
     const b = S.b;
     const tabs = S.jaren.map(x => `<a href="https://opendata.cbs.nl/statline/#/CBS/nl/dataset/${x.id}/table">Kerncijfers wijken en buurten ${x.j}</a> (${x.id})`).join(', ');
-    $('#foot').innerHTML = `Bronnen: CBS (CC BY 4.0). ${tabs || 'Kerncijfers wijken en buurten'}: energie (verbruik over het jaar), verwarmingswijze, zonnestroom, eigendom en bouwjaar; woningvoorraad op 1 januari. Wijk- en buurtgrenzen ${b ? b.jaar : ''} via <a href="https://api.pdok.nl/cbs/wijken-en-buurten-${b ? b.jaar : ''}/ogc/v1">PDOK</a>. Achtergrondkaart: PDOK BRT. Opgehaald ${t}.${S.isde ? `<br>ISDE: RVO, <a href="${S.isde.url_bron}">ISDE Downloadbestand</a> ${esc(S.isde.versie_bron)} (${esc(S.isde.periode)}, peildatum ${new Date(S.isde.peildatum).toLocaleDateString('nl-NL', { day: 'numeric', month: 'long', year: 'numeric' })}); hergebruik ${esc(S.isde.hergebruik)}. Woningen per buurt: BAG-werkbank.` : ''}<br>Josephine Linders · ${PRODUCT} · versie ${VERSIE}`;
+    $('#foot').innerHTML = `Bronnen: CBS (CC BY 4.0). ${tabs || 'Kerncijfers wijken en buurten'}: energie (verbruik over het jaar), verwarmingswijze, zonnestroom, eigendom en bouwjaar; woningvoorraad op 1 januari. Wijk- en buurtgrenzen ${b ? b.jaar : ''} via <a href="https://api.pdok.nl/cbs/wijken-en-buurten-${b ? b.jaar : ''}/ogc/v1">PDOK</a>. Achtergrondkaart: PDOK BRT. Opgehaald ${t}.${S.isde ? `<br>ISDE: RVO, <a href="${S.isde.url_bron}">ISDE Downloadbestand</a> ${esc(S.isde.versie_bron)} (${esc(S.isde.periode)}, peildatum ${new Date(S.isde.peildatum).toLocaleDateString('nl-NL', { day: 'numeric', month: 'long', year: 'numeric' })}); hergebruik ${esc(S.isde.hergebruik)}. Woningen per buurt: BAG-werkbank.` : ''}<br>Warmtenetten in ontwikkeling: RVO, <a href="https://data.overheid.nl/dataset/78166-warmtenetten-in-ontwikkeling">WarmteAtlas</a> (publiek domein), stand per project.<br>Josephine Linders · ${PRODUCT} · versie ${VERSIE}`;
   }
 
   // ---------- opnieuw proberen ----------
