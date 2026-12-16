@@ -312,6 +312,7 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
           <button type="button" data-m="n" aria-pressed="false">Aantal</button>
         </div>
       </div>
+      <p class="small muted" id="herindNoot" hidden></p>
       <div class="multiples" id="multiples"></div>
       <details class="tabelview" id="trendTabel"><summary>Toon als tabel</summary><div class="scroll" id="trendTabelIn"></div></details>
 
@@ -353,6 +354,7 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
         <div><span class="eyebrow">Per wijk</span><h2 id="wijkKop">Jeugdzorg per wijk</h2></div>
         <div class="jaren" id="jaren" role="group" aria-label="Kies een jaar"></div>
       </div>
+      <p class="small muted" id="herindWijk" hidden></p>
       <div class="info" id="wijkInfo" hidden><p id="wijkInfoTxt"></p><button class="btn linkish" id="wijkInfoBtn" type="button" hidden></button></div>
       <div class="split">
         <div class="mapwrap">
@@ -410,6 +412,7 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
           <ul class="small">
             <li><b>Een wijk kiezen</b>: kerncijfers, kaart en dossier volgen je keuze, met de link mee. Gebruik door de jaren, het verloop van de hulp, kosten en regels bestaan alleen voor de hele gemeente.</li>
             <li><b>Andere telling vanaf 2021</b>: het CBS telt sinds 2021 anders; de lijnen lopen daar niet door.</li>
+            <li><b>Samengevoegde gemeenten</b>: een opgeheven gemeente telt in alle jaren mee bij de gemeente waarin ze opging. Percentages zijn dan gewogen naar het aantal jongeren en kosten per inwoner opnieuw uitgerekend met de inwoners op 1 januari. Ontbreekt het cijfer van een van de gemeenten van toen, dan blijft het leeg (–). Kwam of ging er door een opgedeelde gemeente of een nieuwe grens samen meer dan 2% van de inwoners, dan beginnen de cijfers in dat jaar. Dat geldt ook voor de kosten: een jaar waarover een van de gemeenten niets opgaf, staat er niet. Over 2022 gaf Weesp geen kosten meer op; dan staan die van Amsterdam er. Per wijk volgt de pagina de gemeente van het jaar zelf.</li>
             <li><b>Kleine aantallen</b>: het CBS rondt af op 5 en laat kleine aantallen weg (–). Woont er in een wijk of buurt minder dan 150 jongeren tot 23 jaar, dan toont deze pagina geen percentage. Een paar jongeren meer of minder verschuift het percentage dan al flink.</li>
             <li><b>Voorlopig</b>: de cijfers van het laatste jaar zijn voorlopig. Het CBS stelt ze later nog bij; definitief liggen ze meestal enkele procenten hoger. Trajecten zonder einddatum tellen pas later mee bij de afgesloten trajecten.</li>
             <li><b>Wijkteams</b>: gemeenten bepalen zelf wat zij als jeugdhulp van het wijkteam registreren. De aantallen zijn moeilijk te vergelijken tussen gemeenten en kunnen grillig bewegen. Dat geldt ook voor het verschil tussen wijkteam en andere hulp.</li>
@@ -433,7 +436,7 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
     <h2 id="vh">Verantwoording</h2>
     <p><b>Bron en peildatum.</b> CBS, Beleidsinformatie Jeugd (84134NED tot 2020, 85099NED vanaf 2021, wijktabellen per jaar), verloop van trajecten 85097NED (vanaf 2021), kosten 83454NED, context per wijk uit de Kerncijfers wijken en buurten; regels van de gemeente uit de CVDR (overheid.nl); wijkgrenzen via PDOK. Alles live opgehaald bij de gemeentekeuze. Jaarcijfers vanaf 2015, het laatste jaar voorlopig. Het tijdstip van ophalen staat onder de cijfers.</p>
     <p><b>Licentie.</b> CBS: CC BY 4.0. CVDR (KOOP): CC0. Wijkgrenzen (CBS) en achtergrondkaart (BRT, Kadaster) via PDOK: CC BY 4.0.</p>
-    <p><b>Methode.</b> Aantallen en percentages zoals het CBS ze publiceert, afgerond op vijftallen. Kosten per jongere, het aandeel per huishoudtype en de aandelen bij het verloop van de hulp rekent deze pagina zelf; percentages per wijk alleen bij minstens 150 jongeren. Nederland is het enige referentiepunt. De volledige uitleg staat na de gemeentekeuze onder "Zo is gerekend".</p>
+    <p><b>Methode.</b> Aantallen en percentages zoals het CBS ze publiceert, afgerond op vijftallen; voor samengevoegde gemeenten telt de pagina de gemeenten van toen op. Kosten per jongere, het aandeel per huishoudtype en de aandelen bij het verloop van de hulp rekent deze pagina zelf; percentages per wijk alleen bij minstens 150 jongeren. Nederland is het enige referentiepunt. De volledige uitleg staat na de gemeentekeuze onder "Zo is gerekend".</p>
     <p><b>Wat dit niet is.</b> Geen maat voor de kwaliteit of de uitkomst van jeugdhulp: "volgens plan" is een code van de aanbieder, geen oordeel over het resultaat. Ook geen ranglijst van gemeenten of wijken. Een wijk met veel eenoudergezinnen of armoede zegt iets over de wijk, niet over de gezinnen in de jeugdzorg. Een regel die tegelijk met een verandering inging, is geen bewezen oorzaak.</p>
     <p><b>Bekende beperkingen.</b> Andere telling vanaf 2021. Geen jeugd-ggz apart. Kosten ontbreken bij gemeenten die niet aanleveren. Inkomenscijfers per wijk komen later dan de jeugdcijfers; de pagina toont dan het meest recente jaar.</p>
     <p><b>Maker en status.</b> Gemaakt door Josephine Linders, op eigen titel. Een bewerking van open data, geen officiële publicatie van een gemeente of van de bronhouder.</p>
@@ -463,7 +466,7 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
     return gj;
   }
 
-  const VERSIE = '1.7.2';
+  const VERSIE = '1.7.3';
   const PRODUCT = 'Jeugdzorg per wijk';
   const CBS = 'https://opendata.cbs.nl/ODataApi/OData/';
   const CATALOG = 'https://opendata.cbs.nl/ODataCatalog/Tables?$format=json&$select=Identifier,Title,Modified';
@@ -606,6 +609,7 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
     voortgang(1, 4, 'Gebruik en kosten ophalen…');
     await Promise.all([laadTrend(), laadKosten(), laadVerloop()]);
     if (S.g !== g) return;
+    herindNoot('herindNoot', g.c, g.n, SAMEN0); herindWijk('herindWijk', g.c, g.n, BREUK);
     renderKern(); renderTrend(); renderVerloop(); renderKosten(); renderRegels();
     voortgang(3, 4, 'Wijken ophalen…');
     const jaren = Object.keys(WIJK).map(Number).sort((a, b) => b - a);
@@ -621,12 +625,69 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
     voortgang(4, 4, '');
   }
 
+  /*herindeling*/
+  // ---------- samengevoegde gemeenten ----------
+  // Afgeleid uit de gebiedsbeschrijvingen van het CBS (recept herindeling): opgeheven gemeenten tellen in alle jaren mee bij de huidige.
+  // HERIND: huidige code[@eerste jaar van die code] → opgeheven code=naam=eerste 1 januari zonder eigen cijfer. VANAF: eerste jaar dat te vergelijken is (opgedeelde gemeente of grote grenswijziging).
+  const HERIND = '0014:0009=Ten Boer=2019,0017=Haren=2019|0299:0196=Rijnwaarden=2018|0363:0457=Weesp=2023|0385:0478=Zeevang=2016|0394:0393=Haarlemmerliede en Spaarnwoude=2019|0439:0370=Beemster=2022|0575:0576=Noordwijkerhout=2019|1940@2016:1921=De Friese Meren=2016|1942@2016:0381=Bussum=2016,0424=Muiden=2016,0425=Naarden=2016|1945@2016:0241=Groesbeek=2016|1948@2017:0844=Schijndel=2017,0846=Sint-Oedenrode=2017,0860=Veghel=2017|1950@2018:0007=Bellingwedde=2018,0048=Vlagtwedde=2018|1952@2018:0018=Hoogezand-Sappemeer=2018,0040=Slochteren=2018,1987=Menterwolde=2018|1954@2019:0881=Onderbanken=2019,0951=Nuth=2019,0962=Schinnen=2019|1959@2019:0738=Aalburg=2019,0870=Werkendam=2019,0874=Woudrichem=2019|1960@2019:0236=Geldermalsen=2019,0304=Neerijnen=2019,0733=Lingewaal=2019|1961@2019:0545=Leerdam=2019,0620=Vianen=2019,0707=Zederik=2019|1963@2019:0584=Oud-Beijerland=2019,0585=Binnenmaas=2019,0588=Korendijk=2019,0611=Cromstrijen=2019,0617=Strijen=2019|1970@2019:0058=Dongeradeel=2019,0079=Kollumerland en Nieuwkruisland=2019,1722=Ferwerderadiel=2019|1978@2019:0689=Giessenlanden=2019,1927=Molenwaard=2019|1979@2021:0003=Appingedam=2021,0010=Delfzijl=2021,0024=Loppersum=2021|1980@2022:0398=Heerhugowaard=2022,0416=Langedijk=2022|1982@2022:0756=Boxmeer=2022,0786=Grave=2022,0815=Mill en Sint Hubert=2022,1684=Cuijk=2022,1702=Sint Anthonis=2022|1991@2022:0856=Uden=2022,1685=Landerd=2022|1992@2023:0501=Brielle=2023,0530=Hellevoetsluis=2023,0614=Westvoorne=2023';
+  const VANAF = '0080:2018|0757:2021|0824:2021|0865:2021|1900:2018|1903:2018|1949:2018|1966:2019|1969:2019';
+  const OUDGM = new Map(), NIEUWJ = new Map();
+  HERIND.split('|').filter(Boolean).forEach(x => { const [k, w] = x.split(':'), [c, n] = k.split('@'); if (n) NIEUWJ.set(c, +n); OUDGM.set(c, w.split(',').map(y => { const [o, m, j] = y.split('='); return { c: o, n: m, j: +j }; })); });
+  const VANAFJ = new Map(VANAF.split('|').filter(Boolean).map(x => { const [c, j] = x.split(':'); return [c, +j]; }));
+  const oudSinds = (c, j0) => (OUDGM.get(c) || []).filter(o => o.j > j0);
+  const regioFilter = (c, j0, veld = 'RegioS') => '(' + [c].concat(oudSinds(c, j0).map(o => o.c)).map(x => `startswith(${veld},'GM${x}')`).join(' or ') + ')';
+  // De gemeenten van toen in jaar j. weg: code → jaar waarin een bron de opgeheven gemeente al bij de nieuwe telt (Weesp, 24 maart 2022).
+  const toenGm = (c, j, weg) => (j >= (NIEUWJ.get(c) || 0) ? [c] : []).concat((OUDGM.get(c) || []).filter(o => j < (weg && weg[o.c] || o.j)).map(o => o.c));
+  const getal = v => v == null || v === '' || isNaN(+v) || +v < -99990 ? null : +v;
+  // Telt rijen van de gemeenten van toen op per periode en categorie; ontbreekt een cijfer bij een van hen, dan blijft het leeg.
+  // o.veld: naam van de regiokolom; o.weg: zie toenGm; o.weeg: [aantal, cijfer, maal, decimalen]: het cijfer per 1.000 of in procenten opnieuw, gewogen naar de groep waarover het gaat.
+  // Een opgetelde rij heeft _som = true en _noemer = de grootte van die groep.
+  function samenGm(rows, c, j0, dims, o = {}) {
+    const veld = o.veld || 'RegioS', van = VANAFJ.get(c) || 0, jr = r => +String(r.Perioden).slice(0, 4), code = r => String(r[veld]).trim().slice(2, 6);
+    rows = rows.filter(r => jr(r) >= van);
+    if (!oudSinds(c, j0).length) return rows;
+    const tekst = new Set(['ID', veld, 'Perioden', ...dims]), groep = new Map();
+    rows.forEach(r => { const s = [r.Perioden, ...dims.map(d => r[d])].join('|'); if (!groep.has(s)) groep.set(s, []); groep.get(s).push(r); });
+    return [...groep.values()].map(g => {
+      const toen = toenGm(c, jr(g[0]), o.weg), rs = toen.map(x => g.find(r => code(r) === x));
+      if (toen.length === 1 && toen[0] === c) return rs[0];
+      const uit = { [veld]: 'GM' + c, Perioden: g[0].Perioden, _som: true }; dims.forEach(d => { uit[d] = g[0][d]; });
+      Object.keys(g[0]).filter(k => !tekst.has(k)).forEach(k => { const v = rs.map(r => r ? getal(r[k]) : null); uit[k] = !v.length || v.some(x => x == null) ? null : v.reduce((a, x) => a + x, 0); });
+      if (o.weeg) {
+        const [n, p, maal, dec] = o.weeg, gr = rs.map(r => r && getal(r[n]) != null && getal(r[p]) > 0 ? getal(r[n]) * maal / getal(r[p]) : null);
+        uit._noemer = !gr.length || gr.some(x => x == null) ? null : gr.reduce((a, x) => a + x, 0);
+        uit[p] = uit[n] != null && uit._noemer ? +(maal * uit[n] / uit._noemer).toFixed(dec) : null;
+      }
+      return uit;
+    }).filter(Boolean);
+  }
+  const opsom = a => a.length === 1 ? a[0] : `${a.slice(0, -1).join(', ')} en ${a[a.length - 1]}`;
+  function zetNoot(id, z) { const el = document.getElementById(id); if (el) { el.textContent = z.join(' '); el.hidden = !z.length; } }
+  // leeg: jaren zonder som op deze pagina
+  function herindNoot(id, c, n, j0, leeg = []) {
+    const o = oudSinds(c, j0).map(x => x.n), v = VANAFJ.get(c), z = [];
+    if (o.length) z.push(`${opsom(o)} ${o.length === 1 ? 'ging' : 'gingen'} op in ${n} en ${o.length === 1 ? 'telt' : 'tellen'} in alle jaren mee.`);
+    if (v > j0) z.push(`De cijfers beginnen in ${v}: toen veranderden de grenzen van ${n} zo dat eerdere jaren niet te vergelijken zijn.`);
+    if (o.length && leeg.length) z.push(`Voor ${opsom(leeg)} staat er niets: dan ontbreekt bij het CBS het cijfer van een van de gemeenten van toen.`);
+    zetNoot(id, z);
+  }
+  // Cijfers per wijk volgen de gemeente van het jaar zelf. j0: eerste jaar van de cijfers per wijk op deze pagina.
+  function herindWijk(id, c, n, j0) {
+    const o = oudSinds(c, j0), nw = NIEUWJ.get(c);
+    zetNoot(id, !o.length ? [] : [nw > j0 ? `Per wijk beginnen de cijfers in ${nw}, het eerste jaar van ${n}.` : `Per wijk staat er de gemeente van het jaar zelf: tot en met ${Math.max(...o.map(x => x.j)) - 1} zonder ${opsom(o.map(x => x.n))}. De regel voor de hele gemeente hier dus ook.`]);
+  }
+  /*/herindeling*/
+  const SAMEN0 = 2015;
+  const TOT23 = ['T001203', 'A045561', 'A042503', 'A027918']; // deel van de jongeren tot 23 jaar
   async function laadTrend() {
     const c = S.g.c;
     const vormen = ['T001203', 'A045561', 'A042503', 'A027918', 'A027919', 'A027920'];
-    const f = `startswith(RegioS,'GM${c}') and substringof('JJ',Perioden) and (${vormen.map(v => `VormenVanJeugdzorg eq '${v}'`).join(' or ')})&$select=VormenVanJeugdzorg,Perioden,JongerenMetJeugdzorg_1,JongerenMetJeugdzorgRelatief_2`;
+    const f = `${regioFilter(c, SAMEN0)} and substringof('JJ',Perioden) and (${vormen.map(v => `VormenVanJeugdzorg eq '${v}'`).join(' or ')})&$select=RegioS,VormenVanJeugdzorg,Perioden,JongerenMetJeugdzorg_1,JongerenMetJeugdzorgRelatief_2`;
     try {
-      const [a, b] = await Promise.all([odata(T.trendOud, 'TypedDataSet?$filter=' + f), odata(T.trendNieuw, 'TypedDataSet?$filter=' + f)]);
+      const [a, b] = (await Promise.all([odata(T.trendOud, 'TypedDataSet?$filter=' + f), odata(T.trendNieuw, 'TypedDataSet?$filter=' + f)]))
+        .map(x => samenGm(x, c, SAMEN0, ['VormenVanJeugdzorg'], { weeg: ['JongerenMetJeugdzorg_1', 'JongerenMetJeugdzorgRelatief_2', 100, 1] }));
+      // samengevoegd: het aantal jongeren tot 23 jaar volgt uit het totaal, het nauwkeurigst
+      a.concat(b).filter(r => r._som && TOT23.includes(tr(r.VormenVanJeugdzorg))).forEach(r => { const t = a.concat(b).find(x => x._som && x.Perioden === r.Perioden && tr(x.VormenVanJeugdzorg) === 'T001203'); r.JongerenMetJeugdzorgRelatief_2 = t && t._noemer && r.JongerenMetJeugdzorg_1 != null ? +(100 * r.JongerenMetJeugdzorg_1 / t._noemer).toFixed(1) : null; });
       const d = {};
       a.concat(b).forEach(r => {
         const v = tr(r.VormenVanJeugdzorg), j = +r.Perioden.slice(0, 4);
@@ -638,7 +699,8 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
   }
   async function laadVerloop() {
     try {
-      const r = await odata(T.verloop, `TypedDataSet?$filter=VerwijzerJeugdzorg eq 'T001376' and (startswith(RegioS,'GM${S.g.c}') or startswith(RegioS,'NL01')) and substringof('JJ',Perioden)`);
+      const alle = await odata(T.verloop, `TypedDataSet?$filter=VerwijzerJeugdzorg eq 'T001376' and (${regioFilter(S.g.c, BREUK)} or startswith(RegioS,'NL01')) and substringof('JJ',Perioden)`);
+      const r = alle.filter(x => tr(x.RegioS) === 'NL01').concat(samenGm(alle.filter(x => tr(x.RegioS) !== 'NL01'), S.g.c, BREUK, ['VerwijzerJeugdzorg']));
       const gm = {}, nl = {};
       r.forEach(x => { (tr(x.RegioS) === 'NL01' ? nl : gm)[+x.Perioden.slice(0, 4)] = x; });
       S.verloop = { gm, nl, jaren: Object.keys(gm).map(Number).sort() };
@@ -646,7 +708,12 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
   }
   async function laadKosten() {
     try {
-      const r = await odata(T.kosten, `TypedDataSet?$filter=startswith(Regio,'GM${S.g.c}') and substringof('JJ',Perioden)`);
+      const c = S.g.c;
+      const r = samenGm(await odata(T.kosten, `TypedDataSet?$filter=${regioFilter(c, SAMEN0, 'Regio')} and substringof('JJ',Perioden)`), c, SAMEN0, ['VormenVanJeugdzorg'], { veld: 'Regio', weg: { '0457': 2022 } }); // Weesp: kosten over 2022 bij Amsterdam
+      if (r.some(x => x._som)) { // per inwoner opnieuw, met de inwoners op 1 januari van de gemeenten van toen
+        const inw = new Map(samenGm(await odata('70072ned', `TypedDataSet?$filter=${regioFilter(c, SAMEN0)} and Perioden ge '${SAMEN0}JJ00'&$select=RegioS,Perioden,TotaleBevolking_1`), c, SAMEN0, []).map(x => [x.Perioden, x.TotaleBevolking_1]));
+        r.filter(x => x._som).forEach(x => { const b = inw.get(x.Perioden), pi = v => v != null && b ? Math.round(1000 * v / b) : null; x.BegroteKostenPer1000Inwoners_3 = pi(x.BegroteKosten_1); x.GerealiseerdeKostenPer1000Inwoners_4 = pi(x.GerealiseerdeKosten_2); });
+      }
       const d = {};
       r.forEach(x => {
         const j = +x.Perioden.slice(0, 4);

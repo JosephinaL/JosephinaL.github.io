@@ -239,6 +239,7 @@ main > * { min-width: 0; }
           <button type="button" data-m="p" aria-pressed="false">Per 100.000 inwoners</button>
         </div>
       </div>
+      <p class="small muted" id="herindNoot" hidden></p>
       <div class="duo" id="trend"></div>
 
       <!-- het gekozen jaar -->
@@ -308,6 +309,7 @@ main > * { min-width: 0; }
             <li><b>Geen omvang</b>: een stijging kan meer geweld betekenen, maar ook betere signalering, een campagne of een andere werkwijze van Veilig Thuis. De cijfers zeggen het verschil, niet de oorzaak.</li>
             <li><b>Kleine aantallen</b>: het CBS rondt af op vijftallen en laat kleine aantallen weg (–). Onder de 100 meldingen in een jaar toont de pagina geen verdeling naar aard, melder of uitkomst: een paar meldingen meer of minder verschuift een percentage dan al flink.</li>
             <li><b>Registratie per regio</b>: elke gemeente valt onder één van 26 Veilig Thuis-organisaties. Die registreren niet allemaal hetzelfde. Een afwijking van Nederland kan een registratieverschil van de regio zijn.</li>
+            <li><b>Samengevoegde gemeenten</b>: een opgeheven gemeente telt in alle jaren mee bij de gemeente waarin ze opging. Per 100.000 inwoners en de percentages zijn dan opnieuw uitgerekend. Ontbreekt het cijfer van een van de gemeenten van toen, dan blijft het leeg (–). Kwam of ging er door een opgedeelde gemeente of een nieuwe grens samen meer dan 2% van de inwoners, dan beginnen de cijfers in dat jaar. Bij de verdelingen van een klein jaar komt dat vaak voor. Weesp telt het CBS al over heel 2022 bij Amsterdam; ook het cijfer per 100.000 inwoners is dan dat van het CBS.</li>
             <li><b>Voorlopig</b>: het laatste halfjaar is voorlopig. Het CBS stelt de cijfers later bij.</li>
             <li><b>Geen wijken</b>: het CBS publiceert deze cijfers per gemeente, niet per wijk. Dat past bij het onderwerp: een kaart die wijken aanwijst stigmatiseert snel.</li>
             <li><b>Geen kosten</b>: gemeenten boeken Veilig Thuis in het sociaal domein, maar niet op een eigen Iv3-taakveld. De kosten zijn daarom niet uit de open data te halen.</li>
@@ -323,7 +325,7 @@ main > * { min-width: 0; }
     <h2 id="vh">Verantwoording</h2>
     <p><b>Bron en peildatum.</b> CBS, Beleidsinformatie Veilig Thuis: <a href="https://opendata.cbs.nl/statline/#/CBS/nl/dataset/84847NED/table">84847NED</a>, <a href="https://opendata.cbs.nl/statline/#/CBS/nl/dataset/84849NED/table">84849NED</a>, <a href="https://opendata.cbs.nl/statline/#/CBS/nl/dataset/84851NED/table">84851NED</a>, <a href="https://opendata.cbs.nl/statline/#/CBS/nl/dataset/84852NED/table">84852NED</a> en <a href="https://opendata.cbs.nl/statline/#/CBS/nl/dataset/85361NED/table">85361NED</a>. Live opgehaald bij de gemeentekeuze; jaarcijfers vanaf 2019, het CBS publiceert tweemaal per jaar en het laatste halfjaar is voorlopig. Het tijdstip van ophalen staat onder de cijfers.</p>
     <p><b>Licentie.</b> CBS: CC BY 4.0.</p>
-    <p><b>Methode.</b> Aantallen en cijfers per 100.000 inwoners zoals het CBS ze publiceert, afgerond op vijftallen. Percentages rekent deze pagina zelf uit die aantallen; onder de 100 meldingen in een jaar toont ze geen verdelingen. De volledige uitleg staat na de gemeentekeuze onder "Zo is gerekend".</p>
+    <p><b>Methode.</b> Aantallen en cijfers per 100.000 inwoners zoals het CBS ze publiceert, afgerond op vijftallen. Voor samengevoegde gemeenten telt de pagina de gemeenten van toen op, met de inwoners op 1 januari uit 70072ned. Percentages rekent deze pagina zelf uit die aantallen; onder de 100 meldingen in een jaar toont ze geen verdelingen. De volledige uitleg staat na de gemeentekeuze onder "Zo is gerekend".</p>
     <p><b>Wat dit niet is.</b> Geen maat voor de omvang van huiselijk geweld: alleen wat bij Veilig Thuis binnenkomt. Een stijging kan meer geweld zijn, maar ook betere signalering. Geen wijken, geen ranglijst en geen oordeel over een gemeente of over Veilig Thuis.</p>
     <p><b>Bekende beperkingen.</b> De 26 Veilig Thuis-organisaties registreren niet allemaal hetzelfde; een afwijking van Nederland kan een registratieverschil van de regio zijn. Het laatste halfjaar wordt nog bijgesteld. Geen kosten: Veilig Thuis heeft geen eigen Iv3-taakveld.</p>
     <p><b>Maker en status.</b> Gemaakt door Josephine Linders, op eigen titel. Een bewerking van open data, geen officiële publicatie van een gemeente of van de bronhouder.</p>
@@ -338,7 +340,7 @@ main > * { min-width: 0; }
 <script>
 (function () {
   'use strict';
-  const VERSIE = '1.0';
+  const VERSIE = '1.0.1';
   const PRODUCT = 'Veilig Thuis per gemeente';
   const CBS = 'https://opendata.cbs.nl/ODataApi/OData/';
   const T = { kern: '84847NED', wie: '84849NED', aard: '84851NED', beoord: '84852NED', eerder: '85361NED' };
@@ -384,7 +386,63 @@ main > * { min-width: 0; }
     throw last;
   }
   const odata = async (t, q) => (await getJSON(CBS + t + '/' + q.replace(/ /g, '%20'))).value;
-  const regioFilter = c => `(RegioS eq 'GM${c}' or RegioS eq 'NL01  ') and substringof('JJ',Perioden)`;
+  /*herindeling*/
+  // ---------- samengevoegde gemeenten ----------
+  // Afgeleid uit de gebiedsbeschrijvingen van het CBS (recept herindeling): opgeheven gemeenten tellen in alle jaren mee bij de huidige.
+  // HERIND: huidige code[@eerste jaar van die code] → opgeheven code=naam=eerste 1 januari zonder eigen cijfer. VANAF: eerste jaar dat te vergelijken is (opgedeelde gemeente of grote grenswijziging).
+  const HERIND = '0363:0457=Weesp=2023|0439:0370=Beemster=2022|1979@2021:0003=Appingedam=2021,0010=Delfzijl=2021,0024=Loppersum=2021|1980@2022:0398=Heerhugowaard=2022,0416=Langedijk=2022|1982@2022:0756=Boxmeer=2022,0786=Grave=2022,0815=Mill en Sint Hubert=2022,1684=Cuijk=2022,1702=Sint Anthonis=2022|1991@2022:0856=Uden=2022,1685=Landerd=2022|1992@2023:0501=Brielle=2023,0530=Hellevoetsluis=2023,0614=Westvoorne=2023';
+  const VANAF = '0757:2021|0824:2021|0865:2021';
+  const OUDGM = new Map(), NIEUWJ = new Map();
+  HERIND.split('|').filter(Boolean).forEach(x => { const [k, w] = x.split(':'), [c, n] = k.split('@'); if (n) NIEUWJ.set(c, +n); OUDGM.set(c, w.split(',').map(y => { const [o, m, j] = y.split('='); return { c: o, n: m, j: +j }; })); });
+  const VANAFJ = new Map(VANAF.split('|').filter(Boolean).map(x => { const [c, j] = x.split(':'); return [c, +j]; }));
+  const oudSinds = (c, j0) => (OUDGM.get(c) || []).filter(o => o.j > j0);
+  const regioFilter = (c, j0, veld = 'RegioS') => '(' + [c].concat(oudSinds(c, j0).map(o => o.c)).map(x => `startswith(${veld},'GM${x}')`).join(' or ') + ')';
+  // De gemeenten van toen in jaar j. weg: code → jaar waarin een bron de opgeheven gemeente al bij de nieuwe telt (Weesp, 24 maart 2022).
+  const toenGm = (c, j, weg) => (j >= (NIEUWJ.get(c) || 0) ? [c] : []).concat((OUDGM.get(c) || []).filter(o => j < (weg && weg[o.c] || o.j)).map(o => o.c));
+  const getal = v => v == null || v === '' || isNaN(+v) || +v < -99990 ? null : +v;
+  // Telt rijen van de gemeenten van toen op per periode en categorie; ontbreekt een cijfer bij een van hen, dan blijft het leeg.
+  // o.veld: naam van de regiokolom; o.weg: zie toenGm; o.weeg: [aantal, cijfer, maal, decimalen]: het cijfer per 1.000 of in procenten opnieuw, gewogen naar de groep waarover het gaat.
+  // Een opgetelde rij heeft _som = true en _noemer = de grootte van die groep.
+  function samenGm(rows, c, j0, dims, o = {}) {
+    const veld = o.veld || 'RegioS', van = VANAFJ.get(c) || 0, jr = r => +String(r.Perioden).slice(0, 4), code = r => String(r[veld]).trim().slice(2, 6);
+    rows = rows.filter(r => jr(r) >= van);
+    if (!oudSinds(c, j0).length) return rows;
+    const tekst = new Set(['ID', veld, 'Perioden', ...dims]), groep = new Map();
+    rows.forEach(r => { const s = [r.Perioden, ...dims.map(d => r[d])].join('|'); if (!groep.has(s)) groep.set(s, []); groep.get(s).push(r); });
+    return [...groep.values()].map(g => {
+      const toen = toenGm(c, jr(g[0]), o.weg), rs = toen.map(x => g.find(r => code(r) === x));
+      if (toen.length === 1 && toen[0] === c) return rs[0];
+      const uit = { [veld]: 'GM' + c, Perioden: g[0].Perioden, _som: true }; dims.forEach(d => { uit[d] = g[0][d]; });
+      Object.keys(g[0]).filter(k => !tekst.has(k)).forEach(k => { const v = rs.map(r => r ? getal(r[k]) : null); uit[k] = !v.length || v.some(x => x == null) ? null : v.reduce((a, x) => a + x, 0); });
+      if (o.weeg) {
+        const [n, p, maal, dec] = o.weeg, gr = rs.map(r => r && getal(r[n]) != null && getal(r[p]) > 0 ? getal(r[n]) * maal / getal(r[p]) : null);
+        uit._noemer = !gr.length || gr.some(x => x == null) ? null : gr.reduce((a, x) => a + x, 0);
+        uit[p] = uit[n] != null && uit._noemer ? +(maal * uit[n] / uit._noemer).toFixed(dec) : null;
+      }
+      return uit;
+    }).filter(Boolean);
+  }
+  const opsom = a => a.length === 1 ? a[0] : `${a.slice(0, -1).join(', ')} en ${a[a.length - 1]}`;
+  function zetNoot(id, z) { const el = document.getElementById(id); if (el) { el.textContent = z.join(' '); el.hidden = !z.length; } }
+  // leeg: jaren zonder som op deze pagina
+  function herindNoot(id, c, n, j0, leeg = []) {
+    const o = oudSinds(c, j0).map(x => x.n), v = VANAFJ.get(c), z = [];
+    if (o.length) z.push(`${opsom(o)} ${o.length === 1 ? 'ging' : 'gingen'} op in ${n} en ${o.length === 1 ? 'telt' : 'tellen'} in alle jaren mee.`);
+    if (v > j0) z.push(`De cijfers beginnen in ${v}: toen veranderden de grenzen van ${n} zo dat eerdere jaren niet te vergelijken zijn.`);
+    if (o.length && leeg.length) z.push(`Voor ${opsom(leeg)} staat er niets: dan ontbreekt bij het CBS het cijfer van een van de gemeenten van toen.`);
+    zetNoot(id, z);
+  }
+  // Cijfers per wijk volgen de gemeente van het jaar zelf. j0: eerste jaar van de cijfers per wijk op deze pagina.
+  function herindWijk(id, c, n, j0) {
+    const o = oudSinds(c, j0), nw = NIEUWJ.get(c);
+    zetNoot(id, !o.length ? [] : [nw > j0 ? `Per wijk beginnen de cijfers in ${nw}, het eerste jaar van ${n}.` : `Per wijk staat er de gemeente van het jaar zelf: tot en met ${Math.max(...o.map(x => x.j)) - 1} zonder ${opsom(o.map(x => x.n))}. De regel voor de hele gemeente hier dus ook.`]);
+  }
+  /*/herindeling*/
+  const EERSTE = 2019;
+  const regioVraag = c => `(${regioFilter(c, EERSTE)} or RegioS eq 'NL01  ') and substringof('JJ',Perioden)`;
+  const WEG = { '0457': 2022 }; // Weesp: het CBS telt heel 2022 bij Amsterdam (toelichting 84847NED)
+  // de gemeenten van toen samen; Nederland blijft zoals het is
+  const samen = (rows, dims) => rows.filter(r => tr(r.RegioS) === 'NL01').concat(samenGm(rows.filter(r => tr(r.RegioS) !== 'NL01'), S.g.c, EERSTE, dims, { weg: WEG }));
 
   // ---------- staat ----------
   let S = null;
@@ -415,16 +473,20 @@ main > * { min-width: 0; }
     return d;
   }
   const LADERS = {
-    kern: { naam: 'adviezen en meldingen', q: c => `TypedDataSet?$filter=${regioFilter(c)}&$select=RegioS,Perioden,GestarteAdviezen_1,OntvangenMeldingenTotaal_2,GestarteAdviezen_13,OntvangenMeldingenTotaal_14`, dim: null },
-    wie: { naam: 'wie meldt', q: c => `TypedDataSet?$filter=${regioFilter(c)}`, dim: 'KenmerkenAdviezenMeldingen' },
-    aard: { naam: 'aard van het geweld', q: c => `TypedDataSet?$filter=${regioFilter(c)}&$select=RegioS,Perioden,KenmerkenAdviezenMeldingenDiensten,GestarteAdviezen_1,OntvangenMeldingen_2`, dim: 'KenmerkenAdviezenMeldingenDiensten' },
-    beoord: { naam: 'na de melding', q: c => `TypedDataSet?$filter=${regioFilter(c)}&$select=RegioS,Perioden,Veiligheidstaxatie,Veiligheidsbeoordeling,OntvangenMeldingen_1`, dim: null },
-    eerder: { naam: 'eerdere betrokkenheid', q: c => `TypedDataSet?$filter=${regioFilter(c)}`, dim: null }
+    kern: { naam: 'adviezen en meldingen', q: c => `TypedDataSet?$filter=${regioVraag(c)}&$select=RegioS,Perioden,GestarteAdviezen_1,OntvangenMeldingenTotaal_2,GestarteAdviezen_13,OntvangenMeldingenTotaal_14`, dim: null },
+    wie: { naam: 'wie meldt', q: c => `TypedDataSet?$filter=${regioVraag(c)}`, dim: 'KenmerkenAdviezenMeldingen' },
+    aard: { naam: 'aard van het geweld', q: c => `TypedDataSet?$filter=${regioVraag(c)}&$select=RegioS,Perioden,KenmerkenAdviezenMeldingenDiensten,GestarteAdviezen_1,OntvangenMeldingen_2`, dim: 'KenmerkenAdviezenMeldingenDiensten' },
+    beoord: { naam: 'na de melding', q: c => `TypedDataSet?$filter=${regioVraag(c)}&$select=RegioS,Perioden,Veiligheidstaxatie,Veiligheidsbeoordeling,OntvangenMeldingen_1`, dim: null },
+    eerder: { naam: 'eerdere betrokkenheid', q: c => `TypedDataSet?$filter=${regioVraag(c)}`, dim: null }
   };
   async function laad(k) {
     const L = LADERS[k];
     try {
-      const rows = await odata(T[k], L.q(S.g.c));
+      const rows = samen(await odata(T[k], L.q(S.g.c)), k === 'beoord' ? ['Veiligheidstaxatie', 'Veiligheidsbeoordeling'] : L.dim ? [L.dim] : []);
+      if (k === 'kern' && rows.some(r => r._som)) { // per 100.000 inwoners opnieuw, met de inwoners van de gemeenten van toen
+        const inw = new Map(samenGm(await odata('70072ned', `TypedDataSet?$filter=${regioFilter(S.g.c, EERSTE)} and Perioden ge '${EERSTE}JJ00'&$select=RegioS,Perioden,TotaleBevolking_1`), S.g.c, EERSTE, []).map(r => [r.Perioden, r.TotaleBevolking_1]));
+        rows.filter(r => r._som).forEach(r => [['GestarteAdviezen_13', 'GestarteAdviezen_1'], ['OntvangenMeldingenTotaal_14', 'OntvangenMeldingenTotaal_2']].forEach(([p, n]) => { const b = inw.get(r.Perioden); r[p] = r[n] != null && b ? Math.round(1e5 * r[n] / b) : null; }));
+      }
       if (k === 'beoord') {
         const d = { gm: {}, nl: {} };
         rows.forEach(r => {
@@ -450,11 +512,12 @@ main > * { min-width: 0; }
     fouten.clear(); toonMelding();
     $('#leadBig').textContent = g.n; $('#leadSub').textContent = 'cijfers ophalen bij het CBS…';
     ['#top3', '#trend', '#aard', '#wie', '#beoordeling', '#eerder', '#jaren', '#tabelIn', '#beoordelingLeg', '#eerderLeg'].forEach(s => { $(s).innerHTML = ''; });
-    $('#kleinInfo').hidden = true; $('#verdeelInfo').hidden = true;
+    $('#kleinInfo').hidden = true; $('#verdeelInfo').hidden = true; $('#herindNoot').hidden = true;
     voortgang(0, 2, 'Adviezen en meldingen ophalen…');
     await laad('kern');
     if (S.g !== g) return;
     S.opgehaald = new Date();
+    herindNoot('herindNoot', g.c, g.n, EERSTE);
     renderKern(); renderTrend();
     voortgang(1, 2, 'Aard, melders en vervolg ophalen…');
     await Promise.all(['wie', 'aard', 'beoord', 'eerder'].map(laad));

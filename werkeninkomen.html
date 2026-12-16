@@ -324,6 +324,7 @@ main > * { min-width: 0; }
       <div class="sectiekop"><h2 id="maandKop">Het bestand per maand</h2>
         <div class="seg" id="segPeriode" role="group" aria-label="Periode"><button type="button" data-p="5" aria-pressed="true">5 jaar</button><button type="button" data-p="0" aria-pressed="false">Sinds 2015</button></div>
       </div>
+      <p class="small muted" id="herindNoot" hidden></p>
       <div class="twee">
         <div class="chart totaal" id="chMaand"></div>
         <div class="chart" id="chPer"></div>
@@ -364,6 +365,7 @@ main > * { min-width: 0; }
       </div>
 
       <div class="sectiekop"><h2 id="wijkKop">Per wijk</h2><div class="jaren" id="jaren" role="group" aria-label="Jaar"></div></div>
+      <p class="small muted" id="herindWijk" hidden></p>
       <div class="split">
         <div class="mapwrap">
           <div class="maptools"><span class="small muted">Kaart kleurt naar</span><div class="seg" id="segMaat" role="group" aria-label="Kaart kleurt naar"><button type="button" data-m="alles" aria-pressed="false">Alles</button><button type="button" data-m="bijstand" aria-pressed="true">Bijstand</button><button type="button" data-m="ww" aria-pressed="false">WW</button><button type="button" data-m="ao" aria-pressed="false">Arbeidsongeschiktheid</button><button type="button" data-m="nap" aria-pressed="false">Werkenden</button></div></div>
@@ -391,7 +393,7 @@ main > * { min-width: 0; }
             <li><b>Uitkeringslasten</b>: op hetzelfde taakveld de sociale uitkeringen in geld (L4.1.1) plus subsidies (L4.2, waaronder loonkostensubsidie), min het verhaal van uitkeringen (B4.1.2). Uit de jaarrekening, tweede plaatsing waar die er is.</li>
             <li><b>Verschil (indicatie)</b>: rijksbudget min uitkeringslasten. Alleen voor jaren waarin de gemeente de uitkeringen zelf boekt.</li>
             <li><b>Lasten voor werk</b>: alle lasten (categorieën L) op taakveld 6.4 Wsw en beschut werk en 6.5 Arbeidsparticipatie, jaarrekening, tweede plaatsing waar die er is. Twee bedragen, geen baten en geen saldo. "Waarvan regeling" is de bijdrage aan gemeenschappelijke regelingen (L4.3.3) op hetzelfde taakveld. Taakveld 6.4 heet bij het CBS tot en met 2024 Begeleide participatie, vanaf 2025 WSW en beschut werk; de inhoud is gelijk gebleven.</li>
-            <li><b>Uitvoering via een regeling</b>: is de bijdrage aan gemeenschappelijke regelingen (L4.3.3) 50% of meer van uitkeringen plus die bijdrage, dan voert een regeling de bijstand uit. Tussen 10% en 50%: deels via een regeling.</li>
+            <li><b>Uitvoering via een regeling</b>: is de bijdrage aan gemeenschappelijke regelingen (L4.3.3) 50% of meer van uitkeringen plus die bijdrage, dan voert een regeling de bijstand uit. Tussen 10% en 50%: deels via een regeling. In beide gevallen staat er geen verschil.</li>
           </ul>
         </div>
         <div class="card">
@@ -406,6 +408,7 @@ main > * { min-width: 0; }
             <li><b>Voorzieningen, geen personen</b>: één persoon kan meer voorzieningen tegelijk hebben, en een voorziening kan naar iemand zonder bijstand gaan. Deel de voorzieningen dus niet door het aantal mensen in de bijstand. Ontbreken bij een gemeente de laatste maanden, dan heeft het CBS die cijfers (nog) niet ontvangen.</li>
             <li><b>Een ontbrekende maand</b>: heeft het CBS voor een soort uitkering in de laatste maand geen cijfer, dan staat per soort de laatste maand mét een cijfer, met de maand erbij.</li>
             <li><b>Per wijk</b>: zonder mensen in een instelling en dak- en thuislozen. Kleine aantallen laat het CBS weg (–); per 1.000 staat er alleen bij 250 of meer inwoners van 15 tot 65. De optelling van de wijken is daardoor lager dan het gemeentetotaal.</li>
+            <li><b>Samengevoegde gemeenten</b>: een opgeheven gemeente telt in alle jaren mee bij de gemeente waarin ze opging. De cijfers per 1.000 inwoners rekenen met de inwoners van diezelfde gemeenten, de bedragen met hun jaarrekeningen samen. Boekte een van die gemeenten de uitkeringen niet zelf, dan staan er geen uitkeringslasten en geen verschil. Ontbreekt het cijfer van een van de gemeenten van toen, dan blijft het leeg (–). Kwam of ging er door een opgedeelde gemeente of een nieuwe grens samen meer dan 2% van de inwoners, dan beginnen de cijfers in dat jaar. Het bestand per maand telt Weesp tot en met december 2022 apart; de leefvorm telt Weesp vanaf januari 2022 bij Amsterdam. Over 2022 heeft Weesp geen jaarrekening, dan staat die van Amsterdam er. Per wijk volgt de pagina de gemeente van het jaar zelf.</li>
             <li><b>Wijkindeling</b>: elk jaar in de indeling van dat jaar. Een wijk die anders is ingedeeld, is niet door de jaren te volgen; de tabel zet het vorige jaar alleen naast een wijk met dezelfde code.</li>
             <li><b>Geen oordeel</b>: meer bijstand kan meer armoede betekenen, een andere bevolking of een andere arbeidsmarkt, of een gemeente die mensen goed bereikt. Meer voorzieningen kan een actieve gemeente betekenen of een groep die meer steun nodig heeft. De cijfers laten het verschil zien, niet de oorzaak.</li>
           </ul>
@@ -419,7 +422,7 @@ main > * { min-width: 0; }
     <h2 id="vh">Verantwoording</h2>
     <p><b>Bron en peildatum.</b> CBS: personen met een uitkering per maand (80794ned: bijstand, WW, arbeidsongeschiktheid), bijstandsuitkeringen naar leefvorm per maand (82015NED), re-integratie- en participatievoorzieningen per maand (85588NED), inwoners per leeftijdsgroep (70072ned) en Kerncijfers wijken en buurten per jaar (uitkeringen per wijk, stand december; netto-arbeidsparticipatie). Bedragen uit de onbewerkte Iv3-data van gemeenten (CBS, jaarrekening, taakveld 6.3, 6.4 en 6.5). Wijkgrenzen via PDOK. Alles live opgehaald bij de gemeentekeuze; de laatste maand en het tijdstip van ophalen staan onder de cijfers.</p>
     <p><b>Licentie.</b> CBS: CC BY 4.0. Wijkgrenzen (CBS) en achtergrondkaart (BRT, Kadaster) via PDOK: CC BY 4.0.</p>
-    <p><b>Methode.</b> Aantallen zoals het CBS ze publiceert. Per 1.000 inwoners van 15 tot 65 jaar en het verschil tussen rijksbudget en uitkeringslasten rekent deze pagina zelf. De volledige uitleg staat na de gemeentekeuze onder "Zo is gerekend".</p>
+    <p><b>Methode.</b> Aantallen zoals het CBS ze publiceert; voor samengevoegde gemeenten telt de pagina de gemeenten van toen op. Per 1.000 inwoners van 15 tot 65 jaar en het verschil tussen rijksbudget en uitkeringslasten rekent deze pagina zelf. De volledige uitleg staat na de gemeentekeuze onder "Zo is gerekend".</p>
     <p><b>Wat dit niet is.</b> Geen tekort- of overschotmeter voor de bijstand en geen ranglijst van gemeenten of wijken. Geen werkloosheidscijfer en geen maat voor armoede: wie recht heeft op een uitkering maar die niet aanvraagt, staat er niet in. Geen effectmeting van re-integratie: of iemand na een voorziening werk vindt, publiceert het CBS niet per gemeente. Geen cijfers over instroom, uitstroom of duur van de bijstand. Geen optelling van gemeente en UWV.</p>
     <p><b>Bekende beperkingen.</b> In de uitkeringslasten zit ook de bijzondere bijstand. Voor gemeenten die de bijstand via een gemeenschappelijke regeling uitvoeren, staat geen vergelijking. Per wijk ontbreken kleine aantallen. Re-integratie bestaat alleen per gemeente, vanaf januari 2023, en alleen zoals de gemeente het aan het CBS levert; niet elke gemeente levert elke maand. Netto-arbeidsparticipatie per wijk komt later beschikbaar dan de uitkeringen.</p>
     <p><b>Maker en status.</b> Gemaakt door Josephine Linders, op eigen titel. Een bewerking van open data, geen officiële publicatie van een gemeente of van de bronhouder.</p>
@@ -450,7 +453,7 @@ main > * { min-width: 0; }
     return gj;
   }
 
-  const VERSIE = '2.1.2';
+  const VERSIE = '2.1.3';
   const PRODUCT = 'Werk en inkomen per wijk';
   const CBS = 'https://opendata.cbs.nl/ODataApi/OData/';
   const DD = 'https://dataderden.cbs.nl/ODataApi/OData/';
@@ -586,6 +589,7 @@ main > * { min-width: 0; }
     await Promise.all([laadBestand(), laadBev(), laadLeef(), laadRe()]);
     if (S.g !== g) return;
     S.opgehaald = new Date();
+    herindNoot('herindNoot', g.c, g.n, SAMEN0); herindWijk('herindWijk', g.c, g.n, EERSTE_KWB);
     renderKern(); renderMaand(); renderUwv(); renderLeef(); renderRe(); renderVoet();
     voortgang(2, 4, 'Bedragen uit de jaarrekeningen ophalen…');
     const geldKlaar = laadGeld().then(() => { if (S.g === g) { renderKern(); renderGeld(); renderVoet(); } });
@@ -608,9 +612,64 @@ main > * { min-width: 0; }
   }
 
   // ---------- bestand per maand (80794ned) ----------
+  /*herindeling*/
+  // ---------- samengevoegde gemeenten ----------
+  // Afgeleid uit de gebiedsbeschrijvingen van het CBS (recept herindeling): opgeheven gemeenten tellen in alle jaren mee bij de huidige.
+  // HERIND: huidige code[@eerste jaar van die code] → opgeheven code=naam=eerste 1 januari zonder eigen cijfer. VANAF: eerste jaar dat te vergelijken is (opgedeelde gemeente of grote grenswijziging).
+  const HERIND = '0014:0009=Ten Boer=2019,0017=Haren=2019|0299:0196=Rijnwaarden=2018|0363:0457=Weesp=2023|0385:0478=Zeevang=2016|0394:0393=Haarlemmerliede en Spaarnwoude=2019|0439:0370=Beemster=2022|0575:0576=Noordwijkerhout=2019|1940@2016:1921=De Friese Meren=2016|1942@2016:0381=Bussum=2016,0424=Muiden=2016,0425=Naarden=2016|1945@2016:0241=Groesbeek=2016|1948@2017:0844=Schijndel=2017,0846=Sint-Oedenrode=2017,0860=Veghel=2017|1950@2018:0007=Bellingwedde=2018,0048=Vlagtwedde=2018|1952@2018:0018=Hoogezand-Sappemeer=2018,0040=Slochteren=2018,1987=Menterwolde=2018|1954@2019:0881=Onderbanken=2019,0951=Nuth=2019,0962=Schinnen=2019|1959@2019:0738=Aalburg=2019,0870=Werkendam=2019,0874=Woudrichem=2019|1960@2019:0236=Geldermalsen=2019,0304=Neerijnen=2019,0733=Lingewaal=2019|1961@2019:0545=Leerdam=2019,0620=Vianen=2019,0707=Zederik=2019|1963@2019:0584=Oud-Beijerland=2019,0585=Binnenmaas=2019,0588=Korendijk=2019,0611=Cromstrijen=2019,0617=Strijen=2019|1970@2019:0058=Dongeradeel=2019,0079=Kollumerland en Nieuwkruisland=2019,1722=Ferwerderadiel=2019|1978@2019:0689=Giessenlanden=2019,1927=Molenwaard=2019|1979@2021:0003=Appingedam=2021,0010=Delfzijl=2021,0024=Loppersum=2021|1980@2022:0398=Heerhugowaard=2022,0416=Langedijk=2022|1982@2022:0756=Boxmeer=2022,0786=Grave=2022,0815=Mill en Sint Hubert=2022,1684=Cuijk=2022,1702=Sint Anthonis=2022|1991@2022:0856=Uden=2022,1685=Landerd=2022|1992@2023:0501=Brielle=2023,0530=Hellevoetsluis=2023,0614=Westvoorne=2023';
+  const VANAF = '0080:2018|0757:2021|0824:2021|0865:2021|1900:2018|1903:2018|1949:2018|1966:2019|1969:2019';
+  const OUDGM = new Map(), NIEUWJ = new Map();
+  HERIND.split('|').filter(Boolean).forEach(x => { const [k, w] = x.split(':'), [c, n] = k.split('@'); if (n) NIEUWJ.set(c, +n); OUDGM.set(c, w.split(',').map(y => { const [o, m, j] = y.split('='); return { c: o, n: m, j: +j }; })); });
+  const VANAFJ = new Map(VANAF.split('|').filter(Boolean).map(x => { const [c, j] = x.split(':'); return [c, +j]; }));
+  const oudSinds = (c, j0) => (OUDGM.get(c) || []).filter(o => o.j > j0);
+  const regioFilter = (c, j0, veld = 'RegioS') => '(' + [c].concat(oudSinds(c, j0).map(o => o.c)).map(x => `startswith(${veld},'GM${x}')`).join(' or ') + ')';
+  // De gemeenten van toen in jaar j. weg: code → jaar waarin een bron de opgeheven gemeente al bij de nieuwe telt (Weesp, 24 maart 2022).
+  const toenGm = (c, j, weg) => (j >= (NIEUWJ.get(c) || 0) ? [c] : []).concat((OUDGM.get(c) || []).filter(o => j < (weg && weg[o.c] || o.j)).map(o => o.c));
+  const getal = v => v == null || v === '' || isNaN(+v) || +v < -99990 ? null : +v;
+  // Telt rijen van de gemeenten van toen op per periode en categorie; ontbreekt een cijfer bij een van hen, dan blijft het leeg.
+  // o.veld: naam van de regiokolom; o.weg: zie toenGm; o.weeg: [aantal, cijfer, maal, decimalen]: het cijfer per 1.000 of in procenten opnieuw, gewogen naar de groep waarover het gaat.
+  // Een opgetelde rij heeft _som = true en _noemer = de grootte van die groep.
+  function samenGm(rows, c, j0, dims, o = {}) {
+    const veld = o.veld || 'RegioS', van = VANAFJ.get(c) || 0, jr = r => +String(r.Perioden).slice(0, 4), code = r => String(r[veld]).trim().slice(2, 6);
+    rows = rows.filter(r => jr(r) >= van);
+    if (!oudSinds(c, j0).length) return rows;
+    const tekst = new Set(['ID', veld, 'Perioden', ...dims]), groep = new Map();
+    rows.forEach(r => { const s = [r.Perioden, ...dims.map(d => r[d])].join('|'); if (!groep.has(s)) groep.set(s, []); groep.get(s).push(r); });
+    return [...groep.values()].map(g => {
+      const toen = toenGm(c, jr(g[0]), o.weg), rs = toen.map(x => g.find(r => code(r) === x));
+      if (toen.length === 1 && toen[0] === c) return rs[0];
+      const uit = { [veld]: 'GM' + c, Perioden: g[0].Perioden, _som: true }; dims.forEach(d => { uit[d] = g[0][d]; });
+      Object.keys(g[0]).filter(k => !tekst.has(k)).forEach(k => { const v = rs.map(r => r ? getal(r[k]) : null); uit[k] = !v.length || v.some(x => x == null) ? null : v.reduce((a, x) => a + x, 0); });
+      if (o.weeg) {
+        const [n, p, maal, dec] = o.weeg, gr = rs.map(r => r && getal(r[n]) != null && getal(r[p]) > 0 ? getal(r[n]) * maal / getal(r[p]) : null);
+        uit._noemer = !gr.length || gr.some(x => x == null) ? null : gr.reduce((a, x) => a + x, 0);
+        uit[p] = uit[n] != null && uit._noemer ? +(maal * uit[n] / uit._noemer).toFixed(dec) : null;
+      }
+      return uit;
+    }).filter(Boolean);
+  }
+  const opsom = a => a.length === 1 ? a[0] : `${a.slice(0, -1).join(', ')} en ${a[a.length - 1]}`;
+  function zetNoot(id, z) { const el = document.getElementById(id); if (el) { el.textContent = z.join(' '); el.hidden = !z.length; } }
+  // leeg: jaren zonder som op deze pagina
+  function herindNoot(id, c, n, j0, leeg = []) {
+    const o = oudSinds(c, j0).map(x => x.n), v = VANAFJ.get(c), z = [];
+    if (o.length) z.push(`${opsom(o)} ${o.length === 1 ? 'ging' : 'gingen'} op in ${n} en ${o.length === 1 ? 'telt' : 'tellen'} in alle jaren mee.`);
+    if (v > j0) z.push(`De cijfers beginnen in ${v}: toen veranderden de grenzen van ${n} zo dat eerdere jaren niet te vergelijken zijn.`);
+    if (o.length && leeg.length) z.push(`Voor ${opsom(leeg)} staat er niets: dan ontbreekt bij het CBS het cijfer van een van de gemeenten van toen.`);
+    zetNoot(id, z);
+  }
+  // Cijfers per wijk volgen de gemeente van het jaar zelf. j0: eerste jaar van de cijfers per wijk op deze pagina.
+  function herindWijk(id, c, n, j0) {
+    const o = oudSinds(c, j0), nw = NIEUWJ.get(c);
+    zetNoot(id, !o.length ? [] : [nw > j0 ? `Per wijk beginnen de cijfers in ${nw}, het eerste jaar van ${n}.` : `Per wijk staat er de gemeente van het jaar zelf: tot en met ${Math.max(...o.map(x => x.j)) - 1} zonder ${opsom(o.map(x => x.n))}. De regel voor de hele gemeente hier dus ook.`]);
+  }
+  /*/herindeling*/
+  const SAMEN0 = 2015;
+  // de gemeenten van toen samen; Nederland blijft zoals het is
+  const samen = (rows, dims, o) => rows.filter(r => tr(r.RegioS).startsWith('NL')).concat(samenGm(rows.filter(r => !tr(r.RegioS).startsWith('NL')), S.g.c, SAMEN0, dims, o));
   async function laadBestand() {
     try {
-      const rows = await odata(CBS, T.bestand, `TypedDataSet?$filter=${q(`(RegioS eq 'GM${S.g.c}' or startswith(RegioS,'NL01')) and Perioden ge '${EERSTE_MAAND}'`)}&$select=RegioS,Perioden,BijstandTotDeAOWLeeftijd_7,Werkloosheid_4,ArbeidsongeschiktheidTotaal_8`);
+      const rows = samen(await odata(CBS, T.bestand, `TypedDataSet?$filter=${q(`(${regioFilter(S.g.c, SAMEN0)} or startswith(RegioS,'NL01')) and Perioden ge '${EERSTE_MAAND}'`)}&$select=RegioS,Perioden,BijstandTotDeAOWLeeftijd_7,Werkloosheid_4,ArbeidsongeschiktheidTotaal_8`), []);
       const gm = {}, nl = {};
       const uwv = { ww: { gm: {}, nl: {} }, ao: { gm: {}, nl: {} } };
       rows.forEach(r => {
@@ -629,7 +688,7 @@ main > * { min-width: 0; }
   // inwoners van 15 tot 65 jaar op 1 januari (70072ned)
   async function laadBev() {
     try {
-      const rows = await odata(CBS, T.bev, `TypedDataSet?$filter=${q(`(RegioS eq 'GM${S.g.c}' or startswith(RegioS,'NL01')) and Perioden ge '2015JJ00'`)}&$select=RegioS,Perioden,k_15Tot25Jaar_5,k_25Tot45Jaar_6,k_45Tot65Jaar_7`);
+      const rows = samen(await odata(CBS, T.bev, `TypedDataSet?$filter=${q(`(${regioFilter(S.g.c, SAMEN0)} or startswith(RegioS,'NL01')) and Perioden ge '2015JJ00'`)}&$select=RegioS,Perioden,k_15Tot25Jaar_5,k_25Tot45Jaar_6,k_45Tot65Jaar_7`), []);
       const gm = {}, nl = {};
       rows.forEach(r => {
         const j = +r.Perioden.slice(0, 4);
@@ -648,7 +707,7 @@ main > * { min-width: 0; }
   const LEEF = [['LeefvormAlleenstaande_2', 'a', 'Alleenstaande'], ['LeefvormAlleenstaandeOuder_3', 'o', 'Alleenstaande ouder'], ['LeefvormEchtPaar_4', 'p', 'Paar']];
   async function laadLeef() {
     try {
-      const rows = await odata(CBS, T.leef, `TypedDataSet?$filter=${q(`(RegioS eq 'GM${S.g.c}' or startswith(RegioS,'NL01')) and UitkeringenInRelatieMetDeAOW eq '90210' and Perioden ge '${EERSTE_MAAND}'`)}&$select=RegioS,Perioden,AantalBijstandsuitkeringen_1,LeefvormAlleenstaande_2,LeefvormAlleenstaandeOuder_3,LeefvormEchtPaar_4`);
+      const rows = samen(await odata(CBS, T.leef, `TypedDataSet?$filter=${q(`(${regioFilter(S.g.c, SAMEN0)} or startswith(RegioS,'NL01')) and UitkeringenInRelatieMetDeAOW eq '90210' and Perioden ge '${EERSTE_MAAND}'`)}&$select=RegioS,Perioden,AantalBijstandsuitkeringen_1,LeefvormAlleenstaande_2,LeefvormAlleenstaandeOuder_3,LeefvormEchtPaar_4`), [], { weg: { '0457': 2022 } }); // Weesp: in deze tabel vanaf januari 2022 bij Amsterdam
       const gm = {}, nl = {};
       rows.forEach(r => {
         const p = tr(r.Perioden); if (!/MM\d\d$/.test(p) || !geldig(r.AantalBijstandsuitkeringen_1)) return;
@@ -705,30 +764,37 @@ main > * { min-width: 0; }
     const jaren = Object.keys(IV3).map(Number).sort();
     const d = {}, pd = {}; let mis = 0;
     await Promise.all(jaren.map(async j => {
-      const f = `startswith(Gemeenten,'GM${c}') and (startswith(TaakveldBalanspost,'6.3') or startswith(TaakveldBalanspost,'6.4') or startswith(TaakveldBalanspost,'6.5')) and Verslagsoort eq '${j}X005'`;
+      if (j < (VANAFJ.get(c) || 0)) return;
+      const toen = toenGm(c, j, { '0457': 2022 }), er = {}, erP = new Set(); // Weesp: in de jaarrekening 2022 bij Amsterdam
+      const f = `${regioFilter(c, j, 'Gemeenten')} and (startswith(TaakveldBalanspost,'6.3') or startswith(TaakveldBalanspost,'6.4') or startswith(TaakveldBalanspost,'6.5')) and Verslagsoort eq '${j}X005'`;
       try {
-        const rows = await odata(DD, IV3[j], `TypedDataSet?$filter=${q(f)}&$select=TaakveldBalanspost,Categorie,k_1ePlaatsing_1,k_2ePlaatsing_2`);
+        const rows = await odata(DD, IV3[j], `TypedDataSet?$filter=${q(f)}`);
         const o = { budget: 0, uitk: 0, subs: 0, verhaal: 0, gr: 0 }; let gevuld = false;
         const p = { '6.4': { l: 0, gr: 0, gevuld: false }, '6.5': { l: 0, gr: 0, gevuld: false } };
         rows.forEach(r => {
-          const tv = tr(r.TaakveldBalanspost), cat = tr(r.Categorie);
+          const tv = tr(r.TaakveldBalanspost), cat = tr(r.Categorie != null ? r.Categorie : r.Categorieen); // vanaf 2027 heet de kolom anders
           const v = r.k_2ePlaatsing_2 != null ? r.k_2ePlaatsing_2 : r.k_1ePlaatsing_1;
           if (v == null) return;
           if (p[tv]) { // participatie: alle lasten op het taakveld, geen baten, geen saldo
-            if (cat[0] === 'L') { p[tv].l += v; p[tv].gevuld = true; }
+            if (cat[0] === 'L') { p[tv].l += v; p[tv].gevuld = true; erP.add(tr(r.Gemeenten).slice(2, 6)); }
             if (cat === 'L4.3.3') p[tv].gr += v;
             return;
           }
           if (tv !== '6.3') return;
           const k = CATS[cat]; if (!k) return;
           o[k] += v; gevuld = true;
+          const e = er[tr(r.Gemeenten).slice(2, 6)] ??= { uitk: 0, gr: 0 }; if (k in e) e[k] += v;
         });
+        if (toen.some(x => !er[x])) gevuld = false; // een van de gemeenten van toen ontbreekt: geen som
+        if (toen.some(x => !erP.has(x))) p['6.4'].gevuld = p['6.5'].gevuld = false;
         if (p['6.4'].gevuld || p['6.5'].gevuld) pd[j] = { wsw: p['6.4'].gevuld ? p['6.4'].l : null, wswGr: p['6.4'].gr, arb: p['6.5'].gevuld ? p['6.5'].l : null, arbGr: p['6.5'].gr };
         if (!gevuld) return;
         o.lasten = o.uitk + o.subs - o.verhaal;
         const basis = o.uitk + o.gr;
         o.aandeelGr = basis > 0 ? o.gr / basis : null;
         o.groep = o.aandeelGr == null ? 'geen' : o.aandeelGr >= 0.5 ? 'gr' : o.aandeelGr >= 0.1 ? 'deels' : 'zelf';
+        // samengevoegd: boekte een van de gemeenten van toen de uitkeringen niet zelf, dan is de som van de lasten niet volledig
+        if (toen.length > 1 && toen.some(x => !(er[x].uitk + er[x].gr > 0) || er[x].gr / (er[x].uitk + er[x].gr) >= 0.5)) o.groep = 'gemengd';
         o.verschil = o.groep === 'zelf' ? o.budget - o.lasten : null;
         d[j] = o;
       } catch (e) { mis++; }
@@ -992,16 +1058,16 @@ main > * { min-width: 0; }
     uit.hidden = false; uit.querySelector('p').innerHTML = t;
     const jr = ge.jaren;
     const series = [{ naam: 'Rijksbudget (B4.3.1)', kleur: 'var(--accent)', stip: true, punten: jr.map(j => ({ x: j, v: ge.d[j].budget / 1000 })) }];
-    if (ol.groep !== 'gr') series.push({ naam: 'Uitkeringslasten', kleur: 'var(--vw-2)', stip: true, punten: jr.map(j => ({ x: j, v: ge.d[j].groep === 'gr' ? null : ge.d[j].lasten / 1000 })) });
+    if (ol.groep !== 'gr') series.push({ naam: 'Uitkeringslasten', kleur: 'var(--vw-2)', stip: true, punten: jr.map(j => ({ x: j, v: zonderLasten(ge.d[j]) ? null : ge.d[j].lasten / 1000 })) });
     grafiek($('#chGeld'), {
       titel: ol.groep === 'gr' ? 'Rijksbudget' : 'Rijksbudget en uitkeringslasten', laatst: `${fMln(ol.budget)} <span class="muted">${jl}</span>`,
       sub: 'taakveld 6.3, jaarrekening, € mln', fy: v => nf.format(v),
       series,
-      tip: i => { const j = jr[i], o = ge.d[j]; return `<b>${j}</b><br>Rijksbudget: <span class="num">${fMln(o.budget)}</span>${o.groep !== 'gr' ? `<br>Uitkeringslasten: <span class="num">${fMln(o.lasten)}</span>` : ''}${o.verschil != null ? `<br>Verschil (indicatie): <span class="num">${fMlnT(o.verschil)}</span>` : `<br><span class="muted">${groepTekst(o)}</span>`}${noot(j, o) ? `<br><span class="muted">${noot(j, o)}</span>` : ''}`; },
+      tip: i => { const j = jr[i], o = ge.d[j]; return `<b>${j}</b><br>Rijksbudget: <span class="num">${fMln(o.budget)}</span>${!zonderLasten(o) ? `<br>Uitkeringslasten: <span class="num">${fMln(o.lasten)}</span>` : ''}${o.verschil != null ? `<br>Verschil (indicatie): <span class="num">${fMlnT(o.verschil)}</span>` : `<br><span class="muted">${groepTekst(o)}</span>`}${noot(j, o) ? `<br><span class="muted">${noot(j, o)}</span>` : ''}`; },
       noot: (ol.groep === 'zelf' ? 'Twee bedragen, geen saldo. De bijzondere bijstand zit in de lasten. ' : '') + (ol.groep !== 'gr' && jr.some(j => JAARNOOT[j]) ? '2020–2021: Tozo in budget en lasten. 2022–2023: de energietoeslag kan in de lasten zitten.' : '')
     });
     const m = v => nf1.format(v / 1000);
-    const kol = [['Rijksbudget', o => m(o.budget)], ['Uitkeringen', o => m(o.uitk)], ['Subsidies', o => m(o.subs)], ['Verhaal', o => o.verhaal ? '−' + m(o.verhaal) : m(0)], ['Uitkeringslasten', o => o.groep === 'gr' ? '–' : m(o.lasten)], ['Verschil (indicatie)', o => o.verschil == null ? '–' : Math.abs(o.verschil) < 50 ? '±0,0' : (o.verschil > 0 ? '+' : '−') + m(Math.abs(o.verschil))], ['Bijdrage aan regeling', o => m(o.gr)]];
+    const kol = [['Rijksbudget', o => m(o.budget)], ['Uitkeringen', o => m(o.uitk)], ['Subsidies', o => m(o.subs)], ['Verhaal', o => o.verhaal ? '−' + m(o.verhaal) : m(0)], ['Uitkeringslasten', o => zonderLasten(o) ? '–' : m(o.lasten)], ['Verschil (indicatie)', o => o.verschil == null ? '–' : Math.abs(o.verschil) < 50 ? '±0,0' : (o.verschil > 0 ? '+' : '−') + m(Math.abs(o.verschil))], ['Bijdrage aan regeling', o => m(o.gr)]];
     $('#geldTabel').innerHTML = `<p class="small muted" style="margin:8px 12px 0">Bedragen in € mln, jaarrekening.</p><table><thead><tr><th>Jaar</th>${kol.map(k => `<th class="r">${k[0]}</th>`).join('')}<th>Uitvoering</th></tr></thead><tbody>${jr.slice().reverse().map(j => { const o = ge.d[j]; return `<tr><td>${j}</td>${kol.map(k => `<td class="r">${k[1](o)}</td>`).join('')}<td class="small">${groepTekst(o)}${noot(j, o) ? `<br><span class="muted">${noot(j, o)}</span>` : ''}</td></tr>`; }).join('')}</tbody></table>`;
   }
   // participatie: lasten 6.4 en 6.5 als twee bedragen, zonder baten en zonder saldo
@@ -1031,7 +1097,8 @@ main > * { min-width: 0; }
   // jaren met een eenmalige regeling op hetzelfde taakveld
   const JAARNOOT = { 2020: 'Tozo in budget en lasten', 2021: 'Tozo in budget en lasten', 2022: 'energietoeslag in de lasten', 2023: 'energietoeslag in de lasten' };
   const noot = (j, o) => JAARNOOT[j] && (o.groep !== 'gr' || j <= 2021) ? JAARNOOT[j] : '';
-  const groepTekst = o => o.groep === 'zelf' ? 'zelf' : o.groep === 'gr' ? 'via een regeling' : o.groep === 'deels' ? `deels via een regeling (${Math.round(100 * o.aandeelGr)}%)` : 'geen uitkeringen op 6.3';
+  const zonderLasten = o => o.groep === 'gr' || o.groep === 'gemengd';
+  const groepTekst = o => o.groep === 'gemengd' ? 'niet elke gemeente van toen boekte de uitkeringen zelf' : o.groep === 'zelf' ? 'zelf' : o.groep === 'gr' ? 'via een regeling' : o.groep === 'deels' ? `deels via een regeling (${Math.round(100 * o.aandeelGr)}%)` : 'geen uitkeringen op 6.3';
 
   // ---------- wijken ----------
   function laadWijkC(c, j) {
