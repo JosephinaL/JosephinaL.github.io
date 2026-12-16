@@ -2,7 +2,7 @@
 
 Van open data naar een bruikbaar instrument, voor elke gemeente. Door Josephine Linders.
 
-**Site:** https://josephinelinders.nl
+**Site:** [www.OpenDataAtelier.nl](https://www.opendataatelier.nl)
 
 Instrumenten voor gemeentelijke vraagstukken, gebouwd op openbare registraties. Geen rapporten en geen dashboards: met een instrument kies je zelf waar je kijkt. Elk instrument werkt voor alle 342 Nederlandse gemeenten: kies een gemeente en de pagina rekent ter plekke. Geen installatie, geen account.
 

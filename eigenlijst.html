@@ -357,7 +357,7 @@ label.check { display: flex; gap: 8px; align-items: baseline; }
           </fieldset>
           <div class="deelopties">
             <label class="field"><span class="small muted">Titel boven kaart en tabel</span><input id="titelInput" type="text"></label>
-            <label class="check small"><input type="checkbox" id="makerCheck" checked> Vermeld "Gemaakt met Eigen lijst op de kaart · josephinelinders.nl"</label>
+            <label class="check small"><input type="checkbox" id="makerCheck" checked> Vermeld "Gemaakt met Eigen lijst op de kaart · www.OpenDataAtelier.nl"</label>
           </div>
         </div>
         <div class="rij">
@@ -1490,7 +1490,7 @@ TST-014;Testobject 14;Kantoor;;;;ZLE00;P;3600;2;;;;;Fictief kantoren;appartement
   const $ = s => document.querySelector(s);
   const E = window.EigenLijst;
   const ST = E.STATUS;
-  const VERSIE = '0.5.1';
+  const VERSIE = '0.5.2';
   const ORDER = ['bag', 'label_c', 'controleren', 'in_orde', 'niet'];
   const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
   const col = s => css('--st-' + s);
@@ -2056,7 +2056,7 @@ TST-014;Testobject 14;Kantoor;;;;ZLE00;P;3600;2;;;;;Fictief kantoren;appartement
     const lijst = state.bron === 'voorbeeld' ? 'lijst: Gemeente Amsterdam, Gemeentelijk Vastgoed (open data)' : state.bron === 'ggmtest' ? 'lijst: synthetische testset (verzonnen gegevens op echte BAG-objecten)' : 'lijst: eigen gegevens van de gemeente';
     return `Bronnen: ${lijst}; BAG en kadastrale kaart (Kadaster); energielabels (RIVM, afgeleid uit EP-Online van RVO); rijksmonumenten (RCE); gemeentelijke monumenten (Kadaster, Wkpb); buurten (CBS ${state.res.wbJaar || ''}); achtergrondkaart (Kadaster, via PDOK). Gekoppeld op ${datumTekst()}. Signalen zijn indicatief, geen vaststelling.` + (state.niveau === 'buurt' ? ' Aantallen van 1 of 2 zijn afgeschermd.' : '');
   }
-  const makerTekst = () => $('#makerCheck').checked ? 'Gemaakt met Eigen lijst op de kaart · josephinelinders.nl' : '';
+  const makerTekst = () => $('#makerCheck').checked ? 'Gemaakt met Eigen lijst op de kaart · www.OpenDataAtelier.nl' : '';
   const titel = () => $('#titelInput').value.trim() || `Eigen lijst op de kaart · ${state.res.gm.naam}`;
 
   // ---------- kaart als afbeelding ----------
