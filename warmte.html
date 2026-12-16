@@ -201,6 +201,16 @@ footer { font-size: .8rem; color: var(--muted); border-top: 1px solid var(--line
 .herken .meld > span:first-child { flex-basis: 100%; }
 .herken .meld a.btn { text-decoration: none; color: inherit; }
 .herken .meld a.btn.primary { background: var(--accent); color: var(--accent-fg, var(--accent-ink, #fff)); border-color: var(--accent); }
+.soortgas { display: grid; grid-template-columns: minmax(120px, max-content) max-content max-content minmax(80px, 1fr) max-content; gap: 6px 14px; align-items: center; font-size: .9rem; }
+.soortgas .kop { font-size: .78rem; color: var(--muted); }
+.soortgas .v { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.soortgas .t { position: relative; height: 14px; background: var(--sunk); border-radius: 0 3px 3px 0; }
+.soortgas .t i { display: block; height: 100%; background: var(--seq-4); border-radius: 0 3px 3px 0; }
+.soortgas .t b { position: absolute; top: -3px; bottom: -3px; width: 2px; margin-left: -1px; background: var(--fg); }
+.soortgas .ref { color: var(--muted); }
+.soortgas .lijn { grid-column: 1 / -1; border-top: 1px solid var(--line); }
+.mix { margin: 2px 0 6px; max-width: 80ch; }
+@media (max-width: 620px) { .soortgas { grid-template-columns: minmax(0, 1fr) max-content max-content; gap: 4px 10px; } .soortgas .t { grid-column: 1 / -1; order: 0; margin-bottom: 4px; } .soortgas .ref, .soortgas .kop:nth-child(4) { display: none; } }
 .verantwoording { font-size: .82rem; color: var(--muted); display: grid; gap: 7px; margin: 28px 0 0; padding-top: 14px; border-top: 1px solid var(--line); max-width: 92ch; }
 .verantwoording h2 { font-size: .95rem; margin: 0 0 2px; }
 .verantwoording p { margin: 0; overflow-wrap: anywhere; }
@@ -348,6 +358,13 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
       </div>
       <div class="chart" id="chVerd"></div>
 
+      <!-- gas per soort woning -->
+      <div class="sectiekop">
+        <div><span class="eyebrow">Gasverbruik</span><h2 id="soortKop">Gas per soort woning</h2></div>
+        <p class="small muted">Een vrijstaand huis gebruikt meer gas dan een appartement. Vergelijk daarom dezelfde soort woning.</p>
+      </div>
+      <div class="chart" id="chSoort"></div>
+
       <!-- ISDE -->
       <div class="sectiekop">
         <div><span class="eyebrow">ISDE-subsidie</span><h2 id="isdeKop">Met ISDE-subsidie verduurzaamd</h2></div>
@@ -401,6 +418,8 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
             <li><b>Gemengd of onbekend</b>: wat overblijft van 100%, bijvoorbeeld een hybride warmtepomp naast een cv-ketel, of een woning waarvan het CBS de verwarming niet kon afleiden. Deze pagina rekent dat deel zelf uit.</li>
             <li><b>Elektrisch verwarmd</b> en <b>stadsverwarming</b>: losse aandelen. Ze overlappen elkaar en vallen grotendeels binnen aardgasvrij. Daarom staan ze niet in de balk en tel je ze niet op.</li>
             <li><b>Gas per woning</b>: het gemiddelde gasverbruik over alle woningen in de buurt, ook die zonder gas (die tellen met 0). In een buurt die van het gas af gaat, daalt het vanzelf.</li>
+            <li><b>Gas per soort woning</b>: het gemiddelde van het CBS per woningtype, en voor eigen woningen en huurwoningen. Het aantal woningen per soort is een schatting: de woningvoorraad maal het aandeel van die soort. Onder 30 woningen staat er geen cijfer.</li>
+            <li><b>Dezelfde soorten woningen</b>: een eigen berekening. Het gas per woningtype in de gemeente, gewogen met de woningtypen van de buurt. Alleen bij minstens 100 woningen en minder dan 20% aardgasvrij. Een verschil onder 5% heet "ongeveer gelijk".</li>
             <li><b>Stroom per woning</b>: gemiddelde levering van het net; teruglevering is wat woningen met zonnepanelen aan het net teruggeven.</li>
             <li><b>Ca. woningen</b>: aandeel maal de woningvoorraad op 1 januari, afgerond op tientallen.</li>
             <li><b>Kaartkleuren</b>: vijf klassen met elk ongeveer evenveel buurten van de gekozen gemeente. Zo zie je verschillen binnen de gemeente.</li>
@@ -415,6 +434,7 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
             <li><b>Een wijk of buurt kiezen</b>: kerncijfers, verdeling, kaart en dossier volgen je keuze, met de link mee. Opvallend kijkt altijd naar de hele gemeente.</li>
             <li><b>Niet gepubliceerd is niet nul</b>: de verwarmingswijze en zonnestroom staan er pas vanaf 100 woningen in de buurt, stadsverwarming vanaf tien woningen. Op de kaart grijs met een stippelrand. Bij sommige gemeenten ontbreekt stadsverwarming voor de gemeente als geheel, terwijl een of meer buurten het wel hebben; dat is zo gepubliceerd door het CBS.</li>
             <li><b>Gas tussen buurten vergelijken</b>: een buurt met vrijstaande huizen of oude woningen verbruikt meer gas dan een buurt met nieuwe appartementen. Een hoog verbruik zegt niets over de bewoners.</li>
+            <li><b>Wat er overblijft, is niet verklaard</b>: ook bij dezelfde soorten woningen spelen bouwjaar, grootte, isolatie en het aantal bewoners mee. Het verschil zegt dus niet dat een buurt slecht geïsoleerd is of dat bewoners zuinig of onzuinig zijn. In een gemeente met veel aardgasvrije woningen ligt het gemiddelde lager; een buurt op gas komt er dan vanzelf boven uit.</li>
             <li><b>Korte reeks</b>: aardgasvrij, elektrisch verwarmd en zonnestroom bestaan in deze vorm pas vanaf 2024. Een verschil van een of twee procentpunt kan afronding zijn.</li>
             <li><b>ISDE is niet alles</b>: alleen uitbetaalde ISDE, geen maatregelen zonder subsidie of met een andere regeling (zoals de subsidie voor VvE's, het Warmtefonds of een gemeentelijke regeling). Een warmtepomp is hybride of volledig elektrisch; met een hybride blijft de cv-ketel staan en telt de woning hierboven als gemengd. Het CBS gebruikt ISDE zelf als een van de bronnen voor de verwarmingswijze, dus de twee zijn geen losse metingen.</li>
             <li><b>ISDE is geen geld van de gemeente</b>: RVO betaalt de eigenaar. Uitzondering: sinds februari 2024 kan een gemeente de subsidie namens eigenaren aanvragen en ontvangen; hoe vaak dat gebeurt, staat niet op deze pagina. Voor isolatie krijgen gemeenten wel apart geld van het Rijk, via de regeling Lokale aanpak isolatie. Voor wie die regeling is, staat op <a href="energiearmoede.html#deel=isolatie">Energiearmoede per buurt</a>.</li>
@@ -432,11 +452,11 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
 
   <section class="verantwoording" aria-labelledby="vh">
     <h2 id="vh">Verantwoording</h2>
-    <p><b>Bron en peildatum.</b> CBS: Kerncijfers wijken en buurten, thema Energie en Wonen (2024: 85984NED; 2025: 86165NED; een nieuwere jaartabel komt vanzelf mee zodra de energiecijfers erin staan). Energiecijfers over het hele jaar, woningvoorraad op 1 januari. Wijk- en buurtgrenzen van hetzelfde jaar via PDOK. Alles live opgehaald bij de gemeentekeuze. Het tijdstip van ophalen staat onder de cijfers. ISDE: RVO, <a href="https://www.rvo.nl/subsidies-financiering/isde/budget">ISDE Downloadbestand</a> (versie <span data-isde="versie">november 2026</span>: uitbetaalde aanvragen <span data-isde="periode">2021 tot en met november 2026</span>, peildatum <span data-isde="peildatum">4 december 2026</span>), per gemeente en buurt vooraf samengevat in de <a href="https://github.com/JosephinaL/bag-werkbank">BAG-werkbank</a> (map <code>isde/</code>), met de woningen per buurt uit dezelfde werkbank (BAG, stand <span data-isde="bag">30 november 2026</span>). Maandelijks ververst. Warmtenetten in ontwikkeling: RVO, <a href="https://data.overheid.nl/dataset/78166-warmtenetten-in-ontwikkeling">WarmteAtlas</a>, live opgehaald; de standdatum verschilt per project en staat in de lijst. RVO noemt geen vast ritme voor het bijwerken.</p>
+    <p><b>Bron en peildatum.</b> CBS: Kerncijfers wijken en buurten, thema Energie en Wonen (2024: 85984NED; 2025: 86165NED; een nieuwere jaartabel komt vanzelf mee zodra de energiecijfers erin staan). Energiecijfers over het hele jaar, woningvoorraad op 1 januari. Wijk- en buurtgrenzen van hetzelfde jaar via PDOK. Gas per soort woning: CBS, Energieverbruik particuliere woningen; woningtype, wijken en buurten (2024: 86159NED; 2025: 86333NED, voorlopig). Alles live opgehaald bij de gemeentekeuze. Het tijdstip van ophalen staat onder de cijfers. ISDE: RVO, <a href="https://www.rvo.nl/subsidies-financiering/isde/budget">ISDE Downloadbestand</a> (versie <span data-isde="versie">november 2026</span>: uitbetaalde aanvragen <span data-isde="periode">2021 tot en met november 2026</span>, peildatum <span data-isde="peildatum">4 december 2026</span>), per gemeente en buurt vooraf samengevat in de <a href="https://github.com/JosephinaL/bag-werkbank">BAG-werkbank</a> (map <code>isde/</code>), met de woningen per buurt uit dezelfde werkbank (BAG, stand <span data-isde="bag">30 november 2026</span>). Maandelijks ververst. Warmtenetten in ontwikkeling: RVO, <a href="https://data.overheid.nl/dataset/78166-warmtenetten-in-ontwikkeling">WarmteAtlas</a>, live opgehaald; de standdatum verschilt per project en staat in de lijst. RVO noemt geen vast ritme voor het bijwerken.</p>
     <p><b>Licentie.</b> CBS: CC BY 4.0. Wijk- en buurtgrenzen (CBS) en achtergrondkaart (BRT, Kadaster) via PDOK: CC BY 4.0. ISDE Downloadbestand: openbaar gepubliceerd door RVO; hergebruik bevestigd door RVO per e-mail op 1 december 2026 (geen licentienaam). Warmtenetten in ontwikkeling (RVO): publiek domein. BAG: CC0.</p>
-    <p><b>Methode.</b> De aandelen en gemiddelden zijn die van het CBS. Deze pagina rekent alleen het deel "gemengd of onbekend" uit (100% min aardgaswoningen min aardgasvrij), het verschil met het vorige jaar en het aantal woningen bij een aandeel (bij benadering). De ISDE-cijfers zijn eigen tellingen per buurt uit het bestand van RVO, gedeeld door het aantal woningen uit de BAG. De volledige uitleg staat na de gemeentekeuze onder "Zo is gerekend".</p>
+    <p><b>Methode.</b> De aandelen en gemiddelden zijn die van het CBS. Deze pagina rekent alleen het deel "gemengd of onbekend" uit (100% min aardgaswoningen min aardgasvrij), het verschil met het vorige jaar, het aantal woningen bij een aandeel (bij benadering) en het gasverbruik van de gemeente bij dezelfde woningtypen als de buurt. De ISDE-cijfers zijn eigen tellingen per buurt uit het bestand van RVO, gedeeld door het aantal woningen uit de BAG. De volledige uitleg staat na de gemeentekeuze onder "Zo is gerekend".</p>
     <p><b>Wat dit niet is.</b> Geen advies over het warmtealternatief per buurt, geen planning of volgorde van buurten die van het aardgas af gaan (ook de projecten voor een warmtenet zijn dat niet), geen ranglijst tussen buurten of gemeenten en geen oordeel over hoe ver een gemeente is. Nederland staat er alleen als referentiepunt. Alleen woningen: kantoren en andere gebouwen staan in <a href="labelc.html">Label C-kantoren</a>.</p>
-    <p><b>Bekende beperkingen.</b> Verwarmingswijze en zonnestroom per buurt pas vanaf 100 woningen, stadsverwarming vanaf tien. De verwarmingswijze is afgeleid uit registraties, niet opgenomen in de woning. De reeks begint in 2024. Gas per woning telt aardgasvrije woningen mee met 0. ISDE: alleen uitbetaalde subsidie; hybride en volledig elektrische warmtepompen zijn niet te onderscheiden; circa 3% van de maatregelen heeft geen buurt; de ISDE-buurten volgen de indeling 2026. Warmtenetten in ontwikkeling: niet volledig, gebieden bij benadering; RVO legt de namen van de fasen niet uit, ook niet in de <a href="https://rvo-nl.github.io/EnergieWiki/#WarmtenettenInOntwikkeling">toelichting op de kaartlaag</a>.</p>
+    <p><b>Bekende beperkingen.</b> Verwarmingswijze en zonnestroom per buurt pas vanaf 100 woningen, stadsverwarming vanaf tien. De verwarmingswijze is afgeleid uit registraties, niet opgenomen in de woning. De reeks begint in 2024. Gas per woning telt aardgasvrije woningen mee met 0. Gas per soort woning gaat alleen over woningen met uitsluitend een woonfunctie, en kent geen bouwjaar of grootte. ISDE: alleen uitbetaalde subsidie; hybride en volledig elektrische warmtepompen zijn niet te onderscheiden; circa 3% van de maatregelen heeft geen buurt; de ISDE-buurten volgen de indeling 2026. Warmtenetten in ontwikkeling: niet volledig, gebieden bij benadering; RVO legt de namen van de fasen niet uit, ook niet in de <a href="https://rvo-nl.github.io/EnergieWiki/#WarmtenettenInOntwikkeling">toelichting op de kaartlaag</a>.</p>
     <p><b>Maker en status.</b> Gemaakt door Josephine Linders, op eigen titel. Een bewerking van open data, geen officiële publicatie van een gemeente of van de bronhouder.</p>
     <p><b>Gebruik.</b> © Josephine Linders. Linken, citeren en screenshots gebruiken mag, met vermelding van de pagina en de bron van de cijfers. De pagina kopiëren, aanpassen of elders publiceren alleen na overleg, via <a href="./#samenwerken">Samenwerken</a>.</p>
     <p><b>Contact en correcties.</b> Fout gezien in een cijfer of een tekst? Meld het openbaar via een <a href="https://github.com/josephinal/josephinal.github.io/issues/new">GitHub-issue</a> (gratis account nodig, geen persoonsgegevens) of bekijk <a href="https://github.com/josephinal/josephinal.github.io/issues">eerdere meldingen</a>. Na de gemeentekeuze staat onder de kerncijfers het blok "Herken je je gemeente niet?", met een melding per e-mail waarin gemeente en versie al zijn ingevuld. <a href="colofon.html">Colofon en privacy</a>.</p>
@@ -466,7 +486,7 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
     return gj;
   }
 
-  const VERSIE = '1.3.4';
+  const VERSIE = '1.4';
   // ISDE per buurt: vooraf samengevat in de BAG-werkbank (map isde/), buurtindeling 2026
   const ISDE = '/bag-werkbank/isde/';
   const ITECH = [['wp', 'Warmtepomp'], ['glas', 'Glas, deuren en panelen'], ['vloer', 'Vloer- en bodemisolatie'], ['spouw', 'Spouwmuurisolatie'], ['dak', 'Dakisolatie'], ['gevel', 'Gevelisolatie'], ['zb', 'Zonneboiler']];
@@ -485,7 +505,8 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
   const VELD = {
     won: 'Woningvoorraad', gas: 'GemiddeldAardgasverbruik', str: 'GemiddeldeElektriciteitslevering', terug: 'GemiddeldeElektriciteitsteruglevering',
     sv: 'PercentageWoningenMetStadsverwarming', av: 'AardgasvrijeWoningen', gw: 'Aardgaswoningen', zon: 'WoningenMetZonnestroom',
-    ev: 'WoningenHoofdzElektrischVerwarmd', koop: 'Koopwoningen', corp: 'InBezitWoningcorporatie', recent: 'BouwjaarAfgelopenTienJaar'
+    ev: 'WoningenHoofdzElektrischVerwarmd', koop: 'Koopwoningen', corp: 'InBezitWoningcorporatie', recent: 'BouwjaarAfgelopenTienJaar',
+    huur: 'HuurwoningenTotaal', t_app: 'PercentageMeergezinswoning', t_tus: 'PercentageTussenwoningEengezins', t_hoek: 'PercentageHoekwoningEengezins', t_twee: 'PercentageTweeOnderEenKapWoningEe', t_vrij: 'PercentageVrijstaandeWoningEengezins'
   };
 
   const $ = s => document.querySelector(s);
@@ -623,6 +644,50 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
     return res.filter(Boolean).sort((a, b) => b.j - a.j);
   }
 
+  // ---------- gas per soort woning (CBS, Energieverbruik particuliere woningen; één tabel per jaar) ----------
+  const SOORT = [
+    { k: 'app', t: 'Appartement', w: 'ZW25810', n: 't_app' }, { k: 'tus', t: 'Tussenwoning', w: 'ZW25805', n: 't_tus' }, { k: 'hoek', t: 'Hoekwoning', w: 'ZW25806', n: 't_hoek' },
+    { k: 'twee', t: 'Twee-onder-een-kap', w: 'ZW10300', n: 't_twee' }, { k: 'vrij', t: 'Vrijstaand', w: 'ZW10320', n: 't_vrij' },
+    { k: 'koop', t: 'Eigen woning', w: '1014800', n: 'koop', eig: 1 }, { k: 'huur', t: 'Huurwoning', w: '1014850', n: 'huur', eig: 1 }
+  ];
+  const SDREMPEL = 30; // een soort tonen vanaf naar schatting zoveel woningen
+  const SCAT = "https://opendata.cbs.nl/ODataCatalog/Tables?$format=json&$select=Identifier,Title&$filter=substringof('Energieverbruik particuliere woningen',Title)";
+  const STAB0 = { 2025: '86333NED', 2024: '86159NED' };
+  let STAB = null;
+  async function soortTabel(j) {
+    if (!STAB) {
+      STAB = { ...STAB0 };
+      try { (await getJSON(SCAT, 2)).value.forEach(x => { const m = tr(x.Title).match(/wijken en buurten, (\d{4})$/); if (m) STAB[+m[1]] = tr(x.Identifier); }); } catch (e) {}
+    }
+    return STAB[j] || null;
+  }
+  async function haalSoort(j, c) {
+    const id = await soortTabel(j); if (!id) return null;
+    const f = ['BU' + c, 'WK' + c, 'GM' + c, 'NL00'].map(x => `startswith(WijkenEnBuurten,'${x}')`).join(' or ');
+    const v = (await getJSON(CBS + id + `/TypedDataSet?$filter=${encodeURIComponent(f)}&$select=Woningkenmerken,WijkenEnBuurten,GemiddeldAardgasverbruik_4`)).value;
+    const per = new Map();
+    v.forEach(r => { const s = SOORT.find(y => y.w === tr(r.Woningkenmerken)); if (!s) return; const q = tr(r.WijkenEnBuurten); if (!per.has(q)) per.set(q, {}); per.get(q)[s.k] = num(r.GemiddeldAardgasverbruik_4); });
+    return per.size ? { id, per } : null;
+  }
+  const nSoort = (o, s) => o.won == null || o[s.n] == null ? null : o.won * o[s.n] / 100;
+  // Elk object krijgt o.gs = gas per soort, en een buurt of wijk o.mix = gas van de gemeente bij dezelfde mix van woningtypen, o.mixp = afwijking in %.
+  function koppelSoort(d) {
+    const b = S.b; if (!b) return;
+    S.soort = d;
+    const alle = [...b.buurten, ...b.wijken, b.gm].concat(b.nl ? [b.nl] : []);
+    alle.forEach(o => { o.gs = d ? d.per.get(o.code) || null : null; o.mix = null; o.mixp = null; });
+    const G = b.gm, ty = SOORT.filter(s => !s.eig);
+    if (!d || !G.gs || !G.gas) return;
+    const reken = o => { let t = 0, n = 0; for (const s of ty) { if (o[s.n] == null) return null; if (!o[s.n]) continue; if (G.gs[s.k] == null) return null; t += o[s.n] * G.gs[s.k]; n += o[s.n]; } return n ? t / n : null; };
+    const g0 = reken(G); if (!g0) return;
+    [...b.buurten, ...b.wijken].forEach(o => {
+      if (o.gas == null || o.won == null || o.won < 100 || o.av == null || o.av >= 20) return;
+      const e = reken(o); if (e == null) return;
+      o.mix = G.gas * e / g0; o.mixp = Math.round(100 * (o.gas / o.mix - 1));
+    });
+  }
+  const mixTekst = p => Math.abs(p) < 5 ? 'ongeveer gelijk' : `${nf.format(Math.abs(p))}% ${p > 0 ? 'hoger' : 'lager'}`;
+
   // ---------- kiezen ----------
   async function kies(g) {
     $('#intro').hidden = true; $('#result').hidden = false;
@@ -639,7 +704,7 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
     });
     selCode = null; fouten.clear(); toonMelding(); $('#focusbar').hidden = true; toonInfo('');
     $('#leadBig').textContent = g.n; $('#leadSub').textContent = 'cijfers ophalen…';
-    ['#top4', '#chVerd', '#opv', '#tblWrap', '#dossier', '#jaren', '#maten', '#mapLegend', '#wnBlok'].forEach(s => { $(s).innerHTML = ''; });
+    ['#top4', '#chVerd', '#chSoort', '#opv', '#tblWrap', '#dossier', '#jaren', '#maten', '#mapLegend', '#wnBlok'].forEach(s => { $(s).innerHTML = ''; });
     $('#wnKnop').hidden = true; if (wnLaag) { wnLaag.remove(); wnLaag = null; }
     voortgang(0, 3, 'Jaren met energiecijfers zoeken bij het CBS…');
     let jaren = [];
@@ -688,12 +753,12 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
     $('#jaren').querySelectorAll('button').forEach(b => { const on = +b.dataset.j === j; b.setAttribute('aria-pressed', on); b.classList.toggle('primary', on); });
     $('#buurtKop').textContent = `Per buurt · ${j}`;
     $('#tblWrap').innerHTML = '<p class="small muted" style="padding:0 12px">Buurten ophalen…</p>';
-    fouten.delete('buurtcijfers (CBS, PDOK)');
+    fouten.delete('buurtcijfers (CBS, PDOK)'); fouten.delete('gas per soort woning (CBS)');
     const t = S.jaren.find(x => x.j === j), tv = S.jaren.find(x => x.j === j - 1);
     try {
-      const [b, pv] = await Promise.all([laadJaar(t), tv ? haal(tv, `startswith(WijkenEnBuurten,'BU${g.c}') or startswith(WijkenEnBuurten,'WK${g.c}')`).catch(() => null) : null]);
+      const [b, sd, pv] = await Promise.all([laadJaar(t), haalSoort(j, g.c).catch(() => { fouten.add('gas per soort woning (CBS)'); return null; }), tv ? haal(tv, `startswith(WijkenEnBuurten,'BU${g.c}') or startswith(WijkenEnBuurten,'WK${g.c}')`).catch(() => null) : null]);
       if (S.g !== g || S.jaar !== j) return;
-      S.b = b;
+      S.b = b; koppelSoort(sd);
       S.vorig = tv ? { jaar: tv.j, gm: tv.gm, nl: tv.nl, per: new Map((pv || []).map(x => [x.code, x])) } : null;
     } catch (e) {
       if (S.g !== g) return;
@@ -711,7 +776,7 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
     }
     zetHash();
     renderMaten(); renderKaart(); renderDossier(huidig()); renderTabel(); renderOpv(); renderVoet();
-    renderFocus(); renderKern(); renderVerd(); renderIsde();
+    renderFocus(); renderKern(); renderVerd(); renderSoort(); renderIsde();
     haalWn();
   }
 
@@ -975,6 +1040,31 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
     bindTips(el);
   }
 
+  // ---------- gas per soort woning ----------
+  function renderSoort() {
+    const el = $('#chSoort'), b = S.b; if (!b) { el.innerHTML = ''; return; }
+    const fo = huidig(), x = fo || b.gm, ref = fo ? b.gm : b.nl, refNaam = fo ? S.g.n : 'Nederland';
+    $('#soortKop').textContent = `Gas per soort woning${fo ? ' · ' + x.naam : ''}`;
+    if (!S.soort) { el.innerHTML = `<p class="small muted" style="margin:0">Voor ${b.jaar} zijn er geen cijfers over gas per soort woning, of ze konden niet worden opgehaald. De rest van de pagina werkt wel.</p>`; return; }
+    const gs = x.gs || {}, rs = (ref && ref.gs) || {};
+    const rijen = SOORT.map(s => { const n = nSoort(x, s); return { s, n, klein: n == null || n < SDREMPEL, v: gs[s.k], r: rs[s.k] }; });
+    const mx = Math.max(1, ...rijen.map(r => Math.max(r.klein || r.v == null ? 0 : r.v, r.r || 0)));
+    const regel = r => {
+      const aantal = r.n == null ? '–' : r.n < 5 ? 'geen of bijna geen' : 'ca. ' + fmt(Math.round(r.n / 10) * 10);
+      const val = r.n != null && r.n < 5 ? '–' : r.n == null ? '–' : r.klein ? 'te weinig' : r.v == null ? '–' : fM3(r.v);
+      const uit = r.klein || r.v == null;
+      return `<span class="nm">${r.s.t}</span><span class="v muted">${aantal}</span><span class="v${uit ? ' muted' : ''}">${val}</span><span class="t" data-tip="<b>${r.s.t}</b><br>${esc(x.naam)}: ${uit ? 'niet getoond (te weinig woningen of niet gepubliceerd)' : fM3(r.v)}${r.r != null ? `<br>${esc(refNaam)}: ${fM3(r.r)}` : ''}">${uit ? '' : `<i style="width:${100 * r.v / mx}%"></i>`}${r.r != null ? `<b style="left:${100 * r.r / mx}%"></b>` : ''}</span><span class="v ref">${fM3(r.r)}</span>`;
+    };
+    const mix = fo && x.mixp != null && b.gm.gas ? `<p class="mix">Een woning in ${esc(x.naam)} gebruikt gemiddeld <b>${fM3(x.gas)}</b> gas, in ${esc(S.g.n)} ${fM3(b.gm.gas)}. Met dezelfde soorten woningen als hier zou ${esc(S.g.n)} uitkomen op ca. ${fM3(Math.round(x.mix / 10) * 10)}. Vergeleken daarmee is het verbruik hier <b>${mixTekst(x.mixp)}</b>.${b.gm.av >= 10 && x.mixp >= 5 ? ` Een deel daarvan komt doordat ${fP0(b.gm.av)} van de woningen in ${esc(S.g.n)} aardgasvrij is en het gemiddelde van de gemeente omlaag trekt.` : ''}</p>`
+      : fo && x.av != null && x.av >= 20 ? '<p class="mix">Hier is 20% of meer van de woningen aardgasvrij. Het gemiddelde zegt dan vooral iets over hoe er verwarmd wordt, niet over de soort woning.</p>' : '';
+    el.innerHTML = `<span class="noemer">gemiddeld gasverbruik per woning in ${b.jaar} · streep: ${esc(refNaam)}</span>
+      ${mix}
+      <div class="soortgas"><span class="kop">Soort woning</span><span class="kop v">Woningen</span><span class="kop v">Gas</span><span class="kop"></span><span class="kop v ref">${esc(refNaam)}</span>
+      ${rijen.filter(r => !r.s.eig).map(regel).join('')}<span class="lijn" aria-hidden="true"></span>${rijen.filter(r => r.s.eig).map(regel).join('')}</div>
+      <p class="noot muted">Woningen zonder gas tellen mee, ook die op stadsverwarming. Een soort met naar schatting minder dan ${SDREMPEL} woningen staat er niet: dan springt het gemiddelde te veel van jaar op jaar. Bouwjaar en grootte zitten niet in dit cijfer.</p>`;
+    bindTips(el);
+  }
+
   // ---------- opvallend ----------
   function renderOpv() {
     const el = $('#opv'), b = S.b; if (!b) { el.innerHTML = ''; return; }
@@ -985,7 +1075,7 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
     const zon = gm.zon == null ? [] : bs.filter(o => o.zon != null && Math.abs(o.zon - gm.zon) >= 15).sort((p, q) => Math.abs(q.zon - gm.zon) - Math.abs(p.zon - gm.zon));
     el.innerHTML =
       lijst('Grotendeels aardgasvrij', `Buurten waar 50% of meer van de woningen aardgasvrij is. ${esc(S.g.n)}: ${fP0(gm.av)}.`, av, o => fP0(o.av) + (o.sv != null ? ` · stadsverw. ${fP0(o.sv)}` : '')) +
-      lijst('Hoog gasverbruik', `Gas per woning minstens 25% boven de gemeente (${fM3(gm.gas)}), bij buurten met minder dan 20% aardgasvrij. Vaak oudere of grotere woningen.`, gas, o => fM3(o.gas)) +
+      lijst('Hoog gasverbruik', `Gas per woning minstens 25% boven de gemeente (${fM3(gm.gas)}), bij buurten met minder dan 20% aardgasvrij.${S.soort ? ' Daarachter: wat er overblijft bij dezelfde soorten woningen.' : ' Vaak oudere of grotere woningen.'}`, gas, o => fM3(o.gas) + (o.mixp != null ? ` · ${mixTekst(o.mixp)}` : '')) +
       lijst('Zonnestroom wijkt af', `Minstens 15 procentpunt boven of onder de gemeente (${fP0(gm.zon)}). Appartementen hebben minder eigen dak.`, zon, o => fP0(o.zon) + ` (${dpp(gm.zon, o.zon)})`);
     el.querySelectorAll('button[data-code]').forEach(k => k.addEventListener('click', () => { kiesBuurt(k.dataset.code, true); $('#map').scrollIntoView({ behavior: 'smooth', block: 'center' }); }));
   }
@@ -1166,7 +1256,7 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
   function kiesBuurt(code, vanTabel) {
     selCode = code || null;
     toonInfo(''); zetHash();
-    renderDossier(huidig()); renderFocus(); renderKern(); renderVerd(); renderIsde();
+    renderDossier(huidig()); renderFocus(); renderKern(); renderVerd(); renderSoort(); renderIsde();
     if (gjLayer) {
       gjLayer.setStyle(gjLayer.options.style);
       gjLayer.getLayers().forEach(l => { const p = l.feature.properties; if (selCode && (p.buurtcode === selCode || p.wijkcode === selCode)) l.bringToFront(); });
@@ -1229,7 +1319,7 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
     if (!S || !S.b) return;
     const b = S.b;
     const d = S.isde;
-    const bron = `${PRODUCT}, Open Data Atelier, ${location.href}, versie ${VERSIE}; CBS ${b.tabel} (CC BY 4.0)` + (d ? `; RVO, ISDE Downloadbestand ${d.versie_bron} (${d.periode}, peildatum ${d.peildatum}; hergebruik ${d.hergebruik}); woningen ISDE: BAG-werkbank` : '');
+    const bron = `${PRODUCT}, Open Data Atelier, ${location.href}, versie ${VERSIE}; CBS ${b.tabel}${S.soort ? ' en ' + S.soort.id : ''} (CC BY 4.0)` + (d ? `; RVO, ISDE Downloadbestand ${d.versie_bron} (${d.periode}, peildatum ${d.peildatum}; hergebruik ${d.hergebruik}); woningen ISDE: BAG-werkbank` : '');
     const ik = d ? ['isde_woningen_bag'].concat(ITECH.map(([t]) => 'isde_part_' + t), ['isde_part_overig', 'isde_part_warmtepomp_per_100_woningen', 'isde_zakelijk_totaal', 'isde_via_postcode']) : [];
     const iv = o => {
       if (!d) return [];
@@ -1237,8 +1327,8 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
       const zon = o.code && /^GM/.test(o.code);
       return [is.won].concat(ITECH.map(([t]) => som(is.p[t])), [som(IOVERIG.map(t => som(is.p[t]))), o.iwp, som(Object.values(is.z || {}).map(som)), zon ? '' : is.via_pc6]);
     };
-    const kop = ['jaar', 'gemeentecode', 'gemeente', 'niveau', 'code', 'naam', 'wijkcode', 'woningen_1_januari', 'pct_aardgaswoningen', 'pct_aardgasvrij', 'pct_gemengd_of_onbekend', 'pct_elektrisch_verwarmd', 'pct_stadsverwarming', 'pct_zonnestroom', 'gas_m3_per_woning', 'stroom_kwh_per_woning', 'teruglevering_kwh_per_woning', 'pct_koop', 'pct_corporatie', 'pct_bouwjaar_laatste_10_jaar'].concat(ik, ['bron']);
-    const rij = (niv, o) => [b.jaar, 'GM' + S.g.c, S.g.n, niv, o.code, o.naam, niv === 'buurt' ? o.wijk : '', o.won, o.gw, o.av, o.rest, o.ev, o.sv, o.zon, o.gas, o.str, o.terug, o.koop, o.corp, o.recent].concat(iv(o), [bron]);
+    const kop = ['jaar', 'gemeentecode', 'gemeente', 'niveau', 'code', 'naam', 'wijkcode', 'woningen_1_januari', 'pct_aardgaswoningen', 'pct_aardgasvrij', 'pct_gemengd_of_onbekend', 'pct_elektrisch_verwarmd', 'pct_stadsverwarming', 'pct_zonnestroom', 'gas_m3_per_woning', 'stroom_kwh_per_woning', 'teruglevering_kwh_per_woning', 'pct_koop', 'pct_corporatie', 'pct_bouwjaar_laatste_10_jaar'].concat(SOORT.map(y => 'gas_m3_' + y.t.toLowerCase().replace(/[^a-z]+/g, '_')), ['gas_m3_gemeente_bij_dezelfde_woningtypen'], ik, ['bron']);
+    const rij = (niv, o) => [b.jaar, 'GM' + S.g.c, S.g.n, niv, o.code, o.naam, niv === 'buurt' ? o.wijk : '', o.won, o.gw, o.av, o.rest, o.ev, o.sv, o.zon, o.gas, o.str, o.terug, o.koop, o.corp, o.recent].concat(SOORT.map(y => { const n = nSoort(o, y); return o.gs && n != null && n >= SDREMPEL ? o.gs[y.k] : ''; }), [o.mix == null ? '' : Math.round(o.mix)], iv(o), [bron]);
     const rows = [rij('gemeente', b.gm)].concat(b.wijken.map(o => rij('wijk', o))).concat(b.buurten.map(o => rij('buurt', o)));
     csvDownload(`open-data-atelier-warmte-${S.g.n.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^\w-]+/g, '-').replace(/^-+|-+$/g, '').toLowerCase()}.csv`, kop, rows);
   });
@@ -1261,7 +1351,7 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
     const t = S.opgehaald ? S.opgehaald.toLocaleString('nl-NL', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '–';
     const b = S.b;
     const tabs = S.jaren.map(x => `<a href="https://opendata.cbs.nl/statline/#/CBS/nl/dataset/${x.id}/table">Kerncijfers wijken en buurten ${x.j}</a> (${x.id})`).join(', ');
-    $('#foot').innerHTML = `Bronnen: CBS (CC BY 4.0). ${tabs || 'Kerncijfers wijken en buurten'}: energie (verbruik over het jaar), verwarmingswijze, zonnestroom, eigendom en bouwjaar; woningvoorraad op 1 januari. Wijk- en buurtgrenzen ${b ? b.jaar : ''} via <a href="https://api.pdok.nl/cbs/wijken-en-buurten-${b ? b.jaar : ''}/ogc/v1">PDOK</a>. Achtergrondkaart: PDOK BRT. Opgehaald ${t}.${S.isde ? `<br>ISDE: RVO, <a href="${S.isde.url_bron}">ISDE Downloadbestand</a> ${esc(S.isde.versie_bron)} (${esc(S.isde.periode)}, peildatum ${new Date(S.isde.peildatum).toLocaleDateString('nl-NL', { day: 'numeric', month: 'long', year: 'numeric' })}); hergebruik ${esc(S.isde.hergebruik)}. Woningen per buurt: BAG-werkbank.` : ''}<br>Warmtenetten in ontwikkeling: RVO, <a href="https://data.overheid.nl/dataset/78166-warmtenetten-in-ontwikkeling">WarmteAtlas</a> (publiek domein), stand per project.<br>Josephine Linders · ${PRODUCT} · versie ${VERSIE}`;
+    $('#foot').innerHTML = `Bronnen: CBS (CC BY 4.0). ${tabs || 'Kerncijfers wijken en buurten'}: energie (verbruik over het jaar), verwarmingswijze, zonnestroom, eigendom en bouwjaar; woningvoorraad op 1 januari.${S.soort ? ` Gas per soort woning: <a href="https://opendata.cbs.nl/statline/#/CBS/nl/dataset/${S.soort.id}/table">Energieverbruik particuliere woningen</a> (${S.soort.id}).` : ''} Wijk- en buurtgrenzen ${b ? b.jaar : ''} via <a href="https://api.pdok.nl/cbs/wijken-en-buurten-${b ? b.jaar : ''}/ogc/v1">PDOK</a>. Achtergrondkaart: PDOK BRT. Opgehaald ${t}.${S.isde ? `<br>ISDE: RVO, <a href="${S.isde.url_bron}">ISDE Downloadbestand</a> ${esc(S.isde.versie_bron)} (${esc(S.isde.periode)}, peildatum ${new Date(S.isde.peildatum).toLocaleDateString('nl-NL', { day: 'numeric', month: 'long', year: 'numeric' })}); hergebruik ${esc(S.isde.hergebruik)}. Woningen per buurt: BAG-werkbank.` : ''}<br>Warmtenetten in ontwikkeling: RVO, <a href="https://data.overheid.nl/dataset/78166-warmtenetten-in-ontwikkeling">WarmteAtlas</a> (publiek domein), stand per project.<br>Josephine Linders · ${PRODUCT} · versie ${VERSIE}`;
   }
 
   // ---------- opnieuw proberen ----------
