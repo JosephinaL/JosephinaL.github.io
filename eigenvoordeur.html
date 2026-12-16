@@ -319,6 +319,14 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
       <details class="tabelview"><summary>Toon als tabel</summary><div class="scroll" id="trendTabel" tabindex="0" role="region" aria-label="Tabel door de jaren"></div></details>
       <div><button class="btn" id="csvJaren" type="button" style="border-color:var(--accent);color:var(--accent);font-weight:600"><span aria-hidden="true">↓</span> CSV door de jaren</button></div>
 
+      <div class="sectiekop"><div><span class="eyebrow">Van wie de woning is</span><h2>Van wie zijn de woningen die huishoudens delen?</h2></div></div>
+      <p class="zin" id="eigZin"></p>
+      <div class="duo" id="eigDuo">
+        <div class="chart" id="eigTabel"></div>
+        <div class="chart" id="chEig"></div>
+      </div>
+      <details class="tabelview" id="eigJarenVak"><summary>Toon alle jaren als tabel</summary><div class="scroll" id="eigJaren" tabindex="0" role="region" aria-label="Tabel naar eigenaar door de jaren"></div></details>
+
       <div class="sectiekop"><div><span class="eyebrow">Thuiswonen</span><h2>Op welke leeftijd wonen jongeren nog bij hun ouders?</h2></div></div>
       <div class="duo">
         <div class="chart" id="chLft"></div>
@@ -337,6 +345,7 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
             <li><b>Samengevoegde gemeenten</b>: de cijfers van de opgeheven gemeenten tellen in alle jaren mee. Verschoof door opgedeelde buurgemeenten en grenswijzigingen samen meer dan 2% van de inwoners, dan begint de reeks later; dat staat dan boven de grafieken.</li>
             <li><b>Woont bij ouders, 25 tot 35 jaar</b>: zonen en dochters van 25 tot en met 34 jaar die bij één of twee ouders wonen, gedeeld door alle inwoners van die leeftijd, ook die in een instelling. Pleegkinderen tellen niet mee als thuiswonend.</li>
             <li><b>Welke huishoudens delen</b>: dezelfde rekensom per soort huishouden. Die cijfers komen later beschikbaar.</li>
+            <li><b>Van wie de woning is</b>: dezelfde rekensom per soort woning. Het aandeel gaat hier over alle huishoudens in die soort woning; alleen het totaal gaat over alle huishoudens in de gemeente.</li>
             <li><b>Afronding</b>: het CBS rondt de huishoudens en woningen af op vijftallen en geeft heel kleine aantallen niet. Een uitkomst onder de 10 staat daarom als "minder dan 10"; bij minder dan 100 huishoudens of inwoners staat er geen percentage. Een streepje betekent: geen cijfer.</li>
           </ul>
         </div>
@@ -349,6 +358,7 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
             <li><b>Studentensteden.</b> Veel woningdelers en weinig thuiswonenden horen daar bij elkaar: jongeren trekken erheen en wonen in een gedeeld huis. In de gemeenten waar zij vandaan komen is het omgekeerd. Ook arbeidsmigranten delen vaak een woning.</li>
             <li><b>Wie bij wie inwoont, is niet te zien.</b> De cijfers zeggen dat twee huishoudens een adres delen, niet wie er het eerst woonde.</li>
             <li><b>Wie ontbreekt</b>: mensen die niet staan ingeschreven, onder wie arbeidsmigranten die korter blijven en een deel van de dakloze mensen. Bewoners van instellingen tellen niet mee als huishouden.</li>
+            <li><b>Eigenaar vanaf 2025</b>: het CBS bepaalt sinds 2025 op een andere manier wie de eigenaar van een woning is. Een verschuiving tussen 2024 en 2025 naar eigenaar kan daardoor komen.</li>
             <li><b>Wat alleen de gemeente weet</b>: om welke adressen het gaat, of er een vergunning voor kamerverhuur is, en wie als woningzoekende staat ingeschreven.</li>
           </ul>
         </div>
@@ -356,7 +366,7 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
           <h2>Naast deze pagina</h2>
           <ul class="small">
             <li><a data-inst="huishoudens.html" href="huishoudens.html">Huishoudens en vergrijzing</a>: hoe groot de huishoudens zijn, ook per buurt.</li>
-            <li><a data-inst="woningen.html" href="woningen.html">Woningvoorraad en leegstand</a>: de andere kant, hoeveel woningen er zijn en welke leegstaan.</li>
+            <li><a data-inst="woningen.html" href="woningen.html">Woningvoorraad en leegstand</a>: de andere kant, hoeveel woningen er zijn, van wie ze zijn en hoe lang ze leegstaan.</li>
             <li><a data-inst="nieuwbouw.html" href="nieuwbouw.html">Nieuwbouw per gemeente</a>: wat erbij komt, en voor wie.</li>
             <li><a data-inst="sociale-huur.html" href="sociale-huur.html">Sociale huur per gemeente</a>: de corporatiewoningen.</li>
             <li><a data-inst="studenten.html" href="studenten.html">Hoger onderwijs: studenten per gemeente</a>: waar studenten wonen en waar ze studeren.</li>
@@ -369,7 +379,7 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
 
   <section class="verantwoording" aria-labelledby="vh">
     <h2 id="vh">Verantwoording</h2>
-    <p><b>Bron en peildatum.</b> CBS: Particuliere huishoudens naar soort woonruimte (<a href="https://opendata.cbs.nl/statline/#/CBS/nl/dataset/86063NED/table">86063NED</a>) en Bewoonde woonruimten naar huishouden (<a href="https://opendata.cbs.nl/statline/#/CBS/nl/dataset/86070NED/table">86070NED</a>), 31 december 2015 tot en met 2025, definitief; Personen in huishoudens naar leeftijd (<a href="https://opendata.cbs.nl/statline/#/CBS/nl/dataset/86411NED/table">86411NED</a>), 1 januari 2014 tot en met 2026; Bewoonde woningen naar kenmerken van woning en huishouden (<a href="https://opendata.cbs.nl/statline/#/CBS/nl/dataset/86065NED/table">86065NED</a>), 31 december 2024; het CBS noemt dat jaar voorlopig, volgens de toelichting alleen voor huur en inkomen, die hier niet worden gebruikt. Deze cijfers worden live opgehaald bij de gemeentekeuze; het tijdstip staat onder de cijfers. De landelijke berekening van het woningtekort 2026 is overgenomen van <a href="https://www.volkshuisvestingnederland.nl/onderwerpen/berekening-woningbouwopgave">Volkshuisvesting Nederland</a> (geraadpleegd op 15 december 2026).</p>
+    <p><b>Bron en peildatum.</b> CBS: Particuliere huishoudens naar soort woonruimte (<a href="https://opendata.cbs.nl/statline/#/CBS/nl/dataset/86063NED/table">86063NED</a>), Bewoonde woonruimten naar huishouden (<a href="https://opendata.cbs.nl/statline/#/CBS/nl/dataset/86070NED/table">86070NED</a>) en Woningvoorraad naar kenmerken en bewoning (<a href="https://opendata.cbs.nl/statline/#/CBS/nl/dataset/86079NED/table">86079NED</a>, voor de eigenaar), 31 december 2015 tot en met 2025, definitief; Personen in huishoudens naar leeftijd (<a href="https://opendata.cbs.nl/statline/#/CBS/nl/dataset/86411NED/table">86411NED</a>), 1 januari 2014 tot en met 2026; Bewoonde woningen naar kenmerken van woning en huishouden (<a href="https://opendata.cbs.nl/statline/#/CBS/nl/dataset/86065NED/table">86065NED</a>), 31 december 2024; het CBS noemt dat jaar voorlopig, volgens de toelichting alleen voor huur en inkomen, die hier niet worden gebruikt. Deze cijfers worden live opgehaald bij de gemeentekeuze; het tijdstip staat onder de cijfers. De landelijke berekening van het woningtekort 2026 is overgenomen van <a href="https://www.volkshuisvestingnederland.nl/onderwerpen/berekening-woningbouwopgave">Volkshuisvesting Nederland</a> (geraadpleegd op 15 december 2026).</p>
     <p><b>Licentie.</b> CBS: CC BY 4.0.</p>
     <p><b>Methode.</b> Woningdelers zijn de huishoudens in een woning min de woningen met één huishouden. De volledige uitleg staat na de gemeentekeuze onder "Zo is gerekend".</p>
     <p><b>Wat dit niet is.</b> Geen telling of raming van het woningtekort, geen oordeel over woningdelen of thuiswonen, geen prognose en geen ranglijst van gemeenten.</p>
@@ -386,7 +396,7 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
 <script>
 (function () {
   'use strict';
-  const VERSIE = '1.0.2';
+  const VERSIE = '1.1';
   const PRODUCT = 'Nog geen eigen voordeur';
   const CBS = 'https://opendata.cbs.nl/ODataApi/OData/';
 
@@ -470,6 +480,8 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
   const pc = (a, b) => a == null || b == null || b < MIN || a < KL ? null : 100 * a / b;
   const TYPES = [['1050015', 'Alleenstaand'], ['1017780', 'Stel zonder kinderen'], ['1016090', 'Stel met kinderen'], ['1050190', 'Eenoudergezin'], ['1030009', 'Ander huishouden']];
 
+  const EIG = [['koop', 'A028868', 'Koopwoning', 'Koop', 'var(--hh-1)', 'in een koopwoning'], ['corp', 'A047038', 'Huurwoning van een corporatie', 'Corp.', 'var(--hh-3)', 'in een huurwoning van een corporatie'], ['ander', 'A047039', 'Huurwoning van een andere verhuurder', 'Ander', 'var(--hh-2)', 'in een huurwoning van een andere verhuurder']];
+
   /*herindeling*/
   // ---------- samengevoegde gemeenten ----------
   // Afgeleid uit de gebiedsbeschrijvingen van het CBS (recept herindeling): opgeheven gemeenten tellen in alle jaren mee bij de huidige.
@@ -544,6 +556,11 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
     v.forEach(r => { if (r.WoningenInVoorraad_1 == null) return; m.set(jr(r) + '|' + tr(r.Huishoudenskenmerken), r.WoningenInVoorraad_1); if (tr(r.Huishoudenskenmerken) === '10000') j = Math.max(j, jr(r)); });
     return { m, j };
   }
+  // woningen met precies een huishouden, per eigenaar
+  async function laadEig(reg) {
+    const v = await haal('86079NED', reg, ` and startswith(Woningtype,'T001100') and startswith(Bouwjaar,'T001018') and startswith(BewoningWoonruimte,'A052881') and (${EIG.map(d => `startswith(EigendomWoning,'${d[1]}')`).join(' or ')})`, ['EigendomWoning'], 'Woningvoorraad_1');
+    return new Map(v.map(r => [jr(r) + '|' + tr(r.EigendomWoning), r.Woningvoorraad_1]));
+  }
   async function beide(fn, naam) {
     try { const [gm, nl] = await Promise.all([fn('GM' + S.g.c), fn('NL01')]); return { gm, nl }; }
     catch (e) { fouten.add(naam); return null; }
@@ -557,15 +574,15 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
     try { localStorage.setItem('jl-gemeente', g.c); } catch (e) {}
     const s = S = { g }; fouten.clear(); toonMelding();
     $('#leadBig').textContent = g.n; $('#leadSub').textContent = 'cijfers ophalen…'; $('#kernZin').textContent = '';
-    ['#top4', '#kernNoot', '#deelBig', '#thuisLabel', '#thuisNoot', '#thuisBig', '#thuisZin', '#thuisTegels', '#wieLabel', '#tekort', '#tekortUitleg', '#chDeel', '#chThuis', '#trendTabel', '#chLft', '#lftUitleg'].forEach(x => { $(x).innerHTML = ''; });
+    ['#top4', '#kernNoot', '#deelBig', '#thuisLabel', '#thuisNoot', '#thuisBig', '#thuisZin', '#thuisTegels', '#wieLabel', '#tekort', '#tekortUitleg', '#chDeel', '#chThuis', '#trendTabel', '#eigZin', '#eigTabel', '#chEig', '#eigJaren', '#chLft', '#lftUitleg'].forEach(x => { $(x).innerHTML = ''; });
     document.querySelectorAll('[data-inst]').forEach(a => { a.href = a.dataset.inst + '#gm=' + g.c; });
     voortgang(true);
-    const [w, t, k] = await Promise.all([beide(laadWonen, 'woningdelen (CBS)'), beide(laadThuis, 'thuiswonen (CBS)'), beide(laadWie, 'soort huishouden (CBS)')]);
+    const [w, t, k, o] = await Promise.all([beide(laadWonen, 'woningdelen (CBS)'), beide(laadThuis, 'thuiswonen (CBS)'), beide(laadWie, 'soort huishouden (CBS)'), beide(laadEig, 'eigenaar van de woning (CBS)')]);
     if (S !== s) return;
-    Object.assign(S, { w: w && w.gm.jaren.length ? w : null, t: t && t.gm.jaren.length ? t : null, k, opgehaald: new Date() });
+    Object.assign(S, { w: w && w.gm.jaren.length ? w : null, t: t && t.gm.jaren.length ? t : null, k, o, opgehaald: new Date() });
     voortgang(false); renderAlles(); toonMelding();
   }
-  function renderAlles() { if (!S.opgehaald) return; renderKern(); renderTekort(); renderReeks(); renderLft(); renderVoet(); }
+  function renderAlles() { if (!S.opgehaald) return; renderKern(); renderTekort(); renderReeks(); renderEig(); renderLft(); renderVoet(); }
   const last = a => a[a.length - 1];
 
   // ---------- kern ----------
@@ -688,6 +705,31 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
     $('#trendTabel').innerHTML = `<table><thead><tr><th>Jaar</th><th class="r">Huishoudens, 31 dec</th><th class="r">Deelt een woning</th><th class="r">Aandeel</th><th class="r">Gedeelde woningen</th><th class="r">Inwoners 25–35, 1 jan</th><th class="r">Bij ouders</th><th class="r">Aandeel</th></tr></thead><tbody>${js.map(j => { const a = S.w && zoek(S.w.gm.jaren, j), b = S.t && zoek(S.t.gm.jaren, j); return `<tr><td>${j}</td><td class="r">${a ? fmt(a.tot) : '–'}</td><td class="r">${a ? vr(a.deel) : '–'}</td><td class="r">${a ? fP(pc(a.deel, a.tot)) : '–'}</td><td class="r">${a ? fmt(a.meer) : '–'}</td><td class="r">${b ? fmt(b.tot) : '–'}</td><td class="r">${b ? vr(b.n) : '–'}</td><td class="r">${b ? fP(pc(b.n, b.tot)) : '–'}</td></tr>`; }).join('')}</tbody></table>`;
   }
 
+  // ---------- van wie de gedeelde woningen zijn (86063NED min 86079NED) ----------
+  function eigRijen(reg) {
+    const w = S.w && S.w[reg], o = S.o && S.o[reg]; if (!w || !o) return [];
+    return w.jaren.map(r => {
+      const u = { j: r.j, tot: { h: r.tot, n: r.deel } };
+      EIG.forEach(([k, c]) => { const h = w.hh.get(`${r.j}|1050010|${c}`), een = o.get(`${r.j}|${c}`); u[k] = { h, n: h == null || een == null ? null : Math.max(0, h - een) }; });
+      return u;
+    }).filter(u => EIG.some(d => u[d[0]].n != null));
+  }
+  function renderEig() {
+    const rs = eigRijen('gm'), heel = rs.length > 0;
+    $('#eigDuo').hidden = $('#eigJarenVak').hidden = !heel;
+    if (!heel) { $('#eigZin').textContent = 'Voor deze gemeente zijn er geen cijfers over de eigenaar.'; return; }
+    const L = last(rs), N = eigRijen('nl').find(r => r.j === L.j), ap = x => x ? pc(x.n, x.h) : null;
+    const top = EIG.filter(d => L[d[0]].n != null).sort((a, b) => L[b[0]].n - L[a[0]].n)[0];
+    $('#eigZin').innerHTML = L[top[0]].n >= KL ? `Van de <b>${vr(L.tot.n)}</b> huishoudens die eind ${L.j} een woning delen, wonen er <b>${fmt(L[top[0]].n)}</b> ${top[5]}. Dat is de grootste groep.` : '';
+    const rij = ([k, , naam]) => `<tr><td>${naam}</td><td class="r">${vr(L[k].n)}</td><td class="r"><b>${fP(ap(L[k]))}</b></td><td class="r muted">${fP(ap(N && N[k]))}</td><td class="r muted">${fmt(L[k].h)}</td></tr>`;
+    const rest = EIG.every(d => L[d[0]].n != null) ? L.tot.n - EIG.reduce((a, d) => a + L[d[0]].n, 0) : null;
+    $('#eigTabel').innerHTML = `<h3>Huishoudens die een woning delen, naar eigenaar</h3><span class="noemer">31 december ${L.j}</span><div class="scroll"><table><thead><tr><th>Soort woning</th><th class="r">Delen een woning</th><th class="r">Aandeel</th><th class="r">Nederland</th><th class="r">Alle huishoudens</th></tr></thead><tbody>${EIG.map(rij).join('')}<tr><td><b>Totaal</b></td><td class="r"><b>${vr(L.tot.n)}</b></td><td class="r"><b>${fP(ap(L.tot))}</b></td><td class="r muted">${fP(ap(N && N.tot))}</td><td class="r muted">${fmt(L.tot.h)}</td></tr></tbody></table></div>` +
+      `<p class="noot muted">${rest != null && rest > 10 ? `Van ${fmt(rest)} huishoudens die een woning delen, is de eigenaar niet bekend. ` : ''}Andere verhuurder: een particulier, een bedrijf of een stichting, of een verhuurder die het CBS niet kent. Het totale aandeel is van alle huishoudens in de gemeente, ook die niet in een woning wonen. Het CBS geeft niet hoeveel van de gedeelde woningen bij elke eigenaar horen, alleen hoeveel huishoudens. Waarom huishoudens een woning delen, staat niet in de cijfers.</p>`;
+    const van = j => rs.find(r => r.j === j);
+    lijnen($('#chEig'), 'Aandeel dat een woning deelt', 'Van de huishoudens in elke soort woning, 31 december', rs.map(r => r.j), EIG.map(([k, , naam, kort, kleur]) => ({ naam, kort, kleur, w: j => ap(van(j)[k]) })), { fv: fP, asf: v => nf.format(v) + '%', leeg: 'Te kleine aantallen voor een percentage.' });
+    $('#eigJaren').innerHTML = `<table><thead><tr><th>31 december</th>${EIG.map(d => `<th class="r">${d[2]}</th><th class="r">Aandeel</th>`).join('')}<th class="r">Totaal</th><th class="r">Aandeel</th></tr></thead><tbody>${rs.slice().reverse().map(r => `<tr><td class="mono">${r.j}</td>${[...EIG.map(d => d[0]), 'tot'].map(k => `<td class="r">${vr(r[k].n)}</td><td class="r muted">${fP(ap(r[k]))}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+  }
+
   // ---------- thuiswonen per leeftijd ----------
   function renderLft() {
     if (!S.t) return;
@@ -739,7 +781,7 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
     renderHerken();
     const t = S.opgehaald.toLocaleString('nl-NL', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' });
     const L = n => `<a href="https://opendata.cbs.nl/statline/#/CBS/nl/dataset/${n}/table">${n}</a>`;
-    $('#foot').innerHTML = `Bronnen: CBS (CC BY 4.0). Woningdelen: ${L('86063NED')} en ${L('86070NED')}. Thuiswonen: ${L('86411NED')}. Soort huishouden: ${L('86065NED')}. Opgehaald ${t}.<br>Josephine Linders · ${PRODUCT} · versie ${VERSIE}`;
+    $('#foot').innerHTML = `Bronnen: CBS (CC BY 4.0). Woningdelen: ${L('86063NED')} en ${L('86070NED')}. Eigenaar: ${L('86079NED')}. Thuiswonen: ${L('86411NED')}. Soort huishouden: ${L('86065NED')}. Opgehaald ${t}.<br>Josephine Linders · ${PRODUCT} · versie ${VERSIE}`;
   }
 
   // ---------- opnieuw proberen ----------
