@@ -329,7 +329,7 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
         <div class="card">
           <h2>Zo is gerekend</h2>
           <ul class="small">
-            <li><b>Huishoudens die een woning delen</b>: alle huishoudens die in een woning wonen, min de woningen waar één huishouden woont. Wat overblijft, woont met minstens één ander huishouden op hetzelfde adres.</li>
+            <li><b>Huishoudens die een woning delen</b>: alle huishoudens die in een woning wonen, min de woningen waar één huishouden woont. Wat overblijft, woont niet als enige op het adres: met een ander huishouden, of alleen met een instelling. Die laatste groep telt het CBS niet apart.</li>
             <li><b>Huishouden</b>: een alleenstaande, een stel of een gezin. Een volwassen kind dat bij de ouders woont, hoort bij hun huishouden en is dus geen woningdeler, tenzij het daar volgens het CBS een eigen huishouden heeft. Verpleeghuizen, opvang en andere instellingen tellen niet mee.</li>
             <li><b>Wanneer zijn twee mensen een stel?</b> Het CBS kijkt niet naar een samenlevingscontract, maar naar wat geregistreerd is: een huwelijk of geregistreerd partnerschap, een kind samen, samen verhuisd, of samen een toeslag of belastingaanslag. Is dat er niet, dan schat het CBS of zij bij elkaar horen. Een stel kan daardoor als twee alleenstaanden tellen, en twee huisgenoten als stel. Hoe vaak dat gebeurt, staat niet bij de cijfers.</li>
             <li><b>Wie inwoont bij een gezin</b>, kan van het CBS bij dat huishouden horen, zoals een kostganger. Die telt dan niet als woningdeler. Broers of zussen die samen één huishouden vormen, zijn een "ander huishouden".</li>
@@ -386,7 +386,7 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
 <script>
 (function () {
   'use strict';
-  const VERSIE = '1.0.1';
+  const VERSIE = '1.0.2';
   const PRODUCT = 'Nog geen eigen voordeur';
   const CBS = 'https://opendata.cbs.nl/ODataApi/OData/';
 

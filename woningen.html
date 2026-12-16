@@ -306,6 +306,17 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
       </div>
       <details class="tabelview"><summary>Toon als tabel</summary><div class="scroll" id="trendTabel"></div></details>
       <p class="small"><a id="lnkSoc" href="sociale-huur.html">Welk deel van de corporatiewoningen sociale huur is, en hoe die voorraad verandert door nieuwbouw, sloop en verkoop: Sociale huur per gemeente →</a></p>
+
+      <!-- woningdelen naar eigenaar -->
+      <div class="sectiekop">
+        <div><span class="eyebrow">Samen in één woning</span><h2>Van wie zijn de woningen die huishoudens delen?</h2></div>
+      </div>
+      <p id="deelZin" style="max-width:75ch"></p>
+      <div class="duo">
+        <div class="chart" id="deelTabel"></div>
+        <div class="chart" id="chDeel"></div>
+      </div>
+      <details class="tabelview"><summary>Toon alle jaren als tabel</summary><div class="scroll" id="deelJaren"></div></details>
       <p class="small"><a id="lnkVoor" href="eigenvoordeur.html">Wie geen woning voor zichzelf heeft: huishoudens die een woning delen en jongeren die bij hun ouders wonen: Nog geen eigen voordeur →</a></p>
 
       <!-- woz-waarde -->
@@ -360,6 +371,7 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
             <li><b>Woning</b>: een adres in de BAG met een woonfunctie dat in gebruik is, buiten gebruik is of verbouwd wordt. Een studentenkamer met eigen voordeur telt als woning.</li>
             <li><b>Bewoond, ander gebruik, leeg</b>: bewoond = er staat iemand ingeschreven (BRP). Ander gebruik = niemand ingeschreven, maar wel een gebruiker volgens de WOZ of een bedrijf volgens het Handelsregister, zoals een tweede woning of een praktijk aan huis. Leeg = geen van drieën.</li>
             <li><b>Eigenaar</b>: koop = bewoond door de eigenaar of in gebruik als tweede woning. Huur wordt gesplitst in corporaties, particuliere personen, BV's en NV's, en overige rechtspersonen (vaak stichtingen). Particuliere verhuur in de grafiek = de laatste drie samen.</li>
+            <li><b>Een woning delen</b>: twee of meer huishoudens in één woning. Per soort woning: alle huishoudens min de woningen waarin precies één huishouden woont. Het aandeel is gerekend over alle huishoudens in die soort woning. Bij het totaal is dat over alle huishoudens in de gemeente, ook wie in een woonboot, een kantoor of een woning woont die nog niet gereed is gemeld; die tellen niet mee als delers. Een huishouden dat alleen met een instelling op één adres staat, zit er wel bij: het CBS telt dat niet apart. Aantallen zijn door het CBS afgerond op vijftallen. Wonen er minder dan 100 huishoudens in een soort woning, dan staat er geen percentage.</li>
             <li><b>Erbij</b>: nieuwbouw; transformatie (een kantoor, winkel of ander gebouw dat woningen wordt); splitsing (extra woningen in een bestaand pand). <b>Eraf</b>: sloop; samenvoeging (woningen in een bestaand pand opgeheven); functiewijziging (woning wordt iets anders). <b>Overig</b>: correcties en nagekomen meldingen.</li>
             <li><b>Peildatum</b>: bewoning en eigendom op 1 januari. Erbij en eraf per kalenderjaar; het lopende jaar telt tot de laatste maand die het CBS heeft.</li>
             <li><b>Per buurt</b>: het CBS geeft een aandeel pas vanaf 20 woningen in de buurt. De WOZ-waarde hoort bij de waardepeildatum een jaar eerder. Corporatiewoningen gaat om eigendom, niet om de hoogte van de huur.</li>
@@ -375,6 +387,8 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
             <li><b>Langdurige leegstand</b> (langer dan een jaar leeg) staat niet in de open tabel. Het CBS publiceert die per gemeente, wijk en buurt in de <a href="https://www.cbs.nl/nl-nl/maatwerk/2025/48/landelijke-monitor-leegstand-2025">Landelijke Monitor Leegstand</a>.</li>
             <li><b>1 januari 2025</b>: voor dit jaar gebruikt het CBS voorlopige leegstandscijfers. Ze worden later vervangen door definitieve.</li>
             <li><b>Per buurt geen leegstand</b>: het CBS levert per buurt alleen het aandeel woningen zonder ingeschreven bewoners. Dat is leegstand én ander gebruik samen. Op gemeenteniveau zie je hierboven hoe die twee zich verhouden.</li>
+            <li><b>Een woning delen is geen oordeel</b>: een studentenhuis telt mee, net als een gezin dat tijdelijk bij een ander gezin woont. Een kind dat bij de ouders woont, telt niet mee: dat hoort bij het huishouden van de ouders.</li>
+            <li><b>Eigenaar vanaf 2025</b>: het CBS bepaalt sinds 2025 op een andere manier wie de eigenaar van een woning is. Een verschuiving tussen 2024 en 2025 bij de gedeelde woningen kan daardoor komen.</li>
             <li><b>Twee tellingen</b>: de voorraad op 1 januari (bewoning en eigendom) en de jaarlijkse mutaties komen uit twee CBS-tabellen. Ze kunnen enkele tientallen woningen verschillen.</li>
             <li><b>Grenzen</b>: de buurtindeling verschilt per jaar. Gemeenten die zijn samengevoegd, staan in alle jaren in hun huidige vorm: de cijfers van de opgeheven gemeenten zijn erbij opgeteld. Verschoof door opgedeelde buurgemeenten en grenswijzigingen samen meer dan 2% van haar inwoners, dan begint haar reeks later.</li>
             <li><b>Buurtcijfers 2025</b>: de kaart van PDOK heeft voor 2025 alleen grenzen, inwoners en huishoudens. De woningcijfers en de WOZ-waarde per buurt komen daarom uit de CBS-tabel Kerncijfers wijken en buurten 2025 (86165NED), gekoppeld op buurtcode. Het zijn dezelfde cijfers als PDOK eerder meeleverde; de WOZ per gemeente is gelijk aan die in de reeks hierboven.</li>
@@ -387,7 +401,7 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
 
   <section class="verantwoording" aria-labelledby="vh">
     <h2 id="vh">Verantwoording</h2>
-    <p><b>Bron en peildatum.</b> CBS: Voorraad woningen naar eigendom en bewoning (86286NED, stand 1 januari, 2021 tot nu) Levensloop van woningen en niet-woningen (86098NED, per maand vanaf 2015) en Gemiddelde WOZ-waarde van woningen (85036NED, per jaar vanaf 2019); buurtcijfers en grenzen uit de Kerncijfers wijken en buurten via PDOK; vanaf 2025, nu PDOK de woningvelden leeg laat, de woningcijfers en de WOZ per buurt uit de CBS-tabel van hetzelfde jaar (86165NED voor 2025). Alles live opgehaald bij de gemeentekeuze. Het tijdstip van ophalen staat onder de cijfers.</p>
+    <p><b>Bron en peildatum.</b> CBS: Voorraad woningen naar eigendom en bewoning (86286NED, stand 1 januari, 2021 tot nu) Levensloop van woningen en niet-woningen (86098NED, per maand vanaf 2015) en Gemiddelde WOZ-waarde van woningen (85036NED, per jaar vanaf 2019); gedeelde woningen uit Particuliere huishoudens naar soort woonruimte (86063NED), Woningvoorraad naar kenmerken en bewoning (86079NED) en Bewoonde woonruimten (86070NED), stand 31 december, vanaf 2015; buurtcijfers en grenzen uit de Kerncijfers wijken en buurten via PDOK; vanaf 2025, nu PDOK de woningvelden leeg laat, de woningcijfers en de WOZ per buurt uit de CBS-tabel van hetzelfde jaar (86165NED voor 2025). Alles live opgehaald bij de gemeentekeuze. Het tijdstip van ophalen staat onder de cijfers.</p>
     <p><b>Licentie.</b> CBS: CC BY 4.0. Wijk- en buurtgrenzen (CBS) en achtergrondkaart (BRT, Kadaster) via PDOK: CC BY 4.0.</p>
     <p><b>Methode.</b> Aandelen leeg en ander gebruik rekent deze pagina zelf uit de CBS-aantallen; particuliere verhuur is de som van verhuur door personen, BV's en overige rechtspersonen. Aantallen per buurt zijn percentage maal woningen, dus bij benadering. De volledige uitleg staat na de gemeentekeuze onder "Zo is gerekend".</p>
     <p><b>Wat dit niet is.</b> Geen telling van werkelijk leegstaande woningen ter plaatse en geen langdurige leegstand. Geen woningbehoefte en geen planning. Geen ranglijst en geen oordeel over een gemeente of eigenaar; Nederland staat er alleen als referentiepunt.</p>
@@ -419,12 +433,15 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
     return gj;
   }
 
-  const VERSIE = '1.8.5';
+  const VERSIE = '1.9';
   const PRODUCT = 'Woningvoorraad en leegstand';
   const CBS = 'https://opendata.cbs.nl/ODataApi/OData/';
   const T_VOOR = '86286NED';   // voorraad; eigendom, type eigenaar, status van bewoning, regio
   const T_MUT = '86098NED';    // levensloop van woningen en niet-woningen
   const T_WOZ = '85036NED';    // gemiddelde WOZ-waarde van woningen; eigendom, regio
+  const T_HH = '86063NED';     // particuliere huishoudens naar soort woonruimte, 31 december
+  const T_EEN = '86079NED';    // woningen met 1 particulier huishouden naar eigenaar, 31 december
+  const T_BEW = '86070NED';    // bewoonde woningen met 2 of meer huishoudens, 31 december
   const G_WONING = 'A045364';
   const ST = { tot: 'T001742', bew: 'A059380', ander: 'A059382', leeg: 'A059383' };
   const PDOK = j => `https://api.pdok.nl/cbs/wijken-en-buurten-${j}/ogc/v1/collections/`;
@@ -521,15 +538,15 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
     $('#gmInput').value = g.n;
     document.title = 'Woningvoorraad en leegstand ' + g.n;
     try { localStorage.setItem('jl-gemeente', g.c); } catch (e) {}
-    S = { g, voor: null, nl: null, mut: null, ytd: null, woz: null, wozNl: null, jaren: [], jaar: null, b: null, opgehaald: null };
+    S = { g, voor: null, nl: null, deel: null, deelNl: null, mut: null, ytd: null, woz: null, wozNl: null, jaren: [], jaar: null, b: null, opgehaald: null };
     selCode = null; fouten.clear(); toonMelding(); $('#focusbar').hidden = true; toonInfo(''); renderNoot();
     $('#leadBig').textContent = g.n; $('#leadSub').textContent = 'cijfers ophalen…';
-    ['#top4', '#chLeeg', '#chEig', '#chLeegEig', '#trendTabel', '#chWoz', '#wozTabel', '#chMut', '#mutTabel', '#tblWrap', '#dossier', '#jaren', '#mapLegend'].forEach(s => { $(s).innerHTML = ''; });
+    ['#top4', '#chLeeg', '#chEig', '#chLeegEig', '#trendTabel', '#deelZin', '#deelTabel', '#chDeel', '#deelJaren', '#chWoz', '#wozTabel', '#chMut', '#mutTabel', '#tblWrap', '#dossier', '#jaren', '#mapLegend'].forEach(s => { $(s).innerHTML = ''; });
     voortgang(0, 3, 'Voorraad en mutaties ophalen bij het CBS…');
-    const [, , , jaren] = await Promise.all([laadVoorraad(), laadMut(), laadWoz(), zoekJaren(g.c)]);
+    const [, , , , jaren] = await Promise.all([laadVoorraad(), laadMut(), laadWoz(), laadDeel(), zoekJaren(g.c)]);
     if (S.g !== g) return;
     S.opgehaald = new Date();
-    renderKern(); renderReeks(); renderWoz(); renderMut();
+    renderKern(); renderReeks(); renderDeel(); renderWoz(); renderMut();
     voortgang(2, 3, 'Buurten ophalen bij PDOK…');
     S.jaren = jaren;
     renderJaren();
@@ -611,6 +628,54 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
   }
   const lp = (x, k = 'leeg') => x && x[k] && x.tot ? pct(x[k].tot, x.tot.tot) : null;
   const nlJaar = j => S.nl ? S.nl.find(r => r.j === j) : null;
+
+  // ---------- gedeelde woningen naar eigenaar (86063NED min 86079NED) ----------
+  const DEEL = [['koop', 'A028868', 'Koopwoning', 'Koop', 'var(--hh-1)'], ['corp', 'A047038', 'Huurwoning van een corporatie', 'Corp.', 'var(--hh-3)'], ['ander', 'A047039', 'Huurwoning van een andere verhuurder', 'Ander', 'var(--hh-2)']];
+  const DEEL_J0 = 2015;
+  async function haalDeel(reg, c) {
+    const inEig = v => '(' + ['T001258', 'T001621', 'A050218', ...DEEL.map(d => d[1])].map(x => `startswith(${v},'${x}')`).join(' or ') + ')';
+    const [h, w, m] = await Promise.all([
+      getJSON(CBS + T_HH + `/TypedDataSet?$filter=${reg} and startswith(SamenstellingVanHetHuishouden,'1050010') and ${inEig('SoortWoonruimte')}&$select=RegioS,Perioden,SoortWoonruimte,ParticuliereHuishoudens_1`),
+      getJSON(CBS + T_EEN + `/TypedDataSet?$filter=${reg} and startswith(Woningtype,'T001100') and startswith(Bouwjaar,'T001018') and startswith(BewoningWoonruimte,'A052881') and ${inEig('EigendomWoning')}&$select=RegioS,Perioden,EigendomWoning,Woningvoorraad_1`),
+      getJSON(CBS + T_BEW + `/TypedDataSet?$filter=${reg} and startswith(Woonruimten,'A050218') and startswith(BewoningWoonruimte,'A052882')&$select=RegioS,Perioden,Woonruimten,BewoondeWoonruimte_1`)
+    ]);
+    const hr = c ? samenGm(h.value, c, DEEL_J0, ['SoortWoonruimte']) : h.value, wr = c ? samenGm(w.value, c, DEEL_J0, ['EigendomWoning']) : w.value;
+    const per = new Map(), zet = (r, kant, code, v) => { const j = +tr(r.Perioden).slice(0, 4); if (!per.has(j)) per.set(j, { j, h: {}, w: {} }); per.get(j)[kant][code] = num(v); };
+    hr.forEach(r => zet(r, 'h', tr(r.SoortWoonruimte), r.ParticuliereHuishoudens_1));
+    wr.forEach(r => zet(r, 'w', tr(r.EigendomWoning), r.Woningvoorraad_1));
+    (c ? samenGm(m.value, c, DEEL_J0, ['Woonruimten']) : m.value).forEach(r => zet(r, 'w', 'samen', r.BewoondeWoonruimte_1));
+    const min = (a, b) => a == null || b == null ? null : Math.max(0, a - b);
+    const uit = [...per.values()].sort((a, b) => a.j - b.j).map(x => {
+      const o = { j: x.j, tot: { h: x.h.T001621, n: min(x.h.A050218, x.w.T001258), won: x.w.samen } };
+      DEEL.forEach(([k, code]) => { o[k] = { h: x.h[code], n: min(x.h[code], x.w[code]) }; });
+      return o;
+    }).filter(o => o.tot.n != null);
+    return uit.length ? uit : null;
+  }
+  async function laadDeel() {
+    const c = S.g.c;
+    try {
+      const [a, b] = await Promise.all([haalDeel(regioFilter(c, DEEL_J0), c), haalDeel("startswith(RegioS,'NL01')", null).catch(() => null)]);
+      if (S.g.c !== c) return;
+      S.deel = a; S.deelNl = b;
+    } catch (e) { S.deel = null; fouten.add('gedeelde woningen (CBS)'); toonMelding(); }
+  }
+  const dP = x => x && x.n != null && x.h >= 100 ? 100 * x.n / x.h : null;
+  const dN = x => !x || x.n == null ? '–' : x.n > 0 && x.n < 10 ? 'minder dan 10' : fmt(x.n);
+  function renderDeel() {
+    const rs = S.deel;
+    if (!rs) { $('#deelZin').textContent = 'Voor deze gemeente geeft het CBS geen cijfers over gedeelde woningen.'; return; }
+    const L = rs[rs.length - 1], N = (S.deelNl || []).find(r => r.j === L.j);
+    const top = DEEL.map(d => ({ d, x: L[d[0]] })).filter(o => o.x.n != null).sort((a, b) => b.x.n - a.x.n)[0];
+    const WAAR = { koop: 'in een koopwoning', corp: 'in een huurwoning van een corporatie', ander: 'in een huurwoning van een andere verhuurder' };
+    $('#deelZin').innerHTML = `Eind ${L.j} delen <b>${dN(L.tot)}</b> huishoudens in ${esc(S.g.n)} ${L.tot.won >= 10 ? `samen <b>${fmt(L.tot.won)}</b> woningen` : 'een woning met een ander huishouden'}.` + (top && top.x.n >= 10 ? ` De grootste groep, <b>${fmt(top.x.n)}</b>, woont ${WAAR[top.d[0]]}.` : '');
+    const rij = ([k, , naam]) => { const x = L[k], p = dP(x); return `<tr><td>${naam}</td><td class="r">${dN(x)}</td><td class="r"><b>${fP(p)}</b></td><td class="r muted">${fP(dP(N && N[k]))}</td><td class="r muted">${fmt(x.h)}</td></tr>`; };
+    const rest = DEEL.every(d => L[d[0]].n != null) ? L.tot.n - DEEL.reduce((a, d) => a + L[d[0]].n, 0) : null;
+    $('#deelTabel').innerHTML = `<h3>Huishoudens die een woning delen, naar eigenaar</h3><span class="noemer">31 december ${L.j}</span><div class="scroll"><table><thead><tr><th>Soort woning</th><th class="r">Delen een woning</th><th class="r">Aandeel</th><th class="r">Nederland</th><th class="r">Alle huishoudens</th></tr></thead><tbody>${DEEL.map(rij).join('')}<tr><td><b>Totaal</b></td><td class="r"><b>${dN(L.tot)}</b></td><td class="r"><b>${fP(dP(L.tot))}</b></td><td class="r muted">${fP(dP(N && N.tot))}</td><td class="r muted">${fmt(L.tot.h)}</td></tr></tbody></table></div>` +
+      `<p class="noot muted">${rest != null && rest > 10 ? `Van ${fmt(rest)} huishoudens die een woning delen, is de eigenaar niet bekend. ` : ''}Andere verhuurder: een particulier, een bedrijf of een stichting, of een verhuurder die het CBS niet kent. Het totale aandeel is van alle huishoudens in de gemeente, ook die niet in een woning wonen. Het CBS geeft niet hoeveel van de gedeelde woningen bij elke eigenaar horen, alleen hoeveel huishoudens. Waarom huishoudens een woning delen, staat niet in de cijfers.</p>`;
+    lijnen($('#chDeel'), 'Aandeel dat een woning deelt', 'van de huishoudens in elke soort woning, 31 december', rs, DEEL.map(([k, , naam, kort, kleur]) => ({ naam, kort, kleur, w: r => dP(r[k]) })), true, '', '31 december ');
+    $('#deelJaren').innerHTML = `<table><thead><tr><th>31 december</th>${DEEL.map(d => `<th class="r">${d[2]}</th><th class="r">Aandeel</th>`).join('')}<th class="r">Totaal</th><th class="r">Aandeel</th></tr></thead><tbody>${rs.slice().reverse().map(r => `<tr><td class="mono">${r.j}</td>${[...DEEL.map(d => d[0]), 'tot'].map(k => `<td class="r">${dN(r[k])}</td><td class="r muted">${fP(dP(r[k]))}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+  }
 
   // ---------- WOZ-waarde door de jaren (85036NED) ----------
   const WOZ_EIG = { T001132: 'alle', '1014800': 'koop', A047047: 'corp', A047048: 'ovr' };
@@ -749,7 +814,7 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
   }));
   function nice(v) { const e = Math.pow(10, Math.floor(Math.log10(v || 1))); const f = v / e; return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * e; }
   const fAs = (t, isPct) => isPct === 'eur' ? (t ? '€ ' + nf.format(t) + 'k' : '€ 0') : isPct ? (t % 1 ? nf1.format(t) : nf.format(t)) + '%' : (Math.abs(t) >= 10000 ? nf.format(t / 1000) + 'k' : nf.format(t));
-  function lijnen(el, titel, noemer, rs, series, isPct, noot) {
+  function lijnen(el, titel, noemer, rs, series, isPct, noot, dag = '1 januari ') {
     const W = 420, H = 210, L = 48, R = 112, Tp = 12, B = 24;
     const pts = series.map(s => rs.map(r => ({ j: r.j, v: s.w(r), vl: VOORLOPIG_LEEG.includes(r.j) && s.vl })).filter(p => p.v != null));
     const alle = pts.flat();
@@ -762,7 +827,7 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
     const fv = v => isPct === 'eur' ? '€ ' + nf.format(v * 1000) : isPct ? fP(v) : fmt(v);
     let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(titel)}, ${j0} tot en met ${j1}">`;
     for (let t = 0; t <= hi; t += stap) s += `<line class="ax" x1="${L}" x2="${W - R}" y1="${y(t)}" y2="${y(t)}"/><text class="lbl" x="${L - 6}" y="${y(t) + 4}" text-anchor="end">${fAs(t, isPct)}</text>`;
-    const tick = j1 - j0 > 12 ? 5 : 1;
+    const tick = j1 - j0 > 12 ? 5 : j1 - j0 > 8 ? 2 : 1;
     for (let j = Math.ceil(j0 / tick) * tick; j <= j1; j += tick) s += `<text class="lbl" x="${x(j)}" y="${H - 6}" text-anchor="middle">${j}</text>`;
     pts.forEach((p, i) => {
       if (p.length > 1) s += `<path d="${p.map((q, k) => (k ? 'L' : 'M') + x(q.j).toFixed(1) + ' ' + y(q.v).toFixed(1)).join(' ')}" fill="none" stroke="${series[i].kleur}" stroke-width="${series[i].dash ? 1.5 : 2}" ${series[i].dash ? 'stroke-dasharray="5 4"' : ''} stroke-linejoin="round" stroke-linecap="round"/>`;
@@ -784,7 +849,7 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
       const r = svg.getBoundingClientRect(); const px = (e.clientX - r.left) * W / r.width;
       let bj = jaren[0], bd = 1e9; jaren.forEach(j => { const d = Math.abs(x(j) - px); if (d < bd) { bd = d; bj = j; } });
       hl.setAttribute('x1', x(bj)); hl.setAttribute('x2', x(bj)); hl.setAttribute('visibility', 'visible');
-      toonTip(e, `<b>${isPct === 'eur' ? bj : '1 januari ' + bj}</b>${VOORLOPIG_LEEG.includes(bj) && series.some(se => se.vl) ? ' <span class="muted">(leegstand voorlopig)</span>' : ''}` + series.map((se, i) => { const q = pts[i].find(p => p.j === bj); return `<br><i class="sw" style="background:${se.kleur}"></i>${esc(se.naam)}: <span class="num">${q ? fv(q.v) : '–'}</span>`; }).join(''));
+      toonTip(e, `<b>${isPct === 'eur' ? bj : dag + bj}</b>${VOORLOPIG_LEEG.includes(bj) && series.some(se => se.vl) ? ' <span class="muted">(leegstand voorlopig)</span>' : ''}` + series.map((se, i) => { const q = pts[i].find(p => p.j === bj); return `<br><i class="sw" style="background:${se.kleur}"></i>${esc(se.naam)}: <span class="num">${q ? fv(q.v) : '–'}</span>`; }).join(''));
     };
     svg.addEventListener('pointermove', zet); svg.addEventListener('pointerdown', zet);
     svg.addEventListener('pointerleave', () => { hl.setAttribute('visibility', 'hidden'); verbergTip(); });
@@ -1247,7 +1312,7 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
     if (was.some(x => /nieuwbouw/.test(x))) await laadMut();
     if (was.some(x => /WOZ/.test(x))) await laadWoz();
     if (S.g !== g) return;
-    S.opgehaald = new Date(); renderKern(); renderReeks(); renderWoz(); renderMut();
+    S.opgehaald = new Date(); renderKern(); renderReeks(); renderDeel(); renderWoz(); renderMut();
     if (was.some(x => /PDOK/.test(x))) {
       if (!S.jaren.length) { S.jaren = await zoekJaren(g.c); renderJaren(); }
       if (S.jaren.length) await kiesJaar(S.jaar || S.jaren[0]); else fouten.add('buurtcijfers (PDOK)');
