@@ -141,7 +141,7 @@ details.tabelview .scroll { max-height: 420px; }
 .dossier dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; font-size: .9rem; }
 .dossier dt { color: var(--muted); }
 .dossier dd { margin: 0; font-variant-numeric: tabular-nums; }
-.hbar { display: grid; grid-template-columns: 64px minmax(0, 1fr) 40px; gap: 2px 8px; align-items: center; font-size: .82rem; }
+.hbar { display: grid; grid-template-columns: 108px minmax(0, 1fr) 40px; gap: 2px 8px; align-items: center; font-size: .82rem; }
 .hbar .t { height: 10px; background: var(--sunk); border-radius: 0 3px 3px 0; overflow: hidden; }
 .hbar .t i { display: block; height: 100%; border-radius: 0 3px 3px 0; }
 .hbar .v { text-align: right; font-family: var(--f-mono); font-variant-numeric: tabular-nums; }
@@ -165,8 +165,6 @@ tbody tr.klik { cursor: pointer; }
 tbody tr.klik:hover { background: var(--sunk); }
 tbody tr.sel { background: color-mix(in srgb, var(--accent) 14%, transparent); }
 tbody tr.gm td { font-weight: 600; }
-.stack { display: flex; gap: 2px; height: 14px; min-width: 140px; border-radius: 3px; overflow: hidden; }
-.stack i { display: block; height: 100%; }
 .cel-sw { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: 0; }
 .vlag { display: inline-block; font-size: .72rem; padding: 0 6px; border-radius: 3px; background: color-mix(in srgb, var(--accent) 18%, transparent); color: var(--fg); white-space: nowrap; }
 
@@ -352,6 +350,7 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
             <li><b>Peildatum</b>: steeds 1 januari van het jaar. De gemeentereeks loopt tot het laatste jaar dat het CBS heeft. Staan de huishoudens van dat jaar nog niet in de reeks, dan komen ze uit de Kerncijfers wijken en buurten van hetzelfde jaar.</li>
             <li><b>Kaartkleuren</b>: vijf klassen met elk ongeveer evenveel buurten van de gekozen gemeente. Zo zie je verschillen binnen de gemeente, ook als alle buurten dicht bij elkaar liggen.</li>
             <li><b>Alleenwonend: welke leeftijd.</b> De kaart kleurt buurten waar het aandeel alleenwonenden minstens een vijfde hoger ligt dan in de hele gemeente. De kleur is de leeftijdsgroep die er het meest uitspringt: haar aandeel ligt minstens een kwart en minstens 5 procentpunt hoger dan in de gemeente. Springt er geen groep uit, dan zegt de kaart dat. Het gaat om alle inwoners van de buurt, dus niet per se om de mensen die alleen wonen.</li>
+            <li><b>Kleuren rechts naast de kaart</b>: de balken zijn grijs. Alleen bij "Alleenwonend: welke leeftijd" hebben de leeftijden de kleur die ze ook op de kaart hebben.</li>
             <li><b>Kleine buurten</b>: onder 200 inwoners staan alleen aantallen, geen percentages en geen kleur. Percentages over huishoudens vragen ook minstens 50 huishoudens.</li>
           </ul>
         </div>
@@ -404,7 +403,7 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
     return gj;
   }
 
-  const VERSIE = '1.5.2';
+  const VERSIE = '1.5.3';
   const PRODUCT = 'Huishoudens en vergrijzing';
   const CBS = 'https://opendata.cbs.nl/ODataApi/OData/';
   const T_REEKS = '70072ned';
@@ -919,7 +918,7 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
   function renderMaten() {
     $('#maten').innerHTML = '<span class="muted small">Kaart toont</span>' + MATEN.map(m => `<button class="btn linkish ${m.k === maat ? 'primary' : ''}" type="button" data-k="${m.k}" aria-pressed="${m.k === maat}">${m.t}</button>`).join('');
     $('#maten').querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
-      maat = b.dataset.k; zetHash(); renderMaten(); renderKaart();
+      maat = b.dataset.k; zetHash(); renderMaten(); renderKaart(); renderDossier(focusObj());
       const n = document.querySelector(`#maten button[data-k="${maat}"]`); if (n) n.focus({ preventScroll: true });
     }));
   }
@@ -1012,12 +1011,10 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
   }
 
   // ---------- dossier ----------
-  function hhStack(o) {
-    const d = [['een', 'Alleenwonend', 'var(--hh-1)'], ['zonder', 'Samen zonder kinderen', 'var(--hh-2)'], ['met', 'Met kinderen', 'var(--hh-3)']].map(([k, t, c]) => ({ t, c, v: o[k] })).filter(x => x.v != null);
-    const tot = d.reduce((a, x) => a + x.v, 0);
-    if (!tot) return '<span class="muted">–</span>';
-    return `<div class="stack" role="img" aria-label="Huishoudens naar samenstelling">${d.filter(x => x.v).map(x => `<i style="width:${100 * x.v / tot}%;background:${x.c}" data-tip="${esc(x.t)}: ${x.v}%"></i>`).join('')}</div>`;
-  }
+  // Balken rechts: grijs, want een kleur betekent alleen iets als ze dezelfde is als op de kaart.
+  // Alleen bij de kaart Alleenwonend: welke leeftijd krijgen de leeftijden de kleur van de legenda.
+  const balkKleur = k => { const q = maat === 'wie' && GROEP.find(([a]) => a === (k === 'a65' || k === 'p80' ? 'p65' : k)); return q ? `var(${q[3]})` : 'color-mix(in srgb, var(--fg) 78%, var(--surface))'; };
+  const balken = (x, rijen) => { const hi = Math.max(1, ...rijen.map(([k]) => x[k] || 0)); return `<div class="hbar">${rijen.map(([k, t]) => `<span class="muted">${t}</span><span class="t"><i style="width:${100 * (x[k] || 0) / hi}%;background:${balkKleur(k)}"></i></span><span class="v">${fP0(x[k])}</span>`).join('')}</div>`; };
   function bindTips(root) { root.querySelectorAll('[data-tip]').forEach(i => { i.addEventListener('pointermove', e => toonTip(e, esc(i.dataset.tip))); i.addEventListener('pointerleave', verbergTip); }); }
   // zelfde wijk in de andere instrumenten
   function zelfdeWijk(o) {
@@ -1036,7 +1033,6 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
     if (!b) { $('#dossier').innerHTML = '<span class="eyebrow">Buurt</span><p class="muted" style="margin:0">Geen buurtcijfers beschikbaar.</p>'; return; }
     const x = o || b.gm; if (!x) { $('#dossier').innerHTML = ''; return; }
     const lft = [['a0', '0–15'], ['a15', '15–25'], ['a25', '25–45'], ['a45', '45–65']].concat(x.p80 != null && x.a65 != null ? [['a65', '65–80'], ['p80', '80+']] : [['p65', '65+']]);
-    const hiL = Math.max(1, ...lft.map(([k]) => x[k] || 0));
     const isBuurt = o && /^BU/.test(o.code);
     const wijknaam = isBuurt ? ((b.wijken.find(w => w.code === o.wijk) || {}).naam || '') : '';
     $('#dossier').innerHTML = `<span class="eyebrow">${!o ? 'Hele gemeente' : isBuurt ? 'Buurt' + (wijknaam ? ' · ' + esc(wijknaam) : '') : 'Wijk'} · 1 januari ${b.jaar}</span><h2>${esc(x.naam)}</h2>
@@ -1050,10 +1046,10 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
         ${x.aow != null ? `<dt>AOW-uitkering</dt><dd>${fmt(x.aow)} personen</dd>` : ''}
       </dl>
       ${o && wie(o) && wie(o).veel ? `<p class="small" style="margin:0"><b>Veel alleenwonenden.</b> ${wie(o).g ? `In deze ${isBuurt ? 'buurt' : 'wijk'} wonen naar verhouding veel mensen van ${wie(o).g[2]}.` : 'Er is geen leeftijdsgroep die opvalt.'} Dat hoeven niet dezelfde mensen te zijn.</p>` : ''}${x.klein ? `<p class="small muted" style="margin:0">Minder dan ${MIN_INW} inwoners: te klein voor percentages.</p>` : ''}
-      <span class="eyebrow">Huishoudens</span>${hhStack(x)}
-      <div class="legend"><span><i class="sw" style="background:var(--hh-1)"></i>Alleen ${fP0(x.een)}</span><span><i class="sw" style="background:var(--hh-2)"></i>Zonder kinderen ${fP0(x.zonder)}</span><span><i class="sw" style="background:var(--hh-3)"></i>Met kinderen ${fP0(x.met)}</span></div>
+      <span class="eyebrow">Huishoudens</span>
+      ${balken(x, [['een', 'Alleen'], ['zonder', 'Zonder kinderen'], ['met', 'Met kinderen']])}
       <span class="eyebrow">Leeftijd</span>
-      <div class="hbar">${lft.map(([k, t]) => `<span class="muted">${t}</span><span class="t"><i style="width:${100 * (x[k] || 0) / hiL}%;background:${/^(p65|a65|p80)$/.test(k) ? 'var(--seq-5)' : 'var(--seq-2)'}"></i></span><span class="v">${fP0(x[k])}</span>`).join('')}</div>
+      ${balken(x, lft)}
       ${o ? `<button class="btn linkish" type="button" id="dosTerug">← Terug naar ${esc(S.g.n)}</button>` : '<p class="small muted" style="margin:0">Klik een buurt op de kaart of in de tabel.</p>'}`;
     bindTips($('#dossier'));
     const tb = document.getElementById('dosTerug'); if (tb) tb.addEventListener('click', () => kiesBuurt(null));
@@ -1112,8 +1108,7 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
   const COLS = [
     { k: 'naam', t: 'Naam' }, { k: 'wijknaam', t: 'Wijk', alleenBuurt: 1 },
     { k: 'inw', t: 'Inwoners', r: 1 }, { k: 'hh', t: 'Huishoudens', r: 1 }, { k: 'gr', t: 'Gem. grootte', r: 1, f: v => v == null ? '–' : nf1.format(v) },
-    { k: 'stack', t: 'Samenstelling', nosort: 1 },
-    { k: 'een', t: '% alleen', r: 1, f: fP0 }, { k: 'met', t: '% met kinderen', r: 1, f: fP0 },
+    { k: 'een', t: '% alleen', r: 1, f: fP0 }, { k: 'zonder', t: '% zonder kinderen', r: 1, f: fP0 }, { k: 'met', t: '% met kinderen', r: 1, f: fP0 },
     { k: 'p65', t: '% 65+', r: 1, f: fP0 }, { k: 'n65', t: '65+', r: 1 }, { k: 'n80', t: '80+', r: 1, als: 1 }
   ];
   function zetView(v) {
@@ -1134,12 +1129,12 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
     if (sortKey) rest.sort((a, c) => { const x = a[sortKey], y = c[sortKey]; if (x == null) return 1; if (y == null) return -1; return (typeof x === 'string' ? x.localeCompare(y, 'nl') : x - y) * sortDir; });
     else rest.sort((a, c) => a.code.localeCompare(c.code));
     const rs = (b.gm ? [{ ...b.gm, isGm: true }] : []).concat(rest);
-    const cel = (r, c) => c.k === 'stack' ? hhStack(r) : c.f ? c.f(r[c.k]) : c.r ? fmt(r[c.k]) : esc(r[c.k]) + (c.k === 'naam' && !r.isGm ? wieKort(wie(r)) : '');
+    const cel = (r, c) => c.f ? c.f(r[c.k]) : c.r ? fmt(r[c.k]) : esc(r[c.k]) + (c.k === 'naam' && !r.isGm ? wieKort(wie(r)) : '');
     $('#tblWrap').innerHTML = `<table><thead><tr>${cols.map(c => `<th class="${c.r ? 'r' : ''}" data-k="${c.k}" ${c.nosort ? 'style="cursor:default"' : ''} ${c.k === sortKey ? `aria-sort="${sortDir > 0 ? 'ascending' : 'descending'}"` : ''}>${c.t}</th>`).join('')}</tr></thead>
       <tbody>${rs.map(r => `<tr class="${r.isGm ? 'gm' : 'klik'} ${r.code === selCode ? 'sel' : ''}" data-code="${esc(r.code)}">${cols.map(c => `<td class="${c.r ? 'r' : ''}">${cel(r, c)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
     $('#rowCount').textContent = `${rest.length} ${view === 'buurt' ? 'buurten' : 'wijken'} · 1 januari ${b.jaar}`;
     $('#tblWrap').querySelectorAll('th').forEach(th => th.addEventListener('click', () => {
-      const k = th.dataset.k; if (k === 'stack') return;
+      const k = th.dataset.k;
       if (sortKey === k) sortDir = -sortDir; else { sortKey = k; sortDir = (k === 'naam' || k === 'wijknaam') ? 1 : -1; }
       renderTabel();
     }));
