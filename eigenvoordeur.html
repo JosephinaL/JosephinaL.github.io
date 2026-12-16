@@ -386,7 +386,7 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
 <script>
 (function () {
   'use strict';
-  const VERSIE = '1.0';
+  const VERSIE = '1.0.1';
   const PRODUCT = 'Nog geen eigen voordeur';
   const CBS = 'https://opendata.cbs.nl/ODataApi/OData/';
 
@@ -615,7 +615,7 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
     $('#tekort').innerHTML = `<h3>Zo rekent het Rijk voor 2026</h3><span class="noemer">Heel Nederland, aantal woningen</span><div class="scroll"><table><tbody>` +
       rij('Huishoudens zonder zelfstandige woning', '619.000') + rij('Daarvan 25 jaar en ouder: zij tellen als zoekers', '359.000') + rij('Starters erbij, vertrekkers eraf', '+&nbsp;68.000') + rij('Beschikbare woningen eraf', '−&nbsp;43.000') + rij('Woningtekort', '384.000', 'gm') +
       `</tbody></table></div><p class="noot muted">Bron: <a href="https://www.volkshuisvestingnederland.nl/onderwerpen/berekening-woningbouwopgave" target="_blank" rel="noopener">Volkshuisvesting Nederland</a>, afgerond op duizendtallen.</p>`;
-    $('#tekortUitleg').innerHTML = `<h3>Wat dat met ${g} te maken heeft</h3><ul class="small"><li><b>Wie een woning deelt</b>, hoort bij de groep in de eerste regel. Daar komt het grootste deel van de vraag vandaan: 359.000 van de 427.000 gezochte woningen.</li><li><b>Wie bij de ouders woont</b>, telt pas mee als starter: jongeren die zelfstandig willen gaan wonen.</li><li><b>Hoe groot het tekort in ${g} is</b>, staat hier niet. Een openbaar cijfer per gemeente is niet gevonden.</li></ul>`;
+    $('#tekortUitleg').innerHTML = `<h3>Wat dat met ${g} te maken heeft</h3><ul class="small"><li><b>Wie een woning deelt</b>, hoort bij de groep in de eerste regel. Daar komt het grootste deel van de vraag vandaan: 359.000 van de 427.000 gezochte woningen.</li><li><b>Wie bij de ouders woont</b>, noemt het Rijk niet apart. Jongeren die zelfstandig willen gaan wonen, tellen mee als starter, net als immigranten.</li><li><b>Hoe groot het tekort in ${g} is</b>, staat hier niet. Een openbaar cijfer per gemeente is niet gevonden.</li></ul>`;
   }
 
   // ---------- grafiek ----------
