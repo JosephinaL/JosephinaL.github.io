@@ -362,7 +362,7 @@ main > * { min-width: 0; }
 <script>
 (function () {
   'use strict';
-  const VERSIE = '0.1.4';
+  const VERSIE = '0.1.5';
   const PRODUCT = 'Akkoordvolger per gemeente';
   const START = 2026;            // jaar waarin het akkoord is gesloten; nulmeting = 1 januari van dit jaar
   const CBS = 'https://opendata.cbs.nl/ODataApi/OData/';
@@ -430,9 +430,12 @@ main > * { min-width: 0; }
     }).sort((a, b) => a.t - b.t);
   }
   // jaarcijfer; soort 'begin' = stand 1 januari, 'eind' = stand eind van het jaar, 'over' = over het hele jaar
+  // Sommige tabellen zetten een cijfer over een deel van het jaar onder de code van het hele jaar (Zonnestroom: "2026 t/m Q2"); dat telt niet mee.
+  const geenHeelJaar = {};
+  const deelJaren = t => geenHeelJaar[t] ??= odata(t, 'Perioden?$select=Key,Title').then(v => new Set(v.filter(p => /t\/m|kwartaal|halfjaar/i.test(p.Title || '')).map(p => tr(p.Key)))).catch(() => { delete geenHeelJaar[t]; return new Set(); });
   async function jaarReeks(tabel, filter, velden, soort, waarde) {
-    const [rows, vl] = await Promise.all([odata(tabel, `TypedDataSet?$filter=${filter}&$select=Perioden,${velden}`), voorlopigVan(tabel)]);
-    return rows.filter(r => /^\d{4}JJ00$/.test(tr(r.Perioden))).map(r => {
+    const [rows, vl] = await Promise.all([odata(tabel, `TypedDataSet?$filter=${filter}&$select=Perioden,${velden}`), voorlopigVan(tabel)]), deel = await deelJaren(tabel);
+    return rows.filter(r => /^\d{4}JJ00$/.test(tr(r.Perioden)) && !deel.has(tr(r.Perioden))).map(r => {
       const p = tr(r.Perioden), j = +p.slice(0, 4), w = waarde(r);
       if (w == null || w.v == null || !isFinite(w.v)) return null;
       return Object.assign({ t: soort === 'begin' ? j : j + 1, vl: vl.has(p), lab: soort === 'begin' ? `1 januari ${j}` : soort === 'eind' ? `eind ${j}` : `over ${j}` }, w);

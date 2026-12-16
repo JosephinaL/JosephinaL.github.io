@@ -358,7 +358,7 @@ main > * { min-width: 0; }
 <script>
 (function () {
   'use strict';
-  const VERSIE = '0.39.1';
+  const VERSIE = '0.39.2';
   const PRODUCT = 'Indicatoren belicht';
   const $ = s => document.querySelector(s);
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -3297,7 +3297,7 @@ main > * { min-width: 0; }
     km25: { api: CBSAPI, t: '86409NED', geo: 'Regio', per: null, jaar: 2025 },
     pheff: { api: CBSAPI, t: '83642NED', geo: 'RegioS', per: 'JJ', extra: "GemeentelijkeHeffingenVanaf2017 eq 'A047002'" },
     ewon: { api: CBSAPI, t: '81528NED', geo: 'RegioS', per: 'JJ', extra: "Woningkenmerken eq 'T001100'" },
-    zon: { api: CBSAPI, t: '85005NED', geo: 'RegioS', per: 'JJ', dim: 'SectorEnVermogensklasse', extra: "(SectorEnVermogensklasse eq 'E007161' or SectorEnVermogensklasse eq 'E007037' or SectorEnVermogensklasse eq 'T001081')" },
+    zon: { api: CBSAPI, t: '85005NED', geo: 'RegioS', per: 'JJ', heel: 1, dim: 'SectorEnVermogensklasse', extra: "(SectorEnVermogensklasse eq 'E007161' or SectorEnVermogensklasse eq 'E007037' or SectorEnVermogensklasse eq 'T001081')" },
     bw: { api: CBSAPI, t: '85588NED', geo: 'RegioS', per: 'MM12', extra: "TypeReIntegratieParticipatievoorz eq 'A047998' and StatusVoorziening eq 'A048171'" }
   };
   const UCACHE = {};
@@ -3308,6 +3308,9 @@ main > * { min-width: 0; }
     const ac = new AbortController(), to = setTimeout(() => ac.abort(), 20000);
     return (UCACHE[k] = fetch(`${u.api}${u.t}/TypedDataSet?$format=json&$filter=${encodeURIComponent(f)}`, { signal: ac.signal })
       .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      // heel: het CBS zet een half jaar onder de code van het hele jaar ("2026 t/m Q2"); alleen hele jaren tellen
+      .then(j => !u.heel ? j : fetch(`${u.api}${u.t}/Perioden?$format=json&$select=Key,Title`, { signal: ac.signal }).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+        .then(p => { const d = new Set(p.value.filter(x => /t\/m/.test(x.Title)).map(x => x.Key.trim())); return { value: j.value.filter(x => !d.has(x.Perioden.trim())) }; }))
       .then(j => {
         const gmR = {}, nl = {};
         j.value.forEach(x => {

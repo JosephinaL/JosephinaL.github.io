@@ -288,7 +288,7 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
         <summary>Herken je je gemeente niet in deze cijfers? <span class="muted">Vier mogelijke oorzaken, en waar je een fout meldt</span></summary>
         <ol>
           <li><b>Een ander begrip.</b> Het gaat om het opgestelde vermogen van de panelen (kilowattpiek, kWp) op 31 december, niet om de stroom die ze opwekken. Klein is tot en met 15 kWp, vooral woningdaken. Een installatie boven een parkeerplaats telt als dak, een drijvend zonnepark als veld.</li>
-          <li><b>Een andere peildatum of indeling.</b> Stand op 31 december van elk jaar, in de gemeentelijke indeling van dat jaar. 2024 en 2025 zijn nader voorlopig; het CBS werkt ze nog bij.</li>
+          <li><b>Een andere peildatum of indeling.</b> Stand op 31 december van elk jaar, in de gemeentelijke indeling van dat jaar. Jaren met een * in de grafiek zijn nog voorlopig; het CBS werkt ze bij.</li>
           <li><b>Registratie bij de bron.</b> Het CBS gebruikt de registraties van installaties (onder meer het aanmelden bij de netbeheerder). Een installatie die niet is aangemeld, of op een ander adres staat, ontbreekt of telt bij een andere gemeente.</li>
           <li><b>Een fout in deze bewerking.</b> Wijkt een cijfer af van <a href="https://opendata.cbs.nl/statline/#/CBS/nl/dataset/85005NED/table" target="_blank" rel="noopener">de CBS-tabel zelf</a>, dan zit de fout hier. Meld het hieronder.</li>
         </ol>
@@ -367,7 +367,7 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
             <li><b>Vermogen is geen opwek</b>: een veld op het zuiden en een dak op het oosten leveren per kWp niet hetzelfde. Hoeveel stroom de panelen in een gemeente opwekken, publiceert het CBS niet per gemeente.</li>
             <li><b>Veel vermogen per inwoner</b> komt vaak door kassen, grote bedrijfsdaken of een zonneveld, niet door meer panelen op woningen. Kijk naar de verdeling naar wie.</li>
             <li><b>Een stad</b> heeft minder dak per inwoner dan een dorp met vrijstaande huizen en bedrijventerreinen. Per inwoner zegt dus iets over de ruimte, niet over de inzet.</li>
-            <li><b>Voorlopig</b>: 2024 en 2025 zijn nader voorlopig; het CBS werkt ze nog bij. Medio november 2026 komen ook cijfers over het eerste halfjaar van 2026; deze pagina toont alleen hele jaren.</li>
+            <li><b>Voorlopig</b>: een jaar met een * is nader voorlopig; het CBS werkt het nog bij. Het CBS publiceert ook een cijfer over het eerste halfjaar; deze pagina toont alleen hele jaren.</li>
             <li><b>Dak of veld per jaar</b>: het CBS publiceert de splitsing in het ene jaar wel en in het andere niet. Een zonneveld dat in een jaar "verschijnt" en daarna "verdwijnt", is dan geen afbraak maar een niet gepubliceerde splitsing.</li>
             <li><b>Wind</b> staat bij het CBS alleen per RES-regio, niet per gemeente.</li>
             <li><b>Netcapaciteit</b>: of er op het stroomnet ruimte is voor meer opwek, staat niet op deze pagina.</li>
@@ -383,11 +383,11 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
 
   <section class="verantwoording" aria-labelledby="vh">
     <h2 id="vh">Verantwoording</h2>
-    <p><b>Bron en peildatum.</b> CBS: Zonnestroom; vermogen en vermogensklasse, bedrijven en woningen, regio (85005NED, stand 31 december, 2019 tot nu; 2024 en 2025 nader voorlopig). Hernieuwbare energie; zonnestroom, windenergie, RES-regio (85004NED). Gebieden in Nederland (indeling van gemeenten in RES-regio's). Regionale kerncijfers Nederland (70072ned, inwoners). Kerncijfers wijken en buurten (aandeel woningen met zonnepanelen). Gemeentegrenzen: CBS-gebiedsindelingen via PDOK. Alles live opgehaald bij de gemeentekeuze; het tijdstip staat onder de cijfers. SDE-projecten: RVO, SDE(+)(+) Projecten in beheer (peildatum in de voet onder de cijfers), elk kwartaal vooraf verwerkt in de BAG-werkbank van deze site.</p>
+    <p><b>Bron en peildatum.</b> CBS: Zonnestroom; vermogen en vermogensklasse, bedrijven en woningen, regio (85005NED, stand 31 december, 2019 tot nu; welke jaren nog voorlopig zijn, volgt live uit de bron). Hernieuwbare energie; zonnestroom, windenergie, RES-regio (85004NED). Gebieden in Nederland (indeling van gemeenten in RES-regio's). Regionale kerncijfers Nederland (70072ned, inwoners). Kerncijfers wijken en buurten (aandeel woningen met zonnepanelen). Gemeentegrenzen: CBS-gebiedsindelingen via PDOK. Alles live opgehaald bij de gemeentekeuze; het tijdstip staat onder de cijfers. SDE-projecten: RVO, SDE(+)(+) Projecten in beheer (peildatum in de voet onder de cijfers), elk kwartaal vooraf verwerkt in de BAG-werkbank van deze site.</p>
     <p><b>Licentie.</b> CBS: CC BY 4.0. Gemeentegrenzen (CBS) en achtergrondkaart (BRT, Kadaster) via PDOK: CC BY 4.0. RVO: openbare informatie die volgens RVO hergebruikt mag worden; geen licentienaam.</p>
     <p><b>Methode.</b> Vermogen en installaties zoals het CBS ze publiceert. Deze pagina rekent alleen uit: overige bedrijven (alle bedrijven min landbouw min energiebedrijven), het vermogen per inwoner, de groei sinds 2019 en of er een zonneveld is als alleen het dak gepubliceerd is. Bij de SDE-projecten: per gemeente geteld en de maximale subsidie opgeteld, zonder adressen en postcodes; projecten van particulieren en eenmanszaken zijn bij RVO al zonder naam. De volledige uitleg staat na de gemeentekeuze onder "Zo is gerekend".</p>
     <p><b>Wat dit niet is.</b> Geen opgewekte stroom, geen toets aan een RES-bod of klimaatdoel, geen oordeel over de plaats of omvang van zonnevelden, geen netcapaciteit en geen ranglijst tussen gemeenten. Nederland en de RES-regio staan er alleen als referentie.</p>
-    <p><b>Bekende beperkingen.</b> Productie niet per gemeente; wind alleen per RES-regio. De splitsing dak en veld is voor ruim een derde van de gemeenten niet gepubliceerd. Gemeenten die zijn samengevoegd, staan in alle jaren in hun huidige vorm: de cijfers van de opgeheven gemeenten zijn erbij opgeteld. Is een gemeente door een opgedeelde buurgemeente of een grenswijziging met meer dan 2% van haar inwoners veranderd, dan begint haar reeks in dat jaar. 2024 en 2025 voorlopig. Het bestand van RVO noemt geen vermogen per project; de SDE-projecten zijn daarom aantallen, niet per buurt.</p>
+    <p><b>Bekende beperkingen.</b> Productie niet per gemeente; wind alleen per RES-regio. De splitsing dak en veld is voor ruim een derde van de gemeenten niet gepubliceerd. Gemeenten die zijn samengevoegd, staan in alle jaren in hun huidige vorm: de cijfers van de opgeheven gemeenten zijn erbij opgeteld. Verschoof door opgedeelde buurgemeenten en grenswijzigingen samen meer dan 2% van haar inwoners, dan begint haar reeks later. De nieuwste jaren zijn voorlopig. Het bestand van RVO noemt geen vermogen per project; de SDE-projecten zijn daarom aantallen, niet per buurt.</p>
     <p><b>Maker en status.</b> Gemaakt door Josephine Linders, op eigen titel. Een bewerking van open data, geen officiële publicatie van een gemeente of van de bronhouder.</p>
     <p><b>Gebruik.</b> © Josephine Linders. Linken, citeren en screenshots gebruiken mag, met vermelding van de pagina en de bron van de cijfers. De pagina kopiëren, aanpassen of elders publiceren alleen na overleg, via <a href="./#samenwerken">Samenwerken</a>.</p>
     <p><b>Contact en correcties.</b> Fout gezien in een cijfer of een tekst? Meld het openbaar via een <a href="https://github.com/josephinal/josephinal.github.io/issues/new">GitHub-issue</a> (gratis account nodig, geen persoonsgegevens) of bekijk <a href="https://github.com/josephinal/josephinal.github.io/issues">eerdere meldingen</a>. Na de gemeentekeuze staat onder de kerncijfers het blok "Herken je je gemeente niet?", met een melding per e-mail waarin gemeente en versie al zijn ingevuld. <a href="colofon.html">Colofon en privacy</a>.</p>
@@ -411,7 +411,13 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
   const GRENZEN = j => `https://api.pdok.nl/cbs/gebiedsindelingen/ogc/v1/collections/gemeente_gegeneraliseerd/items?f=json&limit=1000&jaarcode=${j}`;
   const SEC = { tot: 'E007161', won: 'E007037', bed: 'T001081', lb: '301000', ev: '346600', klein: 'A050176', groot: 'A050177', veld: 'A050178', dak: 'A050179' };
   const WIND = 'E006637';
-  const VOORLOPIG = [2024, 2025];
+  // Welke jaren heel en welke voorlopig zijn, zegt de bron zelf (Perioden). Een half jaar staat bij het CBS onder dezelfde code als een heel jaar: alleen hele jaren tellen.
+  const VOORLOPIG = [], HEEL = new Set();
+  let jarenKlaar = null;
+  const laadJaren = () => jarenKlaar ??= getJSON(CBS + T_ZON + '/Perioden?$select=Key,Title,Status').then(d => d.value.forEach(p => {
+    const j = +String(p.Key).slice(0, 4); if (!/^\d{4}\*{0,2}$/.test(String(p.Title).trim())) return;
+    HEEL.add(j); if (/voorlopig/i.test(p.Status || '')) VOORLOPIG.push(j);
+  })).catch(e => { jarenKlaar = null; throw e; });
   const SDE = '/bag-werkbank/sde/';
 
   const $ = s => document.querySelector(s);
@@ -538,7 +544,7 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
   function reeks(rows) {
     const per = new Map();
     rows.forEach(r => {
-      const p = tr(r.Perioden); if (!/JJ00$/.test(p)) return;
+      const p = tr(r.Perioden); if (!/JJ00$/.test(p) || !HEEL.has(+p.slice(0, 4))) return;
       const j = +p.slice(0, 4), k = Object.keys(SEC).find(x => SEC[x] === tr(r.SectorEnVermogensklasse)); if (!k) return;
       if (!per.has(j)) per.set(j, { j, kw: {}, inst: {} });
       per.get(j).kw[k] = num(r.OpgesteldVermogenVanZonnepanelen_2);
@@ -558,6 +564,7 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
   }
   async function laadZon(code) {
     if (cache['z' + code]) return cache['z' + code];
+    await laadJaren();
     const gm = /^GM/.test(code) && code.slice(2), rows = (await getJSON(q(T_ZON, gm ? regioFilter(gm, 2019) : `startswith(RegioS,'${code}')`))).value;
     const r = reeks(gm ? samenGm(rows, gm, 2019, ['SectorEnVermogensklasse']) : rows);
     cache['z' + code] = r; return r;
