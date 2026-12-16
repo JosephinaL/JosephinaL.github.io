@@ -281,6 +281,14 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
           <p class="small muted zin" id="thuisNoot"></p>
         </section>
       </div>
+      <div class="sectiekop"><div><span class="eyebrow">Van wie de woning is</span><h2>Van wie zijn de woningen die huishoudens delen?</h2></div></div>
+      <p class="zin" id="eigZin"></p>
+      <div class="duo" id="eigDuo">
+        <div class="chart" id="eigTabel"></div>
+        <div class="chart" id="chEig"></div>
+      </div>
+      <details class="tabelview" id="eigJarenVak"><summary>Toon alle jaren als tabel</summary><div class="scroll" id="eigJaren" tabindex="0" role="region" aria-label="Tabel naar eigenaar door de jaren"></div></details>
+
       <details class="herken" id="herken">
         <summary>Herken je je gemeente niet in deze cijfers? <span class="muted">Vier mogelijke oorzaken, en waar je een fout meldt</span></summary>
         <ol>
@@ -318,14 +326,6 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
       </div>
       <details class="tabelview"><summary>Toon als tabel</summary><div class="scroll" id="trendTabel" tabindex="0" role="region" aria-label="Tabel door de jaren"></div></details>
       <div><button class="btn" id="csvJaren" type="button" style="border-color:var(--accent);color:var(--accent);font-weight:600"><span aria-hidden="true">↓</span> CSV door de jaren</button></div>
-
-      <div class="sectiekop"><div><span class="eyebrow">Van wie de woning is</span><h2>Van wie zijn de woningen die huishoudens delen?</h2></div></div>
-      <p class="zin" id="eigZin"></p>
-      <div class="duo" id="eigDuo">
-        <div class="chart" id="eigTabel"></div>
-        <div class="chart" id="chEig"></div>
-      </div>
-      <details class="tabelview" id="eigJarenVak"><summary>Toon alle jaren als tabel</summary><div class="scroll" id="eigJaren" tabindex="0" role="region" aria-label="Tabel naar eigenaar door de jaren"></div></details>
 
       <div class="sectiekop"><div><span class="eyebrow">Thuiswonen</span><h2>Op welke leeftijd wonen jongeren nog bij hun ouders?</h2></div></div>
       <div class="duo">
@@ -396,7 +396,7 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
 <script>
 (function () {
   'use strict';
-  const VERSIE = '1.1';
+  const VERSIE = '1.1.1';
   const PRODUCT = 'Nog geen eigen voordeur';
   const CBS = 'https://opendata.cbs.nl/ODataApi/OData/';
 
@@ -582,7 +582,7 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
     Object.assign(S, { w: w && w.gm.jaren.length ? w : null, t: t && t.gm.jaren.length ? t : null, k, o, opgehaald: new Date() });
     voortgang(false); renderAlles(); toonMelding();
   }
-  function renderAlles() { if (!S.opgehaald) return; renderKern(); renderTekort(); renderReeks(); renderEig(); renderLft(); renderVoet(); }
+  function renderAlles() { if (!S.opgehaald) return; renderKern(); renderEig(); renderTekort(); renderReeks(); renderLft(); renderVoet(); }
   const last = a => a[a.length - 1];
 
   // ---------- kern ----------
