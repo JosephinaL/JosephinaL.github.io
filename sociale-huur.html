@@ -242,6 +242,8 @@ table.soorten td:first-child { max-width: 42ch; }
 #pijp table, #voorwie table, #perJaar table { font-size: .85rem; }
 #brugBalk { margin-top: 4px; }
 .card h3 { font-size: .95rem; }
+  .cols > *, .duo > *, .card > * { min-width: 0; }
+  .cols > .card { grid-template-columns: minmax(0, 1fr); }
 </style>
 <script data-goatcounter="https://josephinel.goatcounter.com/count"
         async src="https://gc.zgo.at/count.js"></script>
@@ -293,7 +295,7 @@ table.soorten td:first-child { max-width: 42ch; }
         <summary>Herken je je gemeente niet in deze cijfers? <span class="muted">Vier mogelijke oorzaken, en waar je een fout meldt</span></summary>
         <ol>
           <li><b>Een ander begrip.</b> De pagina telt woningen van woningcorporaties (toegelaten instellingen). Een gemeentelijk woningbedrijf, een stichting voor studentenhuisvesting zonder toelating of een particuliere verhuurder met sociale huur telt niet mee. Het DAEB-deel is wat de corporaties zelf als sociale huur verantwoorden, geen toets aan de huurprijs.</li>
-          <li><b>Een andere peildatum of indeling.</b> De voorraad geldt op 1 januari, de DAEB-splitsing op 1 januari 2025, de veranderingen per kalenderjaar. Gemeenten die zijn samengevoegd, staan in hun huidige vorm.</li>
+          <li><b>Een andere peildatum of indeling.</b> De voorraad geldt op 1 januari, de DAEB-splitsing op 1 januari 2025, de veranderingen per kalenderjaar. Gemeenten die zijn samengevoegd, staan in alle jaren in hun huidige vorm: de cijfers van de opgeheven gemeenten zijn erbij opgeteld.</li>
           <li><b>Registratie bij de bron.</b> Het CBS leidt het eigendom af uit het Kadaster, de WOZ en de opgave van de corporaties zelf (de dVi). Een woning die net is verkocht of overgedragen, kan bij de ene bron al en bij de andere nog niet zijn verwerkt. Daarom sluit de optelling van de veranderingen niet altijd precies aan op de stand een jaar later.</li>
           <li><b>Een fout in deze bewerking.</b> De pagina telt de CBS-tabellen op en rekent aandelen uit. Klopt een cijfer niet met de bron, meld het hieronder.</li>
         </ol>
@@ -349,19 +351,20 @@ table.soorten td:first-child { max-width: 42ch; }
           <ul class="small">
             <li><b>Corporatiewoningen</b>: woningen in eigendom van een woningcorporatie op 1 januari (CBS 86286NED), ook als ze leegstaan of anders worden gebruikt. Het aandeel is gedeeld door alle woningen.</li>
             <li><b>Sociale huur (DAEB)</b>: het deel van de corporatiewoningen dat de corporatie in haar verantwoording (dVi) als dienst van algemeen economisch belang opgeeft, op 1 januari 2025. Eenmalige, voorlopige CBS-tabel. Het CBS rondt af op tientallen en laat cellen onder 100 leeg; dan staat er "minder dan 100".</li>
-            <li><b>Erbij en eraf</b>: nieuwbouw, overige toevoeging (zoals splitsing of verbouw van een kantoor), sloop en overige onttrekking (zoals samenvoegen) van corporatiewoningen, plus de woningen die van eigenaar wisselden: van corporatie naar koopwoning (verkoop), naar een andere verhuurder, of omgekeerd. Correcties van het CBS staan apart. Netto is de optelling.</li>
+            <li><b>Erbij en eraf</b>: nieuwbouw, overige toevoeging (zoals splitsing of verbouw van een kantoor), sloop en overige onttrekking (zoals samenvoegen) van corporatiewoningen, plus de woningen die van eigenaar wisselden: van corporatie naar koopwoning (verkoop), naar een andere verhuurder, of omgekeerd. Woningen waarvan het CBS de andere eigenaar niet kent, tellen mee bij "andere verhuurder". Correcties van het CBS staan apart. Netto is de optelling.</li>
             <li><b>Per 1.000</b>: het aantal gedeeld door de corporatievoorraad op 1 januari van dat jaar, keer 1.000, zodat een gemeente naast Nederland te lezen is.</li>
-            <li><b>Vergund</b>: huurwoningen met een bouwvergunning (CBS 83671NED), opgeteld per jaar: met een corporatie of de overheid als opdrachtgever, en alle huurwoningen.</li>
-            <li><b>Huurtoeslag</b>: particuliere huishoudens zonder studenten in een huurwoning met huurtoeslag (CBS 86380NED), bij elke verhuurder; naast het aantal DAEB-woningen. Zonder studenten, omdat studentenwoningen van corporaties meestal geen DAEB zijn en de woonlastentabel studenten ook weglaat. De studentenhuishoudens staan apart: het CBS-cijfer met studenten min dat zonder studenten.</li>
-            <li><b>Woonquote</b>: de mediaan van de woonlasten als deel van het besteedbaar inkomen, voor huurders van een corporatie en van een andere verhuurder (CBS 85950NED).</li>
+            <li><b>Vergund</b>: huurwoningen met een bouwvergunning (CBS 83671NED), met bouwkosten vanaf € 50.000, opgeteld per jaar: met een corporatie of de overheid als opdrachtgever, en alle huurwoningen.</li>
+            <li><b>Huurtoeslag</b>: particuliere huishoudens zonder studenten in een huurwoning met huurtoeslag (CBS 86380NED), bij elke verhuurder; naast het aantal DAEB-woningen. Zonder studenten, omdat de woonlastentabel studenten ook weglaat. De studentenhuishoudens staan apart: het CBS-cijfer met studenten min dat zonder studenten.</li>
+            <li><b>Woonquote</b>: de mediaan van de woonlasten als deel van het inkomen dat een huishouden kan uitgeven (het CBS noemt dit het betaalbudget: na belastingen en premies, en net iets anders berekend dan het besteedbaar inkomen), voor huurders van een corporatie en van een andere verhuurder (CBS 85950NED).</li>
           </ul>
         </div>
         <div class="card">
           <h2>Let op bij het lezen</h2>
           <ul class="small">
             <li><b>Corporatie is niet hetzelfde als sociaal.</b> Ook studentenwoningen en middenhuur van corporaties tellen bij de corporatievoorraad. Het DAEB-deel komt dichter bij sociale huur, maar is een opgave van de corporaties, geen toets aan de huurprijs.</li>
-            <li><b>Kleine aantallen springen.</b> De veranderingen over 2024 en 2025 zijn door het CBS afgerond op vijftallen, die over 2022 en 2023 niet. In een kleine gemeente kan één project een jaar bepalen; kijk naar de vier jaren samen.</li>
+            <li><b>Kleine aantallen springen.</b> De veranderingen over 2024 en 2025 zijn door het CBS afgerond op vijftallen, bij 2022 en 2023 alleen aantallen onder de 10 (op 0 of 10). In een kleine gemeente kan één project een jaar bepalen; kijk naar de vier jaren samen.</li>
             <li><b>De optelling sluit niet precies.</b> Stand plus veranderingen geeft niet altijd exact de stand een jaar later: de tabellen gebruiken deels andere bronnen en momenten.</li>
+            <li><b>Andere telling van eigenaren vanaf 2024.</b> Het CBS stelt sinds de cijfers over 2024 beter vast of een woning echt van eigenaar wisselde. Daardoor zijn er minder onterechte wisselingen; vergelijk verkoop en overname van vóór en na 2024 niet zomaar met elkaar.</li>
             <li><b>Vergund is niet gebouwd.</b> Een vergunning kan jaren voor de oplevering liggen, of niet tot bouw leiden. De opdrachtgever "overheid of corporatie" is één categorie bij het CBS, en een corporatie die kant-en-klaar koopt van een ontwikkelaar staat er niet als opdrachtgever in.</li>
             <li><b>Huurtoeslag is geen wachtlijst.</b> Wie wacht op een sociale huurwoning, staat niet in open data. Huurtoeslag krijgen ook huurders van particuliere verhuurders.</li>
             <li><b>Geen oordeel.</b> De pagina zegt niet of een gemeente genoeg sociale huur heeft. De afspraak over 30% sociale huur geldt per regio en voor nieuwbouw, niet voor de voorraad van één gemeente.</li>
@@ -386,9 +389,9 @@ table.soorten td:first-child { max-width: 42ch; }
     <h2 id="vh">Verantwoording</h2>
     <p><b>Bron en peildatum.</b> CBS, live opgehaald bij de gemeentekeuze: woningvoorraad naar eigendom (<a href="https://opendata.cbs.nl/statline/#/CBS/nl/dataset/86286NED/table">86286NED</a>, 1 januari 2021–2026), bouwvergunningen naar opdrachtgever (<a href="https://opendata.cbs.nl/statline/#/CBS/nl/dataset/83671NED/table">83671NED</a>), inkomen van huishoudens (<a href="https://opendata.cbs.nl/statline/#/CBS/nl/dataset/86380NED/table">86380NED</a>) en woonlasten (<a href="https://opendata.cbs.nl/statline/#/CBS/nl/dataset/85950NED/table">85950NED</a>). In de pagina: de maatwerktabellen die het CBS voor het ministerie van BZK maakte, <a href="https://www.cbs.nl/nl-nl/maatwerk/2026/13/daeb-en-niet-daeb-corporatiewoningen-2025-haalbaarheidsonderzoek">DAEB en niet-DAEB corporatiewoningen 2025</a> (voorlopig, 25 maart 2026) en <a href="https://www.cbs.nl/nl-nl/reeksen/tijd/woningvoorraad-mutaties-en-statusontwikkelingen">Woningvoorraad, mutaties en statusontwikkelingen</a> over 2022 tot en met 2025 (tabel A en C, per gemeente). De periode van elk cijfer staat erbij; het tijdstip van ophalen onder de cijfers.</p>
     <p><b>Licentie.</b> CBS: CC BY 4.0 (de maatwerktabellen vermelden "© CBS"; volgens de copyrightpagina van het CBS geldt CC BY 4.0, tenzij anders vermeld).</p>
-    <p><b>Methode.</b> Aantallen en aandelen per gemeente in de indeling van 2025, met Nederland ernaast. De veranderingen van vóór een herindeling zijn opgeteld bij de huidige gemeente. Wat eraf en erbij komt, staat per jaar; netto is de optelling. De volledige uitleg staat na de gemeentekeuze onder "Zo is gerekend".</p>
+    <p><b>Methode.</b> Aantallen en aandelen per gemeente in de huidige indeling (342 gemeenten, ongewijzigd sinds 2023), met Nederland ernaast. Voorraad, vergunningen en veranderingen van vóór een samenvoeging zijn opgeteld bij de huidige gemeente. Wat eraf en erbij komt, staat per jaar; netto is de optelling. De volledige uitleg staat na de gemeentekeuze onder "Zo is gerekend".</p>
     <p><b>Wat dit niet is.</b> Geen oordeel of een gemeente genoeg sociale huur heeft; geen toets aan een norm of prestatieafspraak; geen cijfers per corporatie; geen ranglijst tussen gemeenten; geen wachttijd of slaagkans.</p>
-    <p><b>Bekende beperkingen.</b> Sociale huur van andere verhuurders ontbreekt. De DAEB-splitsing is voorlopig, eenmalig en mist bij ongeveer 2% van de corporatiewoningen. Stand en veranderingen komen uit verschillende tabellen en sluiten niet precies op elkaar aan. De veranderingen over 2024 en 2025 zijn afgerond op vijftallen. Huurtoeslag staat in duizenden met één decimaal; in een kleine gemeente is dat grof.</p>
+    <p><b>Bekende beperkingen.</b> Sociale huur van andere verhuurders ontbreekt. De DAEB-splitsing is voorlopig, eenmalig en mist bij ongeveer 2% van de corporatiewoningen. Stand en veranderingen komen uit verschillende tabellen en sluiten niet precies op elkaar aan. De veranderingen over 2024 en 2025 zijn afgerond op vijftallen; bij 2022 en 2023 zijn aantallen onder de 10 op 0 of 10 gezet. Huurtoeslag staat in duizenden met één decimaal; in een kleine gemeente is dat grof.</p>
     <p><b>Maker en status.</b> Gemaakt door Josephine Linders, op eigen titel. Een bewerking van open data, geen officiële publicatie van een gemeente of corporatie.</p>
     <p><b>Gebruik.</b> © Josephine Linders. Linken, citeren en screenshots gebruiken mag, met vermelding van de pagina en de bron van de cijfers. De pagina kopiëren, aanpassen of elders publiceren alleen na overleg, via <a href="./#samenwerken">Samenwerken</a>.</p>
     <p><b>Contact en correcties.</b> Een cijfer dat niet klopt? Meld het openbaar via een <a href="https://github.com/josephinal/josephinal.github.io/issues/new">GitHub-issue</a> (gratis account nodig, geen persoonsgegevens) of bekijk <a href="https://github.com/josephinal/josephinal.github.io/issues">eerdere meldingen</a>. Na de gemeentekeuze staat onder de kerncijfers het blok "Herken je je gemeente niet?", met een melding per e-mail waarin gemeente en versie al zijn ingevuld. <a href="colofon.html">Colofon en privacy</a>.</p>
@@ -401,7 +404,7 @@ table.soorten td:first-child { max-width: 42ch; }
 <script>
 (function () {
   'use strict';
-  const VERSIE = '1.0.1';
+  const VERSIE = '1.0.2';
   const PRODUCT = 'Sociale huur per gemeente';
   const CBS = 'https://opendata.cbs.nl/ODataApi/OData/';
   const LNK = t => `<a href="https://opendata.cbs.nl/statline/#/CBS/nl/dataset/${t}/table" target="_blank" rel="noopener">${t}</a>`;
@@ -477,24 +480,30 @@ table.soorten td:first-child { max-width: 42ch; }
   const odata = async (t, q) => (await getJSON(CBS + t + '/' + q.replace(/ /g, '%20'))).value;
   const tr = s => String(s).trim();
   const regio = c => `(startswith(RegioS,'GM${c}') or startswith(RegioS,'NL01'))`;
+  // Samengevoegde gemeenten: huidige code → opgeheven codes waarvan het CBS de jaren van vóór de samenvoeging apart geeft (sinds 2021).
+  // Beemster (2022), Weesp (24 maart 2022), Heerhugowaard en Langedijk, Boxmeer, Cuijk, Grave, Mill en Sint Hubert en Sint Anthonis, Uden en Landerd (2022), Brielle, Hellevoetsluis en Westvoorne (2023).
+  const OUD = { '0363': ['0457'], '0439': ['0370'], '1980': ['0398', '0416'], '1982': ['0756', '0786', '0815', '1684', '1702'], '1991': ['0856', '1685'], '1992': ['0501', '0530', '0614'] };
+  const codes = c => [c].concat(OUD[c] || []);
+  const regioOud = c => codes(c).map(x => `startswith(RegioS,'GM${x}')`).join(' or ');
+  const plus = (a, b) => b == null ? (a ?? null) : (a || 0) + b;   // leeg blijft leeg, geen 0
   const isNL = r => tr(r.RegioS) === 'NL01';
   const statusCache = {};
   const voorlopig = t => statusCache[t] ??= odata(t, 'Perioden?$select=Key,Status').then(v => new Set(v.filter(p => /voorlopig/i.test(p.Status || '')).map(p => tr(p.Key)))).catch(() => new Set());
 
   async function laadVoorraad(c) {
-    const rows = await odata('86286NED', `TypedDataSet?$filter=${regio(c)}&$select=RegioS,Perioden,StatusVanBewoning,TotaleWoningvoorraad_1,EigendomWoningcorporaties_5`);
+    const rows = await odata('86286NED', `TypedDataSet?$filter=(${regioOud(c)} or startswith(RegioS,'NL01'))&$select=RegioS,Perioden,StatusVanBewoning,TotaleWoningvoorraad_1,EigendomWoningcorporaties_5`);
     const uit = { gm: {}, nl: {} };
     rows.forEach(r => {
       const j = +tr(r.Perioden).slice(0, 4), w = isNL(r) ? uit.nl : uit.gm, s = tr(r.StatusVanBewoning);
       const o = w[j] ??= {};
-      if (s === 'T001742') { o.tot = num(r.TotaleWoningvoorraad_1); o.corp = num(r.EigendomWoningcorporaties_5); }
-      if (s === 'A059383') o.leeg = num(r.EigendomWoningcorporaties_5);
-      if (s === 'A059382') o.ander = num(r.EigendomWoningcorporaties_5);
+      if (s === 'T001742') { o.tot = plus(o.tot, num(r.TotaleWoningvoorraad_1) || null); o.corp = plus(o.corp, num(r.TotaleWoningvoorraad_1) ? num(r.EigendomWoningcorporaties_5) : null); }
+      if (s === 'A059383') o.leeg = plus(o.leeg, num(r.EigendomWoningcorporaties_5));
+      if (s === 'A059382') o.ander = plus(o.ander, num(r.EigendomWoningcorporaties_5));
     });
     return uit;
   }
   async function laadPijp(c) {
-    const rows = await odata('83671NED', `TypedDataSet?$filter=startswith(RegioS,'GM${c}') and (Opdrachtgever eq 'A028184' or Opdrachtgever eq 'T001209') and Eigendom eq 'A028867' and Perioden ge '2022'&$select=Opdrachtgever,Perioden,Woningen_2`);
+    const rows = await odata('83671NED', `TypedDataSet?$filter=(${regioOud(c)}) and (Opdrachtgever eq 'A028184' or Opdrachtgever eq 'T001209') and Eigendom eq 'A028867' and Perioden ge '2022'&$select=Opdrachtgever,Perioden,Woningen_2`);
     const j = {}, alle = {}; let laatste = '';
     rows.forEach(r => { const p = tr(r.Perioden); if (!/KW/.test(p)) return; const y = +p.slice(0, 4), w = tr(r.Opdrachtgever) === 'A028184' ? j : alle; w[y] = (w[y] || 0) + (num(r.Woningen_2) || 0); if (num(r.Woningen_2) != null && p > laatste) laatste = p; });
     return { j, alle, laatste };
@@ -575,7 +584,7 @@ table.soorten td:first-child { max-width: 42ch; }
     const V = S.V;
     if (!V) { $('#reeksWrap').innerHTML = `<p class="small" style="padding:10px 12px">${V === false ? mis : laadt}</p>`; return; }
     const js = Object.keys(V.gm).map(Number).sort();
-    const rij = j => { const a = V.gm[j], n = V.nl[j] || {}; return `<tr><td>1 januari ${j}</td><td class="r">${nf.format(a.tot)}</td><td class="r">${nf.format(a.corp)}</td><td class="r">${pct1(a.corp, a.tot)}</td><td class="r">${pct1(n.corp, n.tot)}</td></tr>`; };
+    const rij = j => { const a = V.gm[j], n = V.nl[j] || {}; return `<tr><td>1 januari ${j}</td><td class="r">${a.tot != null ? nf.format(a.tot) : '–'}</td><td class="r">${a.corp != null ? nf.format(a.corp) : '–'}</td><td class="r">${pct1(a.corp, a.tot)}</td><td class="r">${pct1(n.corp, n.tot)}</td></tr>`; };
     $('#reeksWrap').innerHTML = `<table><thead><tr><th style="cursor:default">Peildatum</th><th class="r" style="cursor:default">Alle woningen</th><th class="r" style="cursor:default">Corporatiewoningen</th><th class="r" style="cursor:default">Aandeel</th><th class="r" style="cursor:default">Aandeel Nederland</th></tr></thead><tbody>${js.map(rij).join('')}</tbody></table>`;
   }
 
@@ -608,18 +617,18 @@ table.soorten td:first-child { max-width: 42ch; }
       ? 'Geen veranderingen van de corporatievoorraad in deze vier jaar.'
       : `Door bouwen en slopen ${fys >= 0 ? 'kwamen er per saldo' : 'gingen er per saldo'} ${nf.format(Math.abs(fys))} corporatiewoningen ${fys >= 0 ? 'bij' : 'af'}; door wisseling van eigenaar ${eig >= 0 ? 'kwamen er' : 'gingen er'} ${nf.format(Math.abs(eig))} ${eig >= 0 ? 'bij' : 'af'}.`;
     // per jaar naast NL
-    const per1000 = (x, b) => b ? nf1.format(1000 * x / b) : '–';
+    const per1000 = (x, b) => b ? nf1.format(1000 * x / b).replace('-', '−') : '–';
     $('#perJaar').innerHTML = `<table><thead><tr><th style="cursor:default">Jaar</th><th class="r" style="cursor:default">Netto</th><th class="r" style="cursor:default" data-tip="Netto verandering per 1.000 corporatiewoningen op 1 januari van dat jaar">Per 1.000</th><th class="r" style="cursor:default">Nederland per 1.000</th></tr></thead><tbody>${JAREN.map((j, i) =>
       `<tr><td>${j}</td><td class="r">${tek(netto(ks[i]))}</td><td class="r">${V ? per1000(netto(ks[i]), begin(j)) : '…'}</td><td class="r">${V ? per1000(netto(nlk[i]), beginNL(j)) : '…'}</td></tr>`).join('')}</tbody></table>
-      <p class="small muted">Per 1.000 corporatiewoningen op 1 januari van dat jaar. Nederland is de optelling van alle gemeenten.</p>`;
+      <p class="small muted">Per 1.000 corporatiewoningen op 1 januari van dat jaar. Nederland is de optelling van alle gemeenten. Het CBS bepaalt sinds 2024 anders wie de eigenaar is: vergelijk wisselingen van eigenaar van 2022 en 2023 niet zomaar met die van 2024 en 2025.</p>`;
     bindTips($('#perJaar'));
     // tabel
     const cel = (x, tk) => `<td class="r">${x ? (tk < 0 ? '−' : tk > 0 ? '+' : (x > 0 ? '+' : '−')) + nf.format(Math.abs(x)) : '<span class="muted">0</span>'}</td>`;
     const rijen = RIJEN.map(([k, t, tk, u]) => `<tr><td><span data-tip="${esc(u)}">${esc(t)}</span></td>${ks.map(x => cel(x[k], tk)).join('')}${cel(som[k], tk)}</tr>`).join('');
     const nettoRij = `<tr><td><b>Netto</b></td>${ks.map(x => `<td class="r"><b>${tek(netto(x))}</b></td>`).join('')}<td class="r"><b>${tek(netto(som))}</b></td></tr>`;
-    const standRij = V ? `<tr><td><span data-tip="De verandering van 1 januari tot 1 januari volgens de voorraadtabel 86286NED. Wijkt af van Netto doordat de tabellen deels andere bronnen en momenten gebruiken.">Ter vergelijking: verandering in de voorraadtabel</span></td>${JAREN.map(j => { const a = begin(j), b = begin(j + 1); return `<td class="r muted">${a != null && b != null ? tek(b - a) : '–'}</td>`; }).join('')}<td class="r muted">${begin(2022) != null && begin(2026) != null ? tek(begin(2026) - begin(2022)) : '–'}</td></tr>` : '';
+    const standRij = V ? `<tr><td><span data-tip="De verandering van 1 januari tot 1 januari volgens de voorraadtabel 86286NED. Wijkt af van Netto doordat de tabellen deels andere bronnen en momenten gebruiken. Opgeheven gemeenten tellen in alle jaren mee bij de huidige.">Ter vergelijking: verandering in de voorraadtabel</span></td>${JAREN.map(j => { const a = begin(j), b = begin(j + 1); return `<td class="r muted">${a != null && b != null ? tek(b - a) : '–'}</td>`; }).join('')}<td class="r muted">${begin(2022) != null && begin(2026) != null ? tek(begin(2026) - begin(2022)) : '–'}</td></tr>` : '';
     $('#tblWrap').innerHTML = `<table><thead><tr><th style="cursor:default">Corporatiewoningen</th>${JAREN.map(j => `<th class="r" style="cursor:default">${j}</th>`).join('')}<th class="r" style="cursor:default">Samen</th></tr></thead><tbody>${rijen}${nettoRij}${standRij}</tbody></table>`;
-    $('#rowCount').textContent = `${g.n} · per kalenderjaar · 2022 en 2023 niet afgerond, 2024 en 2025 afgerond op vijftallen`;
+    $('#rowCount').textContent = `${g.n} · per kalenderjaar · 2022 en 2023: alleen aantallen onder de 10 afgerond op 0 of 10 · 2024 en 2025: alles afgerond op vijftallen`;
     bindTips($('#tblWrap'));
   }
 
@@ -629,7 +638,7 @@ table.soorten td:first-child { max-width: 42ch; }
     const kw = P.laatste ? P.laatste.replace(/^(\d{4})KW0?(\d)$/, '$2e kwartaal') : '';
     const js = Object.keys(P.j).map(Number).sort();
     $('#pijp').innerHTML = `<p class="small">Vergunde huurwoningen per jaar: met een corporatie of de overheid als opdrachtgever, en alle vergunde huurwoningen. Daarnaast de nieuwbouw van corporaties in hetzelfde jaar.</p>
-      <table><thead><tr><th style="cursor:default">Jaar</th><th class="r" style="cursor:default">Vergund, corporatie of overheid</th><th class="r" style="cursor:default">Vergund, alle huur</th><th class="r" style="cursor:default">Nieuwbouw corporaties</th></tr></thead><tbody>${js.map(j => { const i = JAREN.indexOf(j); return `<tr><td>${j}${j === +String(P.laatste).slice(0, 4) && !/KW04$/.test(P.laatste) ? ' <span class="small muted">t/m ' + esc(kw) + '</span>' : ''}</td><td class="r">${nf.format(P.j[j] || 0)}</td><td class="r">${nf.format(P.alle[j] || 0)}</td><td class="r">${i >= 0 ? nf.format(m[i][0]) : '<span class="muted">–</span>'}</td></tr>`; }).join('')}</tbody></table>
+      <div class="scroll" tabindex="0" role="region" aria-label="Tabel vergunde huurwoningen"><table><thead><tr><th style="cursor:default">Jaar</th><th class="r" style="cursor:default">Vergund, corporatie of overheid</th><th class="r" style="cursor:default">Vergund, alle huur</th><th class="r" style="cursor:default">Nieuwbouw corporaties</th></tr></thead><tbody>${js.map(j => { const i = JAREN.indexOf(j); return `<tr><td>${j}${j === +String(P.laatste).slice(0, 4) && !/KW04$/.test(P.laatste) ? ' <span class="small muted">t/m ' + esc(kw) + '</span>' : ''}</td><td class="r">${nf.format(P.j[j] || 0)}</td><td class="r">${nf.format(P.alle[j] || 0)}</td><td class="r">${i >= 0 ? nf.format(m[i][0]) : '<span class="muted">–</span>'}</td></tr>`; }).join('')}</tbody></table></div>
       <p class="small muted">Een corporatie die woningen kant-en-klaar koopt van een ontwikkelaar, staat niet als opdrachtgever in de vergunning; die woningen zitten alleen in "alle huur". Vergund in het ene jaar wordt meestal pas jaren later opgeleverd. Bron: CBS ${LNK('83671NED')} (vergund) en het CBS-maatwerk voor BZK (nieuwbouw).</p>`;
   }
 
@@ -640,7 +649,7 @@ table.soorten td:first-child { max-width: 42ch; }
     const lnk = `<a href="studenten.html#gm=${S.g.c}">Hoger onderwijs: studenten per gemeente</a>`;
     if (!g) return '';
     if (g.huur < 0.5) return `<p class="small">Studenten: minder dan 500 studentenhuishoudens in een huurwoning; geen apart cijfer. Zie ook ${lnk}.</p>`;
-    return `<p class="small"><b>Daarnaast ${nf.format(Math.round(g.ht * 1000))} studentenhuishoudens met huurtoeslag</b>, ${pct1(g.ht, g.huur)} van de ${nf.format(Math.round(g.huur * 1000))} studentenhuishoudens in een huurwoning${n ? ` (Nederland ${pct1(n.ht, n.huur)})` : ''}. Studentenwoningen, ook die van corporaties, zijn meestal geen DAEB; daarom staan ze apart van het cijfer hierboven. Het verschil tussen twee CBS-cijfers in honderdtallen; grof. Zie ook ${lnk}.</p>`;
+    return `<p class="small"><b>Daarnaast ${nf.format(Math.round(g.ht * 1000))} studentenhuishoudens met huurtoeslag</b>, ${pct1(g.ht, g.huur)} van de ${nf.format(Math.round(g.huur * 1000))} studentenhuishoudens in een huurwoning${n ? ` (Nederland ${pct1(n.ht, n.huur)})` : ''}. Ze staan apart, omdat de woonlasten hieronder ook zonder studenten zijn. Het verschil tussen twee CBS-cijfers in honderdtallen; grof. Zie ook ${lnk}.</p>`;
   }
 
   function renderVoorWie() {
@@ -653,18 +662,18 @@ table.soorten td:first-child { max-width: 42ch; }
       h += `<div class="focus"><span class="fl">Huishoudens met huurtoeslag, zonder studenten, ${H.per.slice(0, 4)}${H.vl ? ' (voorlopig)' : ''}</span><span class="fv">${nf.format(ht)}</span>
         <span class="fc">${pct1(H.gm.ht, H.gm.huur)} van de huishoudens in een huurwoning (Nederland ${pct1(H.nl.ht, H.nl.huur)})${d && d.d ? ` · ${nf.format(Math.round(100 * ht / d.d))} per 100 DAEB-woningen (Nederland ${nf.format(Math.round(100 * htN / NLD.d))})` : ''}</span></div>
         ${studentRegel(H)}
-        <p class="small muted">Zonder studenten, zoals in de woonlasten hieronder: studentenwoningen van corporaties zijn meestal geen DAEB. Huurtoeslag krijgen ook huurders van andere verhuurders; het CBS geeft dit cijfer in duizenden met één decimaal. Bron: CBS ${LNK('86380NED')}.</p>`;
+        <p class="small muted">Zonder studenten, zoals in de woonlasten hieronder. Huurtoeslag krijgen ook huurders van andere verhuurders; het CBS geeft dit cijfer in duizenden met één decimaal. Bron: CBS ${LNK('86380NED')}.</p>`;
     }
     if (!W) h += `<p>${W === false ? mis : laadt}</p>`;
     else if (!W.gm) h += '<p class="small muted">Geen cijfer over woonlasten voor deze gemeente.</p>';
     else {
       const c = W.gm.corp || {}, a = W.gm.ander || {}, nc = (W.nl && W.nl.corp) || {}, na = (W.nl && W.nl.ander) || {};
       const q = x => x != null ? nf1.format(x) + '%' : '–', e = x => x != null ? '€ ' + nf.format(x) : '–';
-      h += `<table><thead><tr><th style="cursor:default">Mediaan, ${W.per.slice(0, 4)}${W.vl ? ' (voorlopig)' : ''}</th><th class="r" style="cursor:default">Huurder corporatie</th><th class="r" style="cursor:default">Huurder andere verhuurder</th></tr></thead><tbody>
+      h += `<div class="scroll" tabindex="0" role="region" aria-label="Tabel woonlasten"><table><thead><tr><th style="cursor:default">Mediaan, ${W.per.slice(0, 4)}${W.vl ? ' (voorlopig)' : ''}</th><th class="r" style="cursor:default">Huurder corporatie</th><th class="r" style="cursor:default">Huurder andere verhuurder</th></tr></thead><tbody>
         <tr><td>Woonquote ${esc(S.g.n)}</td><td class="r">${q(c.wq)}</td><td class="r">${q(a.wq)}</td></tr>
         <tr><td>Woonlasten per maand</td><td class="r">${e(c.wl)}</td><td class="r">${e(a.wl)}</td></tr>
-        <tr><td class="muted">Woonquote Nederland</td><td class="r muted">${q(nc.wq)}</td><td class="r muted">${q(na.wq)}</td></tr></tbody></table>
-        <p class="small muted">Woonquote: woonlasten (huur na huurtoeslag, plus energie, water en lokale lasten) als deel van het besteedbaar inkomen. Bron: CBS ${LNK('85950NED')}.</p>`;
+        <tr><td class="muted">Woonquote Nederland</td><td class="r muted">${q(nc.wq)}</td><td class="r muted">${q(na.wq)}</td></tr></tbody></table></div>
+        <p class="small muted">Woonquote: woonlasten (huur na huurtoeslag, plus energie, water en lokale lasten) als deel van het inkomen dat een huishouden kan uitgeven, zoals het CBS dat voor woonlasten berekent. Bron: CBS ${LNK('85950NED')}.</p>`;
     }
     $('#voorwie').innerHTML = h;
   }
