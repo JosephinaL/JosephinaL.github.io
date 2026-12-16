@@ -1,0 +1,803 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Nog geen eigen voordeur · Open Data Atelier</title>
+<link rel="icon" type="image/svg+xml" href="beeldmerk/beeldmerk-stil.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="beeldmerk/favicon-32.png">
+<link rel="apple-touch-icon" href="beeldmerk/apple-touch-icon.png">
+<meta name="author" content="Josephine Linders">
+<meta name="description" content="Het woningtekort van dichtbij: hoeveel huishoudens een woning delen en hoeveel 25- tot 35-jarigen bij hun ouders wonen, voor elke Nederlandse gemeente. Live uit CBS-open data.">
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>
+.focusbar { position: sticky; top: 0; z-index: 1001; display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: var(--r); padding: 8px 12px; font-size: .9rem; box-shadow: 0 2px 10px rgba(0,0,0,.06); }
+.focusbar label { margin: 0; }
+.focusbar select { padding: 4px 8px; border: 1px solid var(--line); border-radius: var(--r); background: var(--bg); max-width: 100%; font-weight: 600; }
+.focusbar #focusTxt { flex: 1 1 260px; }
+@media (max-width: 640px) { .focusbar #focusTxt { display: none; } .focusbar select { flex: 1 1 140px; } }
+.focusinfo, .reeksnoot { margin: 0 0 10px; }
+:root {
+  --bg: #f3f5f5; --surface: #ffffff; --sunk: #e8eded; --line: #d3dcdc;
+  --fg: #172426; --muted: #5a6b6e; --accent: #0f5c66; --accent-fg: #ffffff; --warn: #d2462c;
+  --seq-1: #d6ecee; --seq-2: #a7d3d8; --seq-3: #6fb3bc; --seq-4: #3a8f9a; --seq-5: #0f5c66;
+  --hh-1: #2a78d6; --hh-2: #eda100; --hh-3: #1baf7a;
+  --f-display: "Archivo", "Arial Narrow", system-ui, sans-serif;
+  --f-body: "Source Sans 3", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+  --r: 6px;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0f1719; --surface: #162123; --sunk: #1d2a2d; --line: #2b3b3e;
+  --fg: #e4ecec; --muted: #93a6a9; --accent: #5fb7c2; --accent-fg: #0b1416; --warn: #ef6a4f;
+  --seq-1: #1f3a3e; --seq-2: #2c5d63; --seq-3: #3f8790; --seq-4: #62b0ba; --seq-5: #a6dde3;
+  --hh-1: #3987e5; --hh-2: #c98500; --hh-3: #199e70; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #0f1719; --surface: #162123; --sunk: #1d2a2d; --line: #2b3b3e;
+  --fg: #e4ecec; --muted: #93a6a9; --accent: #5fb7c2; --accent-fg: #0b1416; --warn: #ef6a4f;
+  --seq-1: #1f3a3e; --seq-2: #2c5d63; --seq-3: #3f8790; --seq-4: #62b0ba; --seq-5: #a6dde3;
+  --hh-1: #3987e5; --hh-2: #c98500; --hh-3: #199e70; color-scheme: dark; }
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; }
+body { background: var(--bg); color: var(--fg); font: 15px/1.5 var(--f-body);
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 0 48px; }
+.wrap { max-width: 1440px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+.wrap > *, .split > *, .panel { min-width: 0; }
+h1, h2, h3 { font-family: var(--f-display); font-stretch: 85%; text-wrap: balance; margin: 0; letter-spacing: .005em; }
+h1 { font-size: 1.6rem; font-weight: 800; }
+h2 { font-size: 1.15rem; font-weight: 700; }
+h3 { font-size: 1rem; font-weight: 700; }
+.mono { font-family: var(--f-mono); font-variant-numeric: tabular-nums; }
+.muted { color: var(--muted); }
+.small { font-size: .85rem; }
+.eyebrow { font-family: var(--f-display); font-stretch: 80%; font-size: .72rem; font-weight: 600; letter-spacing: .09em; text-transform: uppercase; color: var(--muted); }
+a { color: var(--accent); }
+button, input, select { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+header.top { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px; padding-top: 20px; padding-bottom: 16px; border-bottom: 1px solid var(--line); }
+.brand { display: grid; gap: 4px; min-width: 0; }
+.byline { font-size: .82rem; color: var(--muted); }
+.picker { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-end; }
+.field { display: grid; gap: 4px; }
+.field label { font-size: .8rem; color: var(--muted); }
+#gmInput { width: min(280px, 100%); padding: 8px 10px; border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); }
+.btn { border: 1px solid var(--line); background: var(--surface); padding: 8px 14px; border-radius: var(--r); cursor: pointer; }
+.btn:hover { border-color: var(--accent); }
+.btn.primary { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; }
+.btn.linkish { padding: 2px 10px; font-size: .82rem; color: var(--accent); }
+.btn.linkish.primary { color: var(--accent-fg); }
+
+.intro { max-width: 70ch; }
+.intro p { margin: 0 0 8px; }
+.snel { display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: center; margin: 10px 0 0; }
+.snel .btn { font-size: .9rem; padding: 4px 12px; }
+.melding { background: var(--surface); border: 1px solid var(--warn); border-left-width: 4px; border-radius: var(--r); padding: 12px 16px; display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; }
+.melding p { margin: 0; flex: 1 1 320px; }
+.bar { height: 4px; background: var(--sunk); border-radius: 2px; overflow: hidden; }
+.bar i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .3s; }
+
+.lead { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 18px; }
+.lead .big { font-family: var(--f-display); font-stretch: 85%; font-size: 1.35rem; font-weight: 700; }
+.top4 { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+@media (min-width: 560px) { .top4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1000px) { .top4 { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.unit { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 12px 14px; display: grid; gap: 4px; min-width: 0; align-content: start; }
+.unit .u-val { font-family: var(--f-display); font-stretch: 85%; font-size: 1.5rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+.unit .u-sub { font-size: .8rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+.sectiekop { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 6px 16px; padding-top: 8px; }
+.sectiekop p { margin: 0; max-width: 75ch; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: var(--r); overflow: hidden; background: var(--surface); }
+.seg button { border: 0; background: none; padding: 6px 12px; cursor: pointer; color: var(--muted); }
+.seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); font-weight: 600; }
+
+.trio { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+@media (min-width: 760px) { .trio { grid-template-columns: repeat(2, minmax(0, 1fr)); } .trio > :last-child { grid-column: 1 / -1; } }
+@media (min-width: 1180px) { .trio { grid-template-columns: repeat(3, minmax(0, 1fr)); } .trio > :last-child { grid-column: auto; } }
+.chart { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 12px 14px; display: grid; gap: 6px; align-content: start; position: relative; }
+.chart svg { width: 100%; height: auto; display: block; overflow: visible; touch-action: pan-y; }
+.chart .ax { stroke: var(--line); }
+.chart .lbl { fill: var(--muted); font: 11px var(--f-mono); }
+.chart .dl { fill: var(--fg); font: 600 11px var(--f-body); }
+.chart .noemer { font-size: .78rem; color: var(--muted); }
+.chart-kop { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 12px; }
+.chart .noot { font-size: .82rem; margin: 0; }
+#chOpbouw svg { max-width: 560px; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: .8rem; color: var(--muted); align-items: center; }
+.legend .sw { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -1px; margin-right: 6px; }
+.legend .sw.lijn { width: 18px; height: 3px; border-radius: 0; vertical-align: 3px; }
+.legend .sw.leeg { background: transparent; border: 2px solid var(--muted); }
+
+#tip { position: fixed; z-index: 1000; pointer-events: none; background: var(--surface); color: var(--fg); border: 1px solid var(--line); border-radius: var(--r); padding: 6px 10px; font-size: .82rem; box-shadow: 0 4px 14px rgba(0,0,0,.15); max-width: 300px; }
+#tip b { font-weight: 600; }
+#tip .num { font-family: var(--f-mono); }
+#tip .sw { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: 0; }
+
+details.tabelview { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); }
+details.tabelview summary { cursor: pointer; padding: 10px 14px; font-size: .9rem; color: var(--accent); }
+details.tabelview .scroll { max-height: 420px; }
+
+.maten { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.split { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 12px; }
+#map { height: 540px; border: 1px solid var(--line); border-radius: var(--r); background: var(--sunk); }
+.mapwrap { display: grid; gap: 6px; }
+.dossier { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 14px 16px; display: grid; gap: 8px; align-content: start; }
+.dossier dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; font-size: .9rem; }
+.dossier dt { color: var(--muted); }
+.dossier dd { margin: 0; font-variant-numeric: tabular-nums; }
+.hbar { display: grid; grid-template-columns: 64px minmax(0, 1fr) 40px; gap: 2px 8px; align-items: center; font-size: .82rem; }
+.hbar .t { height: 10px; background: var(--sunk); border-radius: 0 3px 3px 0; overflow: hidden; }
+.hbar .t i { display: block; height: 100%; border-radius: 0 3px 3px 0; }
+.hbar .v { text-align: right; font-family: var(--f-mono); font-variant-numeric: tabular-nums; }
+@media (max-width: 860px) { .split { grid-template-columns: minmax(0, 1fr); } #map { height: 400px; } }
+
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); display: grid; }
+.tabs { display: flex; gap: 2px; border-bottom: 1px solid var(--line); padding: 0 8px; overflow-x: auto; }
+.tab { border: 0; background: none; padding: 10px 12px; cursor: pointer; border-bottom: 2px solid transparent; color: var(--muted); white-space: nowrap; }
+.tab[aria-selected="true"] { color: var(--fg); border-bottom-color: var(--accent); font-weight: 600; }
+.tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 10px 12px; }
+#search { padding: 6px 10px; border: 1px solid var(--line); border-radius: var(--r); background: var(--bg); width: min(320px, 100%); }
+.scroll { overflow: auto; max-height: 560px; }
+table { border-collapse: collapse; width: 100%; font-size: .88rem; }
+th, td { padding: 6px 10px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+th { position: sticky; top: 0; background: var(--surface); font-weight: 600; cursor: pointer; white-space: nowrap; user-select: none; z-index: 1; }
+th[aria-sort="ascending"]::after { content: " ▲"; font-size: .7em; }
+th[aria-sort="descending"]::after { content: " ▼"; font-size: .7em; }
+td.r, th.r { text-align: right; }
+td.r { font-family: var(--f-mono); font-variant-numeric: tabular-nums; }
+tbody tr.klik { cursor: pointer; }
+tbody tr.klik:hover { background: var(--sunk); }
+tbody tr.sel { background: color-mix(in srgb, var(--accent) 14%, transparent); }
+tbody tr.gm td { font-weight: 600; }
+.stack { display: flex; gap: 2px; height: 14px; min-width: 140px; border-radius: 3px; overflow: hidden; }
+.stack i { display: block; height: 100%; }
+.cel-sw { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: 0; }
+.vlag { display: inline-block; font-size: .72rem; padding: 0 6px; border-radius: 3px; background: color-mix(in srgb, var(--accent) 18%, transparent); color: var(--fg); white-space: nowrap; }
+
+.cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 14px 16px; display: grid; gap: 8px; align-content: start; }
+.card ul { margin: 0; padding-left: 1.1em; display: grid; gap: 4px; }
+footer { font-size: .8rem; color: var(--muted); border-top: 1px solid var(--line); padding-top: 12px; }
+.leaflet-container { font: inherit; }
+.leaflet-tooltip { font: 13px var(--f-body); }
+.maplegend { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: .8rem; color: var(--muted); align-items: center; }
+.maplegend .sw { display: inline-block; width: 14px; height: 14px; border-radius: 3px; vertical-align: -2px; margin-right: 4px; border: 1px solid var(--line); }
+
+/* Terug naar het productoverzicht op de homepage */
+.terug { justify-self: start; font-size: .85rem; color: var(--muted); text-decoration: none; }
+.terug:hover, .terug:focus-visible { color: var(--fg); text-decoration: underline; }
+.terug-onder { margin: 16px 0 0; }
+.herken { max-width: 84ch; justify-self: start; box-sizing: border-box; width: 100%; background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: var(--r, 8px); padding: 10px 16px; }
+.herken > summary { cursor: pointer; font-weight: 600; list-style-position: outside; }
+.herken > summary .muted { font-weight: 400; }
+.herken[open] > summary { margin-bottom: 10px; }
+.herken ol { margin: 0; padding-left: 1.3em; display: grid; gap: 8px; max-width: 76ch; }
+.herken .status { margin: 12px 0 0; max-width: 76ch; }
+.herken .meld { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
+.herken .meld > span:first-child { flex-basis: 100%; }
+.herken .meld a.btn { text-decoration: none; color: inherit; }
+.herken .meld a.btn.primary { background: var(--accent); color: var(--accent-fg, var(--accent-ink, #fff)); border-color: var(--accent); }
+.verantwoording { font-size: .82rem; color: var(--muted); display: grid; gap: 7px; margin: 28px 0 0; padding-top: 14px; border-top: 1px solid var(--line); max-width: 92ch; }
+.verantwoording h2 { font-size: .95rem; margin: 0 0 2px; }
+.verantwoording p { margin: 0; overflow-wrap: anywhere; }
+.verantwoording a { color: inherit; }
+
+/* Koppen in de accentkleur (eenheid met de visietekst op de homepage) */
+:where(h1, h2, h3, h4) { color: var(--accent); }
+
+.skip { position: absolute; left: -9999px; top: 8px; z-index: 3000; padding: 8px 14px; background: #0f5c66; color: #fff; border-radius: 4px; }
+.skip:focus { left: 12px; }
+main { display: contents; }
+main > * { min-width: 0; }
+#inhoud { position: absolute; }
+#inhoud:focus { outline: none; }
+
+th .kolomknop, td .rijknop { all: unset; cursor: pointer; }
+th .kolomknop:focus-visible, td .rijknop:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+td .rijknop { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
+:root { --st-geb: #0f5c66; --st-ovl: #eda100; --st-bin: #2a78d6; --st-bui: #1baf7a; --st-verw: #5a6b6e; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --st-geb: #5fb7c2; --st-ovl: #c98500; --st-bin: #3987e5; --st-bui: #199e70; --st-verw: #93a6a9; } }
+:root[data-theme="dark"] { --st-geb: #5fb7c2; --st-ovl: #c98500; --st-bin: #3987e5; --st-bui: #199e70; --st-verw: #93a6a9; }
+.zin { max-width: 80ch; margin: 0; }
+.opvallend { background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: var(--r); padding: 10px 16px; display: grid; gap: 6px; }
+.opvallend ul { margin: 0; padding-left: 1.1em; display: grid; gap: 4px; }
+.duo { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+@media (min-width: 900px) { .duo { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.duo .chart svg { max-width: 560px; }
+.sterftezin { font-size: 1rem; margin: 0; max-width: 80ch; }
+.sterftezin b { font-variant-numeric: tabular-nums; }
+.dit-jaar table td.r, .dit-jaar table th.r { white-space: nowrap; }
+@media (min-width: 1000px) { .top4 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.kern .card { gap: 10px; } .kern h2 { font-size: 1.3rem; line-height: 1.3; }
+.kern .unit { background: var(--bg); padding: 10px 12px; } .kern .unit .eyebrow { letter-spacing: .05em; }
+@media (min-width: 560px) { .kern .top4 { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; } }
+@media (max-width: 559px) { .kern .top4 { gap: 8px; } }
+.stack.hoog { height: 22px; }
+.hoerij { display: grid; grid-template-columns: minmax(90px, 150px) minmax(0, 1fr); gap: 10px; align-items: center; }
+.wie .mini { display: block; height: 8px; margin-top: 4px; min-width: 110px; } .wie .mini i { display: block; height: 100%; background: var(--accent); border-radius: 0 3px 3px 0; }
+.chart .scroll { max-height: none; } .chart th { cursor: default; white-space: normal; vertical-align: bottom; }
+.duo .chart svg { max-width: 640px; }
+@media (max-width: 640px) { .chart table { font-size: .8rem; } .chart th, .chart td { padding: 6px 4px; } .wie .mini { min-width: 60px; } .hoerij { grid-template-columns: minmax(0, 1fr); gap: 2px; } }
+</style>
+<script data-goatcounter="https://josephinel.goatcounter.com/count"
+        async src="https://gc.zgo.at/count.js"></script>
+<script src="zoeken/zoeken.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#inhoud" onclick="document.getElementById('inhoud').focus();return false">Naar de inhoud</a>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <a class="terug" href="./#producten">← Open Data Atelier · Gemeentebeeld</a>
+      <span class="eyebrow">Wonen · open data</span>
+      <h1 id="title">Nog geen eigen voordeur</h1>
+      <span class="byline"><a href="./">Josephine Linders</a> · Het woningtekort van dichtbij: wie in je gemeente een woning deelt of bij de ouders woont</span>
+    </div>
+    <form class="picker" id="pickForm">
+      <div class="field">
+        <label for="gmInput">Gemeente</label>
+        <input id="gmInput" list="gmList" autocomplete="off" placeholder="Typ een gemeente">
+        <datalist id="gmList"></datalist>
+      </div>
+      <button class="btn primary" type="submit">Toon</button>
+      <button class="btn" id="themeBtn" type="button" title="Licht of donker" aria-label="Wissel tussen licht en donker">◐</button>
+    </form>
+  </header>
+<main>
+<span id="inhoud" tabindex="-1"></span>
+
+  <section class="intro" id="intro">
+    <p>Hoeveel huishoudens in je gemeente delen een woning met een ander huishouden? En hoeveel inwoners van 25 tot 35 jaar wonen nog bij hun ouders? Kies een gemeente. Je ziet de aantallen, hoe ze veranderen en om welke huishoudens het gaat, met Nederland ernaast.</p>
+    <p class="muted small">De cijfers komen live van het CBS op het moment dat je een gemeente kiest. Je ziet waar het woningtekort voor een groot deel uit bestaat, niet hoe groot het in je gemeente is: wie wil verhuizen, staat niet in deze cijfers.</p>
+    <p class="snel" id="snel"><span class="muted">Of begin met</span><button class="btn linkish" type="button" data-gm="0518">Den Haag</button><button class="btn linkish" type="button" data-gm="1783">Westland</button><button class="btn linkish" type="button" data-gm="1926">Pijnacker-Nootdorp</button></p>
+  </section>
+
+  <section id="result" hidden>
+    <div class="wrap">
+      <div class="melding" id="melding" role="status" hidden>
+        <p id="meldingTekst"></p>
+        <button class="btn primary" id="retryBtn" type="button">Opnieuw proberen</button>
+      </div>
+      <div id="progress" hidden><div class="small muted" id="progTxt"></div><div class="bar"><i id="barFill"></i></div></div>
+
+      <div class="lead"><span class="big" id="leadBig"></span><span class="muted" id="leadSub"></span></div>
+      <div class="duo kern">
+        <section class="card" aria-labelledby="deelBig">
+          <h2 id="deelBig"></h2>
+          <p class="zin" id="kernZin"></p>
+          <span class="eyebrow" id="wieLabel"></span>
+          <div class="top4" id="top4"></div>
+          <p class="small muted zin" id="kernNoot"></p>
+        </section>
+        <section class="card" aria-labelledby="thuisBig">
+          <h2 id="thuisBig"></h2>
+          <p class="zin" id="thuisZin"></p>
+          <span class="eyebrow" id="thuisLabel"></span>
+          <div class="top4" id="thuisTegels"></div>
+          <p class="small muted zin" id="thuisNoot"></p>
+        </section>
+      </div>
+      <details class="herken" id="herken">
+        <summary>Herken je je gemeente niet in deze cijfers? <span class="muted">Vier mogelijke oorzaken, en waar je een fout meldt</span></summary>
+        <ol>
+          <li><b>Een ander begrip.</b> Twee huishoudens op één adres tellen hier als delen, ook als ze daar tevreden mee zijn. Een studentenhuis met één adres is één gedeelde woning; heeft elke studio een eigen adres, dan deelt niemand.</li>
+          <li><b>Een andere peildatum of indeling.</b> Woningdelen staat op 31 december, thuiswonen op 1 januari. Samengevoegde gemeenten staan in alle jaren in hun huidige vorm.</li>
+          <li><b>Registratie bij de bron.</b> Het CBS gaat uit van wie er op een adres staat ingeschreven. Wie ergens woont zonder inschrijving, telt niet mee; wie is vertrokken zonder zich uit te schrijven, telt nog wel mee.</li>
+          <li><b>Een fout in deze bewerking.</b> Wijkt een cijfer af van de tabellen van het CBS zelf (<a href="https://opendata.cbs.nl/statline/#/CBS/nl/dataset/86063NED/table" target="_blank" rel="noopener">86063NED</a>, <a href="https://opendata.cbs.nl/statline/#/CBS/nl/dataset/86070NED/table" target="_blank" rel="noopener">86070NED</a>, <a href="https://opendata.cbs.nl/statline/#/CBS/nl/dataset/86411NED/table" target="_blank" rel="noopener">86411NED</a>), dan is dat een fout van deze pagina.</li>
+        </ol>
+        <p class="small muted status">Deze pagina is een bewerking van open data van het CBS door Josephine Linders, op eigen titel. Het zijn geen officiële cijfers van een gemeente, en het CBS is niet verantwoordelijk voor de bewerking.</p>
+        <div class="meld">
+          <span>Fout gezien, of een verschil dat je niet kunt verklaren?</span>
+          <a class="btn primary" id="herkenMail" href="./#samenwerken">Meld het per e-mail</a>
+          <a class="btn" id="herkenGh" href="https://github.com/josephinal/josephinal.github.io/issues/new" target="_blank" rel="noopener">Of openbaar op GitHub</a>
+          <span class="small muted">Een melding op GitHub is voor iedereen zichtbaar en vraagt een gratis GitHub-account. Zet er geen persoonsgegevens in.</span>
+        </div>
+      </details>
+
+      <div class="sectiekop"><div><span class="eyebrow">Het woningtekort</span><h2>Hoe dit samenhangt met het woningtekort</h2></div></div>
+      <div class="duo">
+        <div class="chart" id="tekort"></div>
+        <div class="card" id="tekortUitleg"></div>
+      </div>
+
+      <div class="sectiekop">
+        <div><span class="eyebrow">Door de jaren</span><h2>Wordt het meer of minder?</h2></div>
+        <div class="seg" role="group" aria-label="Toon aandeel of aantal">
+          <button type="button" data-m="p" aria-pressed="true">Aandeel</button>
+          <button type="button" data-m="n" aria-pressed="false">Aantal</button>
+        </div>
+      </div>
+      <p class="small muted zin" id="herind" hidden></p>
+      <div class="duo">
+        <div class="chart" id="chDeel"></div>
+        <div class="chart" id="chThuis"></div>
+      </div>
+      <details class="tabelview"><summary>Toon als tabel</summary><div class="scroll" id="trendTabel" tabindex="0" role="region" aria-label="Tabel door de jaren"></div></details>
+      <div><button class="btn" id="csvJaren" type="button" style="border-color:var(--accent);color:var(--accent);font-weight:600"><span aria-hidden="true">↓</span> CSV door de jaren</button></div>
+
+      <div class="sectiekop"><div><span class="eyebrow">Thuiswonen</span><h2>Op welke leeftijd wonen jongeren nog bij hun ouders?</h2></div></div>
+      <div class="duo">
+        <div class="chart" id="chLft"></div>
+        <div class="card" id="lftUitleg"></div>
+      </div>
+
+      <div class="cols">
+        <div class="card">
+          <h2>Zo is gerekend</h2>
+          <ul class="small">
+            <li><b>Huishoudens die een woning delen</b>: alle huishoudens die in een woning wonen, min de woningen waar één huishouden woont. Wat overblijft, woont met minstens één ander huishouden op hetzelfde adres.</li>
+            <li><b>Huishouden</b>: een alleenstaande, een stel of een gezin. Een volwassen kind dat bij de ouders woont, hoort bij hun huishouden en is dus geen woningdeler, tenzij het daar volgens het CBS een eigen huishouden heeft. Verpleeghuizen, opvang en andere instellingen tellen niet mee.</li>
+            <li><b>Wanneer zijn twee mensen een stel?</b> Het CBS kijkt niet naar een samenlevingscontract, maar naar wat geregistreerd is: een huwelijk of geregistreerd partnerschap, een kind samen, samen verhuisd, of samen een toeslag of belastingaanslag. Is dat er niet, dan schat het CBS of zij bij elkaar horen. Een stel kan daardoor als twee alleenstaanden tellen, en twee huisgenoten als stel. Hoe vaak dat gebeurt, staat niet bij de cijfers.</li>
+            <li><b>Wie inwoont bij een gezin</b>, kan van het CBS bij dat huishouden horen, zoals een kostganger. Die telt dan niet als woningdeler. Broers of zussen die samen één huishouden vormen, zijn een "ander huishouden".</li>
+            <li><b>Percentages</b> gaan over alle huishoudens. Bij gezinnen, stellen en alleenstaanden gaan ze over alle huishoudens van die groep. Daar zitten ook huishoudens in die niet in een gewone woning wonen (een woonboot, een standplaats, een gebouw zonder woonfunctie, nieuwbouw die nog niet gereed is gemeld) of van wie het CBS de woonruimte niet kent. Die tellen niet als woningdeler. Landelijk is dat 1,6%, in een kleine gemeente soms meer.</li>
+            <li><b>Samengevoegde gemeenten</b>: de cijfers van de opgeheven gemeenten tellen in alle jaren mee. Verschoof door opgedeelde buurgemeenten en grenswijzigingen samen meer dan 2% van de inwoners, dan begint de reeks later; dat staat dan boven de grafieken.</li>
+            <li><b>Woont bij ouders, 25 tot 35 jaar</b>: zonen en dochters van 25 tot en met 34 jaar die bij één of twee ouders wonen, gedeeld door alle inwoners van die leeftijd, ook die in een instelling. Pleegkinderen tellen niet mee als thuiswonend.</li>
+            <li><b>Welke huishoudens delen</b>: dezelfde rekensom per soort huishouden. Die cijfers komen later beschikbaar.</li>
+            <li><b>Afronding</b>: het CBS rondt de huishoudens en woningen af op vijftallen en geeft heel kleine aantallen niet. Een uitkomst onder de 10 staat daarom als "minder dan 10"; bij minder dan 100 huishoudens of inwoners staat er geen percentage. Een streepje betekent: geen cijfer.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h2>Let op bij het lezen</h2>
+          <ul class="small">
+            <li><b>Geen tekortcijfer per gemeente.</b> Het landelijke tekort is een raming van ABF Research in opdracht van het Rijk; een open cijfer per gemeente is niet gevonden.</li>
+            <li><b>Delen kan een keuze zijn.</b> De titel zegt "nog", maar niet iedereen op deze pagina zoekt iets anders.</li>
+            <li><b>Niet optellen.</b> Woningdelers zijn huishoudens, thuiswonenden zijn personen binnen een huishouden. Samen zijn ze geen aantal woningen dat nodig is.</li>
+            <li><b>Studentensteden.</b> Veel woningdelers en weinig thuiswonenden horen daar bij elkaar: jongeren trekken erheen en wonen in een gedeeld huis. In de gemeenten waar zij vandaan komen is het omgekeerd. Ook arbeidsmigranten delen vaak een woning.</li>
+            <li><b>Wie bij wie inwoont, is niet te zien.</b> De cijfers zeggen dat twee huishoudens een adres delen, niet wie er het eerst woonde.</li>
+            <li><b>Wie ontbreekt</b>: mensen die niet staan ingeschreven, onder wie arbeidsmigranten die korter blijven en een deel van de dakloze mensen. Bewoners van instellingen tellen niet mee als huishouden.</li>
+            <li><b>Wat alleen de gemeente weet</b>: om welke adressen het gaat, of er een vergunning voor kamerverhuur is, en wie als woningzoekende staat ingeschreven.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h2>Naast deze pagina</h2>
+          <ul class="small">
+            <li><a data-inst="huishoudens.html" href="huishoudens.html">Huishoudens en vergrijzing</a>: hoe groot de huishoudens zijn, ook per buurt.</li>
+            <li><a data-inst="woningen.html" href="woningen.html">Woningvoorraad en leegstand</a>: de andere kant, hoeveel woningen er zijn en welke leegstaan.</li>
+            <li><a data-inst="nieuwbouw.html" href="nieuwbouw.html">Nieuwbouw per gemeente</a>: wat erbij komt, en voor wie.</li>
+            <li><a data-inst="sociale-huur.html" href="sociale-huur.html">Sociale huur per gemeente</a>: de corporatiewoningen.</li>
+            <li><a data-inst="studenten.html" href="studenten.html">Hoger onderwijs: studenten per gemeente</a>: waar studenten wonen en waar ze studeren.</li>
+          </ul>
+        </div>
+      </div>
+      <footer id="foot"></footer>
+    </div>
+  </section>
+
+  <section class="verantwoording" aria-labelledby="vh">
+    <h2 id="vh">Verantwoording</h2>
+    <p><b>Bron en peildatum.</b> CBS: Particuliere huishoudens naar soort woonruimte (<a href="https://opendata.cbs.nl/statline/#/CBS/nl/dataset/86063NED/table">86063NED</a>) en Bewoonde woonruimten naar huishouden (<a href="https://opendata.cbs.nl/statline/#/CBS/nl/dataset/86070NED/table">86070NED</a>), 31 december 2015 tot en met 2025, definitief; Personen in huishoudens naar leeftijd (<a href="https://opendata.cbs.nl/statline/#/CBS/nl/dataset/86411NED/table">86411NED</a>), 1 januari 2014 tot en met 2026; Bewoonde woningen naar kenmerken van woning en huishouden (<a href="https://opendata.cbs.nl/statline/#/CBS/nl/dataset/86065NED/table">86065NED</a>), 31 december 2024; het CBS noemt dat jaar voorlopig, volgens de toelichting alleen voor huur en inkomen, die hier niet worden gebruikt. Deze cijfers worden live opgehaald bij de gemeentekeuze; het tijdstip staat onder de cijfers. De landelijke berekening van het woningtekort 2026 is overgenomen van <a href="https://www.volkshuisvestingnederland.nl/onderwerpen/berekening-woningbouwopgave">Volkshuisvesting Nederland</a> (geraadpleegd op 15 december 2026).</p>
+    <p><b>Licentie.</b> CBS: CC BY 4.0.</p>
+    <p><b>Methode.</b> Woningdelers zijn de huishoudens in een woning min de woningen met één huishouden. De volledige uitleg staat na de gemeentekeuze onder "Zo is gerekend".</p>
+    <p><b>Wat dit niet is.</b> Geen telling of raming van het woningtekort, geen oordeel over woningdelen of thuiswonen, geen prognose en geen ranglijst van gemeenten.</p>
+    <p><b>Bekende beperkingen.</b> De cijfers volgen de inschrijving op een adres. Ze zeggen niet wie wil verhuizen, en alleen per gemeente, niet per buurt. De uitsplitsing naar soort huishouden loopt een jaar achter.</p>
+    <p><b>Maker en status.</b> Gemaakt door Josephine Linders, op eigen titel. Een bewerking van open data, geen officiële publicatie van een gemeente of van de bronhouder.</p>
+    <p><b>Gebruik.</b> © Josephine Linders. Linken, citeren en screenshots gebruiken mag, met vermelding van de pagina en de bron van de cijfers. De pagina kopiëren, aanpassen of elders publiceren alleen na overleg, via <a href="./#samenwerken">Samenwerken</a>.</p>
+    <p><b>Contact en correcties.</b> Fout gezien in een cijfer of een tekst? Meld het openbaar via een <a href="https://github.com/josephinal/josephinal.github.io/issues/new">GitHub-issue</a> (gratis account nodig, geen persoonsgegevens) of bekijk <a href="https://github.com/josephinal/josephinal.github.io/issues">eerdere meldingen</a>. Na de gemeentekeuze staat onder de kerncijfers het blok "Herken je je gemeente niet?", met een melding per e-mail waarin gemeente en versie al zijn ingevuld. <a href="colofon.html">Colofon en privacy</a>.</p>
+    <p class="terug-onder"><a class="terug" href="./#producten">← Terug naar alle instrumenten</a></p>
+  </section>
+</main>
+</div>
+<div id="tip" role="tooltip" hidden></div>
+
+<script>
+(function () {
+  'use strict';
+  const VERSIE = '1.0';
+  const PRODUCT = 'Nog geen eigen voordeur';
+  const CBS = 'https://opendata.cbs.nl/ODataApi/OData/';
+
+  const $ = s => document.querySelector(s);
+  const nf = new Intl.NumberFormat('nl-NL');
+  const nf1 = new Intl.NumberFormat('nl-NL', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  const nf2 = new Intl.NumberFormat('nl-NL', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const fmt = v => v == null ? '–' : nf.format(Math.round(v));
+  const fS = v => v == null ? '–' : (v > 0 ? '+' : v < 0 ? '−' : '') + nf.format(Math.abs(Math.round(v)));
+  const f1 = v => v == null ? '–' : nf1.format(v);
+  const fS1 = v => v == null ? '–' : (v > 0 ? '+' : v < 0 ? '−' : '') + nf1.format(Math.abs(v));
+  const fP = v => v == null ? '–' : nf1.format(v) + '%';
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const tr = s => String(s == null ? '' : s).trim();
+
+  // ---------- gemeenten (indeling 2025, officiële CBS-namen) ----------
+  const GMRAW = "0014:Groningen|0034:Almere|0037:Stadskanaal|0047:Veendam|0050:Zeewolde|0059:Achtkarspelen|0060:Ameland|0072:Harlingen|0074:Heerenveen|0080:Leeuwarden|0085:Ooststellingwerf|0086:Opsterland|0088:Schiermonnikoog|0090:Smallingerland|0093:Terschelling|0096:Vlieland|0098:Weststellingwerf|0106:Assen|0109:Coevorden|0114:Emmen|0118:Hoogeveen|0119:Meppel|0141:Almelo|0147:Borne|0148:Dalfsen|0150:Deventer|0153:Enschede|0158:Haaksbergen|0160:Hardenberg|0163:Hellendoorn|0164:Hengelo (O.)|0166:Kampen|0168:Losser|0171:Noordoostpolder|0173:Oldenzaal|0175:Ommen|0177:Raalte|0180:Staphorst|0183:Tubbergen|0184:Urk|0189:Wierden|0193:Zwolle|0197:Aalten|0200:Apeldoorn|0202:Arnhem|0203:Barneveld|0209:Beuningen|0213:Brummen|0214:Buren|0216:Culemborg|0221:Doesburg|0222:Doetinchem|0225:Druten|0226:Duiven|0228:Ede|0230:Elburg|0232:Epe|0233:Ermelo|0243:Harderwijk|0244:Hattem|0246:Heerde|0252:Heumen|0262:Lochem|0263:Maasdriel|0267:Nijkerk|0268:Nijmegen|0269:Oldebroek|0273:Putten|0274:Renkum|0275:Rheden|0277:Rozendaal|0279:Scherpenzeel|0281:Tiel|0285:Voorst|0289:Wageningen|0293:Westervoort|0294:Winterswijk|0296:Wijchen|0297:Zaltbommel|0299:Zevenaar|0301:Zutphen|0302:Nunspeet|0303:Dronten|0307:Amersfoort|0308:Baarn|0310:De Bilt|0312:Bunnik|0313:Bunschoten|0317:Eemnes|0321:Houten|0327:Leusden|0331:Lopik|0335:Montfoort|0339:Renswoude|0340:Rhenen|0342:Soest|0344:Utrecht|0345:Veenendaal|0351:Woudenberg|0352:Wijk bij Duurstede|0353:IJsselstein|0355:Zeist|0356:Nieuwegein|0358:Aalsmeer|0361:Alkmaar|0362:Amstelveen|0363:Amsterdam|0373:Bergen (NH.)|0375:Beverwijk|0376:Blaricum|0377:Bloemendaal|0383:Castricum|0384:Diemen|0385:Edam-Volendam|0388:Enkhuizen|0392:Haarlem|0394:Haarlemmermeer|0396:Heemskerk|0397:Heemstede|0399:Heiloo|0400:Den Helder|0402:Hilversum|0405:Hoorn|0406:Huizen|0415:Landsmeer|0417:Laren (NH.)|0420:Medemblik|0431:Oostzaan|0432:Opmeer|0437:Ouder-Amstel|0439:Purmerend|0441:Schagen|0448:Texel|0450:Uitgeest|0451:Uithoorn|0453:Velsen|0473:Zandvoort|0479:Zaanstad|0482:Alblasserdam|0484:Alphen aan den Rijn|0489:Barendrecht|0498:Drechterland|0502:Capelle aan den IJssel|0503:Delft|0505:Dordrecht|0512:Gorinchem|0513:Gouda|0518:'s-Gravenhage|0523:Hardinxveld-Giessendam|0531:Hendrik-Ido-Ambacht|0532:Stede Broec|0534:Hillegom|0537:Katwijk|0542:Krimpen aan den IJssel|0546:Leiden|0547:Leiderdorp|0553:Lisse|0556:Maassluis|0569:Nieuwkoop|0575:Noordwijk|0579:Oegstgeest|0589:Oudewater|0590:Papendrecht|0597:Ridderkerk|0599:Rotterdam|0603:Rijswijk (ZH.)|0606:Schiedam|0610:Sliedrecht|0613:Albrandswaard|0622:Vlaardingen|0626:Voorschoten|0627:Waddinxveen|0629:Wassenaar|0632:Woerden|0637:Zoetermeer|0638:Zoeterwoude|0642:Zwijndrecht|0654:Borsele|0664:Goes|0668:West Maas en Waal|0677:Hulst|0678:Kapelle|0687:Middelburg (Z.)|0703:Reimerswaal|0715:Terneuzen|0716:Tholen|0717:Veere|0718:Vlissingen|0736:De Ronde Venen|0737:Tytsjerksteradiel|0743:Asten|0744:Baarle-Nassau|0748:Bergen op Zoom|0753:Best|0755:Boekel|0757:Boxtel|0758:Breda|0762:Deurne|0765:Pekela|0766:Dongen|0770:Eersel|0772:Eindhoven|0777:Etten-Leur|0779:Geertruidenberg|0784:Gilze en Rijen|0785:Goirle|0794:Helmond|0796:'s-Hertogenbosch|0797:Heusden|0798:Hilvarenbeek|0809:Loon op Zand|0820:Nuenen, Gerwen en Nederwetten|0823:Oirschot|0824:Oisterwijk|0826:Oosterhout|0828:Oss|0840:Rucphen|0845:Sint-Michielsgestel|0847:Someren|0848:Son en Breugel|0851:Steenbergen|0852:Waterland|0855:Tilburg|0858:Valkenswaard|0861:Veldhoven|0865:Vught|0866:Waalre|0867:Waalwijk|0873:Woensdrecht|0879:Zundert|0880:Wormerland|0882:Landgraaf|0888:Beek (L.)|0889:Beesel|0893:Bergen (L.)|0899:Brunssum|0907:Gennep|0917:Heerlen|0928:Kerkrade|0935:Maastricht|0938:Meerssen|0944:Mook en Middelaar|0946:Nederweert|0957:Roermond|0965:Simpelveld|0971:Stein (L.)|0981:Vaals|0983:Venlo|0984:Venray|0986:Voerendaal|0988:Weert|0994:Valkenburg aan de Geul|0995:Lelystad|1507:Horst aan de Maas|1509:Oude IJsselstreek|1525:Teylingen|1581:Utrechtse Heuvelrug|1586:Oost Gelre|1598:Koggenland|1621:Lansingerland|1640:Leudal|1641:Maasgouw|1652:Gemert-Bakel|1655:Halderberge|1658:Heeze-Leende|1659:Laarbeek|1667:Reusel-De Mierden|1669:Roerdalen|1674:Roosendaal|1676:Schouwen-Duiveland|1680:Aa en Hunze|1681:Borger-Odoorn|1690:De Wolden|1695:Noord-Beveland|1696:Wijdemeren|1699:Noordenveld|1700:Twenterand|1701:Westerveld|1705:Lingewaard|1706:Cranendonck|1708:Steenwijkerland|1709:Moerdijk|1711:Echt-Susteren|1714:Sluis|1719:Drimmelen|1721:Bernheze|1723:Alphen-Chaam|1724:Bergeijk|1728:Bladel|1729:Gulpen-Wittem|1730:Tynaarlo|1731:Midden-Drenthe|1734:Overbetuwe|1735:Hof van Twente|1740:Neder-Betuwe|1742:Rijssen-Holten|1771:Geldrop-Mierlo|1773:Olst-Wijhe|1774:Dinkelland|1783:Westland|1842:Midden-Delfland|1859:Berkelland|1876:Bronckhorst|1883:Sittard-Geleen|1884:Kaag en Braassem|1891:Dantumadiel|1892:Zuidplas|1894:Peel en Maas|1895:Oldambt|1896:Zwartewaterland|1900:Súdwest-Fryslân|1901:Bodegraven-Reeuwijk|1903:Eijsden-Margraten|1904:Stichtse Vecht|1911:Hollands Kroon|1916:Leidschendam-Voorburg|1924:Goeree-Overflakkee|1926:Pijnacker-Nootdorp|1930:Nissewaard|1931:Krimpenerwaard|1940:De Fryske Marren|1942:Gooise Meren|1945:Berg en Dal|1948:Meierijstad|1949:Waadhoeke|1950:Westerwolde|1952:Midden-Groningen|1954:Beekdaelen|1955:Montferland|1959:Altena|1960:West Betuwe|1961:Vijfheerenlanden|1963:Hoeksche Waard|1966:Het Hogeland|1969:Westerkwartier|1970:Noardeast-Fryslân|1978:Molenlanden|1979:Eemsdelta|1980:Dijk en Waard|1982:Land van Cuijk|1991:Maashorst|1992:Voorne aan Zee";
+  const ALIAS = { 'Den Haag': '0518', 'Den Bosch': '0796' };
+  const GM = GMRAW.split('|').map(x => { const i = x.indexOf(':'); return { c: x.slice(0, i), n: x.slice(i + 1) }; })
+    .sort((a, b) => a.n.replace(/^'s-/, '').localeCompare(b.n.replace(/^'s-/, ''), 'nl'));
+  const byName = new Map(GM.map(g => [g.n.toLowerCase(), g]));
+  Object.entries(ALIAS).forEach(([a, c]) => byName.set(a.toLowerCase(), GM.find(g => g.c === c)));
+  $('#gmList').innerHTML = GM.map(g => `<option value="${esc(g.n)}"></option>`).join('') + Object.keys(ALIAS).map(a => `<option value="${esc(a)}"></option>`).join('');
+
+  // ---------- thema ----------
+  try { const t = localStorage.getItem('jl-theme'); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+  $('#themeBtn').addEventListener('click', () => {
+    const dark = document.documentElement.dataset.theme ? document.documentElement.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+    document.documentElement.dataset.theme = dark ? 'light' : 'dark';
+    try { localStorage.setItem('jl-theme', document.documentElement.dataset.theme); } catch (e) {}
+    if (S && S.opgehaald) renderAlles();
+  });
+  const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+
+  // ---------- tooltip ----------
+  const tip = $('#tip');
+  function toonTip(e, html) {
+    tipBron = e.currentTarget || e.target; tip.innerHTML = html; tip.hidden = false;
+    const r = tip.getBoundingClientRect();
+    let x = e.clientX + 14, y = e.clientY + 14;
+    if (x + r.width > innerWidth - 8) x = e.clientX - r.width - 14;
+    if (y + r.height > innerHeight - 8) y = e.clientY - r.height - 14;
+    tip.style.left = Math.max(8, x) + 'px'; tip.style.top = Math.max(8, y) + 'px';
+  }
+  const verbergTip = () => { tip.hidden = true; };
+  // Wordt het element onder de tooltip opnieuw getekend (andere gemeente, licht/donker), dan komt er geen pointerleave. Daarom: verbergen zodra de muis niet meer boven het element staat dat de tooltip toonde, en bij scrollen.
+  let tipBron = null;
+  document.addEventListener('pointermove', ev => { if (!tip.hidden && !(tipBron && tipBron.isConnected && tipBron.contains(ev.target))) verbergTip(); }, { passive: true });
+  addEventListener('scroll', verbergTip, { passive: true, capture: true });
+
+  // ---------- ophalen ----------
+  async function getJSON(u, pogingen = 3) {
+    let last;
+    for (let i = 0; i < pogingen; i++) {
+      const ac = new AbortController(); const to = setTimeout(() => ac.abort(), 30000);
+      try {
+        const r = await fetch(u, { signal: ac.signal });
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        return await r.json();
+      } catch (e) { last = e; if (i < pogingen - 1) await new Promise(res => setTimeout(res, 700 * (i + 1))); }
+      finally { clearTimeout(to); }
+    }
+    throw last;
+  }
+  const odata = (t, flt, sel) => getJSON(CBS + t + '/TypedDataSet?$filter=' + encodeURIComponent(flt) + (sel ? '&$select=' + sel : '')).then(j => j.value);
+
+  // ---------- staat ----------
+  let S = null, modus = 'p';
+  const fouten = new Set();
+  function voortgang(aan) { $('#progress').hidden = !aan; $('#barFill').style.width = aan ? '50%' : '100%'; $('#progTxt').textContent = aan ? 'Cijfers ophalen bij het CBS…' : ''; }
+  function toonMelding() {
+    if (!fouten.size) { $('#melding').hidden = true; return; }
+    const t = new Date().toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit' });
+    $('#meldingTekst').textContent = `Om ${t} kwam er geen antwoord voor: ${[...fouten].join(', ')}. De rest van de pagina werkt wel.`;
+    $('#melding').hidden = false;
+  }
+  const jr = r => +r.Perioden.slice(0, 4);
+  const KL = 10;        // onder deze uitkomst: "minder dan 10"
+  const MIN = 100;      // onder dit totaal geen percentage
+  const vr = v => v == null ? '–' : v < KL ? 'minder dan 10' : fmt(v);
+  const pc = (a, b) => a == null || b == null || b < MIN || a < KL ? null : 100 * a / b;
+  const TYPES = [['1050015', 'Alleenstaand'], ['1017780', 'Stel zonder kinderen'], ['1016090', 'Stel met kinderen'], ['1050190', 'Eenoudergezin'], ['1030009', 'Ander huishouden']];
+
+  /*herindeling*/
+  // ---------- samengevoegde gemeenten ----------
+  // Afgeleid uit de gebiedsbeschrijvingen van het CBS (recept herindeling): opgeheven gemeenten tellen in alle jaren mee bij de huidige.
+  // HERIND: huidige code → opgeheven code=naam=eerste 1 januari zonder eigen cijfer. VANAF: eerste jaar dat te vergelijken is (opgedeelde gemeente of grote grenswijziging).
+  const HERIND = '0014:0009=Ten Boer=2019,0017=Haren=2019|0119:0121=Nijeveen=1998|0148:0170=Nieuwleusen=2001|0150:0144=Bathmen=2005,0152=Diepenveen=1999|0160:0143=Avereest=2001,0157=Gramsbergen=2001|0166:0191=IJsselmuiden=2001|0177:0162=Heino=2001|0197:0219=Dinxperlo=2005|0214:0261=Lienden=1999,0264=Maurik=1999|0222:0292=Wehl=2005|0262:0239=Gorssel=2005|0263:0198=Ammerzoden=1999,0245=Hedel=1999,0247=Heerewaarden=1999,0276=Rossum=1999|0267:0253=Hoevelaken=2000|0297:0212=Brakel=1999,0257=Kerkwijk=1999|0299:0196=Rijnwaarden=2018,0199=Angerlo=2005|0301:0291=Warnsveld=2005|0310:0334=Maartensdijk=2001|0344:0347=Vleuten-De Meern=2001|0352:0314=Cothen=1996,0325=Langbroek=1996|0361:0365=Graft-De Rijp=2015,0458=Schermer=2015|0363:0457=Weesp=2023|0373:0357=Egmond=2001,0444=Schoorl=2001|0377:0372=Bennebroek=2009|0383:0360=Akersloot=2002,0418=Limmen=2002|0385:0478=Zeevang=2016|0394:0393=Haarlemmerliede en Spaarnwoude=2019|0420:0364=Andijk=2011,0459=Wervershoof=2011,0466=Wognum=2007,0529=Noorder-Koggenland=2007|0439:0370=Beemster=2022|0441:0395=Harenkarspel=2013,0476=Zijpe=2013|0484:0499=Boskoop=2014,1672=Rijnwoude=2014|0498:0454=Venhuizen=2006|0537:0602=Rijnsburg=2006,0619=Valkenburg (ZH.)=2006|0569:0480=Ter Aar=2007,1673=Liemeer=2007|0575:0576=Noordwijkerhout=2019|0599:0600=Rozenburg=2011|0632:0318=Harmelen=2001|0642:0526=Heerjansdam=2003|0677:0675=Hontenisse=2003|0687:0649=Arnemuiden=1997|0715:0650=Axel=2003,0704=Sas van Gent=2003|0717:0660=Domburg=1997,0686=Mariekerke=1997,0720=Valkenisse=1997,0726=Westkapelle=1997|0736:0305=Abcoude=2011|0748:0789=Halsteren=1997|0766:0787=’s-Gravenmoer=1997|0770:0862=Vessem, Wintelre en Knegsel=1997|0779:0834=Raamsdonk=1997|0797:0767=Drunen=1997,0864=Vlijmen=1997|0798:0763=Diessen=1997|0823:0825=Oost-, West- en Middelbeers=1997|0851:0764=Dinteloord en Prinsenland=1997,0818=Nieuw-Vossemeer=1997|0867:0849=Sprang-Capelle=1997,0869=Waspik=1997|0873:0803=Huijbergen=1997,0829=Ossendrecht=1997,0833=Putte=1997|0879:0841=Rijsbergen=1997|0957:0975=Swalmen=2007|0983:0885=Arcen en Velden=2010,0890=Belfeld=2001,0976=Tegelen=2001|0988:0973=Stramproy=1998|1509:0237=Gendringen=2005,0295=Wisch=2005|1525:0604=Sassenheim=2006,0625=Voorhout=2006,0628=Warmond=2006|1586:0240=Groenlo=2007|1621:0492=Bergschenhoek=2007,0493=Berkel en Rodenrijs=2007,0495=Bleiswijk=2007|1640:0914=Haelen=2007,0920=Heythuysen=2007,0925=Hunsel=2007,1670=Roggel en Neer=2007|1641:0933=Maasbracht=2007,0977=Thorn=2007,1937=Heel=2007|1652:0745=Bakel en Milheeze=1997,0782=Gemert=1997|1655:0799=Hoeven=1997,0830=Oudenbosch=1997,0831=Oud en Nieuw Gastel=1997|1659:0739=Aarle-Rixtel=1997,0746=Beek en Donk=1997,0807=Lieshout=1997|1667:0801=Hooge en Lage Mierde=1997,0836=Reusel=1997|1669:1679=Ambt Montfort=2007|1674:0838=Roosendaal en Nispen=1997,0875=Wouw=1997|1676:0656=Brouwershaven=1997,0657=Bruinisse=1997,0662=Duiveland=1997,0688=Middenschouwen=1997,0725=Westerschouwen=1997,0732=Zierikzee=1997|1680:0105=Anloo=1998,0115=Gasselte=1998,0116=Gieten=1998,0126=Rolde=1998|1681:0108=Borger=1998,0122=Odoorn=1998|1696:0330=Loosdrecht=2002,0390=’s-Graveland=2002,0426=Nederhorst den Berg=2002|1699:0120=Norg=1998,0124=Peize=1998,0125=Roden=1998|1700:0186=Vriezenveen=2003|1701:0111=Diever=1998,0112=Dwingeloo=1998,0117=Havelte=1998,0132=Vledder=1998|1705:0206=Bemmel=2003,0238=Gendt=2001,0255=Huissen=2001|1706:0759=Budel=1999|1708:0181=Steenwijk=2003,0194=Brederwiede=2001,0195=IJsselham=2001|1709:0878=Zevenbergen=1999|1711:0902=Echt=2003,0974=Susteren=2003|1714:0692=Oostburg=2003,1698=Sluis-Aardenburg=2003|1719:1665=Made=1999|1724:0749=Bergeyk=1999,0810=Luyksgestel=1997,0837=Riethoven=1997,0871=Westerhoven=1997|1728:0754=Bladel en Netersel=1997,0800=Hoogeloon, Hapert en Casteren=1997|1729:0913=Gulpen=1999,0990=Wittem=1999|1731:1697=Middenveld=2000|1734:0231=Elst=2001,0251=Heteren=2001,0283=Valburg=2001|1735:0142=Ambt Delden=2001,0151=Diepenheim=2001,0156=Goor=2001,0169=Markelo=2001,0179=Stad Delden=2001|1740:0220=Dodewaard=2002,0227=Echteld=2002,0258=Kesteren=2004|1742:0165=Holten=2001,0178=Rijssen=2004|1771:0781=Geldrop=2004,0814=Mierlo=2004|1773:0174=Olst=2003,0190=Wijhe=2001|1774:0149=Denekamp=2003,0176=Ootmarsum=2001,0188=Weerselo=2001|1783:0519=’s-Gravenzande=2004,0552=De Lier=2004,0562=Monster=2004,0565=Naaldwijk=2004,0630=Wateringen=2004|1876:0248=Hengelo (Gld.)=2005,0256=Hummelo en Keppel=2005,0280=Steenderen=2005,0286=Vorden=2005,0298=Zelhem=2005|1883:0897=Born=2001,0906=Geleen=2001,0968=Sittard=2001|1884:0483=Alkemade=2009,0645=Jacobswoude=2009|1891:0065=Dantumadeel=2009|1892:0563=Moordrecht=2010,0567=Nieuwerkerk aan den IJssel=2010,1666=Zevenhuizen-Moerkapelle=2010|1894:0918=Helden=2010,0929=Kessel=2010,0934=Maasbree=2010,0941=Meijel=2010|1895:0039=Scheemda=2010,0052=Winschoten=2010,1661=Reiderland=2010|1896:0154=Genemuiden=2001,0161=Hasselt=2001,0192=Zwartsluis=2001|1901:0497=Bodegraven=2011,0595=Reeuwijk=2011|1904:0311=Breukelen=2011,0329=Loenen=2011,0333=Maarssen=2011|1911:0366=Anna Paulowna=2012,0412=Niedorp=2012,0462=Wieringen=2012,0463=Wieringermeer=2012|1924:0504=Dirksland=2013,0511=Goedereede=2013,0559=Middelharnis=2013,0580=Oostflakkee=2013|1930:0568=Bernisse=2015,0612=Spijkenisse=2015|1931:0491=Bergambacht=2015,0608=Schoonhoven=2015,0623=Vlist=2015,0643=Nederlek=2015,0644=Ouderkerk=2015|1940:1921=De Friese Meren=2016|1942:0381=Bussum=2016,0424=Muiden=2016,0425=Naarden=2016|1945:0241=Groesbeek=2016,0265=Millingen aan de Rijn=2015,0282=Ubbergen=2015|1948:0844=Schijndel=2017,0846=Sint-Oedenrode=2017,0860=Veghel=2017|1950:0007=Bellingwedde=2018,0048=Vlagtwedde=2018|1952:0018=Hoogezand-Sappemeer=2018,0040=Slochteren=2018,1987=Menterwolde=2018|1954:0881=Onderbanken=2019,0951=Nuth=2019,0962=Schinnen=2019|1955:0207=Bergh=2005,0218=Didam=2005|1959:0738=Aalburg=2019,0769=Dussen=1997,0870=Werkendam=2019,0874=Woudrichem=2019|1960:0236=Geldermalsen=2019,0304=Neerijnen=2019,0733=Lingewaal=2019|1961:0545=Leerdam=2019,0620=Vianen=2019,0707=Zederik=2019|1963:0517=’s-Gravendeel=2007,0584=Oud-Beijerland=2019,0585=Binnenmaas=2019,0588=Korendijk=2019,0611=Cromstrijen=2019,0617=Strijen=2019|1970:0058=Dongeradeel=2019,0068=Ferwerderadeel=1999,0079=Kollumerland en Nieuwkruisland=2019,1722=Ferwerderadiel=2019|1978:0571=Nieuw-Lekkerland=2013,0689=Giessenlanden=2019,0693=Graafstroom=2013,0694=Liesveld=2013,1927=Molenwaard=2019|1979:0003=Appingedam=2021,0010=Delfzijl=2021,0024=Loppersum=2021|1980:0398=Heerhugowaard=2022,0416=Langedijk=2022|1982:0756=Boxmeer=2022,0786=Grave=2022,0815=Mill en Sint Hubert=2022,0863=Vierlingsbeek=1998,1684=Cuijk=2022,1691=St. Anthonis=1996,1702=Sint Anthonis=2022|1991:0856=Uden=2022,1685=Landerd=2022|1992:0501=Brielle=2023,0530=Hellevoetsluis=2023,0614=Westvoorne=2023';
+  const VANAF = '0074:2014|0080:2018|0109:1998|0114:1998|0118:1998|0141:2001|0147:2001|0148:1997|0175:1997|0268:1998|0340:2006|0518:2002|0603:2002|0757:2021|0758:1997|0785:1997|0796:2015|0824:2021|0828:2015|0840:1997|0845:1996|0855:1997|0865:2021|0984:2010|1507:2010|1581:2006|1586:2005|1598:2015|1658:1997|1690:1998|1700:2001|1706:1997|1709:1997|1719:1997|1721:1996|1723:1997|1730:2000|1731:1998|1734:1998|1842:2004|1859:2005|1900:2018|1903:2018|1916:2002|1926:2002|1940:2014|1949:2018|1966:2019|1969:2019';
+  const OUDGM = new Map(HERIND.split('|').map(x => { const [c, w] = x.split(':'); return [c, w.split(',').map(y => { const [o, n, j] = y.split('='); return { c: o, n, j: +j }; })]; }));
+  const VANAFJ = new Map(VANAF.split('|').map(x => { const [c, j] = x.split(':'); return [c, +j]; }));
+  const oudSinds = (c, j0) => (OUDGM.get(c) || []).filter(o => o.j > j0);
+  const regioFilter = (c, j0) => '(' + [c].concat(oudSinds(c, j0).map(o => o.c)).map(x => `startswith(RegioS,'GM${x}')`).join(' or ') + ')';
+  const getal = v => v == null || v === '' || isNaN(+v) ? null : +v;
+  // Telt rijen van de huidige en de opgeheven gemeenten op per periode en categorie. Ontbreekt een cijfer bij een van de gemeenten die er toen waren, dan blijft het leeg (leegIsNul: telt als 0).
+  function samenGm(rows, c, j0, dims, leegIsNul) {
+    const van = VANAFJ.get(c) || 0, jr = r => +String(r.Perioden).slice(0, 4);
+    rows = rows.filter(r => jr(r) >= van);
+    if (!oudSinds(c, j0).length) return rows;
+    const tekst = new Set(['ID', 'RegioS', 'Perioden', ...dims]), velden = rows.length ? Object.keys(rows[0]).filter(k => !tekst.has(k)) : [];
+    const er = new Map(), groep = new Map();
+    rows.forEach(r => {
+      if (velden.some(k => getal(r[k]) != null)) { if (!er.has(r.Perioden)) er.set(r.Perioden, new Set()); er.get(r.Perioden).add(r.RegioS); }
+      const s = [r.Perioden, ...dims.map(d => r[d])].join('|'); if (!groep.has(s)) groep.set(s, []); groep.get(s).push(r);
+    });
+    return [...groep.values()].map(g => {
+      const uit = { RegioS: 'GM' + c, Perioden: g[0].Perioden }; dims.forEach(d => { uit[d] = g[0][d]; });
+      const rs = [...(er.get(uit.Perioden) || [])].map(x => g.find(r => r.RegioS === x));
+      velden.forEach(k => { const v = rs.map(r => r ? getal(r[k]) : null); uit[k] = !v.length || (leegIsNul ? v.every(x => x == null) : v.some(x => x == null)) ? null : v.reduce((a, x) => a + (x || 0), 0); });
+      return uit;
+    });
+  }
+  function herindNoot(id, c, n, j0) {
+    const el = document.getElementById(id); if (!el) return;
+    const o = oudSinds(c, j0).map(x => x.n), v = VANAFJ.get(c), z = [];
+    if (o.length) z.push(o.length === 1 ? `${o[0]} ging op in ${n} en telt in alle jaren mee.` : `${o.slice(0, -1).join(', ')} en ${o[o.length - 1]} gingen op in ${n} en tellen in alle jaren mee.`);
+    if (v > j0) z.push(`De cijfers beginnen in ${v}: toen veranderden de grenzen van ${n} zo dat eerdere jaren niet te vergelijken zijn.`);
+    el.textContent = z.join(' '); el.hidden = !z.length;
+  }
+  /*/herindeling*/
+  // ---------- ophalen per regio ----------
+  const J0 = 2014;
+  // rijen van een regio; een gemeente met de gemeenten die erin opgingen erbij
+  async function haal(tabel, reg, filter, dims, waarde) {
+    const nl = reg === 'NL01', v = await odata(tabel, `${nl ? "startswith(RegioS,'NL01')" : regioFilter(reg.slice(2), J0)}${filter}`, ['RegioS', 'Perioden', ...dims, waarde].join(','));
+    return nl ? v : samenGm(v.map(x => ({ ...x, RegioS: tr(x.RegioS) })), reg.slice(2), J0, dims);
+  }
+  async function laadWonen(reg) {
+    const [a, b] = await Promise.all([
+      haal('86063NED', reg, '', ['SamenstellingVanHetHuishouden', 'SoortWoonruimte'], 'ParticuliereHuishoudens_1'),
+      haal('86070NED', reg, " and startswith(Woonruimten,'A050218')", ['BewoningWoonruimte'], 'BewoondeWoonruimte_1')
+    ]);
+    const hh = new Map(), wn = new Map();
+    a.forEach(r => hh.set(jr(r) + '|' + tr(r.SamenstellingVanHetHuishouden) + '|' + tr(r.SoortWoonruimte), r.ParticuliereHuishoudens_1));
+    b.forEach(r => wn.set(jr(r) + '|' + tr(r.BewoningWoonruimte), r.BewoondeWoonruimte_1));
+    const jaren = [...new Set(a.map(jr))].sort((x, y) => x - y).map(j => {
+      const tot = hh.get(j + '|1050010|T001621'), inw = hh.get(j + '|1050010|A050218'), een = wn.get(j + '|A052881'), meer = wn.get(j + '|A052882');
+      if (tot == null || inw == null || een == null || meer == null) return null;
+      return { j, tot, een, meer, deel: inw - een, niet: tot - inw };
+    }).filter(Boolean);
+    return { hh, jaren };
+  }
+  async function laadThuis(reg) {
+    // losse leeftijdsjaren 18 tot en met 39: code 11800 tot en met 13900
+    const v = await haal('86411NED', reg, ` and startswith(Geslacht,'T001038') and (startswith(PositieInHuishouden,'1016440') or startswith(PositieInHuishouden,'T001105')) and (startswith(Leeftijd,'118') or startswith(Leeftijd,'119') or startswith(Leeftijd,'12') or startswith(Leeftijd,'13') or startswith(Leeftijd,'10000'))`, ['Leeftijd', 'PositieInHuishouden'], 'PersonenInHuishoudens_1');
+    const m = new Map();
+    v.forEach(r => { const k = tr(r.Leeftijd); m.set(jr(r) + '|' + (k === '10000' ? 'alle' : +k / 100 - 100) + '|' + (tr(r.PositieInHuishouden) === 'T001105' ? 'tot' : 'thuis'), r.PersonenInHuishoudens_1); });
+    const som = (j, van, tm, w) => { let s = 0; for (let l = van; l <= tm; l++) { const x = m.get(j + '|' + l + '|' + w); if (x == null) return null; s += x; } return s; };
+    const jaren = [...new Set(v.map(jr))].sort((x, y) => x - y).map(j => ({ j, n: som(j, 25, 34, 'thuis'), tot: som(j, 25, 34, 'tot'), inw: m.get(j + '|alle|tot') })).filter(r => r.n != null && r.tot);
+    return { m, jaren };
+  }
+  async function laadWie(reg) {
+    const v = await odata('86065NED', `startswith(RegioS,'${reg}') and Perioden ge '2023JJ00' and startswith(Woningtype,'T001') and startswith(EigendomWoning,'T001258')`, 'Huishoudenskenmerken,Perioden,WoningenInVoorraad_1');
+    const m = new Map(); let j = 0;
+    v.forEach(r => { if (r.WoningenInVoorraad_1 == null) return; m.set(jr(r) + '|' + tr(r.Huishoudenskenmerken), r.WoningenInVoorraad_1); if (tr(r.Huishoudenskenmerken) === '10000') j = Math.max(j, jr(r)); });
+    return { m, j };
+  }
+  async function beide(fn, naam) {
+    try { const [gm, nl] = await Promise.all([fn('GM' + S.g.c), fn('NL01')]); return { gm, nl }; }
+    catch (e) { fouten.add(naam); return null; }
+  }
+
+  // ---------- kiezen ----------
+  async function kies(g) {
+    $('#intro').hidden = true; $('#result').hidden = false;
+    $('#gmInput').value = g.n;
+    document.title = 'Nog geen eigen voordeur: ' + g.n + ' · Open Data Atelier';
+    try { localStorage.setItem('jl-gemeente', g.c); } catch (e) {}
+    const s = S = { g }; fouten.clear(); toonMelding();
+    $('#leadBig').textContent = g.n; $('#leadSub').textContent = 'cijfers ophalen…'; $('#kernZin').textContent = '';
+    ['#top4', '#kernNoot', '#deelBig', '#thuisLabel', '#thuisNoot', '#thuisBig', '#thuisZin', '#thuisTegels', '#wieLabel', '#tekort', '#tekortUitleg', '#chDeel', '#chThuis', '#trendTabel', '#chLft', '#lftUitleg'].forEach(x => { $(x).innerHTML = ''; });
+    document.querySelectorAll('[data-inst]').forEach(a => { a.href = a.dataset.inst + '#gm=' + g.c; });
+    voortgang(true);
+    const [w, t, k] = await Promise.all([beide(laadWonen, 'woningdelen (CBS)'), beide(laadThuis, 'thuiswonen (CBS)'), beide(laadWie, 'soort huishouden (CBS)')]);
+    if (S !== s) return;
+    Object.assign(S, { w: w && w.gm.jaren.length ? w : null, t: t && t.gm.jaren.length ? t : null, k, opgehaald: new Date() });
+    voortgang(false); renderAlles(); toonMelding();
+  }
+  function renderAlles() { if (!S.opgehaald) return; renderKern(); renderTekort(); renderReeks(); renderLft(); renderVoet(); }
+  const last = a => a[a.length - 1];
+
+  // ---------- kern ----------
+  function wieRijen(reg) {
+    const k = S.k && S.k[reg], w = S.w && S.w[reg]; if (!k || !w || !k.j) return [];
+    return TYPES.map(([c, naam]) => {
+      const inw = w.hh.get(`${k.j}|${c}|A050218`), een = k.m.get(`${k.j}|${c}`);
+      return { naam, tot: w.hh.get(`${k.j}|${c}|T001621`), n: inw == null || een == null ? null : Math.max(0, inw - een) };
+    });
+  }
+  function renderKern() {
+    const g = S.g, w = S.w, t = S.t;
+    $('#leadBig').textContent = `${g.n}: wie heeft er nog geen eigen voordeur?`;
+    $('#leadSub').textContent = '';
+    const unit = (titel, val, sub) => `<div class="unit"><span class="eyebrow">${titel}</span><span class="u-val">${val}</span><span class="u-sub">${sub}</span></div>`;
+    if (!w) { $('#leadSub').textContent = 'de cijfers over woningdelen konden niet worden opgehaald'; }
+    else {
+      const L = last(w.gm.jaren), N = last(w.nl.jaren), p = pc(L.deel, L.tot);
+      $('#deelBig').textContent = `${vr(L.deel)} van de ${fmt(L.tot)} huishoudens delen samen ${fmt(L.meer)} woningen`;
+      $('#kernZin').innerHTML = `${p == null ? '' : `Dat is ${fP(p)} van de huishoudens. `}In Nederland is dat ${fP(pc(N.deel, N.tot))}. <span class="muted">Stand 31 december ${L.j}.</span>`;
+      const ty = wieRijen('gm'), tn = wieRijen('nl');
+      if (ty.length && tn.length) {
+        // aandeel van alle huishoudens van die groep, ook die niet in een woning wonen (zoals bij het totaal)
+        const som = (x, ii) => ii.some(i => x[i].n == null) ? null : { n: ii.reduce((a, i) => a + x[i].n, 0), tot: ii.reduce((a, i) => a + x[i].tot, 0) };
+        const R = w.gm.jaren.find(x => x.j === S.k.gm.j), jt = S.k.gm.j;
+        const tegel = (titel, ii, wat) => { const a = som(ty, ii), b = som(tn, ii); if (!a) return ''; const q = pc(a.n, a.tot); return unit(titel, vr(a.n), `${q == null ? '' : `${fP(q)} van alle ${wat}; `}Nederland ${fP(pc(b.n, b.tot))}.`); };
+        $('#wieLabel').textContent = `Wie dat zijn, eind ${jt}`;
+        $('#top4').innerHTML = tegel('Gezinnen met kinderen', [2, 3], 'gezinnen met kinderen') + tegel('Stellen zonder kinderen', [1], 'stellen zonder kinderen') + tegel('Alleenstaanden', [0], 'alleenstaanden');
+        const an = ty[4].n;
+        $('#kernNoot').innerHTML = `Alleenstaand is wie een eigen huishouden heeft, ook al deelt die een adres, zoals in een studentenhuis. Een stel dat samenwoont, is één huishouden, ook zonder samenlevingscontract.${jt === L.j ? '' : `<br>Wie het zijn, is bekend tot en met eind ${jt}: toen deelden ${vr(R.deel)} huishoudens een woning${an >= KL ? `, met ${fmt(an)} andere huishoudens erbij` : ''}. De cijfers van ${L.j} komen in het eerste kwartaal van ${L.j + 2}.`}`;
+      }
+    }
+    if (t) {
+      const a = last(t.gm.jaren), c = last(t.nl.jaren), pa = pc(a.n, a.tot);
+      $('#thuisBig').textContent = `${vr(a.n)} van de ${fmt(a.tot)} inwoners van 25 tot 35 jaar wonen nog bij hun ouders`;
+      $('#thuisZin').innerHTML = `${pa == null ? '' : `Dat is ${fP(pa)}. `}In Nederland is dat ${fP(pc(c.n, c.tot))}. <span class="muted">Stand 1 januari ${a.j}.</span>`;
+      $('#thuisLabel').textContent = `Hoe oud zij zijn`;
+      $('#thuisNoot').textContent = 'Zij horen bij het huishouden van hun ouders. Daarom zitten ze niet in het aantal huishoudens dat een woning deelt, ook niet bij de alleenstaanden.';
+      const gr = (reg, j, van, tm) => { const m = S.t[reg].m; let n = 0, tot = 0; for (let l = van; l <= tm; l++) { const x = m.get(`${j}|${l}|thuis`), y = m.get(`${j}|${l}|tot`); n = n == null || x == null ? null : n + x; tot = tot == null || y == null ? null : tot + y; } return { n, tot }; };
+      $('#thuisTegels').innerHTML = [[25, 27], [28, 30], [31, 34]].map(([x, y]) => { const q = gr('gm', a.j, x, y), z = gr('nl', c.j, x, y), v = pc(q.n, q.tot); return unit(`${x} tot en met ${y} jaar`, vr(q.n), `${v == null ? '' : `${fP(v)} van die leeftijd; `}Nederland ${fP(pc(z.n, z.tot))}.`); }).join('');
+    }
+  }
+
+  // ---------- naar het woningtekort: landelijke berekening 2026, vast overgenomen (Volkshuisvesting Nederland) ----------
+  function renderTekort() {
+    const g = esc(S.g.n), rij = (a, n, k) => `<tr class="${k || ''}"><td>${a}</td><td class="r">${n}</td></tr>`;
+    $('#tekort').innerHTML = `<h3>Zo rekent het Rijk voor 2026</h3><span class="noemer">Heel Nederland, aantal woningen</span><div class="scroll"><table><tbody>` +
+      rij('Huishoudens zonder zelfstandige woning', '619.000') + rij('Daarvan 25 jaar en ouder: zij tellen als zoekers', '359.000') + rij('Starters erbij, vertrekkers eraf', '+&nbsp;68.000') + rij('Beschikbare woningen eraf', '−&nbsp;43.000') + rij('Woningtekort', '384.000', 'gm') +
+      `</tbody></table></div><p class="noot muted">Bron: <a href="https://www.volkshuisvestingnederland.nl/onderwerpen/berekening-woningbouwopgave" target="_blank" rel="noopener">Volkshuisvesting Nederland</a>, afgerond op duizendtallen.</p>`;
+    $('#tekortUitleg').innerHTML = `<h3>Wat dat met ${g} te maken heeft</h3><ul class="small"><li><b>Wie een woning deelt</b>, hoort bij de groep in de eerste regel. Daar komt het grootste deel van de vraag vandaan: 359.000 van de 427.000 gezochte woningen.</li><li><b>Wie bij de ouders woont</b>, telt pas mee als starter: jongeren die zelfstandig willen gaan wonen.</li><li><b>Hoe groot het tekort in ${g} is</b>, staat hier niet. Een openbaar cijfer per gemeente is niet gevonden.</li></ul>`;
+  }
+
+  // ---------- grafiek ----------
+  function nice(v) { const e = Math.pow(10, Math.floor(Math.log10(v || 1))); const f = v / e; return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * e; }
+  const asLbl = v => Math.abs(v) >= 10000 ? nf.format(v / 1000) + 'k' : nf.format(v);
+  // lijnen; series: [{naam, kort, kleur, w, streep}], band: j -> [lo, hi]
+  function lijnen(el, titel, noemer, jaren, series, opt = {}) {
+    const W = 420, H = 210, Lm = 48, R = 112, Tp = 12, B = 24;
+    const fv = opt.fv || fmt;
+    const pts = series.map(s => jaren.map(j => ({ j, v: s.w(j) })).filter(p => p.v != null));
+    const alle = pts.flat();
+    if (!alle.length) { el.innerHTML = `<h3>${esc(titel)}</h3><p class="small muted" style="margin:0">${esc(opt.leeg || 'Geen cijfers.')}</p>`; return; }
+    const bandW = opt.band ? jaren.map(j => opt.band(j)).filter(Boolean) : [];
+    const j0 = Math.min(...alle.map(p => p.j)), j1 = Math.max(...alle.map(p => p.j));
+    const hi = Math.max(...alle.map(p => p.v), ...bandW.map(b => b[1])) * 1.12 || 1;
+    const lo = opt.vanNul === false ? Math.min(...alle.map(p => p.v), ...bandW.map(b => b[0])) * 0.9 : 0;
+    const x = j => Lm + (W - Lm - R) * (j - j0) / Math.max(1, j1 - j0);
+    const y = v => Tp + (H - Tp - B) * (1 - (v - lo) / (hi - lo));
+    const stap = nice((hi - lo) / 4);
+    let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(titel)}, ${j0} tot en met ${j1}">`;
+    for (let t = Math.ceil(lo / stap) * stap; t <= hi; t += stap) s += `<line class="ax" x1="${Lm}" x2="${W - R}" y1="${y(t)}" y2="${y(t)}"/><text class="lbl" x="${Lm - 6}" y="${y(t) + 4}" text-anchor="end">${opt.asf ? opt.asf(t) : asLbl(t)}</text>`;
+    const tick = opt.jl ? 2 : j1 - j0 > 15 ? 5 : j1 - j0 > 6 ? 2 : 1;
+    for (let j = Math.ceil(j0 / tick) * tick; j <= j1; j += tick) s += `<text class="lbl" x="${x(j)}" y="${H - 6}" text-anchor="middle">${j}</text>`;
+    if (opt.band) {
+      const bj = jaren.filter(j => opt.band(j));
+      if (bj.length > 1) s += `<path d="${bj.map((j, k) => (k ? 'L' : 'M') + x(j).toFixed(1) + ' ' + y(opt.band(j)[1]).toFixed(1)).join(' ')} ${bj.slice().reverse().map(j => 'L' + x(j).toFixed(1) + ' ' + y(opt.band(j)[0]).toFixed(1)).join(' ')} Z" fill="var(--sunk)" stroke="none"/>`;
+    }
+    pts.forEach((p, i) => {
+      if (p.length > 1) s += `<path d="${p.map((q, k) => (k ? 'L' : 'M') + x(q.j).toFixed(1) + ' ' + y(q.v).toFixed(1)).join(' ')}" fill="none" stroke="${series[i].kleur}" stroke-width="2" ${series[i].streep ? 'stroke-dasharray="5 4"' : ''} stroke-linejoin="round" stroke-linecap="round"/>`;
+      else if (p.length === 1) s += `<circle cx="${x(p[0].j)}" cy="${y(p[0].v)}" r="3" fill="${series[i].kleur}"/>`;
+    });
+    const ends = pts.map((p, i) => p.length ? { i, yy: y(p[p.length - 1].v), p: p[p.length - 1] } : null).filter(Boolean).sort((a, b) => a.yy - b.yy);
+    for (let k = 1; k < ends.length; k++) if (ends[k].yy - ends[k - 1].yy < 13) ends[k].yy = ends[k - 1].yy + 13;
+    ends.forEach(e => {
+      s += `<circle cx="${x(e.p.j)}" cy="${y(e.p.v)}" r="4" fill="${series[e.i].kleur}" stroke="var(--surface)" stroke-width="2"/>`;
+      s += `<text class="dl" x="${x(e.p.j) + 8}" y="${e.yy + 4}">${esc(series[e.i].kort || series[e.i].naam)} ${fv(e.p.v)}</text>`;
+    });
+    s += `<line class="hl" x1="0" x2="0" y1="${Tp}" y2="${H - B}" stroke="var(--muted)" stroke-width="1" visibility="hidden"/>`;
+    s += `<rect class="hit" x="${Lm}" y="0" width="${W - Lm - R}" height="${H}" fill="transparent"/></svg>`;
+    el.innerHTML = `<div class="chart-kop"><h3>${esc(titel)}</h3></div><span class="noemer">${esc(noemer)}</span>${s}
+      <div class="legend">${series.map(se => `<span><i class="sw lijn" style="background:${se.streep ? `repeating-linear-gradient(90deg, ${se.kleur} 0 5px, transparent 5px 8px)` : se.kleur}"></i>${esc(se.naam)}</span>`).join('')}${opt.band ? '<span><i class="sw" style="background:var(--sunk);border:1px solid var(--line)"></i>normale schommeling</span>' : ''}</div>${opt.noot ? `<p class="noot muted">${opt.noot}</p>` : ''}`;
+    const svg = el.querySelector('svg'), hl = svg.querySelector('.hl');
+    const js = [...new Set(alle.map(p => p.j))].sort((a, b) => a - b);
+    const zet = e => {
+      const r = svg.getBoundingClientRect(); const px = (e.clientX - r.left) * W / r.width;
+      let bj = js[0], bd = 1e9; js.forEach(j => { const d = Math.abs(x(j) - px); if (d < bd) { bd = d; bj = j; } });
+      hl.setAttribute('x1', x(bj)); hl.setAttribute('x2', x(bj)); hl.setAttribute('visibility', 'visible');
+      toonTip(e, `<b>${opt.jl ? opt.jl(bj) : bj}</b>` + series.map((se, i) => { const q = pts[i].find(p => p.j === bj); return `<br><i class="sw" style="background:${se.kleur}"></i>${esc(se.naam)}: <span class="num">${q ? fv(q.v) : '–'}</span>`; }).join('') + (opt.tipExtra ? opt.tipExtra(bj) : ''));
+    };
+    svg.addEventListener('pointermove', zet); svg.addEventListener('pointerdown', zet);
+    svg.addEventListener('pointerleave', () => { hl.setAttribute('visibility', 'hidden'); verbergTip(); });
+  }
+
+
+  // ---------- door de jaren ----------
+  document.querySelectorAll('.seg button').forEach(b => b.addEventListener('click', () => {
+    modus = b.dataset.m; document.querySelectorAll('.seg button').forEach(x => x.setAttribute('aria-pressed', x === b)); if (S && S.opgehaald) renderReeks();
+  }));
+  function renderReeks() {
+    const g = S.g, p = modus === 'p', zoek = (a, j) => a.find(r => r.j === j);
+    const teken = (el, titel, noemer, data, w, tot, noot) => {
+      const s = [{ naam: g.n, kort: g.n.length > 11 ? 'Gemeente' : g.n, kleur: 'var(--accent)', w: j => { const r = zoek(data.gm.jaren, j); return !r ? null : p ? pc(r[w], r[tot]) : r[w]; } }];
+      if (p) s.push({ naam: 'Nederland', kleur: 'var(--muted)', streep: 1, w: j => { const r = zoek(data.nl.jaren, j); return r ? pc(r[w], r[tot]) : null; } });
+      lijnen($(el), titel, noemer, data.gm.jaren.map(r => r.j), s, { fv: p ? fP : fmt, asf: p ? v => nf.format(v) + '%' : undefined, noot, leeg: 'Te kleine aantallen voor een percentage. Kies Aantal.' });
+    };
+    herindNoot('herind', g.c, g.n, J0);
+    if (S.w) teken('#chDeel', 'Huishoudens die een woning delen', p ? 'Aandeel van alle huishoudens, 31 december' : 'Aantal huishoudens, 31 december', S.w, 'deel', 'tot');
+    if (S.t) teken('#chThuis', 'Inwoners van 25 tot 35 jaar die bij hun ouders wonen', p ? 'Aandeel van alle inwoners van die leeftijd, 1 januari' : 'Aantal inwoners, 1 januari', S.t, 'n', 'tot');
+    const js = [...new Set([...(S.w ? S.w.gm.jaren : []), ...(S.t ? S.t.gm.jaren : [])].map(r => r.j))].sort((a, b) => b - a);
+    $('#trendTabel').innerHTML = `<table><thead><tr><th>Jaar</th><th class="r">Huishoudens, 31 dec</th><th class="r">Deelt een woning</th><th class="r">Aandeel</th><th class="r">Gedeelde woningen</th><th class="r">Inwoners 25–35, 1 jan</th><th class="r">Bij ouders</th><th class="r">Aandeel</th></tr></thead><tbody>${js.map(j => { const a = S.w && zoek(S.w.gm.jaren, j), b = S.t && zoek(S.t.gm.jaren, j); return `<tr><td>${j}</td><td class="r">${a ? fmt(a.tot) : '–'}</td><td class="r">${a ? vr(a.deel) : '–'}</td><td class="r">${a ? fP(pc(a.deel, a.tot)) : '–'}</td><td class="r">${a ? fmt(a.meer) : '–'}</td><td class="r">${b ? fmt(b.tot) : '–'}</td><td class="r">${b ? vr(b.n) : '–'}</td><td class="r">${b ? fP(pc(b.n, b.tot)) : '–'}</td></tr>`; }).join('')}</tbody></table>`;
+  }
+
+  // ---------- thuiswonen per leeftijd ----------
+  function renderLft() {
+    if (!S.t) return;
+    const g = S.g, j1 = last(S.t.gm.jaren).j, j0 = S.t.gm.jaren[0].j, MINL = 30;
+    const w = (reg, j) => l => { const m = S.t[reg].m, a = m.get(`${j}|${l}|thuis`), b = m.get(`${j}|${l}|tot`); return a == null || !b || b < MINL ? null : 100 * a / b; };
+    const lft = Array.from({ length: 18 }, (_, i) => 18 + i);
+    lijnen($('#chLft'), 'Woont bij de ouders, per leeftijd', 'Aandeel van alle inwoners van die leeftijd, 1 januari', lft, [
+      { naam: `${g.n} ${j1}`, kort: `${j1}`, kleur: 'var(--accent)', w: w('gm', j1) },
+      { naam: `${g.n} ${j0}`, kort: `${j0}`, kleur: 'var(--st-ovl)', w: w('gm', j0) },
+      { naam: `Nederland ${j1}`, kort: 'Nederland', kleur: 'var(--muted)', streep: 1, w: w('nl', j1) }
+    ], { fv: fP, asf: v => nf.format(v) + '%', jl: l => `${l} jaar`, leeg: 'Te weinig inwoners per leeftijd voor een percentage.' });
+    const helft = (reg, j) => { const f = w(reg, j); for (const l of lft) { const v = f(l); if (v != null && v < 50) return l; } return null; };
+    const a = helft('gm', j1), b = helft('gm', j0), n = helft('nl', j1);
+    const op = l => { const x = w('gm', j1)(l), y = w('gm', j0)(l), z = w('nl', j1)(l); return x == null ? '' : `<li>Op ${l} jaar woont <b>${fP(x)}</b> bij de ouders${y == null ? '' : `, in ${j0} ${fP(y)}`}. Nederland nu: ${fP(z)}.</li>`; };
+    $('#lftUitleg').innerHTML = `<h3>Hoe je dit leest</h3><ul class="small">${a == null ? '' : `<li>${a === 18 ? `Al op 18 jaar woont minder dan de helft bij de ouders.` : `Vanaf <b>${a} jaar</b> woont minder dan de helft nog bij de ouders${b == null ? '' : b === a ? `, net als in ${j0}` : `; in ${j0} was dat vanaf ${b === 18 ? '18 jaar of jonger' : b + ' jaar'}`}. Nederland nu: ${n} jaar.`}</li>`}${op(25)}${op(30)}
+      <li>Elke lijn telt wie er op die datum in de gemeente woont. Wie voor studie of werk vertrekt, telt in de nieuwe gemeente mee. Een studentenstad zakt daardoor vroeg, een gemeente waar jongeren wegtrekken houdt juist de thuiswonenden over.</li></ul>`;
+  }
+
+  // ---------- CSV ----------
+  function csvDownload(naam, kop, rows) {
+    const q = v => { const s = v == null ? '' : String(v); return /[;"\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+    const csv = '﻿' + [kop].concat(rows).map(r => r.map(q).join(';')).join('\r\n');
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+    a.download = naam; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  }
+  const slug = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^\w]+/g, '-').replace(/^-|-$/g, '').toLowerCase();
+  const bronTekst = () => `${PRODUCT}, Open Data Atelier, ${location.origin}${location.pathname}, versie ${VERSIE}`;
+  $('#csvJaren').addEventListener('click', () => {
+    if (!S || !S.w) return;
+    const kop = ['jaar', 'gemeentecode', 'gemeente', 'huishoudens_31_december', 'een_huishouden_per_woning', 'huishoudens_die_een_woning_delen', 'huishoudens_niet_in_een_woning', 'woningen_met_meer_huishoudens', 'inwoners_25_tot_35_1_januari', 'waarvan_bij_ouders', 'bron'];
+    const js = [...new Set([...S.w.gm.jaren, ...(S.t ? S.t.gm.jaren : [])].map(r => r.j))].sort((a, b) => a - b);
+    const rows = js.map(j => { const a = S.w.gm.jaren.find(r => r.j === j) || {}, b = (S.t && S.t.gm.jaren.find(r => r.j === j)) || {}; return [j, 'GM' + S.g.c, S.g.n, a.tot, a.een, a.deel, a.niet, a.meer, b.tot, b.n, bronTekst()]; });
+    csvDownload(`open-data-atelier-eigen-voordeur-${slug(S.g.n)}.csv`, kop, rows);
+  });
+
+  function renderHerken() {
+    const m = document.getElementById('herkenMail'), gh = document.getElementById('herkenGh'); if (!m || !gh) return;
+    const g = S && S.g;
+    const url = location.href;
+    const titel = PRODUCT + (g ? ' – ' + g.n : '');
+    const body = 'Pagina: ' + url + '\nVersie: ' + VERSIE + '\nGemeente: ' + (g ? g.n + ' (' + g.c + ')' : '') +
+      '\n\nWelk cijfer of welk deel van de pagina:\n\nWat de pagina laat zien:\n\nWat je verwacht, en waar dat cijfer vandaan komt:\n';
+    m.href = 'mailto:' + ['joselin', 'live.nl'].join('@') + '?subject=' + encodeURIComponent('Melding ' + titel) + '&body=' + encodeURIComponent(body);
+    gh.href = 'https://github.com/josephinal/josephinal.github.io/issues/new?title=' + encodeURIComponent(titel + ': ') + '&body=' + encodeURIComponent(body);
+  }
+  function renderVoet() {
+    renderHerken();
+    const t = S.opgehaald.toLocaleString('nl-NL', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+    const L = n => `<a href="https://opendata.cbs.nl/statline/#/CBS/nl/dataset/${n}/table">${n}</a>`;
+    $('#foot').innerHTML = `Bronnen: CBS (CC BY 4.0). Woningdelen: ${L('86063NED')} en ${L('86070NED')}. Thuiswonen: ${L('86411NED')}. Soort huishouden: ${L('86065NED')}. Opgehaald ${t}.<br>Josephine Linders · ${PRODUCT} · versie ${VERSIE}`;
+  }
+
+  // ---------- opnieuw proberen ----------
+  $('#retryBtn').addEventListener('click', () => { if (S) kies(S.g); });
+
+  // ---------- start ----------
+  $('#pickForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const g = byName.get($('#gmInput').value.trim().toLowerCase());
+    if (g) { history.replaceState(null, '', '#gm=' + g.c); kies(g); } else { $('#gmInput').setCustomValidity('Kies een gemeente uit de lijst'); $('#gmInput').reportValidity(); }
+  });
+  $('#gmInput').addEventListener('input', () => {
+    $('#gmInput').setCustomValidity('');
+    const g = byName.get($('#gmInput').value.trim().toLowerCase());
+    if (g && (!S || S.g !== g)) { history.replaceState(null, '', '#gm=' + g.c); kies(g); }
+  });
+  document.querySelectorAll('#snel [data-gm]').forEach(b => b.addEventListener('click', () => { const g = GM.find(x => x.c === b.dataset.gm); if (g) { history.replaceState(null, '', '#gm=' + g.c); kies(g); } }));
+  let bewaard = null; try { bewaard = localStorage.getItem('jl-gemeente'); } catch (e) {}
+  const h = (location.hash.match(/gm=?(\d{4})/i) || [])[1] || bewaard;
+  const g0 = h && GM.find(g => g.c === h);
+  if (g0) kies(g0);
+})();
+</script>
+<!-- Bronvermelding: kant-en-klare verwijzing naar deze pagina -->
+<script>
+(function () {
+  function tekst() {
+    var d = new Date().toLocaleDateString('nl-NL', { day: 'numeric', month: 'long', year: 'numeric' });
+    var t = document.title.replace(/\s*[·|–-]\s*Josephine Linders\s*$/, '');
+    return 'Josephine Linders (2026). ' + t + '. ' + location.href + ' (geraadpleegd op ' + d + ').';
+  }
+  function bouw() {
+    var anker = document.querySelector('footer') || document.body.lastElementChild;
+    if (!anker || document.getElementById('citeer')) return;
+    var p = document.createElement('p');
+    p.id = 'citeer';
+    p.style.cssText = 'font-size:.82em;opacity:.8;margin:1.2em 0 2em;line-height:1.5;overflow-wrap:anywhere';
+    var s = document.createElement('span');
+    var k = document.createElement('button');
+    k.type = 'button';
+    k.textContent = 'Kopieer bronvermelding';
+    k.style.cssText = 'margin-left:.6em;font:inherit;font-size:.95em;padding:.15em .6em;cursor:pointer;border:1px solid currentColor;border-radius:4px;background:transparent;color:inherit';
+    function vul() { s.textContent = 'Citeer deze pagina: ' + tekst(); }
+    k.addEventListener('click', function () {
+      var v = tekst();
+      function ok() { k.textContent = 'Gekopieerd'; setTimeout(function () { k.textContent = 'Kopieer bronvermelding'; }, 1800); }
+      try {
+        if (navigator.clipboard) { navigator.clipboard.writeText(v).then(ok, function () { window.prompt('Kopieer de bronvermelding:', v); }); }
+        else { window.prompt('Kopieer de bronvermelding:', v); }
+      } catch (e) { window.prompt('Kopieer de bronvermelding:', v); }
+    });
+    vul();
+    window.addEventListener('hashchange', vul);
+    p.appendChild(s); p.appendChild(k);
+    anker.after(p);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bouw); else bouw();
+})();
+</script>
+</body>
+</html>
