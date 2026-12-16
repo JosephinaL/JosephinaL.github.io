@@ -267,7 +267,7 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
         <summary>Herken je je gemeente niet in deze cijfers? <span class="muted">Vier mogelijke oorzaken, en waar je een fout meldt</span></summary>
         <ol>
           <li><b>Een ander begrip.</b> Dit zijn particuliere huishoudens van inwoners die in de BRP staan. Bewoners van instellingen, zoals verpleeghuizen, tellen niet als particulier huishouden. Wie een adres deelt maar een eigen huishouding voert, zoals in een studentenhuis, telt als alleenwonend. Wie niet ingeschreven is, telt niet mee.</li>
-          <li><b>Een andere peildatum of indeling.</b> Stand op 1 januari. Aantallen per wijk en buurt zijn door het CBS afgerond op vijftallen. Een fusiegemeente begint haar reeks in het fusiejaar. Buurten in de indeling van het gekozen jaar.</li>
+          <li><b>Een andere peildatum of indeling.</b> Stand op 1 januari. Aantallen per wijk en buurt zijn door het CBS afgerond op vijftallen. Gemeenten die zijn samengevoegd, staan in alle jaren in hun huidige vorm: de cijfers van de opgeheven gemeenten zijn erbij opgeteld. Is een gemeente door een opgedeelde buurgemeente of een grenswijziging met meer dan 2% van haar inwoners veranderd, dan begint haar reeks in dat jaar. Buurten in de indeling van het gekozen jaar.</li>
           <li><b>Registratie bij de bron.</b> Het CBS leidt de samenstelling van een huishouden af uit de BRP. Studenten die op hun ouderlijk adres ingeschreven blijven, of samenwonenden die op twee adressen staan, verschuiven het beeld.</li>
           <li><b>Een fout in deze bewerking.</b> Wijkt een cijfer af van <a href="https://opendata.cbs.nl/statline/#/CBS/nl/dataset/70072ned/table" target="_blank" rel="noopener">de CBS-tabel zelf</a>, dan zit de fout hier. Meld het hieronder.</li>
         </ol>
@@ -289,6 +289,7 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
         </div>
       </div>
       <p class="small muted reeksnoot" id="reeksNoot" hidden></p>
+      <p class="small muted" id="herindNoot" hidden></p>
       <div class="trio">
         <div class="chart" id="chHh"></div>
         <div class="chart" id="chOud"></div>
@@ -403,7 +404,7 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
     return gj;
   }
 
-  const VERSIE = '1.5.1';
+  const VERSIE = '1.5.2';
   const PRODUCT = 'Huishoudens en vergrijzing';
   const CBS = 'https://opendata.cbs.nl/ODataApi/OData/';
   const T_REEKS = '70072ned';
@@ -528,6 +529,43 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
     voortgang(3, 3, '');
   }
 
+  /*herindeling*/
+  // ---------- samengevoegde gemeenten ----------
+  // Afgeleid uit de gebiedsbeschrijvingen van het CBS (recept herindeling): opgeheven gemeenten tellen in alle jaren mee bij de huidige.
+  // HERIND: huidige code → opgeheven code=naam=eerste 1 januari zonder eigen cijfer. VANAF: eerste jaar dat te vergelijken is (opgedeelde gemeente of grote grenswijziging).
+  const HERIND = '0014:0009=Ten Boer=2019,0017=Haren=2019|0119:0121=Nijeveen=1998|0148:0170=Nieuwleusen=2001|0150:0144=Bathmen=2005,0152=Diepenveen=1999|0160:0143=Avereest=2001,0157=Gramsbergen=2001|0166:0191=IJsselmuiden=2001|0177:0162=Heino=2001|0197:0219=Dinxperlo=2005|0214:0261=Lienden=1999,0264=Maurik=1999|0222:0292=Wehl=2005|0262:0239=Gorssel=2005|0263:0198=Ammerzoden=1999,0245=Hedel=1999,0247=Heerewaarden=1999,0276=Rossum=1999|0267:0253=Hoevelaken=2000|0297:0212=Brakel=1999,0257=Kerkwijk=1999|0299:0196=Rijnwaarden=2018,0199=Angerlo=2005|0301:0291=Warnsveld=2005|0310:0334=Maartensdijk=2001|0344:0347=Vleuten-De Meern=2001|0352:0314=Cothen=1996,0325=Langbroek=1996|0361:0365=Graft-De Rijp=2015,0458=Schermer=2015|0363:0457=Weesp=2023|0373:0357=Egmond=2001,0444=Schoorl=2001|0377:0372=Bennebroek=2009|0383:0360=Akersloot=2002,0418=Limmen=2002|0385:0478=Zeevang=2016|0394:0393=Haarlemmerliede en Spaarnwoude=2019|0420:0364=Andijk=2011,0459=Wervershoof=2011,0466=Wognum=2007,0529=Noorder-Koggenland=2007|0439:0370=Beemster=2022|0441:0395=Harenkarspel=2013,0476=Zijpe=2013|0484:0499=Boskoop=2014,1672=Rijnwoude=2014|0498:0454=Venhuizen=2006|0537:0602=Rijnsburg=2006,0619=Valkenburg (ZH.)=2006|0569:0480=Ter Aar=2007,1673=Liemeer=2007|0575:0576=Noordwijkerhout=2019|0599:0600=Rozenburg=2011|0632:0318=Harmelen=2001|0642:0526=Heerjansdam=2003|0677:0675=Hontenisse=2003|0687:0649=Arnemuiden=1997|0715:0650=Axel=2003,0704=Sas van Gent=2003|0717:0660=Domburg=1997,0686=Mariekerke=1997,0720=Valkenisse=1997,0726=Westkapelle=1997|0736:0305=Abcoude=2011|0748:0789=Halsteren=1997|0766:0787=’s-Gravenmoer=1997|0770:0862=Vessem, Wintelre en Knegsel=1997|0779:0834=Raamsdonk=1997|0797:0767=Drunen=1997,0864=Vlijmen=1997|0798:0763=Diessen=1997|0823:0825=Oost-, West- en Middelbeers=1997|0851:0764=Dinteloord en Prinsenland=1997,0818=Nieuw-Vossemeer=1997|0867:0849=Sprang-Capelle=1997,0869=Waspik=1997|0873:0803=Huijbergen=1997,0829=Ossendrecht=1997,0833=Putte=1997|0879:0841=Rijsbergen=1997|0957:0975=Swalmen=2007|0983:0885=Arcen en Velden=2010,0890=Belfeld=2001,0976=Tegelen=2001|0988:0973=Stramproy=1998|1509:0237=Gendringen=2005,0295=Wisch=2005|1525:0604=Sassenheim=2006,0625=Voorhout=2006,0628=Warmond=2006|1586:0240=Groenlo=2007|1621:0492=Bergschenhoek=2007,0493=Berkel en Rodenrijs=2007,0495=Bleiswijk=2007|1640:0914=Haelen=2007,0920=Heythuysen=2007,0925=Hunsel=2007,1670=Roggel en Neer=2007|1641:0933=Maasbracht=2007,0977=Thorn=2007,1937=Heel=2007|1652:0745=Bakel en Milheeze=1997,0782=Gemert=1997|1655:0799=Hoeven=1997,0830=Oudenbosch=1997,0831=Oud en Nieuw Gastel=1997|1659:0739=Aarle-Rixtel=1997,0746=Beek en Donk=1997,0807=Lieshout=1997|1667:0801=Hooge en Lage Mierde=1997,0836=Reusel=1997|1669:1679=Ambt Montfort=2007|1674:0838=Roosendaal en Nispen=1997,0875=Wouw=1997|1676:0656=Brouwershaven=1997,0657=Bruinisse=1997,0662=Duiveland=1997,0688=Middenschouwen=1997,0725=Westerschouwen=1997,0732=Zierikzee=1997|1680:0105=Anloo=1998,0115=Gasselte=1998,0116=Gieten=1998,0126=Rolde=1998|1681:0108=Borger=1998,0122=Odoorn=1998|1696:0330=Loosdrecht=2002,0390=’s-Graveland=2002,0426=Nederhorst den Berg=2002|1699:0120=Norg=1998,0124=Peize=1998,0125=Roden=1998|1700:0186=Vriezenveen=2003|1701:0111=Diever=1998,0112=Dwingeloo=1998,0117=Havelte=1998,0132=Vledder=1998|1705:0206=Bemmel=2003,0238=Gendt=2001,0255=Huissen=2001|1706:0759=Budel=1999|1708:0181=Steenwijk=2003,0194=Brederwiede=2001,0195=IJsselham=2001|1709:0878=Zevenbergen=1999|1711:0902=Echt=2003,0974=Susteren=2003|1714:0692=Oostburg=2003,1698=Sluis-Aardenburg=2003|1719:1665=Made=1999|1724:0749=Bergeyk=1999,0810=Luyksgestel=1997,0837=Riethoven=1997,0871=Westerhoven=1997|1728:0754=Bladel en Netersel=1997,0800=Hoogeloon, Hapert en Casteren=1997|1729:0913=Gulpen=1999,0990=Wittem=1999|1731:1697=Middenveld=2000|1734:0231=Elst=2001,0251=Heteren=2001,0283=Valburg=2001|1735:0142=Ambt Delden=2001,0151=Diepenheim=2001,0156=Goor=2001,0169=Markelo=2001,0179=Stad Delden=2001|1740:0220=Dodewaard=2002,0227=Echteld=2002,0258=Kesteren=2004|1742:0165=Holten=2001,0178=Rijssen=2004|1771:0781=Geldrop=2004,0814=Mierlo=2004|1773:0174=Olst=2003,0190=Wijhe=2001|1774:0149=Denekamp=2003,0176=Ootmarsum=2001,0188=Weerselo=2001|1783:0519=’s-Gravenzande=2004,0552=De Lier=2004,0562=Monster=2004,0565=Naaldwijk=2004,0630=Wateringen=2004|1876:0248=Hengelo (Gld.)=2005,0256=Hummelo en Keppel=2005,0280=Steenderen=2005,0286=Vorden=2005,0298=Zelhem=2005|1883:0897=Born=2001,0906=Geleen=2001,0968=Sittard=2001|1884:0483=Alkemade=2009,0645=Jacobswoude=2009|1891:0065=Dantumadeel=2009|1892:0563=Moordrecht=2010,0567=Nieuwerkerk aan den IJssel=2010,1666=Zevenhuizen-Moerkapelle=2010|1894:0918=Helden=2010,0929=Kessel=2010,0934=Maasbree=2010,0941=Meijel=2010|1895:0039=Scheemda=2010,0052=Winschoten=2010,1661=Reiderland=2010|1896:0154=Genemuiden=2001,0161=Hasselt=2001,0192=Zwartsluis=2001|1901:0497=Bodegraven=2011,0595=Reeuwijk=2011|1904:0311=Breukelen=2011,0329=Loenen=2011,0333=Maarssen=2011|1911:0366=Anna Paulowna=2012,0412=Niedorp=2012,0462=Wieringen=2012,0463=Wieringermeer=2012|1924:0504=Dirksland=2013,0511=Goedereede=2013,0559=Middelharnis=2013,0580=Oostflakkee=2013|1930:0568=Bernisse=2015,0612=Spijkenisse=2015|1931:0491=Bergambacht=2015,0608=Schoonhoven=2015,0623=Vlist=2015,0643=Nederlek=2015,0644=Ouderkerk=2015|1940:1921=De Friese Meren=2016|1942:0381=Bussum=2016,0424=Muiden=2016,0425=Naarden=2016|1945:0241=Groesbeek=2016,0265=Millingen aan de Rijn=2015,0282=Ubbergen=2015|1948:0844=Schijndel=2017,0846=Sint-Oedenrode=2017,0860=Veghel=2017|1950:0007=Bellingwedde=2018,0048=Vlagtwedde=2018|1952:0018=Hoogezand-Sappemeer=2018,0040=Slochteren=2018,1987=Menterwolde=2018|1954:0881=Onderbanken=2019,0951=Nuth=2019,0962=Schinnen=2019|1955:0207=Bergh=2005,0218=Didam=2005|1959:0738=Aalburg=2019,0769=Dussen=1997,0870=Werkendam=2019,0874=Woudrichem=2019|1960:0236=Geldermalsen=2019,0304=Neerijnen=2019,0733=Lingewaal=2019|1961:0545=Leerdam=2019,0620=Vianen=2019,0707=Zederik=2019|1963:0517=’s-Gravendeel=2007,0584=Oud-Beijerland=2019,0585=Binnenmaas=2019,0588=Korendijk=2019,0611=Cromstrijen=2019,0617=Strijen=2019|1970:0058=Dongeradeel=2019,0068=Ferwerderadeel=1999,0079=Kollumerland en Nieuwkruisland=2019,1722=Ferwerderadiel=2019|1978:0571=Nieuw-Lekkerland=2013,0689=Giessenlanden=2019,0693=Graafstroom=2013,0694=Liesveld=2013,1927=Molenwaard=2019|1979:0003=Appingedam=2021,0010=Delfzijl=2021,0024=Loppersum=2021|1980:0398=Heerhugowaard=2022,0416=Langedijk=2022|1982:0756=Boxmeer=2022,0786=Grave=2022,0815=Mill en Sint Hubert=2022,0863=Vierlingsbeek=1998,1684=Cuijk=2022,1691=St. Anthonis=1996,1702=Sint Anthonis=2022|1991:0856=Uden=2022,1685=Landerd=2022|1992:0501=Brielle=2023,0530=Hellevoetsluis=2023,0614=Westvoorne=2023';
+  const VANAF = '0074:2014|0080:2018|0109:1998|0114:1998|0118:1998|0141:2001|0147:2001|0148:1997|0175:1997|0268:1998|0340:2006|0518:2002|0603:2002|0757:2021|0758:1997|0785:1997|0796:2015|0824:2021|0828:2015|0840:1997|0845:1996|0855:1997|0865:2021|0984:2010|1507:2010|1581:2006|1586:2005|1598:2015|1658:1997|1690:1998|1700:2001|1706:1997|1709:1997|1719:1997|1721:1996|1723:1997|1730:2000|1731:1998|1734:1998|1842:2004|1859:2005|1900:2018|1903:2018|1916:2002|1926:2002|1940:2014|1949:2018|1966:2019|1969:2019';
+  const OUDGM = new Map(HERIND.split('|').map(x => { const [c, w] = x.split(':'); return [c, w.split(',').map(y => { const [o, n, j] = y.split('='); return { c: o, n, j: +j }; })]; }));
+  const VANAFJ = new Map(VANAF.split('|').map(x => { const [c, j] = x.split(':'); return [c, +j]; }));
+  const oudSinds = (c, j0) => (OUDGM.get(c) || []).filter(o => o.j > j0);
+  const regioFilter = (c, j0) => '(' + [c].concat(oudSinds(c, j0).map(o => o.c)).map(x => `startswith(RegioS,'GM${x}')`).join(' or ') + ')';
+  const getal = v => v == null || v === '' || isNaN(+v) ? null : +v;
+  // Telt rijen van de huidige en de opgeheven gemeenten op per periode en categorie. Ontbreekt een cijfer bij een van de gemeenten die er toen waren, dan blijft het leeg (leegIsNul: telt als 0).
+  function samenGm(rows, c, j0, dims, leegIsNul) {
+    const van = VANAFJ.get(c) || 0, jr = r => +String(r.Perioden).slice(0, 4);
+    rows = rows.filter(r => jr(r) >= van);
+    if (!oudSinds(c, j0).length) return rows;
+    const tekst = new Set(['ID', 'RegioS', 'Perioden', ...dims]), velden = rows.length ? Object.keys(rows[0]).filter(k => !tekst.has(k)) : [];
+    const er = new Map(), groep = new Map();
+    rows.forEach(r => {
+      if (velden.some(k => getal(r[k]) != null)) { if (!er.has(r.Perioden)) er.set(r.Perioden, new Set()); er.get(r.Perioden).add(r.RegioS); }
+      const s = [r.Perioden, ...dims.map(d => r[d])].join('|'); if (!groep.has(s)) groep.set(s, []); groep.get(s).push(r);
+    });
+    return [...groep.values()].map(g => {
+      const uit = { RegioS: 'GM' + c, Perioden: g[0].Perioden }; dims.forEach(d => { uit[d] = g[0][d]; });
+      const rs = [...(er.get(uit.Perioden) || [])].map(x => g.find(r => r.RegioS === x));
+      velden.forEach(k => { const v = rs.map(r => r ? getal(r[k]) : null); uit[k] = !v.length || (leegIsNul ? v.every(x => x == null) : v.some(x => x == null)) ? null : v.reduce((a, x) => a + (x || 0), 0); });
+      return uit;
+    });
+  }
+  function herindNoot(id, c, n, j0) {
+    const el = document.getElementById(id); if (!el) return;
+    const o = oudSinds(c, j0).map(x => x.n), v = VANAFJ.get(c), z = [];
+    if (o.length) z.push(o.length === 1 ? `${o[0]} ging op in ${n} en telt in alle jaren mee.` : `${o.slice(0, -1).join(', ')} en ${o[o.length - 1]} gingen op in ${n} en tellen in alle jaren mee.`);
+    if (v > j0) z.push(`De cijfers beginnen in ${v}: toen veranderden de grenzen van ${n} zo dat eerdere jaren niet te vergelijken zijn.`);
+    el.textContent = z.join(' '); el.hidden = !z.length;
+  }
+  /*/herindeling*/
   // ---------- gemeentereeks (CBS Regionale kerncijfers) ----------
   const VELDEN = 'Perioden,TotaleBevolking_1,k_0Tot15Jaar_4,k_15Tot25Jaar_5,k_25Tot45Jaar_6,k_45Tot65Jaar_7,k_65Tot80Jaar_8,k_80JaarOfOuder_9,TotaalParticuliereHuishoudens_51,Eenpersoonshuishoudens_52,MeerpersoonshuishoudensZonderKinderen_53,MeerpersoonshuishoudensMetKinderen_54,GemiddeldeHuishoudensgrootte_58';
   function rij(r) {
@@ -542,10 +580,15 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
     const c = S.g.c;
     try {
       const [a, b] = await Promise.all([
-        getJSON(CBS + T_REEKS + `/TypedDataSet?$filter=startswith(RegioS,'GM${c}')&$select=${VELDEN}`),
+        getJSON(CBS + T_REEKS + `/TypedDataSet?$filter=${regioFilter(c, 1995)}&$select=RegioS,${VELDEN}`),
         getJSON(CBS + T_REEKS + `/TypedDataSet?$filter=startswith(RegioS,'NL01')&$select=${VELDEN}`).catch(() => null)
       ]);
-      S.reeks = a.value.map(rij).filter(r => r.inw != null).sort((x, y) => x.j - y.j);
+      // de gemiddelde huishoudensgrootte telt mee naar het aantal huishoudens
+      const gk = 'GemiddeldeHuishoudensgrootte_58', hk = 'TotaalParticuliereHuishoudens_51';
+      a.value.forEach(r => { r[gk] = getal(r[gk]) != null && getal(r[hk]) != null ? r[gk] * r[hk] : null; });
+      const rijen = samenGm(a.value, c, 1995, []);
+      rijen.forEach(r => { r[gk] = r[gk] != null && r[hk] ? Math.round(10 * r[gk] / r[hk]) / 10 : null; });
+      S.reeks = rijen.map(rij).filter(r => r.inw != null).sort((x, y) => x.j - y.j);
       S.nl = b ? b.value.map(rij).filter(r => r.inw != null).sort((x, y) => x.j - y.j) : null;
       if (!S.reeks.length) S.reeks = null;
     } catch (e) { S.reeks = null; fouten.add('reeks door de jaren (CBS)'); toonMelding(); }
@@ -559,7 +602,7 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
   const LF65 = [['71400', '65–70'], ['71500', '70–75'], ['71600', '75–80'], ['71700', '80–85'], ['71800', '85–90'], ['71900', '90–95'], ['72000', '95–100'], ['22200', '100+']];
   async function laadAlleen() {
     const g = S.g;
-    const u = reg => CBS + T_ALLEEN + '/TypedDataSet?$filter=' + encodeURIComponent(`startswith(RegioS,'${reg}') and (Leeftijd ge '71400' or Leeftijd eq '22200') and (PositieInHuishouden eq 'T001105' or PositieInHuishouden eq '1015100')`) + '&$select=Geslacht,Leeftijd,PositieInHuishouden,Perioden,PersonenInHuishoudens_1';
+    const u = reg => CBS + T_ALLEEN + '/TypedDataSet?$filter=' + encodeURIComponent(`${reg} and (Leeftijd ge '71400' or Leeftijd eq '22200') and (PositieInHuishouden eq 'T001105' or PositieInHuishouden eq '1015100')`) + '&$select=RegioS,Geslacht,Leeftijd,PositieInHuishouden,Perioden,PersonenInHuishoudens_1';
     const lees = d => {
       const m = {};
       d.value.forEach(r => {
@@ -571,9 +614,9 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
       return Object.values(m).filter(x => som(x, 't').alle > 0).sort((a, b) => a.j - b.j);
     };
     try {
-      const [a, b] = await Promise.all([getJSON(u('GM' + g.c)), getJSON(u('NL01')).catch(() => null)]);
+      const [a, b] = await Promise.all([getJSON(u(regioFilter(g.c, 2014))), getJSON(u("startswith(RegioS,'NL01')")).catch(() => null)]);
       if (S.g !== g) return;
-      const rs = lees(a); S.alleen = rs.length ? { rs, nl: b ? lees(b) : [] } : null;
+      const rs = lees({ value: samenGm(a.value, g.c, 2014, ['Geslacht', 'Leeftijd', 'PositieInHuishouden'], true) }); S.alleen = rs.length ? { rs, nl: b ? lees(b) : [] } : null;
     } catch (e) { if (S.g === g) { S.alleen = null; fouten.add('ouderen die alleen wonen (CBS)'); toonMelding(); } }
   }
   const OUD = { alle: LF65.map(x => x[0]), jong: ['71400', '71500', '71600'], hoog: ['71700', '71800', '71900', '72000', '22200'] };
@@ -633,6 +676,7 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
 
   // ---------- kern ----------
   function renderKern() {
+    herindNoot('herindNoot', S.g.c, S.g.n, 1995);
     const g = S.g, rs = S.reeks;
     const unit = (titel, val, sub) => `<div class="unit"><span class="eyebrow">${titel}</span><span class="u-val">${val}</span><span class="u-sub">${sub}</span></div>`;
     const fo = focusObj(), gmB = S.b && S.b.gm;

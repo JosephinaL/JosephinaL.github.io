@@ -298,6 +298,7 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
         </div>
       </div>
       <p class="small muted reeksnoot" id="reeksNoot" hidden></p>
+      <p class="small muted" id="herindNoot" hidden></p>
       <div class="trio">
         <div class="chart" id="chLeeg"></div>
         <div class="chart" id="chEig"></div>
@@ -320,6 +321,7 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
       <div class="sectiekop">
         <div><span class="eyebrow">Erbij en eraf</span><h2 id="mutKop">Wat er elk jaar bij komt en af gaat</h2></div>
       </div>
+      <p class="small muted" id="herindNoot2" hidden></p>
       <div class="chart" id="chMut"></div>
       <details class="tabelview"><summary>Toon als tabel</summary><div class="scroll" id="mutTabel"></div></details>
 
@@ -360,7 +362,7 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
             <li><b>Erbij</b>: nieuwbouw; transformatie (een kantoor, winkel of ander gebouw dat woningen wordt); splitsing (extra woningen in een bestaand pand). <b>Eraf</b>: sloop; samenvoeging (woningen in een bestaand pand opgeheven); functiewijziging (woning wordt iets anders). <b>Overig</b>: correcties en nagekomen meldingen.</li>
             <li><b>Peildatum</b>: bewoning en eigendom op 1 januari. Erbij en eraf per kalenderjaar; het lopende jaar telt tot de laatste maand die het CBS heeft.</li>
             <li><b>Per buurt</b>: het CBS geeft een aandeel pas vanaf 20 woningen in de buurt. De WOZ-waarde hoort bij de waardepeildatum een jaar eerder. Corporatiewoningen gaat om eigendom, niet om de hoogte van de huur.</li>
-            <li><b>WOZ-waarde door de jaren</b>: gemiddelde per gemeente, alle woningen en naar eigenaar, zoals het CBS die publiceert. Woningen onder € 10.000 en boven € 5 miljoen tellen niet mee. De waarde is getaxeerd op een peildatum een jaar vóór het getoonde jaar. Na een gemeentelijke herindeling zijn de jaren niet goed vergelijkbaar.</li>
+            <li><b>WOZ-waarde door de jaren</b>: gemiddelde per gemeente, alle woningen en naar eigenaar, zoals het CBS die publiceert. Woningen onder € 10.000 en boven € 5 miljoen tellen niet mee. De waarde is getaxeerd op een peildatum een jaar vóór het getoonde jaar. Bij een samengevoegde gemeente begint deze reeks in het eerste jaar in de huidige vorm, omdat gemiddelden niet op te tellen zijn.</li>
             <li><b>Kaartkleuren</b>: vijf klassen met elk ongeveer evenveel buurten van de gekozen gemeente. Zo zie je verschillen binnen de gemeente.</li>
           </ul>
         </div>
@@ -373,7 +375,7 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
             <li><b>1 januari 2025</b>: voor dit jaar gebruikt het CBS voorlopige leegstandscijfers. Ze worden later vervangen door definitieve.</li>
             <li><b>Per buurt geen leegstand</b>: het CBS levert per buurt alleen het aandeel woningen zonder ingeschreven bewoners. Dat is leegstand én ander gebruik samen. Op gemeenteniveau zie je hierboven hoe die twee zich verhouden.</li>
             <li><b>Twee tellingen</b>: de voorraad op 1 januari (bewoning en eigendom) en de jaarlijkse mutaties komen uit twee CBS-tabellen. Ze kunnen enkele tientallen woningen verschillen.</li>
-            <li><b>Grenzen</b>: de buurtindeling verschilt per jaar. Een gemeente die na 2021 is gefuseerd kan een kortere reeks hebben.</li>
+            <li><b>Grenzen</b>: de buurtindeling verschilt per jaar. Gemeenten die zijn samengevoegd, staan in alle jaren in hun huidige vorm: de cijfers van de opgeheven gemeenten zijn erbij opgeteld. Is een gemeente door een opgedeelde buurgemeente of een grenswijziging met meer dan 2% van haar inwoners veranderd, dan begint haar reeks in dat jaar.</li>
             <li><b>Buurtcijfers 2025</b>: de kaart van PDOK heeft voor 2025 alleen grenzen, inwoners en huishoudens. De woningcijfers en de WOZ-waarde per buurt komen daarom uit de CBS-tabel Kerncijfers wijken en buurten 2025 (86165NED), gekoppeld op buurtcode. Het zijn dezelfde cijfers als PDOK eerder meeleverde; de WOZ per gemeente is gelijk aan die in de reeks hierboven.</li>
           </ul>
         </div>
@@ -388,7 +390,7 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
     <p><b>Licentie.</b> CBS: CC BY 4.0. Wijk- en buurtgrenzen (CBS) en achtergrondkaart (BRT, Kadaster) via PDOK: CC BY 4.0.</p>
     <p><b>Methode.</b> Aandelen leeg en ander gebruik rekent deze pagina zelf uit de CBS-aantallen; particuliere verhuur is de som van verhuur door personen, BV's en overige rechtspersonen. Aantallen per buurt zijn percentage maal woningen, dus bij benadering. De volledige uitleg staat na de gemeentekeuze onder "Zo is gerekend".</p>
     <p><b>Wat dit niet is.</b> Geen telling van werkelijk leegstaande woningen ter plaatse en geen langdurige leegstand. Geen woningbehoefte en geen planning. Geen ranglijst en geen oordeel over een gemeente of eigenaar; Nederland staat er alleen als referentiepunt.</p>
-    <p><b>Bekende beperkingen.</b> Per buurt alleen "zonder ingeschreven bewoners" (leeg en ander gebruik samen). Buurtcijfers lopen een jaar achter. Hoe gemeenten na een herindeling in de reeks staan, is niet gecontroleerd.</p>
+    <p><b>Bekende beperkingen.</b> Per buurt alleen "zonder ingeschreven bewoners" (leeg en ander gebruik samen). Buurtcijfers lopen een jaar achter. Bij een samengevoegde gemeente begint de WOZ-reeks later dan de andere reeksen.</p>
     <p><b>Maker en status.</b> Gemaakt door Josephine Linders, op eigen titel. Een bewerking van open data, geen officiële publicatie van een gemeente of van de bronhouder.</p>
     <p><b>Gebruik.</b> © Josephine Linders. Linken, citeren en screenshots gebruiken mag, met vermelding van de pagina en de bron van de cijfers. De pagina kopiëren, aanpassen of elders publiceren alleen na overleg, via <a href="./#samenwerken">Samenwerken</a>.</p>
     <p><b>Contact en correcties.</b> Fout gezien in een cijfer of een tekst? Meld het openbaar via een <a href="https://github.com/josephinal/josephinal.github.io/issues/new">GitHub-issue</a> (gratis account nodig, geen persoonsgegevens) of bekijk <a href="https://github.com/josephinal/josephinal.github.io/issues">eerdere meldingen</a>. Na de gemeentekeuze staat onder de kerncijfers het blok "Herken je je gemeente niet?", met een melding per e-mail waarin gemeente en versie al zijn ingevuld. <a href="colofon.html">Colofon en privacy</a>.</p>
@@ -416,7 +418,7 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
     return gj;
   }
 
-  const VERSIE = '1.8.3';
+  const VERSIE = '1.8.4';
   const PRODUCT = 'Woningvoorraad en leegstand';
   const CBS = 'https://opendata.cbs.nl/ODataApi/OData/';
   const T_VOOR = '86286NED';   // voorraad; eigendom, type eigenaar, status van bewoning, regio
@@ -540,6 +542,43 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
     voortgang(3, 3, '');
   }
 
+  /*herindeling*/
+  // ---------- samengevoegde gemeenten ----------
+  // Afgeleid uit de gebiedsbeschrijvingen van het CBS (recept herindeling): opgeheven gemeenten tellen in alle jaren mee bij de huidige.
+  // HERIND: huidige code → opgeheven code=naam=eerste 1 januari zonder eigen cijfer. VANAF: eerste jaar dat te vergelijken is (opgedeelde gemeente of grote grenswijziging).
+  const HERIND = '0014:0009=Ten Boer=2019,0017=Haren=2019|0299:0196=Rijnwaarden=2018|0363:0457=Weesp=2023|0385:0478=Zeevang=2016|0394:0393=Haarlemmerliede en Spaarnwoude=2019|0439:0370=Beemster=2022|0575:0576=Noordwijkerhout=2019|1940:1921=De Friese Meren=2016|1942:0381=Bussum=2016,0424=Muiden=2016,0425=Naarden=2016|1945:0241=Groesbeek=2016|1948:0844=Schijndel=2017,0846=Sint-Oedenrode=2017,0860=Veghel=2017|1950:0007=Bellingwedde=2018,0048=Vlagtwedde=2018|1952:0018=Hoogezand-Sappemeer=2018,0040=Slochteren=2018,1987=Menterwolde=2018|1954:0881=Onderbanken=2019,0951=Nuth=2019,0962=Schinnen=2019|1959:0738=Aalburg=2019,0870=Werkendam=2019,0874=Woudrichem=2019|1960:0236=Geldermalsen=2019,0304=Neerijnen=2019,0733=Lingewaal=2019|1961:0545=Leerdam=2019,0620=Vianen=2019,0707=Zederik=2019|1963:0584=Oud-Beijerland=2019,0585=Binnenmaas=2019,0588=Korendijk=2019,0611=Cromstrijen=2019,0617=Strijen=2019|1970:0058=Dongeradeel=2019,0079=Kollumerland en Nieuwkruisland=2019,1722=Ferwerderadiel=2019|1978:0689=Giessenlanden=2019,1927=Molenwaard=2019|1979:0003=Appingedam=2021,0010=Delfzijl=2021,0024=Loppersum=2021|1980:0398=Heerhugowaard=2022,0416=Langedijk=2022|1982:0756=Boxmeer=2022,0786=Grave=2022,0815=Mill en Sint Hubert=2022,1684=Cuijk=2022,1702=Sint Anthonis=2022|1991:0856=Uden=2022,1685=Landerd=2022|1992:0501=Brielle=2023,0530=Hellevoetsluis=2023,0614=Westvoorne=2023';
+  const VANAF = '0080:2018|0757:2021|0824:2021|0865:2021|1900:2018|1903:2018|1949:2018|1966:2019|1969:2019';
+  const OUDGM = new Map(HERIND.split('|').map(x => { const [c, w] = x.split(':'); return [c, w.split(',').map(y => { const [o, n, j] = y.split('='); return { c: o, n, j: +j }; })]; }));
+  const VANAFJ = new Map(VANAF.split('|').map(x => { const [c, j] = x.split(':'); return [c, +j]; }));
+  const oudSinds = (c, j0) => (OUDGM.get(c) || []).filter(o => o.j > j0);
+  const regioFilter = (c, j0) => '(' + [c].concat(oudSinds(c, j0).map(o => o.c)).map(x => `startswith(RegioS,'GM${x}')`).join(' or ') + ')';
+  const getal = v => v == null || v === '' || isNaN(+v) ? null : +v;
+  // Telt rijen van de huidige en de opgeheven gemeenten op per periode en categorie. Ontbreekt een cijfer bij een van de gemeenten die er toen waren, dan blijft het leeg (leegIsNul: telt als 0).
+  function samenGm(rows, c, j0, dims, leegIsNul) {
+    const van = VANAFJ.get(c) || 0, jr = r => +String(r.Perioden).slice(0, 4);
+    rows = rows.filter(r => jr(r) >= van);
+    if (!oudSinds(c, j0).length) return rows;
+    const tekst = new Set(['ID', 'RegioS', 'Perioden', ...dims]), velden = rows.length ? Object.keys(rows[0]).filter(k => !tekst.has(k)) : [];
+    const er = new Map(), groep = new Map();
+    rows.forEach(r => {
+      if (velden.some(k => getal(r[k]) != null)) { if (!er.has(r.Perioden)) er.set(r.Perioden, new Set()); er.get(r.Perioden).add(r.RegioS); }
+      const s = [r.Perioden, ...dims.map(d => r[d])].join('|'); if (!groep.has(s)) groep.set(s, []); groep.get(s).push(r);
+    });
+    return [...groep.values()].map(g => {
+      const uit = { RegioS: 'GM' + c, Perioden: g[0].Perioden }; dims.forEach(d => { uit[d] = g[0][d]; });
+      const rs = [...(er.get(uit.Perioden) || [])].map(x => g.find(r => r.RegioS === x));
+      velden.forEach(k => { const v = rs.map(r => r ? getal(r[k]) : null); uit[k] = !v.length || (leegIsNul ? v.every(x => x == null) : v.some(x => x == null)) ? null : v.reduce((a, x) => a + (x || 0), 0); });
+      return uit;
+    });
+  }
+  function herindNoot(id, c, n, j0) {
+    const el = document.getElementById(id); if (!el) return;
+    const o = oudSinds(c, j0).map(x => x.n), v = VANAFJ.get(c), z = [];
+    if (o.length) z.push(o.length === 1 ? `${o[0]} ging op in ${n} en telt in alle jaren mee.` : `${o.slice(0, -1).join(', ')} en ${o[o.length - 1]} gingen op in ${n} en tellen in alle jaren mee.`);
+    if (v > j0) z.push(`De cijfers beginnen in ${v}: toen veranderden de grenzen van ${n} zo dat eerdere jaren niet te vergelijken zijn.`);
+    el.textContent = z.join(' '); el.hidden = !z.length;
+  }
+  /*/herindeling*/
   // ---------- voorraad naar bewoning en eigendom (86286NED) ----------
   function eigRij(r) {
     return { tot: num(r.TotaleWoningvoorraad_1), koop: num(r.Koopwoningen_2), huur: num(r.TotaalHuurwoningen_3),
@@ -562,10 +601,10 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
     const c = S.g.c;
     try {
       const [a, b] = await Promise.all([
-        getJSON(CBS + T_VOOR + `/TypedDataSet?$filter=startswith(RegioS,'GM${c}')`),
+        getJSON(CBS + T_VOOR + `/TypedDataSet?$filter=${regioFilter(c, 2021)}`),
         getJSON(CBS + T_VOOR + `/TypedDataSet?$filter=startswith(RegioS,'NL01')`).catch(() => null)
       ]);
-      S.voor = parseVoor(a.value);
+      S.voor = parseVoor(samenGm(a.value, c, 2021, ['StatusVanBewoning']));
       S.nl = b ? parseVoor(b.value) : null;
     } catch (e) { S.voor = null; fouten.add('voorraad en leegstand (CBS)'); toonMelding(); }
   }
@@ -591,7 +630,9 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
         getJSON(CBS + T_WOZ + `/TypedDataSet?$filter=startswith(RegioS,'GM${S.g.c}')`),
         getJSON(CBS + T_WOZ + `/TypedDataSet?$filter=startswith(RegioS,'NL01')`).catch(() => null)
       ]);
-      S.woz = parseWoz(a.value); S.wozNl = b ? parseWoz(b.value) : null;
+      // een gemiddelde is niet op te tellen: de WOZ-reeks begint bij de huidige vorm van de gemeente
+      const wozVan = Math.max(VANAFJ.get(S.g.c) || 0, ...oudSinds(S.g.c, 2019).map(o => o.j));
+      S.woz = parseWoz(a.value.filter(r => +tr(r.Perioden).slice(0, 4) >= wozVan)); S.wozNl = b ? parseWoz(b.value) : null;
     } catch (e) { S.woz = null; fouten.add('WOZ-waarde (CBS)'); toonMelding(); }
   }
   function renderWoz() {
@@ -632,11 +673,12 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
     let rows;
     try {
       try {
-        rows = (await getJSON(CBS + T_MUT + `/TypedDataSet?$filter=startswith(RegioS,'GM${c}') and startswith(Gebruiksfunctie,'${G_WONING}')&$select=${MVELD}`)).value;
+        rows = (await getJSON(CBS + T_MUT + `/TypedDataSet?$filter=${regioFilter(c, 2015)} and startswith(Gebruiksfunctie,'${G_WONING}')&$select=RegioS,${MVELD}`)).value;
       } catch (e) {
         // terugval: alles van de gemeente, filter in de browser
-        rows = (await getJSON(CBS + T_MUT + `/TypedDataSet?$filter=startswith(RegioS,'GM${c}')`)).value.filter(r => tr(r.Gebruiksfunctie) === G_WONING);
+        rows = (await getJSON(CBS + T_MUT + `/TypedDataSet?$filter=${regioFilter(c, 2015)}`)).value.filter(r => tr(r.Gebruiksfunctie) === G_WONING);
       }
+      rows = samenGm(rows, c, 2015, 'Gebruiksfunctie' in (rows[0] || {}) ? ['Gebruiksfunctie'] : [], true);
       const all = rows.map(mutRij);
       const jj = all.filter(r => /JJ00$/.test(r.per)).map(r => ({ ...r, j: +r.per.slice(0, 4) })).sort((a, b) => a.j - b.j);
       // lopend jaar: maanden optellen als er nog geen jaarcijfer is
@@ -660,6 +702,7 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
 
   // ---------- kern ----------
   function renderKern() {
+    herindNoot('herindNoot', S.g.c, S.g.n, 2021); herindNoot('herindNoot2', S.g.c, S.g.n, 2015);
     const g = S.g, vs = S.voor;
     const unit = (titel, val, sub) => `<div class="unit"><span class="eyebrow">${titel}</span><span class="u-val">${val}</span><span class="u-sub">${sub}</span></div>`;
     const dpp = (x, y) => x == null || y == null ? '' : ` (${y - x >= 0 ? '+' : '−'}${nf1.format(Math.abs(y - x))} procentpunt)`;

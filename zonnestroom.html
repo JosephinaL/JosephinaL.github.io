@@ -322,6 +322,7 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
           </div>
         </div>
       </div>
+      <p class="small muted" id="herindNoot" hidden></p>
       <div class="chart" id="chJaren"></div>
       <details class="tabelview"><summary>Toon als tabel</summary><div class="scroll" id="jaarTabel"></div></details>
 
@@ -355,7 +356,7 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
             <li><b>Per inwoner</b>: vermogen op 31 december gedeeld door de inwoners op 1 januari erna (CBS 70072ned); als dat jaar er nog niet is, de inwoners op 1 januari van hetzelfde jaar.</li>
             <li><b>Naar wie</b>: woningen, en bij bedrijven landbouw (kassen, stallen), energiebedrijven (vaak de eigenaars van zonnevelden) en overige bedrijven. Overige bedrijven rekent deze pagina zelf uit: alle bedrijven min landbouw min energiebedrijven.</li>
             <li><b>Naar plek</b>: klein (tot en met 15 kWp), groot op een dak, groot op een veld. Staat het veld niet in de tabel maar het dak wel, dan is al het grote vermogen dak en is er geen veld. Staan beide niet in de tabel, dan heeft het CBS de splitsing niet gepubliceerd: de pagina toont dan "groot, plek niet gepubliceerd".</li>
-            <li><b>Groei</b>: vermogen eind laatste jaar gedeeld door vermogen eind 2019 (of het eerste jaar waarin de gemeente in deze indeling bestaat).</li>
+            <li><b>Groei</b>: vermogen eind laatste jaar gedeeld door vermogen eind 2019 (of een later jaar, als de grenzen van de gemeente sindsdien sterk zijn veranderd).</li>
             <li><b>RES-regio</b>: de indeling van het CBS (Gebieden in Nederland). Kaartkleuren: vijf klassen over de gemeenten van die regio, naar vermogen per inwoner.</li>
             <li><b>SDE-projecten</b>: elk project dat RVO in beheer heeft, uit alle rondes sinds 2008, in de gemeente die RVO erbij noemt. Gebouwd of nog niet gebouwd zoals RVO het registreert; het jaar is het jaar van ingebruikname. Maximale subsidie: het bedrag dat RVO over de hele looptijd hoogstens betaalt, opgeteld en afgerond op miljoenen euro's.</li>
           </ul>
@@ -386,7 +387,7 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
     <p><b>Licentie.</b> CBS: CC BY 4.0. Gemeentegrenzen (CBS) en achtergrondkaart (BRT, Kadaster) via PDOK: CC BY 4.0. RVO: openbare informatie die volgens RVO hergebruikt mag worden; geen licentienaam.</p>
     <p><b>Methode.</b> Vermogen en installaties zoals het CBS ze publiceert. Deze pagina rekent alleen uit: overige bedrijven (alle bedrijven min landbouw min energiebedrijven), het vermogen per inwoner, de groei sinds 2019 en of er een zonneveld is als alleen het dak gepubliceerd is. Bij de SDE-projecten: per gemeente geteld en de maximale subsidie opgeteld, zonder adressen en postcodes; projecten van particulieren en eenmanszaken zijn bij RVO al zonder naam. De volledige uitleg staat na de gemeentekeuze onder "Zo is gerekend".</p>
     <p><b>Wat dit niet is.</b> Geen opgewekte stroom, geen toets aan een RES-bod of klimaatdoel, geen oordeel over de plaats of omvang van zonnevelden, geen netcapaciteit en geen ranglijst tussen gemeenten. Nederland en de RES-regio staan er alleen als referentie.</p>
-    <p><b>Bekende beperkingen.</b> Productie niet per gemeente; wind alleen per RES-regio. De splitsing dak en veld is voor ruim een derde van de gemeenten niet gepubliceerd. Gemeenten na een herindeling hebben een kortere reeks. 2024 en 2025 voorlopig. Het bestand van RVO noemt geen vermogen per project; de SDE-projecten zijn daarom aantallen, niet per buurt.</p>
+    <p><b>Bekende beperkingen.</b> Productie niet per gemeente; wind alleen per RES-regio. De splitsing dak en veld is voor ruim een derde van de gemeenten niet gepubliceerd. Gemeenten die zijn samengevoegd, staan in alle jaren in hun huidige vorm: de cijfers van de opgeheven gemeenten zijn erbij opgeteld. Is een gemeente door een opgedeelde buurgemeente of een grenswijziging met meer dan 2% van haar inwoners veranderd, dan begint haar reeks in dat jaar. 2024 en 2025 voorlopig. Het bestand van RVO noemt geen vermogen per project; de SDE-projecten zijn daarom aantallen, niet per buurt.</p>
     <p><b>Maker en status.</b> Gemaakt door Josephine Linders, op eigen titel. Een bewerking van open data, geen officiële publicatie van een gemeente of van de bronhouder.</p>
     <p><b>Gebruik.</b> © Josephine Linders. Linken, citeren en screenshots gebruiken mag, met vermelding van de pagina en de bron van de cijfers. De pagina kopiëren, aanpassen of elders publiceren alleen na overleg, via <a href="./#samenwerken">Samenwerken</a>.</p>
     <p><b>Contact en correcties.</b> Fout gezien in een cijfer of een tekst? Meld het openbaar via een <a href="https://github.com/josephinal/josephinal.github.io/issues/new">GitHub-issue</a> (gratis account nodig, geen persoonsgegevens) of bekijk <a href="https://github.com/josephinal/josephinal.github.io/issues">eerdere meldingen</a>. Na de gemeentekeuze staat onder de kerncijfers het blok "Herken je je gemeente niet?", met een melding per e-mail waarin gemeente en versie al zijn ingevuld. <a href="colofon.html">Colofon en privacy</a>.</p>
@@ -401,7 +402,7 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
 <script>
 (function () {
   'use strict';
-  const VERSIE = '1.1.1';
+  const VERSIE = '1.1.2';
   const PRODUCT = 'Zonnestroom per gemeente';
   const CBS = 'https://opendata.cbs.nl/ODataApi/OData/';
   const T_ZON = '85005NED', T_RESW = '85004NED', T_BEV = '70072ned';
@@ -496,6 +497,43 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
     $('#melding').hidden = false;
   }
 
+  /*herindeling*/
+  // ---------- samengevoegde gemeenten ----------
+  // Afgeleid uit de gebiedsbeschrijvingen van het CBS (recept herindeling): opgeheven gemeenten tellen in alle jaren mee bij de huidige.
+  // HERIND: huidige code → opgeheven code=naam=eerste 1 januari zonder eigen cijfer. VANAF: eerste jaar dat te vergelijken is (opgedeelde gemeente of grote grenswijziging).
+  const HERIND = '0363:0457=Weesp=2023|0439:0370=Beemster=2022|1979:0003=Appingedam=2021,0010=Delfzijl=2021,0024=Loppersum=2021|1980:0398=Heerhugowaard=2022,0416=Langedijk=2022|1982:0756=Boxmeer=2022,0786=Grave=2022,0815=Mill en Sint Hubert=2022,1684=Cuijk=2022,1702=Sint Anthonis=2022|1991:0856=Uden=2022,1685=Landerd=2022|1992:0501=Brielle=2023,0530=Hellevoetsluis=2023,0614=Westvoorne=2023';
+  const VANAF = '0757:2021|0824:2021|0865:2021';
+  const OUDGM = new Map(HERIND.split('|').map(x => { const [c, w] = x.split(':'); return [c, w.split(',').map(y => { const [o, n, j] = y.split('='); return { c: o, n, j: +j }; })]; }));
+  const VANAFJ = new Map(VANAF.split('|').map(x => { const [c, j] = x.split(':'); return [c, +j]; }));
+  const oudSinds = (c, j0) => (OUDGM.get(c) || []).filter(o => o.j > j0);
+  const regioFilter = (c, j0) => '(' + [c].concat(oudSinds(c, j0).map(o => o.c)).map(x => `startswith(RegioS,'GM${x}')`).join(' or ') + ')';
+  const getal = v => v == null || v === '' || isNaN(+v) ? null : +v;
+  // Telt rijen van de huidige en de opgeheven gemeenten op per periode en categorie. Ontbreekt een cijfer bij een van de gemeenten die er toen waren, dan blijft het leeg (leegIsNul: telt als 0).
+  function samenGm(rows, c, j0, dims, leegIsNul) {
+    const van = VANAFJ.get(c) || 0, jr = r => +String(r.Perioden).slice(0, 4);
+    rows = rows.filter(r => jr(r) >= van);
+    if (!oudSinds(c, j0).length) return rows;
+    const tekst = new Set(['ID', 'RegioS', 'Perioden', ...dims]), velden = rows.length ? Object.keys(rows[0]).filter(k => !tekst.has(k)) : [];
+    const er = new Map(), groep = new Map();
+    rows.forEach(r => {
+      if (velden.some(k => getal(r[k]) != null)) { if (!er.has(r.Perioden)) er.set(r.Perioden, new Set()); er.get(r.Perioden).add(r.RegioS); }
+      const s = [r.Perioden, ...dims.map(d => r[d])].join('|'); if (!groep.has(s)) groep.set(s, []); groep.get(s).push(r);
+    });
+    return [...groep.values()].map(g => {
+      const uit = { RegioS: 'GM' + c, Perioden: g[0].Perioden }; dims.forEach(d => { uit[d] = g[0][d]; });
+      const rs = [...(er.get(uit.Perioden) || [])].map(x => g.find(r => r.RegioS === x));
+      velden.forEach(k => { const v = rs.map(r => r ? getal(r[k]) : null); uit[k] = !v.length || (leegIsNul ? v.every(x => x == null) : v.some(x => x == null)) ? null : v.reduce((a, x) => a + (x || 0), 0); });
+      return uit;
+    });
+  }
+  function herindNoot(id, c, n, j0) {
+    const el = document.getElementById(id); if (!el) return;
+    const o = oudSinds(c, j0).map(x => x.n), v = VANAFJ.get(c), z = [];
+    if (o.length) z.push(o.length === 1 ? `${o[0]} ging op in ${n} en telt in alle jaren mee.` : `${o.slice(0, -1).join(', ')} en ${o[o.length - 1]} gingen op in ${n} en tellen in alle jaren mee.`);
+    if (v > j0) z.push(`De cijfers beginnen in ${v}: toen veranderden de grenzen van ${n} zo dat eerdere jaren niet te vergelijken zijn.`);
+    el.textContent = z.join(' '); el.hidden = !z.length;
+  }
+  /*/herindeling*/
   // ---------- zonnestroom: reeks per regio ----------
   function reeks(rows) {
     const per = new Map();
@@ -520,12 +558,15 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
   }
   async function laadZon(code) {
     if (cache['z' + code]) return cache['z' + code];
-    const r = reeks((await getJSON(q(T_ZON, `startswith(RegioS,'${code}')`))).value);
+    const gm = /^GM/.test(code) && code.slice(2), rows = (await getJSON(q(T_ZON, gm ? regioFilter(gm, 2019) : `startswith(RegioS,'${code}')`))).value;
+    const r = reeks(gm ? samenGm(rows, gm, 2019, ['SectorEnVermogensklasse']) : rows);
     cache['z' + code] = r; return r;
   }
   async function laadBev(code) {
     if (cache['b' + code]) return cache['b' + code];
-    const v = (await getJSON(q(T_BEV, `startswith(RegioS,'${code}')`, 'Perioden,TotaleBevolking_1'))).value;
+    const gm = /^GM/.test(code) && code.slice(2);
+    let v = (await getJSON(q(T_BEV, gm ? regioFilter(gm, 2019) : `startswith(RegioS,'${code}')`, 'RegioS,Perioden,TotaleBevolking_1'))).value;
+    if (gm) v = samenGm(v, gm, 2019, []);
     const m = new Map(v.map(r => [+tr(r.Perioden).slice(0, 4), num(r.TotaleBevolking_1)]).filter(x => x[1]));
     cache['b' + code] = m; return m;
   }
@@ -640,6 +681,7 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
 
   // ---------- kern ----------
   function renderKern() {
+    herindNoot('herindNoot', S.g.c, S.g.n, 2019);
     const z = S.z, L = z[z.length - 1], F = z[0], nl = S.nl ? S.nl.find(x => x.j === L.j) : null, nlF = S.nl ? S.nl.find(x => x.j === F.j) : null;
     const inw = inwVoor(S.bev, L.j), inwNl = inwVoor(S.bevNl, L.j);
     const unit = (titel, val, sub) => `<div class="unit"><span class="eyebrow">${titel}</span><span class="u-val">${val}</span><span class="u-sub">${sub}</span></div>`;
