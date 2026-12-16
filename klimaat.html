@@ -220,19 +220,19 @@ th .kolomknop, td .rijknop { all: unset; cursor: pointer; }
 th .kolomknop:focus-visible, td .rijknop:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 td .rijknop { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
 /* Klimaat per buurt */
-:root { --w1: #f6e3c5; --w2: #efc086; --w3: #e39552; --w4: #cc6532; --w5: #9e3a1f;
+:root { --n1: #dde2e3; --n2: #b7c0c2; --n3: #8b979a; --n4: #56646a; --n5: #26333a; --w1: #f6e3c5; --w2: #efc086; --w3: #e39552; --w4: #cc6532; --w5: #9e3a1f;
   --g1: #e3efd6; --g2: #bcdaa4; --g3: #8cbf73; --g4: #559a4c; --g5: #2b6f37;
   --b1: #dcebf5; --b2: #aacfe8; --b3: #6fabd6; --b4: #3b82bd; --b5: #1b5791;
   --s1: #ecebe6; --s2: #d3d0c6; --s3: #b2ada0; --s4: #8a8475; --s5: #5c574c;
   --lb-gras: #9fcf7a; --lb-struik: #5f9f52; --lb-onv: #d9c79a; --lb-half: #c9bfae; --lb-verh: #8f8a80; --lb-geb: #5c574c; --lb-agr: #e9dfa6;
   --sh-grijs: #8a8475; --sh-groen: #559a4c; --leeg: #e4e8e8; --nu: #0f5c66; --norm: #9fb0b3; --toek: #cc6532; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --w1: #4a3626; --w2: #7a5230; --w3: #b0703a; --w4: #dc8d52; --w5: #f4bd8c;
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --n1: #2f3b40; --n2: #4d5b60; --n3: #788689; --n4: #a9b4b7; --n5: #e3e9ea; --w1: #4a3626; --w2: #7a5230; --w3: #b0703a; --w4: #dc8d52; --w5: #f4bd8c;
   --g1: #233a28; --g2: #32593a; --g3: #47804c; --g4: #6dab69; --g5: #a8d79d;
   --b1: #1c3246; --b2: #264f73; --b3: #3475a8; --b4: #5c9fd3; --b5: #a3cdee;
   --s1: #2c2f2f; --s2: #454846; --s3: #666961; --s4: #8f9186; --s5: #c4c5b9;
   --lb-gras: #6dab69; --lb-struik: #47804c; --lb-onv: #8f7f55; --lb-half: #7d7668; --lb-verh: #a09b90; --lb-geb: #d0ccc0; --lb-agr: #b5aa66;
   --sh-grijs: #a09b90; --sh-groen: #6dab69; --leeg: #26333a; --nu: #5fb7c2; --norm: #5d6f72; --toek: #dc8d52; } }
-:root[data-theme="dark"] { --w1: #4a3626; --w2: #7a5230; --w3: #b0703a; --w4: #dc8d52; --w5: #f4bd8c;
+:root[data-theme="dark"] { --n1: #2f3b40; --n2: #4d5b60; --n3: #788689; --n4: #a9b4b7; --n5: #e3e9ea; --w1: #4a3626; --w2: #7a5230; --w3: #b0703a; --w4: #dc8d52; --w5: #f4bd8c;
   --g1: #233a28; --g2: #32593a; --g3: #47804c; --g4: #6dab69; --g5: #a8d79d;
   --b1: #1c3246; --b2: #264f73; --b3: #3475a8; --b4: #5c9fd3; --b5: #a3cdee;
   --s1: #2c2f2f; --s2: #454846; --s3: #666961; --s4: #8f9186; --s5: #c4c5b9;
@@ -451,7 +451,7 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
 <script>
 (function () {
   'use strict';
-  const VERSIE = '1.0';
+  const VERSIE = '1.0.1';
   const PRODUCT = 'Klimaat per buurt';
   const KEA = '/bag-werkbank/kea/', KNMI = '/bag-werkbank/knmi/';
   const BRONREGEL = 'KNMI (CC BY 4.0); Klimaateffectatlas, 2026 (CC BY 4.0); CBS Iv3 (CC BY 4.0)';
@@ -668,10 +668,10 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
   }
 
   // ---------- stapels en staven ----------
-  const PETK = [['29–34 °C', '--w1'], ['35–40 °C', '--w2'], ['41–45 °C', '--w3'], ['46–50 °C', '--w4'], ['51 °C of meer', '--w5']];
+  const PETK = [['29–34 °C', '--n1'], ['35–40 °C', '--n2'], ['41–45 °C', '--n3'], ['46–50 °C', '--n4'], ['51 °C of meer', '--n5']];
   const LBK = [['Gras', '--lb-gras'], ['Struiken', '--lb-struik'], ['Open grond', '--lb-onv'], ['Halfverhard', '--lb-half'], ['Verhard', '--lb-verh'], ['Gebouwen', '--lb-geb'], ['Akker en weiland', '--lb-agr']];
-  const P30K = [['30% of meer boomkroon', '--g5'], ['10 tot 30%', '--g3'], ['minder dan 10%', '--s2']];
-  const SHK = [['Schaduw van bomen', '--sh-groen'], ['Schaduw van gebouwen', '--sh-grijs'], ['Geen schaduw', '--leeg']];
+  const P30K = [['30% of meer boomkroon', '--n5'], ['10 tot 30%', '--n3'], ['minder dan 10%', '--n1']];
+  const SHK = [['Schaduw van bomen', '--n5'], ['Schaduw van gebouwen', '--n3'], ['Geen schaduw', '--leeg']];
   function stack(v, K) {
     if (!v || v.some(x => x == null)) return '<span class="small muted">geen cijfer</span>';
     return `<div class="stack">${v.map((x, i) => `<i style="width:${Math.max(0, x)}%;background:${css(K[i][1])}" title="${esc(K[i][0])}: ${fP(x)}"></i>`).join('')}</div>`;
@@ -709,7 +709,7 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
         rijenStack(d => d.pk, PETK) + kl(PETK),
         `Gemiddeld: ${o ? esc(o.n) + ' ' + fG(o.pet) + ' · ' : ''}${esc(S.g.n)} ${fG(K.pet)}${N ? ' · Nederland ' + fG(N.pet) : ''}. Hoe het aanvoelt in de zon of de schaduw, niet de temperatuur van de lucht.`) +
       kaart('Boomkronen', `deel van het land onder een boomkroon · ${o ? esc(o.n) : esc(S.g.n)}`,
-        staven(bkRows, fP, '--g4', Math.max(40, ...bkRows.map(r => r.v))) + '<h3 class="small muted" style="font-weight:600;margin-top:4px">Nieuwste opname, naar soort gebied</h3>' + staven(bkExtra, fP, '--g3', Math.max(40, ...bkExtra.map(r => r.v || 0))),
+        staven(bkRows, fP, '--n4', Math.max(40, ...bkRows.map(r => r.v))) + '<h3 class="small muted" style="font-weight:600;margin-top:4px">Nieuwste opname, naar soort gebied</h3>' + staven(bkExtra, fP, '--n4', Math.max(40, ...bkExtra.map(r => r.v || 0))),
         `Uit luchtopnamen; het jaar verschilt per buurt.${deels} Een verschil van een procentpunt tussen twee opnamen kan ook aan de opname liggen.`) +
       kaart('Bomen rond gebouwen', 'gebouwen naar de boomkronen in hun omgeving · nieuwste luchtopname',
         rijenStack(d => p30(d), P30K) + kl(P30K),
@@ -727,7 +727,7 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
       : (wg ? `${esc(S.g.n)}: ${fD(wg.r25[0])} dagen met 25 mm of meer; kies op de kaart "Natste dag" om te zien waar de zwaarste bui viel.` : '');
     const komRij = (n, d) => d && d.kom && d.kom[1] != null ? `<span class="nm">${esc(n)}</span><span>${fP(d.kom[1])} groen · ${fP(d.kom[2])} verhard · ${fP(d.kom[3])} bebouwd</span>` : '';
     $('#regen').innerHTML =
-      kaart(`Regen in ${wjaar()}`, 'millimeter in het hele jaar · radar en regenmeters', staven(rr, fMm, '--b4'), regenTxt + ' De radar ziet buien die tussen de regenmeters door vallen; per buurt blijft het een schatting.') +
+      kaart(`Regen in ${wjaar()}`, 'millimeter in het hele jaar · radar en regenmeters', staven(rr, fMm, '--n4'), regenTxt + ' De radar ziet buien die tussen de regenmeters door vallen; per buurt blijft het een schatting.') +
       kaart('Ondergrond', 'deel van het land per soort · 2024', rijenStack(d => d.lb, LBK) + kl(LBK) +
         `<h3 class="small muted" style="font-weight:600;margin-top:4px">Alleen binnen de bebouwde kom</h3><div class="rijen">${komRij(S.g.n, K)}${komRij('Nederland', N)}</div>`,
         'Gras, struiken en open grond nemen regen op; verharding en daken voeren hem af. Bomen staan hier niet apart: een boom boven een stoep telt als verhard.');

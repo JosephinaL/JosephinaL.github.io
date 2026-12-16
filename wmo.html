@@ -190,7 +190,7 @@ th[aria-sort="ascending"]::after { content: " ▲"; font-size: .7em; }
 th[aria-sort="descending"]::after { content: " ▼"; font-size: .7em; }
 td.r, th.r { text-align: right; }
 #buurtBlok th { cursor: default; }
-#buurtTbl .bb { display: inline-block; height: 10px; border-radius: 2px; background: var(--accent); vertical-align: middle; }
+#buurtTbl .bb { display: inline-block; height: 10px; border-radius: 2px; background: color-mix(in srgb, var(--fg) 78%, var(--surface)); vertical-align: middle; }
 #buurtTbl td.bc { width: 34%; min-width: 90px; }
 @media (max-width: 640px) { #buurtTbl .bc { display: none; } }
 td.r { font-family: var(--f-mono); font-variant-numeric: tabular-nums; }
@@ -471,7 +471,7 @@ main > * { min-width: 0; }
     return gj;
   }
 
-  const VERSIE = '1.8';
+  const VERSIE = '1.8.1';
   const PRODUCT = 'Wmo per wijk';
   const CBS = 'https://opendata.cbs.nl/ODataApi/OData/';
   const DD = 'https://dataderden.cbs.nl/ODataApi/OData/';

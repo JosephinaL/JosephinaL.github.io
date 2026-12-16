@@ -220,9 +220,9 @@ th .kolomknop, td .rijknop { all: unset; cursor: pointer; }
 th .kolomknop:focus-visible, td .rijknop:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 td .rijknop { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
 /* Ov per buurt */
-:root { --k0: #cfc8bc; --k1: #e3b35c; --k2: #79b2b9; --k3: #0f5c66; --spoor: #b4492a; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --k0: #4a4740; --k1: #c99a45; --k2: #4d8f97; --k3: #7cc8d2; --spoor: #e2734f; } }
-:root[data-theme="dark"] { --k0: #4a4740; --k1: #c99a45; --k2: #4d8f97; --k3: #7cc8d2; --spoor: #e2734f; }
+:root { --k0: #e3b35c; --k1: #b7c0c2; --k2: #788589; --k3: #26333a; --spoor: #b4492a; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --k0: #c99a45; --k1: #4d5b60; --k2: #8d999c; --k3: #e3e9ea; --spoor: #e2734f; } }
+:root[data-theme="dark"] { --k0: #c99a45; --k1: #4d5b60; --k2: #8d999c; --k3: #e3e9ea; --spoor: #e2734f; }
 .ondertitel { margin: 0; font-family: var(--f-display); font-stretch: 85%; font-size: 1.05rem; font-weight: 600; color: var(--muted); }
 .leesregel { margin: 0; padding: 6px 12px; border-left: 3px solid var(--accent); background: var(--surface); border-radius: 0 var(--r) var(--r) 0; font-size: .88rem; max-width: 92ch; }
 .peil { margin: 0; font-size: .88rem; color: var(--muted); max-width: 92ch; }
@@ -379,7 +379,7 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
 <script>
 (function () {
   'use strict';
-  const VERSIE = '1.0';
+  const VERSIE = '1.0.1';
   const PRODUCT = 'Ov per buurt';
   const DATA = '/bag-werkbank/ov/';
   const BRONREGEL = 'OVapi, dienstregeling (GTFS, CC0); BAG (CC0)';
