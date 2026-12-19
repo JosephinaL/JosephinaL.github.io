@@ -33,7 +33,7 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
   --bg: #f3f5f5; --surface: #ffffff; --sunk: #e8eded; --line: #d3dcdc;
   --fg: #172426; --muted: #5a6b6e; --accent: #0f5c66; --accent-fg: #ffffff;
   --st-voldoet: #2f8f46; --st-voldoet_niet: #d2462c; --st-geen_label: #d99a12; --st-label_onbekend: #5b6b86; --st-label_uiteen: #2a8a8a;
-  --st-onzeker_bedrijf: #7656b0; --st-onzeker_gemengd: #3f74c4; --st-monument: #8a6634; --st-onzeker_monument: #b5651d;
+  --st-onzeker_functie: #7656b0; --st-monument: #8a6634; --st-onzeker_monument: #b5651d;
   --st-eigen: #b04d78; --st-voldoet_eigen: #4f7d2a; --st-buiten: #9aa7aa;
   --lbl-A: #1a8a3f; --lbl-B: #57a83a; --lbl-C: #b3c72a; --lbl-D: #f2d01c; --lbl-E: #f0a018; --lbl-F: #e4642a; --lbl-G: #d22a2a;
   --f-display: "Archivo", "Arial Narrow", system-ui, sans-serif;
@@ -46,13 +46,13 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
   --bg: #0f1719; --surface: #162123; --sunk: #1d2a2d; --line: #2b3b3e;
   --fg: #e4ecec; --muted: #93a6a9; --accent: #5fb7c2; --accent-fg: #0b1416;
   --st-voldoet: #4cb865; --st-voldoet_niet: #ef6a4f; --st-geen_label: #e8b13a; --st-label_onbekend: #8fa0c2; --st-label_uiteen: #4fbcbc;
-  --st-onzeker_bedrijf: #9d82d6; --st-onzeker_gemengd: #6b9be0; --st-monument: #b58d55; --st-onzeker_monument: #f09a63;
+  --st-onzeker_functie: #9d82d6; --st-monument: #b58d55; --st-onzeker_monument: #f09a63;
   --st-eigen: #d57aa0; --st-voldoet_eigen: #9ac46a; --st-buiten: #6d7b7e; color-scheme: dark; } }
 :root[data-theme="dark"] {
   --bg: #0f1719; --surface: #162123; --sunk: #1d2a2d; --line: #2b3b3e;
   --fg: #e4ecec; --muted: #93a6a9; --accent: #5fb7c2; --accent-fg: #0b1416;
   --st-voldoet: #4cb865; --st-voldoet_niet: #ef6a4f; --st-geen_label: #e8b13a; --st-label_onbekend: #8fa0c2; --st-label_uiteen: #4fbcbc;
-  --st-onzeker_bedrijf: #9d82d6; --st-onzeker_gemengd: #6b9be0; --st-monument: #b58d55; --st-onzeker_monument: #f09a63;
+  --st-onzeker_functie: #9d82d6; --st-monument: #b58d55; --st-onzeker_monument: #f09a63;
   --st-eigen: #d57aa0; --st-voldoet_eigen: #9ac46a; --st-buiten: #6d7b7e; color-scheme: dark; }
 
 * { box-sizing: border-box; }
@@ -360,9 +360,9 @@ footer { font-size: .8rem; color: var(--muted); }
           <h2>Zo is ingedeeld</h2>
           <ul class="plain small">
             <li><b>Plichtig</b>: minstens 100 m² kantoorfunctie én minstens 50% van de gebruiksoppervlakte van het pand, geen monument.</li>
-            <li><b>Onzeker</b>: uit open data niet vast te stellen, in drie gevallen. (1) Een verblijfsobject heeft kantoor plus een andere functie; de BAG splitst die oppervlakte niet, dus de 50%- en 100 m²-toets zijn niet te maken. (2) Het pand heeft minstens 100 m² en 50% kantoor, maar ook een verblijfsobject met industriefunctie. Dient het kantoor dat bedrijf, dan is het geen kantoorgebouw. (3) Minder dan 100 m² kantoor, maar samen met andere functies in het pand (geen wonen of industrie) minstens 100 m². Is dat een nevenfunctie van het kantoor (bedrijfsrestaurant, archief), dan telt die mee. "Bedrijf" als industriefunctie meedoet, anders "gemengd". Bij twijfel kiest deze pagina onzeker, niet plichtig.</li>
+            <li><b>Onzeker: ook andere gebruiksfuncties</b>: naast kantoor zit er nog een andere gebruiksfunctie in het pand, en daardoor is uit open data niet vast te stellen of de plicht geldt. Dat gebeurt in drie gevallen. (1) Een verblijfsobject heeft kantoor plus een andere functie; de BAG splitst die oppervlakte niet, dus de 50%- en 100 m²-toets zijn niet te maken. (2) Het pand heeft minstens 100 m² en 50% kantoor, maar ook een verblijfsobject met industriefunctie. Dient het kantoor dat bedrijf, dan is het geen kantoorgebouw. (3) Minder dan 100 m² kantoor, maar samen met andere functies in het pand (geen wonen of industrie) minstens 100 m². Is dat een nevenfunctie van het kantoor (bedrijfsrestaurant, archief), dan telt die mee. Bij twijfel kiest deze pagina onzeker, niet plichtig.</li>
             <li><b>Label</b>: dominant label van het pand bij RIVM (afgeleid uit EP-Online). A t/m C voldoet.</li>
-            <li><b>Onzeker: labels uiteen</b>: het dominante label is D of slechter, maar minstens één verblijfsobject in het pand heeft C of beter. Welk label voor het gebouw geldt, is uit open data niet vast te stellen. Deze panden tellen wel als plichtig, niet als voldoet.</li>
+            <li><b>Onzeker: pand heeft meerdere adressen met uiteenlopende labels</b>: het label dat in het pand het meest voorkomt is D of slechter, maar minstens één adres (verblijfsobject) heeft C of beter. Welk label voor het gebouw geldt, is uit open data niet vast te stellen. Deze panden tellen wel als plichtig, niet als voldoet.</li>
             <li><b>Monument</b>: rijksmonument volgens RCE, of gemeentelijk monument volgens de Publiekrechtelijke Beperkingen (Wkpb) van het Kadaster. Rijks-, provinciale en gemeentelijke monumenten zijn uitgezonderd (Bbl art. 3.87 lid 4 met art. 6.28); een beschermd stads- of dorpsgezicht niet. Rijksmonument, koppeling van sterk naar zwak: het monumentenregister noemt het BAG-pand zelf (RCE linked data; vooral recente inschrijvingen), het registerpunt ligt in het pand, of een adres ligt binnen de monumentcontour, of het punt ligt binnen 3 m naast het pand en in geen ander pand. Die laatste koppeling staat in de redenering; controleer haar. Gemeentelijk monument: een adres in het pand ligt in het gebied dat de gemeente heeft ingeschreven, dat gebied bestaat uit BAG-pandcontouren, en het pand ligt er voor minstens 80% in. Is een pand rijksmonument, dan gaat dat voor.</li>
             <li><b>Onzeker: monument op perceel</b>: een pand dat anders plichtig zou zijn, met een adres op een perceel of in een ingetekend vlak waarop de gemeente een gemeentelijk monument heeft ingeschreven, of in de contour van een ander pand dat gemeentelijk monument is. Het perceel of vlak kan groter zijn dan het monument; of dit pand zelf het monument is, staat niet in de registratie. Is het pand al onzeker om een andere reden, dan houdt het die status en komt de vermelding in de redenering. Staat het pand op je <a href="#eigenKaart">eigen gegevens</a> als vrijgesteld, voldoet, aangeschreven of in behandeling, dan gaat de gemeente voor.</li>
             <li><b>Controle: perceel valt samen met het pand</b>: het perceel of vlak van het gemeentelijk monument valt voor minstens 80% samen met de contour van dit pand (gedeelde oppervlakte gedeeld door de samengevoegde). Waarschijnlijk is dit pand dan het monument, maar zeker is het niet: op het perceel kan ook een ander onderdeel staan, zoals een hek of muur. Het pand houdt zijn status; controleer het in het aanwijzingsbesluit van de gemeente. Liggen er in hetzelfde perceel of vlak nog andere kantoorpanden, dan staat dat in de redenering.</li>
@@ -862,8 +862,8 @@ footer { font-size: .8rem; color: var(--muted); }
   // ---------- classificatie ----------
   const STATUS = {
     voldoet: 'Voldoet', voldoet_niet: 'Voldoet niet', geen_label: 'Geen label', label_onbekend: 'Label onbekend',
-    label_uiteen: 'Onzeker: labels uiteen',
-    onzeker_bedrijf: 'Onzeker: bedrijf', onzeker_gemengd: 'Onzeker: gemengd',
+    label_uiteen: 'Onzeker: pand heeft meerdere adressen met uiteenlopende labels',
+    onzeker_functie: 'Onzeker: ook andere gebruiksfuncties',
     onzeker_monument: 'Onzeker: monument op perceel',
     monument: 'Monument', eigen: 'Eigen uitzondering', voldoet_eigen: 'Voldoet volgens gemeente', buiten: 'Buiten de plicht'
   };
@@ -909,10 +909,10 @@ footer { font-size: .8rem; color: var(--muted); }
         p.redenering = r; return p;
       }
       p.plicht = 'onzeker';
-      p.status = amb.some(isInd) ? 'onzeker_bedrijf' : 'onzeker_gemengd';
+      p.status = 'onzeker_functie';
       r.push(`Kantooroppervlakte hooguit ${fmt(p.offMax)} m², minder dan 100 m². In het pand liggen ook ${neven.length} verblijfsobject(en) met een andere functie (${uniq(neven.map(v => v.gd)).join('; ')}), samen ${fmt(nevOpp)} m². Is dat een nevenfunctie van het kantoor, zoals een bedrijfsrestaurant, archief of berging, dan telt die oppervlakte mee voor de grens van 100 m² en valt het pand onder de verplichting (RVO-beslisboom, stap 5). Of het een nevenfunctie is, staat niet in de BAG. Daarom onzeker, niet buiten de plicht.`);
     } else if (p.totaal == null) {
-      p.plicht = 'onzeker'; p.status = 'onzeker_gemengd';
+      p.plicht = 'onzeker'; p.status = 'onzeker_functie';
       r.push('Totale oppervlakte van het pand kon niet worden opgehaald; aandeel kantoor onbekend.');
     } else {
       const sMin = p.offMin / p.totaal, sMax = p.offMax / p.totaal;
@@ -922,14 +922,13 @@ footer { font-size: .8rem; color: var(--muted); }
       if (p.offMin >= 100 && sMin >= 0.5 && ind.length) {
         // Een kantoor dat een industriefunctie in hetzelfde gebouw dient, is geen kantoorgebouw (RVO-beslisboom stap 1;
         // IPLO). De BAG zegt niet of dat zo is: liever onzeker dan ten onrechte plichtig (sinds 1.8.5).
-        p.plicht = 'onzeker'; p.status = 'onzeker_bedrijf';
+        p.plicht = 'onzeker'; p.status = 'onzeker_functie';
         r.push(`Minstens 100 m² kantoor en minstens 50% kantoor, maar in hetzelfde pand ligt ook ${ind.length === 1 ? 'een verblijfsobject' : ind.length + ' verblijfsobjecten'} met industriefunctie (${fmt(sum(ind.map(v => v.opp)))} m²). Dient het kantoor dat bedrijf, bijvoorbeeld als administratie, dan is het geen kantoorgebouw en geldt de verplichting niet (RVO-beslisboom, stap 1). Staat het kantoor los, met een eigen gebruiker en ingang, dan geldt de verplichting wel. Dat staat niet in de BAG. Daarom onzeker, niet plichtig.`);
       }
       else if (p.offMin >= 100 && sMin >= 0.5) { p.plicht = 'ja'; r.push('Minstens 100 m² kantoor en minstens 50% kantoor: valt onder de verplichting.'); }
       else {
         p.plicht = 'onzeker';
-        const bedrijf = amb.some(isInd);
-        p.status = bedrijf ? 'onzeker_bedrijf' : 'onzeker_gemengd';
+        p.status = 'onzeker_functie';
         r.push('De BAG verdeelt de oppervlakte van objecten met meerdere functies niet; of de drempels worden gehaald is uit open data niet vast te stellen.');
       }
     }
@@ -1254,9 +1253,9 @@ footer { font-size: .8rem; color: var(--muted); }
 (function () {
   const $ = s => document.querySelector(s);
   const ST = LabelC.STATUS;
-  const VERSIE = '1.9.3';
+  const VERSIE = '1.9.4';
   const ES = LabelC.EIGEN_STATUS, ANN = ['in_behandeling', 'aangeschreven', 'niet_beoordeeld'];
-  const ORDER = ['voldoet_niet', 'geen_label', 'label_onbekend', 'label_uiteen', 'voldoet_eigen', 'voldoet', 'onzeker_bedrijf', 'onzeker_gemengd', 'onzeker_monument', 'monument', 'eigen', 'buiten'];
+  const ORDER = ['voldoet_niet', 'geen_label', 'label_onbekend', 'label_uiteen', 'voldoet_eigen', 'voldoet', 'onzeker_functie', 'onzeker_monument', 'monument', 'eigen', 'buiten'];
   const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
   const col = s => css('--st-' + s);
   const lblCol = l => l ? css('--lbl-' + l[0]) : null;
@@ -1502,14 +1501,14 @@ footer { font-size: .8rem; color: var(--muted); }
   function renderLead() {
     const c = counts();
     const pl = c.voldoet + c.voldoet_eigen + c.voldoet_niet + c.geen_label + c.label_onbekend + c.label_uiteen;
-    const on = c.onzeker_bedrijf + c.onzeker_gemengd;
+    const on = c.onzeker_functie;
     const onM = c.onzeker_monument ? `, ${fmt(c.onzeker_monument)} onzeker door een gemeentelijk monument op het perceel` : '';
     if (c.label_onbekend) {
       $('#leadBig').textContent = `${fmt(pl)} panden vallen onder de plicht; energielabels zijn nu niet beschikbaar.`;
-      $('#leadSub').textContent = `${fmt(on)} panden onzeker door gemengde functies${onM}, ${fmt(state.res.panden.length)} panden met kantoorfunctie in totaal.`;
+      $('#leadSub').textContent = `${fmt(on)} panden onzeker omdat er ook andere gebruiksfuncties in het pand zijn${onM}, ${fmt(state.res.panden.length)} panden met kantoorfunctie in totaal.`;
     } else {
       $('#leadBig').textContent = pl ? `${fmt(pl)} panden vallen onder de plicht; ${Math.round(c.voldoet / pl * 100)}% heeft label C of beter.` : 'Geen panden die zeker onder de plicht vallen.';
-      $('#leadSub').textContent = `${fmt(c.voldoet_niet)} met label D–G, ${fmt(c.geen_label)} zonder label${c.label_uiteen ? `, ${fmt(c.label_uiteen)} met uiteenlopende labels rond C` : ''}${c.voldoet_eigen ? `, ${fmt(c.voldoet_eigen)} voldoet volgens de gemeente (niet in het percentage)` : ''}. ${fmt(on)} panden onzeker door gemengde functies${onM}, ${fmt(state.res.panden.length)} panden met kantoorfunctie in totaal.`;
+      $('#leadSub').textContent = `${fmt(c.voldoet_niet)} met label D–G, ${fmt(c.geen_label)} zonder label${c.label_uiteen ? `, ${fmt(c.label_uiteen)} in een pand met meerdere adressen met uiteenlopende labels` : ''}${c.voldoet_eigen ? `, ${fmt(c.voldoet_eigen)} voldoet volgens de gemeente (niet in het percentage)` : ''}. ${fmt(on)} panden onzeker omdat er ook andere gebruiksfuncties in het pand zijn${onM}, ${fmt(state.res.panden.length)} panden met kantoorfunctie in totaal.`;
     }
     renderUnits();
   }
@@ -1532,7 +1531,7 @@ footer { font-size: .8rem; color: var(--muted); }
       const pc = k => o.tot ? o[k] / o.tot * 100 : 0;
       return `<div class="unit"><div class="u-top"><span class="eyebrow">Op ${naam}</span><span class="u-pct">${o.tot && !o.label_onbekend ? Math.round(pc('voldoet')) + '%' : '–'}</span></div>
         <div class="stack">${K_UNIT.map(k => `<i style="width:${pc(k)}%;background:${col(k)}" title="${ST[k]}: ${fmt(o[k])} ${eenheid}"></i>`).join('')}</div>
-        <div class="u-sub">${o.label_onbekend ? `label onbekend ${fmt(o.label_onbekend)} ${eenheid}` : `C of beter ${fmt(o.voldoet)}${o.voldoet_eigen ? ` · volgens gemeente ${fmt(o.voldoet_eigen)}` : ''} · D–G ${fmt(o.voldoet_niet)}${o.label_uiteen ? ` · labels uiteen ${fmt(o.label_uiteen)}` : ''} · geen label ${fmt(o.geen_label)} ${eenheid}`}</div></div>`;
+        <div class="u-sub">${o.label_onbekend ? `label onbekend ${fmt(o.label_onbekend)} ${eenheid}` : `C of beter ${fmt(o.voldoet)}${o.voldoet_eigen ? ` · volgens gemeente ${fmt(o.voldoet_eigen)}` : ''} · D–G ${fmt(o.voldoet_niet)}${o.label_uiteen ? ` · uiteenlopende labels ${fmt(o.label_uiteen)}` : ''} · geen label ${fmt(o.geen_label)} ${eenheid}`}</div></div>`;
     };
     $('#units').innerHTML = card('panden', u.panden, 'panden') + card('adressen', u.adressen, 'adressen') + card('oppervlakte', u.m2, 'm²');
   }
