@@ -1,0 +1,825 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Verordeningenkalender · Open Data Atelier</title>
+<link rel="icon" type="image/svg+xml" href="beeldmerk/beeldmerk-stil.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="beeldmerk/favicon-32.png">
+<link rel="apple-touch-icon" href="beeldmerk/apple-touch-icon.png">
+<meta name="author" content="Josephine Linders">
+<meta name="description" content="Verordeningenkalender: welke verordeningen de raad volgens de wet moet hebben, welke er in 2027 en 2028 opnieuw moeten (huisvestingsverordening met urgentieregeling, archiefverordening, verordening maatregelen) en wat er nu geldt in de lokale regelgeving van elke gemeente. Geen ranglijst.">
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>
+.focusbar { position: sticky; top: 0; z-index: 1001; display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: var(--r); padding: 8px 12px; font-size: .9rem; box-shadow: 0 2px 10px rgba(0,0,0,.06); }
+.focusbar label { margin: 0; }
+.focusbar select { padding: 4px 8px; border: 1px solid var(--line); border-radius: var(--r); background: var(--bg); max-width: 100%; font-weight: 600; }
+.focusbar #focusTxt { flex: 1 1 260px; }
+@media (max-width: 640px) { .focusbar #focusTxt { display: none; } .focusbar select { flex: 1 1 140px; } }
+.focusinfo, .reeksnoot { margin: 0 0 10px; }
+:root {
+  --bg: #f3f5f5; --surface: #ffffff; --sunk: #e8eded; --line: #d3dcdc;
+  --fg: #172426; --muted: #5a6b6e; --accent: #0f5c66; --accent-fg: #ffffff; --warn: #d2462c;
+  --seq-1: #d6ecee; --seq-2: #a7d3d8; --seq-3: #6fb3bc; --seq-4: #3a8f9a; --seq-5: #0f5c66;
+  --hh-1: #2a78d6; --hh-2: #eda100; --hh-3: #1baf7a;
+  --dn-1: #b4492a; --dn-2: #de8b5c; --dn-3: #f0c4a3; --ov: #aab6b8;
+  --f-display: "Archivo", "Arial Narrow", system-ui, sans-serif;
+  --f-body: "Source Sans 3", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+  --r: 6px;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0f1719; --surface: #162123; --sunk: #1d2a2d; --line: #2b3b3e;
+  --fg: #e4ecec; --muted: #93a6a9; --accent: #5fb7c2; --accent-fg: #0b1416; --warn: #ef6a4f;
+  --seq-1: #1f3a3e; --seq-2: #2c5d63; --seq-3: #3f8790; --seq-4: #62b0ba; --seq-5: #a6dde3;
+  --hh-1: #3987e5; --hh-2: #c98500; --hh-3: #199e70;
+  --dn-1: #e2734f; --dn-2: #b9673f; --dn-3: #7a4a33; --ov: #4f5f62; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #0f1719; --surface: #162123; --sunk: #1d2a2d; --line: #2b3b3e;
+  --fg: #e4ecec; --muted: #93a6a9; --accent: #5fb7c2; --accent-fg: #0b1416; --warn: #ef6a4f;
+  --seq-1: #1f3a3e; --seq-2: #2c5d63; --seq-3: #3f8790; --seq-4: #62b0ba; --seq-5: #a6dde3;
+  --hh-1: #3987e5; --hh-2: #c98500; --hh-3: #199e70;
+  --dn-1: #e2734f; --dn-2: #b9673f; --dn-3: #7a4a33; --ov: #4f5f62; color-scheme: dark; }
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; }
+body { background: var(--bg); color: var(--fg); font: 15px/1.5 var(--f-body);
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 0 48px; }
+.wrap { max-width: 1440px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+.wrap > *, .split > *, .panel { min-width: 0; }
+h1, h2, h3 { font-family: var(--f-display); font-stretch: 85%; text-wrap: balance; margin: 0; letter-spacing: .005em; }
+h1 { font-size: 1.6rem; font-weight: 800; }
+h2 { font-size: 1.15rem; font-weight: 700; }
+h3 { font-size: 1rem; font-weight: 700; }
+.mono { font-family: var(--f-mono); font-variant-numeric: tabular-nums; }
+.muted { color: var(--muted); }
+.small { font-size: .85rem; }
+.eyebrow { font-family: var(--f-display); font-stretch: 80%; font-size: .72rem; font-weight: 600; letter-spacing: .09em; text-transform: uppercase; color: var(--muted); }
+a { color: var(--accent); }
+button, input, select { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+header.top { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px; padding-top: 20px; padding-bottom: 16px; border-bottom: 1px solid var(--line); }
+.brand { display: grid; gap: 4px; min-width: 0; }
+.byline { font-size: .82rem; color: var(--muted); }
+.picker { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-end; }
+.field { display: grid; gap: 4px; }
+.field label { font-size: .8rem; color: var(--muted); }
+#gmInput { width: min(280px, 100%); padding: 8px 10px; border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); }
+.btn { border: 1px solid var(--line); background: var(--surface); padding: 8px 14px; border-radius: var(--r); cursor: pointer; }
+.btn:hover { border-color: var(--accent); }
+.btn.primary { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; }
+.btn.linkish { padding: 2px 10px; font-size: .82rem; color: var(--accent); }
+.btn.linkish.primary { color: var(--accent-fg); }
+
+.intro { max-width: 70ch; }
+.intro p { margin: 0 0 8px; }
+.snel { display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: center; margin: 10px 0 0; }
+.snel .btn { font-size: .9rem; padding: 4px 12px; }
+.melding { background: var(--surface); border: 1px solid var(--warn); border-left-width: 4px; border-radius: var(--r); padding: 12px 16px; display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; }
+.melding p { margin: 0; flex: 1 1 320px; }
+.bar { height: 4px; background: var(--sunk); border-radius: 2px; overflow: hidden; }
+.bar i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .3s; }
+
+.lead { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 18px; }
+.lead .big { font-family: var(--f-display); font-stretch: 85%; font-size: 1.35rem; font-weight: 700; }
+.top4 { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+@media (min-width: 560px) { .top4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1000px) { .top4 { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.unit { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 12px 14px; display: grid; gap: 4px; min-width: 0; align-content: start; }
+.unit .u-val { font-family: var(--f-display); font-stretch: 85%; font-size: 1.5rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+.unit .u-sub { font-size: .8rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+.sectiekop { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 6px 16px; padding-top: 8px; }
+.sectiekop p { margin: 0; max-width: 75ch; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: var(--r); overflow: hidden; background: var(--surface); }
+.seg button { border: 0; background: none; padding: 6px 12px; cursor: pointer; color: var(--muted); }
+.seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); font-weight: 600; }
+
+.trio { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+@media (min-width: 760px) { .trio { grid-template-columns: repeat(2, minmax(0, 1fr)); } .trio > :last-child { grid-column: 1 / -1; } }
+@media (min-width: 1180px) { .trio { grid-template-columns: repeat(3, minmax(0, 1fr)); } .trio > :last-child { grid-column: auto; } }
+.duo { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+@media (min-width: 900px) { .duo { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); } }
+.chart { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 12px 14px; display: grid; gap: 6px; align-content: start; position: relative; }
+.chart svg { width: 100%; height: auto; display: block; overflow: visible; touch-action: pan-y; }
+.chart .ax { stroke: var(--line); }
+.chart .ax0 { stroke: var(--muted); }
+.chart .lbl { fill: var(--muted); font: 11px var(--f-mono); }
+.chart .dl { fill: var(--fg); font: 600 11px var(--f-body); }
+.chart .noemer { font-size: .78rem; color: var(--muted); }
+.chart-kop { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 12px; }
+.chart .noot { font-size: .82rem; margin: 0; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: .8rem; color: var(--muted); align-items: center; }
+.legend .sw { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -1px; margin-right: 6px; }
+.legend .sw.streep { height: 0; border-top: 2px dashed var(--muted); border-radius: 0; width: 16px; vertical-align: 3px; }
+
+#tip { position: fixed; z-index: 1000; pointer-events: none; background: var(--surface); color: var(--fg); border: 1px solid var(--line); border-radius: var(--r); padding: 6px 10px; font-size: .82rem; box-shadow: 0 4px 14px rgba(0,0,0,.15); max-width: 320px; }
+#tip b { font-weight: 600; }
+#tip .num { font-family: var(--f-mono); }
+#tip .sw { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: 0; }
+
+details.tabelview { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); }
+details.tabelview summary { cursor: pointer; padding: 10px 14px; font-size: .9rem; color: var(--accent); }
+details.tabelview .scroll { max-height: 420px; }
+
+.eig { display: grid; grid-template-columns: minmax(110px, auto) minmax(0, 1fr) auto; gap: 8px 12px; align-items: center; font-size: .88rem; }
+.eig .t { position: relative; height: 14px; background: var(--sunk); border-radius: 0 3px 3px 0; }
+.eig .t i { display: block; height: 100%; background: var(--seq-4); border-radius: 0 3px 3px 0; }
+.eig .t b { position: absolute; top: -4px; bottom: -4px; width: 0; border-left: 2px solid var(--fg); }
+.eig .v { font-family: var(--f-mono); font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+.eig .rij { display: contents; }
+
+.maten { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.split { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 12px; }
+#map { height: 540px; border: 1px solid var(--line); border-radius: var(--r); background: var(--sunk); }
+.mapwrap { display: grid; gap: 6px; }
+.dossier { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 14px 16px; display: grid; gap: 8px; align-content: start; }
+.dossier dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; font-size: .9rem; }
+.dossier dt { color: var(--muted); }
+.dossier dd { margin: 0; font-variant-numeric: tabular-nums; }
+.kruimel { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.kruimel .sep { color: var(--muted); font-size: .72rem; }
+.kruimel button.eyebrow { background: none; border: 0; padding: 0; cursor: pointer; color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
+.kruimel button.eyebrow:hover { color: var(--fg); }
+.focus { border-left: 3px solid var(--accent); padding: 4px 0 4px 10px; display: grid; gap: 1px; }
+.focus .fl { font-size: .82rem; color: var(--muted); }
+.focus .fv { font-family: var(--f-display); font-size: 1.6rem; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.focus .fc { font-size: .82rem; color: var(--muted); }
+.focus .fv small { font-size: 1rem; font-weight: 700; margin-left: 6px; }
+.dossier dl .uit { color: var(--fg); font-weight: 700; background: color-mix(in srgb, var(--accent) 12%, transparent); }
+.dossier dl dt.uit { box-shadow: -6px 0 0 color-mix(in srgb, var(--accent) 12%, transparent); }
+.dossier .legend span.uit { color: var(--fg); font-weight: 700; }
+@media (max-width: 860px) { .split { grid-template-columns: minmax(0, 1fr); } #map { height: 400px; } }
+
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); display: grid; }
+.tabs { display: flex; gap: 2px; border-bottom: 1px solid var(--line); padding: 0 8px; overflow-x: auto; }
+.tab { border: 0; background: none; padding: 10px 12px; cursor: pointer; border-bottom: 2px solid transparent; color: var(--muted); white-space: nowrap; }
+.tab[aria-selected="true"] { color: var(--fg); border-bottom-color: var(--accent); font-weight: 600; }
+.tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 10px 12px; }
+#search { padding: 6px 10px; border: 1px solid var(--line); border-radius: var(--r); background: var(--bg); width: min(320px, 100%); }
+.scroll { overflow: auto; max-height: 560px; }
+table { border-collapse: collapse; width: 100%; font-size: .88rem; }
+th, td { padding: 6px 10px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+th { position: sticky; top: 0; background: var(--surface); font-weight: 600; cursor: pointer; white-space: nowrap; user-select: none; z-index: 1; }
+th[aria-sort="ascending"]::after { content: " ▲"; font-size: .7em; }
+th[aria-sort="descending"]::after { content: " ▼"; font-size: .7em; }
+td.r, th.r { text-align: right; }
+td.r { font-family: var(--f-mono); font-variant-numeric: tabular-nums; }
+tbody tr.klik { cursor: pointer; }
+tbody tr.klik:hover { background: var(--sunk); }
+tbody tr.sel { background: color-mix(in srgb, var(--accent) 14%, transparent); }
+tbody tr.gm td { font-weight: 600; }
+tbody tr.voorl td { color: var(--muted); }
+.stack { display: flex; gap: 2px; height: 14px; min-width: 140px; border-radius: 3px; overflow: hidden; }
+.stack i { display: block; height: 100%; }
+
+.cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 14px 16px; display: grid; gap: 8px; align-content: start; }
+.card ul { margin: 0; padding-left: 1.1em; display: grid; gap: 4px; }
+footer { font-size: .8rem; color: var(--muted); border-top: 1px solid var(--line); padding-top: 12px; }
+.leaflet-container { font: inherit; }
+.leaflet-tooltip { font: 13px var(--f-body); }
+.maplegend { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: .8rem; color: var(--muted); align-items: center; }
+.maplegend .sw { display: inline-block; width: 14px; height: 14px; border-radius: 3px; vertical-align: -2px; margin-right: 4px; border: 1px solid var(--line); }
+
+/* Terug naar het productoverzicht op de homepage */
+.terug { justify-self: start; font-size: .85rem; color: var(--muted); text-decoration: none; }
+.terug:hover, .terug:focus-visible { color: var(--fg); text-decoration: underline; }
+.terug-onder { margin: 16px 0 0; }
+.herken { max-width: 84ch; justify-self: start; box-sizing: border-box; width: 100%; background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: var(--r, 8px); padding: 10px 16px; }
+.herken > summary { cursor: pointer; font-weight: 600; list-style-position: outside; }
+.herken > summary .muted { font-weight: 400; }
+.herken[open] > summary { margin-bottom: 10px; }
+.herken ol { margin: 0; padding-left: 1.3em; display: grid; gap: 8px; max-width: 76ch; }
+.herken .status { margin: 12px 0 0; max-width: 76ch; }
+.herken .meld { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
+.herken .meld > span:first-child { flex-basis: 100%; }
+.herken .meld a.btn { text-decoration: none; color: inherit; }
+.herken .meld a.btn.primary { background: var(--accent); color: var(--accent-fg, var(--accent-ink, #fff)); border-color: var(--accent); }
+.verantwoording { font-size: .82rem; color: var(--muted); display: grid; gap: 7px; margin: 28px 0 0; padding-top: 14px; border-top: 1px solid var(--line); max-width: 92ch; }
+.verantwoording h2 { font-size: .95rem; margin: 0 0 2px; }
+.verantwoording p { margin: 0; overflow-wrap: anywhere; }
+.verantwoording a { color: inherit; }
+
+/* Koppen in de accentkleur (eenheid met de visietekst op de homepage) */
+:where(h1, h2, h3, h4) { color: var(--accent); }
+
+.skip { position: absolute; left: -9999px; top: 8px; z-index: 3000; padding: 8px 14px; background: #0f5c66; color: #fff; border-radius: 4px; }
+.skip:focus { left: 12px; }
+main { display: contents; }
+main > * { min-width: 0; }
+#inhoud { position: absolute; }
+#inhoud:focus { outline: none; }
+
+th .kolomknop, td .rijknop { all: unset; cursor: pointer; }
+th .kolomknop:focus-visible, td .rijknop:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+td .rijknop { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
+/* Verordeningenkalender */
+.ondertitel { margin: 0; font-family: var(--f-display); font-stretch: 85%; font-size: 1.05rem; font-weight: 600; color: var(--muted); }
+.laden { display: grid; gap: 6px; max-width: 520px; }
+table.vk td, table.vk th { vertical-align: top; }
+table.vk th { cursor: default; }
+table.vk td:first-child { min-width: 16ch; max-width: 30ch; }
+table.vk td.status { max-width: 60ch; }
+table.vk .ok { color: var(--accent); font-weight: 800; }
+table.vk .niet { color: var(--muted); }
+table.vk .ook { display: block; font-size: .8rem; color: var(--muted); margin-top: 4px; }
+table.vk .gr { font-size: .8rem; color: var(--muted); }
+.akomt { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+@media (min-width: 900px) { .akomt { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.opdr { background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: var(--r); padding: 12px 16px; display: grid; gap: 6px; align-content: start; }
+.opdr.leeg { border-left-color: var(--warn); }
+.opdr h3 { font-size: 1rem; }
+.opdr .wet { font-size: .82rem; color: var(--muted); margin: 0; }
+.opdr .term { font-family: var(--f-display); font-stretch: 85%; font-weight: 700; font-size: 1.05rem; color: var(--fg); }
+.opdr p { margin: 0; }
+.opdr .nu { border-top: 1px solid var(--line); padding-top: 6px; }
+</style>
+<script data-goatcounter="https://josephinel.goatcounter.com/count"
+        async src="https://gc.zgo.at/count.js"></script>
+<script src="zoeken/zoeken.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#inhoud" onclick="document.getElementById('inhoud').focus();return false">Naar de inhoud</a>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <a class="terug" href="./#producten">← Open Data Atelier · Gemeentebeeld</a>
+      <span class="eyebrow">Bestuur en ondersteuning · open data</span>
+      <h1 id="title">Verordeningenkalender</h1>
+      <p class="ondertitel">Welke verordeningen de raad moet hebben, welke er opnieuw moeten, en wat er nu geldt</p>
+      <span class="byline"><a href="./">Josephine Linders</a> · open data voor gemeentelijke vraagstukken</span>
+    </div>
+    <form class="picker" id="pickForm">
+      <div class="field">
+        <label for="gmInput">Gemeente</label>
+        <input id="gmInput" list="gmList" autocomplete="off" placeholder="Typ een gemeente" aria-label="Kies een gemeente">
+        <datalist id="gmList"></datalist>
+      </div>
+      <button class="btn primary" type="submit">Toon</button>
+      <button class="btn" id="themeBtn" type="button" title="Licht of donker" aria-label="Wissel tussen licht en donker">◐</button>
+    </form>
+  </header>
+<main>
+<span id="inhoud" tabindex="-1"></span>
+
+  <section class="intro" id="intro">
+    <p>Een aantal verordeningen moet elke raad volgens de wet hebben: een financiële verordening, een verordening voor de Wmo en de jeugdhulp, een archiefverordening, een reglement van orde. Nieuwe wetten vragen in 2027 en 2028 om nieuwe: een huisvestingsverordening met een urgentieregeling, een archiefverordening onder de Archiefwet 2026, een verordening maatregelen in plaats van de afstemmingsverordening.</p>
+    <p>Deze pagina zoekt per gemeente in de lokale regelgeving wat er nu geldt, met de titel, de datum en een link naar de tekst. Een werklijst voor raad en griffie, en een manier om te zien hoe een andere gemeente het heeft geregeld. Geen ranglijst.</p>
+    <p class="muted small">Bron: Centrale Voorziening Decentrale Regelgeving (CVDR, lokaleregelgeving.overheid.nl), live opgevraagd bij elke keuze.</p>
+    <p class="snel" id="snel"><span class="muted">Of begin met</span><button class="btn linkish" type="button" data-gm="0518">Den Haag</button><button class="btn linkish" type="button" data-gm="1783">Westland</button><button class="btn linkish" type="button" data-gm="1926">Pijnacker-Nootdorp</button></p>
+  </section>
+
+  <section id="result" hidden>
+    <div class="wrap">
+      <div class="melding" id="melding" role="status" hidden>
+        <p id="meldingTekst"></p>
+        <button class="btn primary" id="retryBtn" type="button">Opnieuw proberen</button>
+      </div>
+      <div class="laden" id="laden" role="status" aria-live="polite"><span class="small muted" id="ladenTekst">Regelgeving ophalen bij overheid.nl…</span><div class="bar"><i id="ladenBar"></i></div></div>
+
+      <div class="lead" id="lead" hidden><span class="big" id="leadBig"></span><span class="muted" id="leadSub"></span></div>
+
+      <div class="sectiekop" id="kopA" hidden>
+        <div><span class="eyebrow">Wat er aankomt</span><h2>Nieuwe wetten, nieuwe verordeningen</h2></div>
+        <p class="small muted">Per wettelijke opdracht: wat de wet vraagt, wanneer, en wat er nu in de gemeente geldt. Of een nieuwe verordening aan de nieuwe wet voldoet, toetst deze pagina niet.</p>
+      </div>
+      <div class="akomt" id="blokA"></div>
+
+      <details class="herken" id="herken" hidden>
+        <summary>Herken je je gemeente niet in deze lijst? <span class="muted">Vier mogelijke oorzaken, en waar je een fout meldt</span></summary>
+        <ol>
+          <li><b>Een samenwerking.</b> Een rekenkamer, een sociale dienst of een huisvestingsverordening kan gedeeld zijn met andere gemeenten. Staat de regeling op naam van een gemeenschappelijke regeling of van een andere gemeente, dan vindt deze pagina haar niet. "Niet gevonden" betekent dus niet dat de gemeente haar niet heeft.</li>
+          <li><b>Een andere naam of een bundeling.</b> De pagina herkent een verordening aan de titel en aan het wetsartikel dat de gemeente als grondslag noemt. Een verordening met een ongebruikelijke naam en zonder grondslag in de gegevens wordt gemist. Een verzamelverordening telt voor elke verordening die erin is opgenomen, maar welk deel welke opdracht regelt, staat niet in de gegevens.</li>
+          <li><b>Registratie bij de bron.</b> Niet elke gemeente publiceert elke verordening in het CVDR, en een oude versie zonder einddatum blijft daar als geldend staan. Bij meer kandidaten telt de nieuwste; de andere staan eronder.</li>
+          <li><b>Een fout in deze bewerking.</b> Klik op de titel om de tekst te lezen. Klopt het niet, meld het hieronder.</li>
+        </ol>
+        <p class="small muted status">Deze pagina is een bewerking van open data door Josephine Linders, op eigen titel. Het is geen officieel overzicht van een gemeente en geen oordeel over haar regelgeving.</p>
+        <div class="meld">
+          <span>Een verordening gemist, of een die niet klopt?</span>
+          <a class="btn primary" id="herkenMail" href="./#samenwerken">Meld het per e-mail</a>
+          <a class="btn" id="herkenGh" href="https://github.com/josephinal/josephinal.github.io/issues/new" target="_blank" rel="noopener">Of openbaar op GitHub</a>
+          <span class="small muted">Een melding op GitHub is voor iedereen zichtbaar en vraagt een gratis GitHub-account. Zet er geen persoonsgegevens in.</span>
+        </div>
+      </details>
+
+      <div class="sectiekop" id="kopB" hidden>
+        <div><span class="eyebrow">Wat de raad moet hebben</span><h2 id="kopBtitel">Verplichte verordeningen</h2></div>
+        <p class="small muted">Verordeningen die de raad volgens de wet vaststelt, met het wetsartikel zoals gemeenten het zelf als grondslag noemen. Verordeningen die alleen nodig zijn als de gemeente iets heft of regelt (belastingen, de APV) staan er niet bij.</p>
+      </div>
+      <div class="panel" id="panelB" hidden>
+        <div class="tools">
+          <span class="muted small" id="rowCount"></span>
+          <span style="flex:1"></span>
+          <button class="btn" id="csvBtn" type="button" style="border-color:var(--accent);color:var(--accent);font-weight:600"><span aria-hidden="true">↓</span> CSV deze gemeente</button>
+        </div>
+        <div class="scroll" id="tblWrap" tabindex="0" role="region" aria-label="Tabel met de verplichte verordeningen; scroll met de pijltjestoetsen" style="max-height:none"></div>
+      </div>
+
+      <div class="cols" id="uitleg" hidden>
+        <div class="card">
+          <h2>Zo is gezocht</h2>
+          <ul class="small">
+            <li><b>Ophalen</b>: alle regelgeving die op naam van de gemeente in het CVDR staat, live bij elke keuze, met alle versies.</li>
+            <li><b>Geldend</b>: per regeling de nieuwste versie die is ingegaan en niet is vervallen op de dag van ophalen.</li>
+            <li><b>Van de raad</b>: regelingen waarvan minstens één versie door de gemeenteraad is vastgesteld gaan voor. Staat een verordening met de juiste titel alleen als vastgesteld door het college in het CVDR, dan telt ze ook, met die opmerking erbij. Mandaatbesluiten, beleidsregels, nadere regels, wijzigingsbesluiten en belastingverordeningen vallen af.</li>
+            <li><b>Herkennen</b>: aan woorden in de titel (zoals "archiefverordening" of "leerlingenvervoer"), of aan het wetsartikel dat de gemeente als grondslag noemt (zoals artikel 2.9 van de Jeugdwet). Een titel weegt zwaarder dan alleen een grondslag. Een verzamelverordening voor werk en inkomen telt voor de verordeningen van de Participatiewet die erin staan.</li>
+            <li><b>Meer kandidaten</b>: de nieuwste regeling telt; de andere staan eronder als "ook als geldend vermeld".</li>
+            <li><b>Urgentie</b>: in de tekst van de huisvestingsverordening telt de pagina hoe vaak het woord urgentie (of urgent) voorkomt, en zoekt ze het hoofdstuk erover.</li>
+            <li><b>Oude of nieuwe wet</b>: aan het wetsartikel in de grondslag (de Archiefwet 1995 of de Archiefwet 2026) en aan de datum waarop de verordening inging.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h2>Let op bij het lezen</h2>
+          <ul class="small">
+            <li><b>Niet gevonden is niet afwezig.</b> Een verordening kan gedeeld zijn met andere gemeenten, anders heten of niet in het CVDR staan.</li>
+            <li><b>Gevonden is niet getoetst.</b> De pagina zegt niet of een verordening aan de wet voldoet. Dat het woord urgentie voorkomt, zegt niet dat de urgentieregeling de groepen dekt die de wet vanaf 2027 aanwijst.</li>
+            <li><b>Een datum is de datum in het CVDR.</b> "Geldt sinds" is de dag waarop de eerste versie inging; een latere wijziging staat erachter.</li>
+            <li><b>Geen ranglijst.</b> Een nieuwere verordening is niet beter, en een gemeente die later vaststelt, doet niets verkeerd zolang de wettelijke termijn niet voorbij is.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h2>Naast deze pagina</h2>
+          <ul class="small">
+            <li><a href="subsidies.html" id="naarSub">Subsidies per gemeente</a>: de subsidieverordening, de beleidsregels en alle subsidieregelingen.</li>
+            <li><a href="minimaregelingen.html" id="naarMin">Minimaregelingen per gemeente</a>: de regelingen voor lage inkomens, met de inkomensgrens.</li>
+            <li><a href="sociale-huur.html" id="naarSh">Sociale huur per gemeente</a>: de woningvoorraad waar de urgentieregeling over verdeelt.</li>
+            <li><a href="https://lokaleregelgeving.overheid.nl" target="_blank" rel="noopener">lokaleregelgeving.overheid.nl ↗</a>: alle regelgeving van de gemeente, ook wat deze pagina niet herkent.</li>
+          </ul>
+        </div>
+      </div>
+      <footer id="foot"></footer>
+    </div>
+  </section>
+
+  <section class="verantwoording" aria-labelledby="vh">
+    <h2 id="vh">Verantwoording</h2>
+    <p><b>Bron en peildatum.</b> Centrale Voorziening Decentrale Regelgeving (CVDR) van KOOP, via de zoekdienst van overheid.nl (SRU) en de teksten in de repository officiële overheidspublicaties. Live opgevraagd bij elke gemeentekeuze; het moment van ophalen staat onder de tabel. De wettelijke opdrachten en termijnen: <a href="https://vng.nl/artikelen/wet-versterking-regie-volkshuisvesting">VNG over de Wet versterking regie volkshuisvesting</a>, <a href="https://vng.nl/brieven/model-archiefverordening-model-beheerregeling-informatiehuishouding-en-model-aanwijzingsbesluit-nieuwe-modellen-december-2026">VNG-ledenbrief Lbr. 26/058 over de Archiefwet 2026</a>, <a href="https://vng.nl/nieuws/wet-handhaving-sociale-zekerheid-1-januari-2027-in-werking">VNG over de Wet handhaving sociale zekerheid</a>, <a href="https://vng.nl/nieuws/nieuwe-modelverordeningen-participatiewet">VNG over de nieuwe modelverordeningen Participatiewet</a> en <a href="https://vng.nl/artikelen/ondersteuning-bij-maatschappelijke-participatie">VNG over ondersteuning bij maatschappelijke participatie</a>, stand 20 december 2026.</p>
+    <p><b>Licentie.</b> CVDR: CC0 (vrij van auteursrecht en databankrecht).</p>
+    <p><b>Methode.</b> Per gemeente de geldende regelingen van de raad, herkend aan de titel en aan het wetsartikel in de grondslag. In de huisvestingsverordening het woord urgentie in de tekst. Getoetst in een steekproef van 30 combinaties van gemeente en verordening; de uitleg staat na de gemeentekeuze onder "Zo is gezocht".</p>
+    <p><b>Wat dit niet is.</b> Geen juridische toets of een verordening aan de wet voldoet; geen volledig overzicht van de regelgeving van een gemeente; geen oordeel over hoe snel een raad vaststelt; geen ranglijst.</p>
+    <p><b>Bekende beperkingen.</b> Regelingen van een gemeenschappelijke regeling (een gedeelde rekenkamer, een sociale dienst, een regionale huisvestingsverordening) worden niet gezocht. Bij een verzamelverordening staat niet welk deel welke opdracht regelt. Een oude versie zonder einddatum kan als geldend meetellen. Staat in het CVDR het college als vaststeller, dan telt een verordening alleen als de titel haar noemt.</p>
+    <p><b>Maker en status.</b> Gemaakt door Josephine Linders, op eigen titel. Een bewerking van open data, geen officiële publicatie van een gemeente.</p>
+    <p><b>Gebruik.</b> © Josephine Linders. Linken, citeren en screenshots gebruiken mag, met vermelding van de pagina en de bron. De pagina kopiëren, aanpassen of elders publiceren alleen na overleg, via <a href="./#samenwerken">Samenwerken</a>.</p>
+    <p><b>Contact en correcties.</b> Een verordening gemist of verkeerd herkend? Meld het openbaar via een <a href="https://github.com/josephinal/josephinal.github.io/issues/new">GitHub-issue</a> (gratis account nodig, geen persoonsgegevens) of bekijk <a href="https://github.com/josephinal/josephinal.github.io/issues">eerdere meldingen</a>. Na de gemeentekeuze staat het blok "Herken je je gemeente niet?", met een melding per e-mail waarin gemeente en versie al zijn ingevuld. <a href="colofon.html">Colofon en privacy</a>.</p>
+    <p class="terug-onder"><a class="terug" href="./#producten">← Terug naar alle instrumenten</a></p>
+  </section>
+</main>
+</div>
+<script>
+(function () {
+  'use strict';
+  const VERSIE = '1.0';
+  const PRODUCT = 'Verordeningenkalender';
+  const SRU = 'https://zoekservice.overheid.nl/sru/Search?x-connection=cvdr&operation=searchRetrieve&version=1.2&maximumRecords=1000&startRecord=';
+  const SRU1 = 'https://zoekservice.overheid.nl/sru/Search?x-connection=cvdr&operation=searchRetrieve&version=1.2&maximumRecords=1&startRecord=';
+  const VANDAAG = new Date().toISOString().slice(0, 10);
+
+  const $ = s => document.querySelector(s);
+  const nf = new Intl.NumberFormat('nl-NL');
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const datum = s => s ? new Date(s + 'T12:00:00').toLocaleDateString('nl-NL', { day: 'numeric', month: 'long', year: 'numeric' }) : '';
+  const slug = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+
+  // ---------- gemeenten ----------
+  const GMRAW = "0014:Groningen|0034:Almere|0037:Stadskanaal|0047:Veendam|0050:Zeewolde|0059:Achtkarspelen|0060:Ameland|0072:Harlingen|0074:Heerenveen|0080:Leeuwarden|0085:Ooststellingwerf|0086:Opsterland|0088:Schiermonnikoog|0090:Smallingerland|0093:Terschelling|0096:Vlieland|0098:Weststellingwerf|0106:Assen|0109:Coevorden|0114:Emmen|0118:Hoogeveen|0119:Meppel|0141:Almelo|0147:Borne|0148:Dalfsen|0150:Deventer|0153:Enschede|0158:Haaksbergen|0160:Hardenberg|0163:Hellendoorn|0164:Hengelo (O.)|0166:Kampen|0168:Losser|0171:Noordoostpolder|0173:Oldenzaal|0175:Ommen|0177:Raalte|0180:Staphorst|0183:Tubbergen|0184:Urk|0189:Wierden|0193:Zwolle|0197:Aalten|0200:Apeldoorn|0202:Arnhem|0203:Barneveld|0209:Beuningen|0213:Brummen|0214:Buren|0216:Culemborg|0221:Doesburg|0222:Doetinchem|0225:Druten|0226:Duiven|0228:Ede|0230:Elburg|0232:Epe|0233:Ermelo|0243:Harderwijk|0244:Hattem|0246:Heerde|0252:Heumen|0262:Lochem|0263:Maasdriel|0267:Nijkerk|0268:Nijmegen|0269:Oldebroek|0273:Putten|0274:Renkum|0275:Rheden|0277:Rozendaal|0279:Scherpenzeel|0281:Tiel|0285:Voorst|0289:Wageningen|0293:Westervoort|0294:Winterswijk|0296:Wijchen|0297:Zaltbommel|0299:Zevenaar|0301:Zutphen|0302:Nunspeet|0303:Dronten|0307:Amersfoort|0308:Baarn|0310:De Bilt|0312:Bunnik|0313:Bunschoten|0317:Eemnes|0321:Houten|0327:Leusden|0331:Lopik|0335:Montfoort|0339:Renswoude|0340:Rhenen|0342:Soest|0344:Utrecht|0345:Veenendaal|0351:Woudenberg|0352:Wijk bij Duurstede|0353:IJsselstein|0355:Zeist|0356:Nieuwegein|0358:Aalsmeer|0361:Alkmaar|0362:Amstelveen|0363:Amsterdam|0373:Bergen (NH.)|0375:Beverwijk|0376:Blaricum|0377:Bloemendaal|0383:Castricum|0384:Diemen|0385:Edam-Volendam|0388:Enkhuizen|0392:Haarlem|0394:Haarlemmermeer|0396:Heemskerk|0397:Heemstede|0399:Heiloo|0400:Den Helder|0402:Hilversum|0405:Hoorn|0406:Huizen|0415:Landsmeer|0417:Laren (NH.)|0420:Medemblik|0431:Oostzaan|0432:Opmeer|0437:Ouder-Amstel|0439:Purmerend|0441:Schagen|0448:Texel|0450:Uitgeest|0451:Uithoorn|0453:Velsen|0473:Zandvoort|0479:Zaanstad|0482:Alblasserdam|0484:Alphen aan den Rijn|0489:Barendrecht|0498:Drechterland|0502:Capelle aan den IJssel|0503:Delft|0505:Dordrecht|0512:Gorinchem|0513:Gouda|0518:'s-Gravenhage|0523:Hardinxveld-Giessendam|0531:Hendrik-Ido-Ambacht|0532:Stede Broec|0534:Hillegom|0537:Katwijk|0542:Krimpen aan den IJssel|0546:Leiden|0547:Leiderdorp|0553:Lisse|0556:Maassluis|0569:Nieuwkoop|0575:Noordwijk|0579:Oegstgeest|0589:Oudewater|0590:Papendrecht|0597:Ridderkerk|0599:Rotterdam|0603:Rijswijk (ZH.)|0606:Schiedam|0610:Sliedrecht|0613:Albrandswaard|0622:Vlaardingen|0626:Voorschoten|0627:Waddinxveen|0629:Wassenaar|0632:Woerden|0637:Zoetermeer|0638:Zoeterwoude|0642:Zwijndrecht|0654:Borsele|0664:Goes|0668:West Maas en Waal|0677:Hulst|0678:Kapelle|0687:Middelburg (Z.)|0703:Reimerswaal|0715:Terneuzen|0716:Tholen|0717:Veere|0718:Vlissingen|0736:De Ronde Venen|0737:Tytsjerksteradiel|0743:Asten|0744:Baarle-Nassau|0748:Bergen op Zoom|0753:Best|0755:Boekel|0757:Boxtel|0758:Breda|0762:Deurne|0765:Pekela|0766:Dongen|0770:Eersel|0772:Eindhoven|0777:Etten-Leur|0779:Geertruidenberg|0784:Gilze en Rijen|0785:Goirle|0794:Helmond|0796:'s-Hertogenbosch|0797:Heusden|0798:Hilvarenbeek|0809:Loon op Zand|0820:Nuenen, Gerwen en Nederwetten|0823:Oirschot|0824:Oisterwijk|0826:Oosterhout|0828:Oss|0840:Rucphen|0845:Sint-Michielsgestel|0847:Someren|0848:Son en Breugel|0851:Steenbergen|0852:Waterland|0855:Tilburg|0858:Valkenswaard|0861:Veldhoven|0865:Vught|0866:Waalre|0867:Waalwijk|0873:Woensdrecht|0879:Zundert|0880:Wormerland|0882:Landgraaf|0888:Beek (L.)|0889:Beesel|0893:Bergen (L.)|0899:Brunssum|0907:Gennep|0917:Heerlen|0928:Kerkrade|0935:Maastricht|0938:Meerssen|0944:Mook en Middelaar|0946:Nederweert|0957:Roermond|0965:Simpelveld|0971:Stein (L.)|0981:Vaals|0983:Venlo|0984:Venray|0986:Voerendaal|0988:Weert|0994:Valkenburg aan de Geul|0995:Lelystad|1507:Horst aan de Maas|1509:Oude IJsselstreek|1525:Teylingen|1581:Utrechtse Heuvelrug|1586:Oost Gelre|1598:Koggenland|1621:Lansingerland|1640:Leudal|1641:Maasgouw|1652:Gemert-Bakel|1655:Halderberge|1658:Heeze-Leende|1659:Laarbeek|1667:Reusel-De Mierden|1669:Roerdalen|1674:Roosendaal|1676:Schouwen-Duiveland|1680:Aa en Hunze|1681:Borger-Odoorn|1690:De Wolden|1695:Noord-Beveland|1696:Wijdemeren|1699:Noordenveld|1700:Twenterand|1701:Westerveld|1705:Lingewaard|1706:Cranendonck|1708:Steenwijkerland|1709:Moerdijk|1711:Echt-Susteren|1714:Sluis|1719:Drimmelen|1721:Bernheze|1723:Alphen-Chaam|1724:Bergeijk|1728:Bladel|1729:Gulpen-Wittem|1730:Tynaarlo|1731:Midden-Drenthe|1734:Overbetuwe|1735:Hof van Twente|1740:Neder-Betuwe|1742:Rijssen-Holten|1771:Geldrop-Mierlo|1773:Olst-Wijhe|1774:Dinkelland|1783:Westland|1842:Midden-Delfland|1859:Berkelland|1876:Bronckhorst|1883:Sittard-Geleen|1884:Kaag en Braassem|1891:Dantumadiel|1892:Zuidplas|1894:Peel en Maas|1895:Oldambt|1896:Zwartewaterland|1900:Súdwest-Fryslân|1901:Bodegraven-Reeuwijk|1903:Eijsden-Margraten|1904:Stichtse Vecht|1911:Hollands Kroon|1916:Leidschendam-Voorburg|1924:Goeree-Overflakkee|1926:Pijnacker-Nootdorp|1930:Nissewaard|1931:Krimpenerwaard|1940:De Fryske Marren|1942:Gooise Meren|1945:Berg en Dal|1948:Meierijstad|1949:Waadhoeke|1950:Westerwolde|1952:Midden-Groningen|1954:Beekdaelen|1955:Montferland|1959:Altena|1960:West Betuwe|1961:Vijfheerenlanden|1963:Hoeksche Waard|1966:Het Hogeland|1969:Westerkwartier|1970:Noardeast-Fryslân|1978:Molenlanden|1979:Eemsdelta|1980:Dijk en Waard|1982:Land van Cuijk|1991:Maashorst|1992:Voorne aan Zee";
+  const ALIAS = { 'Den Haag': '0518', 'Den Bosch': '0796' };
+  const GM = GMRAW.split('|').map(x => { const i = x.indexOf(':'); return { c: x.slice(0, i), n: x.slice(i + 1) }; })
+    .sort((a, b) => a.n.replace(/^'s-/, '').localeCompare(b.n.replace(/^'s-/, ''), 'nl'));
+  const byName = new Map(GM.map(g => [g.n.toLowerCase(), g]));
+  Object.entries(ALIAS).forEach(([a, c]) => byName.set(a.toLowerCase(), GM.find(g => g.c === c)));
+  $('#gmList').innerHTML = GM.map(g => `<option value="${esc(g.n)}"></option>`).join('') + Object.keys(ALIAS).map(a => `<option value="${esc(a)}"></option>`).join('');
+  // Naam in het CVDR: de CBS-naam, met de bekende afwijkingen (bronnenregister: Hengelo (O.) → Hengelo, Bergen (NH.) → Bergen (NH)).
+  function cvdrNamen(n) {
+    const m = n.match(/^(.*) \(([A-Za-z]+)\.\)$/);
+    return m ? [m[1] + ' (' + m[2] + ')', m[1], n] : [n];
+  }
+
+  // ---------- wat de raad moet hebben ----------
+  // k, naam, grondslag (tekst), grondslag in de metadata (regex op resourceIdentifier), titel (regex), uitsluiting in de titel, telt in een verzamelverordening werk en inkomen
+  const PW = /BWBR0015703&artikel=(8|8a|47)(&|$)/;
+  const VERPLICHT = [
+    { k: 'fin', n: 'Financiële verordening', g: 'Gemeentewet, art. 212', s: /BWBR0005416&artikel=212(&|$)/, t: /financi[eë]le (beheers)?verordening|verordening financi[eë]l|verordening.*\b212\b/i },
+    { k: 'con', n: 'Controleverordening', g: 'Gemeentewet, art. 213', s: /BWBR0005416&artikel=213(&|$)/, t: /controleverordening|verordening.*controle.*financi|verordening.*\b213\b(?!a)/i },
+    { k: 'doe', n: 'Onderzoeken doelmatigheid en doeltreffendheid', g: 'Gemeentewet, art. 213a', s: /BWBR0005416&artikel=213a/, t: /213a|doelmatigheid/i },
+    { k: 'rek', n: 'Rekenkamer', g: 'Gemeentewet, art. 81a e.v.', s: /BWBR0005416&artikel=81[a-o]+(&|$)/, t: /rekenkamer/i, x: /reglement van orde|ombudsman/i },
+    { k: 'rvo', n: 'Reglement van orde van de raad', g: 'Gemeentewet, art. 16', s: /BWBR0005416&artikel=16(&|$)/, t: /reglement van orde/i, x: /college|rekenkamer|adviescommissie|bezwaar/i },
+    { k: 'fra', n: 'Ambtelijke bijstand en fractieondersteuning', g: 'Gemeentewet, art. 33', s: /BWBR0005416&artikel=33(&|$)/, t: /fractie|ambtelijke bijstand/i },
+    { k: 'par', n: 'Participatie of inspraak', g: 'Gemeentewet, art. 150', s: /BWBR0005416&artikel=150(&|$)/, t: /participatieverordening|inspraakverordening|inspraak- en participatieverordening|verordening (burger)?participatie(?!wet)/i, x: /adviesraad|cli[eë]nt/i },
+    { k: 'wmo', n: 'Maatschappelijke ondersteuning (Wmo)', g: 'Wmo 2015, art. 2.1.3', s: /BWBR0035362&artikel=2\.1\.3/, t: /verordening.*(maatschappelijke ondersteuning|wmo)|wmo-verordening/i, x: /adviesraad|participatie|cli[eë]nt|raad\b/i },
+    { k: 'jeu', n: 'Jeugdhulp', g: 'Jeugdwet, art. 2.9', s: /BWBR0034925&artikel=2\.9(&|$)/, t: /verordening.*jeugd|jeugd.*verordening/i, x: /adviesraad|participatie|cli[eë]nt/i },
+    { k: 'iit', n: 'Individuele inkomenstoeslag', g: 'Participatiewet, art. 8', t: /inkomenstoeslag/i, v: 1 },
+    { k: 'rei', n: 'Re-integratie', g: 'Participatiewet, art. 8a', s: /BWBR0015703&artikel=8a(&|$)/, t: /re-?integratie/i, x: /tegenprestatie/i, v: 1 },
+    { k: 'afs', n: 'Afstemming of maatregelen', g: 'Participatiewet, art. 8', t: /afstemming|maatregel(en)?verordening|verordening maatregelen|maatregelen en handhaving/i, v: 1 },
+    { k: 'cli', n: 'Cliëntenparticipatie', g: 'Participatiewet, art. 47', s: /BWBR0015703&artikel=47(&|$)/, t: /cli[eë]ntenparticipatie|cli[eë]ntenraad|cli[eë]ntparticipatie|participatieraad|adviesraad sociaal|sociale (advies)?raad/i, v: 1 },
+    { k: 'llv', n: 'Leerlingenvervoer', g: 'WPO, art. 4', s: /BWBR0003420&artikel=4(&|$)/, t: /leerlingenvervoer/i, x: /adviesraad|commissie/i },
+    { k: 'ohv', n: 'Voorzieningen huisvesting onderwijs', g: 'WPO, art. 102', s: /BWBR0003420&artikel=102(&|$)/, t: /voorziening(en)? huisvesting onderwijs|onderwijshuisvesting/i, x: /procedure|overleg/i },
+    { k: 'afv', n: 'Afvalstoffenverordening', g: 'Wet milieubeheer, art. 10.23', s: /BWBR0003245&artikel=10\.23(&|$)/, t: /afvalstoffenverordening/i },
+    { k: 'arc', n: 'Archiefverordening', g: 'Archiefwet 1995, art. 30 (vanaf 2027 de Archiefwet 2026)', s: /BWBR0007376&artikel=30(&|$)/, t: /archiefverordening/i },
+    { k: 'hvv', n: 'Huisvestingsverordening', g: 'Huisvestingswet 2014, art. 4 (verplicht met urgentieregeling vanaf 1 januari 2028)', s: /BWBR0035303&artikel=4(&|$)/, t: /huisvestingsverordening/i, x: /onderwijs/i }
+  ];
+  const VERZAMEL = /verzamelverordening/i;
+  const WEGLATEN = /^(mandaatbesluit|beleidsregel|nadere regel|uitvoeringsregel|besluit van het college)|tot wijziging|wijzigingsverordening|^wijziging|heffing|belasting|leges|tarieven/i;
+
+  // ---------- ophalen ----------
+  async function haal(url) {
+    let last;
+    for (let i = 0; i < 3; i++) {
+      const ac = new AbortController(); const to = setTimeout(() => ac.abort(), 30000);
+      try { const r = await fetch(url, { signal: ac.signal }); if (!r.ok) throw new Error('HTTP ' + r.status); return await r.text(); }
+      catch (e) { last = e; if (i < 2) await new Promise(res => setTimeout(res, 800 * (i + 1))); }
+      finally { clearTimeout(to); }
+    }
+    throw last;
+  }
+  const dp = new DOMParser();
+  function lees(xml) {
+    const d = dp.parseFromString(xml, 'text/xml');
+    const n = +((d.getElementsByTagNameNS('*', 'numberOfRecords')[0] || {}).textContent || 0);
+    const recs = [...d.getElementsByTagNameNS('*', 'recordData')].map(e => {
+      const g = nm => { const x = e.getElementsByTagNameNS('*', nm)[0]; return x ? x.textContent.trim() : ''; };
+      const cr = e.getElementsByTagNameNS('*', 'creator')[0];
+      return {
+        id: g('identifier'), t: g('title'), alt: g('alternative'), rat: g('isRatifiedBy'),
+        crs: cr ? cr.getAttribute('scheme') || '' : '', org: g('organisatietype'),
+        inw: g('inwerkingtredingDatum'), uit: g('uitwerkingtredingDatum'),
+        src: [...e.getElementsByTagNameNS('*', 'source')].map(s => (s.getAttribute('resourceIdentifier') || '') + ' | ' + s.textContent.trim()),
+        url: g('preferred_url'), xml: g('publicatieurl_xml')
+      };
+    });
+    return { n, recs };
+  }
+  // Ophalen in delen van hoogstens 1.000, gesplitst op de datum van inwerkingtreding.
+  // Bladeren met startRecord is bij deze dienst niet betrouwbaar (lege of herhaalde pagina's, getest 20 dec 2026).
+  const IW = 'overheidrg.inwerkingtredingDatum';
+  const dag = ms => new Date(ms).toISOString().slice(0, 10);
+  async function deel(basis, van, tot, teller) {
+    const q = basis + (van ? ` and ${IW}>="${van}"` : '') + (tot ? ` and ${IW}<"${tot}"` : '');
+    for (let poging = 0; poging < 3; poging++) {
+      const r = lees(await haal(SRU + '1&query=' + encodeURIComponent(q)));
+      if (r.n > 1000) {
+        const a = Date.parse((van || '1800-01-01') + 'T00:00:00Z'), b = Date.parse((tot || '2100-01-01') + 'T00:00:00Z');
+        const mid = dag(a + Math.floor((b - a) / 2 / 864e5) * 864e5);
+        if (mid === van || mid === tot) throw new Error('Te veel regelingen op één dag');
+        return (await deel(basis, van, mid, teller)).concat(await deel(basis, mid, tot, teller));
+      }
+      if (r.recs.length === r.n) { teller(r.n); return r.recs; }
+      await new Promise(res => setTimeout(res, 600 * (poging + 1)));
+    }
+    throw new Error('Onvolledig antwoord van de zoekdienst');
+  }
+  async function regelgeving(g, voortgang) {
+    for (const naam of cvdrNamen(g.n)) {
+      const basis = 'dcterms.creator="' + naam + '"';
+      const totaal = lees(await haal(SRU1 + '1&query=' + encodeURIComponent(basis))).n;
+      if (!totaal) continue;
+      let binnen = 0;
+      voortgang(0, totaal);
+      let alle = await deel(basis, null, null, n => { binnen += n; voortgang(Math.min(binnen, totaal), totaal); });
+      const uniek = new Map(alle.map(r => [r.id, r]));
+      alle = [...uniek.values()];
+      const volledig = alle.length >= totaal;
+      alle = alle.filter(r => r.org === 'Gemeente' || /Gemeente/.test(r.crs));
+      if (alle.length) return { naam, recs: alle, totaal, volledig };
+    }
+    return { naam: g.n, recs: [], totaal: 0, volledig: true };
+  }
+
+  // per regeling de geldende versie; doorRaad: minstens één versie door de raad vastgesteld
+  function geldend(recs) {
+    const w = new Map();
+    recs.forEach(r => { const k = r.id.split('_')[0]; if (!w.has(k)) w.set(k, []); w.get(k).push(r); });
+    const uit = [];
+    w.forEach((vs, k) => {
+      const c = vs.filter(v => v.inw && v.inw <= VANDAAG && (!v.uit || v.uit > VANDAAG)).sort((a, b) => a.inw < b.inw ? 1 : -1)[0];
+      if (!c) return;
+      const titel = (c.alt || c.t).replace(/^["“]+|["”]+$/g, '');
+      if (WEGLATEN.test(c.t) || WEGLATEN.test(titel)) return;
+      const src = [...new Set(vs.flatMap(v => v.src))];
+      uit.push({ ...c, titel, sinds: vs.map(v => v.inw).filter(Boolean).sort()[0], srcAlle: src, doorRaad: vs.some(v => /raad/i.test(v.rat)) });
+    });
+    return uit;
+  }
+
+  function zoek(regs, o) {
+    const kand = [];
+    regs.forEach(r => {
+      const tt = r.t + ' ' + r.alt;
+      const s = r.srcAlle.join(' ');
+      if (o.x && o.x.test(tt)) return;
+      const T = o.t.test(tt);
+      const S = o.s ? o.s.test(s) : false;
+      const V = o.v && VERZAMEL.test(tt) && (PW.test(s) || /participatiewet|werk en inkomen|\bpw\b/i.test(tt));
+      if (!T && !S && !V) return;
+      if (!r.doorRaad && !T) return; // van het college alleen bij een titel die de verordening noemt
+      kand.push({ r, score: (r.doorRaad ? 8 : 0) + (T ? 4 : 0) + (S ? 2 : 0) + (V ? 1 : 0) + (o.v && /participatiewet|\bpw\b/i.test(tt) ? 1 : 0), V: V && !T });
+    });
+    kand.sort((a, b) => b.score - a.score || (a.r.sinds < b.r.sinds ? 1 : -1));
+    // Ook bij een titelvondst: alleen kandidaten met dezelfde soort match tellen als "ook als geldend"
+    const top = kand[0];
+    const ook = top ? kand.slice(1).filter(k => k.r.doorRaad === top.r.doorRaad && (k.score % 8 >= 4 || (top.score % 8 < 4 && k.score === top.score))).map(k => k.r) : [];
+    return top ? { r: top.r, V: top.V, ook } : null;
+  }
+
+  async function urgentie(r) {
+    if (!r || !r.xml) return null;
+    const t = (await haal(r.xml)).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+    const n = (t.match(/urgent/gi) || []).length;
+    const kop = (t.match(/\b(Hoofdstuk|Paragraaf|Afdeling|§)\s*[0-9A-Za-z.]+\s+[^.;:]{0,30}?urgent[a-z]{0,6}/i) || [''])[0].trim();
+    return { n, kop };
+  }
+
+  // ---------- thema ----------
+  try { const t = localStorage.getItem('jl-theme'); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+  $('#themeBtn').addEventListener('click', () => {
+    const dark = document.documentElement.dataset.theme ? document.documentElement.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+    document.documentElement.dataset.theme = dark ? 'light' : 'dark';
+    try { localStorage.setItem('jl-theme', document.documentElement.dataset.theme); } catch (e) {}
+  });
+
+  // ---------- staat ----------
+  let S = null;
+  const toon = (sel, aan) => document.querySelectorAll(sel).forEach(e => { e.hidden = !aan; });
+  async function kies(g) {
+    S = { g, regs: null, B: null, urg: null, urgFout: false, opgehaald: null };
+    const mijn = S;
+    $('#gmInput').value = g.n;
+    try { localStorage.setItem('jl-gemeente', g.c); } catch (e) {}
+    history.replaceState(null, '', '#gm=' + g.c);
+    zetLinks();
+    $('#intro').hidden = true; $('#result').hidden = false; $('#melding').hidden = true;
+    toon('#lead, #kopA, #kopB, #panelB, #herken, #uitleg', false);
+    $('#blokA').innerHTML = ''; $('#foot').innerHTML = '';
+    $('#laden').hidden = false; $('#ladenBar').style.width = '5%';
+    $('#ladenTekst').textContent = `Regelgeving van ${g.n} ophalen bij overheid.nl…`;
+    try {
+      const res = await regelgeving(g, (a, n) => {
+        if (S !== mijn) return;
+        $('#ladenBar').style.width = (n ? Math.max(5, Math.round(90 * a / n)) : 90) + '%';
+        $('#ladenTekst').textContent = `Regelgeving van ${g.n} ophalen bij overheid.nl: ${nf.format(a)} van ${nf.format(n)} versies…`;
+      });
+      if (S !== mijn) return;
+      S.opgehaald = new Date();
+      S.naam = res.naam; S.nRecs = res.recs.length; S.volledig = res.volledig;
+      S.regs = geldend(res.recs);
+      S.B = {}; VERPLICHT.forEach(o => { S.B[o.k] = zoek(S.regs, o); });
+      const h = S.B.hvv;
+      if (h) {
+        $('#ladenTekst').textContent = 'Tekst van de huisvestingsverordening lezen…';
+        try { S.urg = await urgentie(h.r); } catch (e) { S.urgFout = true; }
+        if (S !== mijn) return;
+      }
+    } catch (e) {
+      if (S !== mijn) return;
+      $('#laden').hidden = true;
+      $('#meldingTekst').textContent = 'De regelgeving kon niet worden opgehaald bij overheid.nl. Probeer het zo opnieuw.';
+      $('#melding').hidden = false;
+      return;
+    }
+    $('#laden').hidden = true;
+    if (!S.volledig) { $('#meldingTekst').textContent = 'Niet alle versies konden bij overheid.nl worden opgehaald. Een verordening kan daardoor als niet gevonden staan. Probeer het opnieuw.'; $('#melding').hidden = false; }
+    render();
+  }
+
+  // ---------- teksten ----------
+  const link = r => `<a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.titel)}</a>`;
+  const sinds = r => `geldt sinds ${datum(r.sinds)}${r.inw && r.inw !== r.sinds ? `, laatst gewijzigd ${datum(r.inw)}` : ''}`;
+  const NA = '2027-01-01';
+
+  function blokA() {
+    const B = S.B, g = S.g;
+    const kaart = (titel, wet, term, nu, leeg) => `<article class="opdr${leeg ? ' leeg' : ''}"><h3>${titel}</h3><p class="wet">${wet}</p><span class="term">${term}</span><p class="nu">${nu}</p></article>`;
+    const uit = [];
+    // 1. Huisvestingsverordening met urgentieregeling
+    {
+      const h = B.hvv; let nu;
+      if (!h) nu = `Geen huisvestingsverordening van ${esc(g.n)} gevonden in de lokale regelgeving. Een regionale verordening of een verordening van een andere gemeente zoekt deze pagina niet.`;
+      else {
+        const u = S.urg;
+        const ut = S.urgFout ? 'De tekst kon niet worden gelezen.'
+          : !u ? 'De tekst staat niet in de gegevens.'
+          : u.n ? `Het woord urgentie komt ${nf.format(u.n)} keer in de verordening voor${u.kop ? ` (${esc(u.kop)})` : ''}.`
+          : 'Het woord urgentie komt in de verordening niet voor.';
+        nu = `${link(h.r)}, ${sinds(h.r)}. ${ut}${h.r.doorRaad ? '' : ' In het CVDR staat de verordening als vastgesteld door het college, niet door de raad.'}`;
+      }
+      uit.push(kaart('Huisvestingsverordening met urgentieregeling', 'Wet versterking regie volkshuisvesting, in werking sinds 1 juli 2026. Elke gemeente heeft een huisvestingsverordening met een urgentieregeling voor de groepen die de wet aanwijst.', 'Uiterlijk 1 januari 2028', nu, !h || (S.urg && !S.urg.n)));
+    }
+    // 2. Archiefverordening
+    {
+      const a = B.arc; let nu;
+      if (!a) nu = 'Geen archiefverordening gevonden in de lokale regelgeving.';
+      else {
+        const oud = a.r.srcAlle.some(s => /BWBR0007376/.test(s));
+        const w = oud ? 'Vastgesteld onder de Archiefwet 1995.' : a.r.sinds >= NA ? 'Vastgesteld na de inwerkingtreding van de Archiefwet 2026.' : 'Vastgesteld vóór 1 januari 2027; de grondslag staat niet in de gegevens.';
+        nu = `${link(a.r)}, ${sinds(a.r)}. ${w}`;
+      }
+      uit.push(kaart('Archiefverordening', 'Archiefwet 2026, in werking op 1 januari 2027. De raad stelt een nieuwe archiefverordening vast; daarna stelt het college de beheerregeling informatiehuishouding vast.', 'Zo snel mogelijk in 2027 (advies VNG)', nu, !a));
+    }
+    // 3. Verordening maatregelen
+    {
+      const m = B.afs; let nu;
+      if (!m) nu = 'Geen afstemmingsverordening of verordening maatregelen gevonden in de lokale regelgeving.';
+      else if (m.V) nu = `Geregeld in ${link(m.r)}, ${sinds(m.r)}. Welk deel van de verzamelverordening de maatregelen regelt, staat niet in de gegevens.`;
+      else {
+        const nieuw = /maatregelen/i.test(m.r.titel);
+        nu = `${link(m.r)}, ${sinds(m.r)}. ${nieuw ? (m.r.sinds >= NA ? 'Een verordening maatregelen van na 1 januari 2027.' : 'Een verordening maatregelen, vastgesteld vóór 1 januari 2027.') : 'Een afstemmingsverordening: de vorm van vóór de Wet handhaving sociale zekerheid.'}`;
+      }
+      uit.push(kaart('Verordening maatregelen', 'Wet handhaving sociale zekerheid, in werking op 1 januari 2027. De verordening maatregelen Participatiewet, IOAW en IOAZ vervangt de afstemmingsverordening (VNG-model).', 'Vanaf 1 januari 2027', nu, !m));
+    }
+    // 4. Re-integratieverordening
+    {
+      const r = B.rei; let nu;
+      if (!r) nu = 'Geen re-integratieverordening gevonden in de lokale regelgeving.';
+      else nu = `${r.V ? 'Geregeld in ' : ''}${link(r.r)}, ${sinds(r.r)}. ${r.r.sinds >= NA ? 'Vastgesteld na 1 januari 2027.' : 'Vastgesteld vóór 1 januari 2027.'}${r.V ? ' Welk deel van de verzamelverordening de re-integratie regelt, staat niet in de gegevens.' : ''}`;
+      uit.push(kaart('Re-integratieverordening', 'Wet handhaving sociale zekerheid en de Participatiewet in balans. Het VNG heeft een nieuwe modelverordening uitgebracht; gemeenten vervangen hun re-integratieverordening.', 'Vanaf 1 januari 2027', nu, !r));
+    }
+    // 5. Maatschappelijke participatie
+    {
+      const regs = S.regs.filter(r => r.doorRaad && /tegenprestatie|maatschappelijke participatie/i.test(r.t + ' ' + r.alt) && !/kinderen/i.test(r.t));
+      const mp = regs.filter(r => /maatschappelijke participatie/i.test(r.t + ' ' + r.alt)).sort((a, b) => a.sinds < b.sinds ? 1 : -1)[0];
+      const tp = regs.filter(r => /tegenprestatie/i.test(r.t + ' ' + r.alt)).sort((a, b) => a.sinds < b.sinds ? 1 : -1)[0];
+      let nu;
+      if (mp) nu = `${link(mp)}, ${sinds(mp)}.${tp ? ` Daarnaast staat ${link(tp)} nog als geldend vermeld.` : ''}`;
+      else if (tp) nu = `Geen verordening maatschappelijke participatie gevonden. ${link(tp)} (${sinds(tp)}) staat nog als geldend vermeld.`;
+      else nu = 'Geen verordening maatschappelijke participatie of tegenprestatie gevonden. Een verzamelverordening werk en inkomen kan het regelen; dat staat niet in de gegevens.';
+      uit.push(kaart('Ondersteuning bij maatschappelijke participatie', 'Participatiewet in balans. De tegenprestatie vervalt; de raad stelt bij verordening regels voor ondersteuning bij maatschappelijke participatie (VNG).', 'Geen datum gevonden', nu, !mp));
+    }
+    $('#blokA').innerHTML = uit.join('');
+  }
+
+  function blokB() {
+    const B = S.B;
+    const n = VERPLICHT.filter(o => B[o.k]).length;
+    $('#rowCount').textContent = `${n} van de ${VERPLICHT.length} gevonden`;
+    const rij = o => {
+      const f = B[o.k];
+      if (!f) return `<tr><td>${esc(o.n)}<br><span class="gr">${esc(o.g)}</span></td><td class="niet">niet gevonden</td><td class="status niet">—</td></tr>`;
+      const ook = f.ook.length ? `<span class="ook">Ook als geldend vermeld: ${f.ook.map(r => `<a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.titel)}</a> (sinds ${datum(r.sinds)})`).join('; ')}</span>` : '';
+      const opm = f.V ? '<span class="ook">In een verzamelverordening; welk deel dit regelt, staat niet in de gegevens.</span>' : '';
+      const col = f.r.doorRaad ? '' : '<span class="ook">In het CVDR staat deze verordening als vastgesteld door het college, niet door de raad.</span>';
+      return `<tr><td>${esc(o.n)}<br><span class="gr">${esc(o.g)}</span></td><td class="ok">gevonden</td><td class="status">${link(f.r)}<br><span class="gr">${esc(sinds(f.r))}</span>${opm}${col}${ook}</td></tr>`;
+    };
+    $('#tblWrap').innerHTML = `<table class="vk"><thead><tr><th>Verordening en grondslag</th><th>In de lokale regelgeving</th><th>Wat er geldt</th></tr></thead><tbody>${VERPLICHT.map(rij).join('')}</tbody></table>`;
+    return n;
+  }
+
+  function render() {
+    const g = S.g;
+    const n = blokB();
+    $('#leadBig').textContent = `${g.n}: ${n} van de ${VERPLICHT.length} verplichte verordeningen gevonden`;
+    $('#leadSub').textContent = `in ${nf.format(S.regs.filter(r => r.doorRaad).length)} geldende regelingen van de raad in de lokale regelgeving, opgehaald op ${S.opgehaald.toLocaleString('nl-NL', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' })}`;
+    $('#kopBtitel').textContent = `Verplichte verordeningen in ${g.n}`;
+    blokA();
+    toon('#lead, #kopA, #kopB, #panelB, #herken, #uitleg', true);
+    renderVoet();
+  }
+
+  // ---------- CSV ----------
+  function csvDownload(naam, kop, rows) {
+    const q = v => { const s = String(v == null ? '' : v); return /[";\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+    const txt = '\ufeff' + [kop].concat(rows).map(r => r.map(q).join(';')).join('\r\n');
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([txt], { type: 'text/csv;charset=utf-8' }));
+    a.download = naam; document.body.appendChild(a); a.click();
+    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  }
+  $('#csvBtn').addEventListener('click', () => {
+    if (!S || !S.B) return;
+    const bron = `CVDR (KOOP) via zoekservice.overheid.nl, CC0, opgehaald ${S.opgehaald.toISOString().slice(0, 16).replace('T', ' ')}; bewerking Josephine Linders, ${PRODUCT} ${VERSIE}`;
+    csvDownload(`open-data-atelier-verordeningen-${slug(S.g.n)}.csv`,
+      ['gemeentecode', 'gemeente', 'verordening', 'grondslag', 'gevonden', 'titel', 'cvdr', 'geldt_sinds', 'laatste_versie_sinds', 'vastgesteld_door', 'in_verzamelverordening', 'ook_als_geldend', 'link', 'urgentie_in_tekst', 'bron'],
+      VERPLICHT.map(o => {
+        const f = S.B[o.k];
+        const u = o.k === 'hvv' && f && S.urg ? S.urg.n : '';
+        return ['GM' + S.g.c, S.g.n, o.n, o.g, f ? 'ja' : 'niet gevonden', f ? f.r.titel : '', f ? f.r.id : '', f ? f.r.sinds : '', f ? f.r.inw : '', f ? (f.r.doorRaad ? 'gemeenteraad' : f.r.rat) : '', f && f.V ? 'ja' : '', f ? f.ook.map(r => r.id + ' ' + r.titel).join(' | ') : '', f ? f.r.url : '', u, bron];
+      }));
+  });
+
+  // ---------- herken je je gemeente niet? ----------
+  function renderHerken() {
+    const m = document.getElementById('herkenMail'), gh = document.getElementById('herkenGh'); if (!m || !gh) return;
+    const g = S && S.g;
+    const titel = PRODUCT + (g ? ' – ' + g.n : '');
+    const body = 'Pagina: ' + location.href + '\nVersie: ' + VERSIE + '\nGemeente: ' + (g ? g.n + ' (' + g.c + ')' : '') +
+      '\n\nWelke verordening of welk deel van de pagina:\n\nWat de pagina laat zien:\n\nWat je verwacht, en waar die verordening te vinden is:\n';
+    m.href = 'mailto:' + ['joselin', 'live.nl'].join('@') + '?subject=' + encodeURIComponent('Melding ' + titel) + '&body=' + encodeURIComponent(body);
+    gh.href = 'https://github.com/josephinal/josephinal.github.io/issues/new?title=' + encodeURIComponent(titel + ': ') + '&body=' + encodeURIComponent(body);
+  }
+  function renderVoet() {
+    renderHerken();
+    const nu = S.opgehaald.toLocaleString('nl-NL', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+    $('#foot').innerHTML = `Bron: Centrale Voorziening Decentrale Regelgeving (CVDR, KOOP), CC0. ${nf.format(S.nRecs)} versies op naam van ${esc(S.naam)} live opgevraagd bij <a href="https://zoekservice.overheid.nl" target="_blank" rel="noopener">zoekservice.overheid.nl</a> op ${nu}; tekst van de huisvestingsverordening uit de repository officiële overheidspublicaties. Wettelijke opdrachten en termijnen: VNG, stand 20 december 2026.<br>Josephine Linders · ${PRODUCT} · versie ${VERSIE}`;
+  }
+
+  $('#retryBtn').addEventListener('click', () => S && kies(S.g));
+
+  // ---------- links met de gemeente ----------
+  function zetLinks() {
+    const c = S && S.g.c; if (!c) return;
+    [['#naarSub', 'subsidies.html#gm=' + c], ['#naarMin', 'minimaregelingen.html#gm=' + c], ['#naarSh', 'sociale-huur.html#gm=' + c]]
+      .forEach(([s, h]) => { const a = $(s); if (a) a.href = h; });
+  }
+
+  // ---------- start ----------
+  $('#pickForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const g = byName.get($('#gmInput').value.trim().toLowerCase());
+    if (g) kies(g); else { $('#gmInput').setCustomValidity('Kies een gemeente uit de lijst'); $('#gmInput').reportValidity(); }
+  });
+  $('#gmInput').addEventListener('input', () => {
+    $('#gmInput').setCustomValidity('');
+    const g = byName.get($('#gmInput').value.trim().toLowerCase());
+    if (g && (!S || S.g !== g)) kies(g);
+  });
+  document.querySelectorAll('#snel [data-gm]').forEach(b => b.addEventListener('click', () => { const g = GM.find(x => x.c === b.dataset.gm); if (g) kies(g); }));
+  let bewaard = null; try { bewaard = localStorage.getItem('jl-gemeente'); } catch (e) {}
+  const h = (location.hash.match(/gm=?(\d{4})/i) || [])[1] || bewaard;
+  const g0 = h && GM.find(g => g.c === h);
+  if (g0) kies(g0);
+})();
+</script>
+<!-- Bronvermelding: kant-en-klare verwijzing naar deze pagina -->
+<script>
+(function () {
+  function tekst() {
+    var d = new Date().toLocaleDateString('nl-NL', { day: 'numeric', month: 'long', year: 'numeric' });
+    var t = document.title.replace(/\s*[·|–-]\s*Josephine Linders\s*$/, '');
+    return 'Josephine Linders (2026). ' + t + '. ' + location.href + ' (geraadpleegd op ' + d + ').';
+  }
+  function bouw() {
+    var anker = document.querySelector('footer') || document.body.lastElementChild;
+    if (!anker || document.getElementById('citeer')) return;
+    var p = document.createElement('p');
+    p.id = 'citeer';
+    p.style.cssText = 'font-size:.82em;opacity:.8;margin:1.2em 0 2em;line-height:1.5;overflow-wrap:anywhere';
+    var s = document.createElement('span');
+    var k = document.createElement('button');
+    k.type = 'button';
+    k.textContent = 'Kopieer bronvermelding';
+    k.style.cssText = 'margin-left:.6em;font:inherit;font-size:.95em;padding:.15em .6em;cursor:pointer;border:1px solid currentColor;border-radius:4px;background:transparent;color:inherit';
+    function vul() { s.textContent = 'Citeer deze pagina: ' + tekst(); }
+    k.addEventListener('click', function () {
+      var v = tekst();
+      function ok() { k.textContent = 'Gekopieerd'; setTimeout(function () { k.textContent = 'Kopieer bronvermelding'; }, 1800); }
+      try {
+        if (navigator.clipboard) { navigator.clipboard.writeText(v).then(ok, function () { window.prompt('Kopieer de bronvermelding:', v); }); }
+        else { window.prompt('Kopieer de bronvermelding:', v); }
+      } catch (e) { window.prompt('Kopieer de bronvermelding:', v); }
+    });
+    vul();
+    window.addEventListener('hashchange', vul);
+    p.appendChild(s); p.appendChild(k);
+    anker.after(p);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bouw); else bouw();
+})();
+</script>
+<script>
+/* Toegankelijkheid: tabel bedienbaar met toetsenbord, kaartvlakken geen tabstops (de tabel is de toetsenbordroute). */
+(function () {
+  var RIJ = 'tbody tr.klik';
+  var w = document.getElementById('tblWrap'), m = null;
+  var laatst = null;
+  function verrijk() {
+    w.querySelectorAll('th').forEach(function (th) {
+      var s = th.getAttribute('style') || '';
+      if (th.querySelector('.kolomknop') || !(th.dataset.k || th.dataset.sort) || /cursor:\s*default/.test(s)) return;
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'kolomknop';
+      while (th.firstChild) b.appendChild(th.firstChild);
+      th.appendChild(b);
+    });
+    w.querySelectorAll(RIJ).forEach(function (tr) {
+      if (tr.classList.contains('gm') || tr.querySelector('.rijknop')) return;
+      var td = Array.prototype.find.call(tr.cells, function (c) { return c.textContent.trim() && !c.querySelector('a,button,input,select'); });
+      if (!td) return;
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'rijknop';
+      while (td.firstChild) b.appendChild(td.firstChild);
+      td.appendChild(b);
+    });
+    if (laatst && document.activeElement === document.body) {
+      if (laatst === 'rij') { var r = w.querySelector('.rijknop'); if (r) r.focus(); }
+      else { var d = w.querySelector(laatst); var k = d && d.querySelector('.kolomknop'); if (k) k.focus(); }
+    }
+    laatst = null;
+  }
+  if (w) {
+    w.addEventListener('focusin', function (e) {
+      var th = e.target.closest && e.target.closest('th');
+      laatst = th ? (th.dataset.k ? 'th[data-k="' + th.dataset.k + '"]' : 'th[data-sort="' + th.dataset.sort + '"]') : (e.target.classList.contains('rijknop') ? 'rij' : null);
+    });
+    new MutationObserver(verrijk).observe(w, { childList: true });
+    verrijk();
+  }
+  if (m) {
+    var uit = function () { m.querySelectorAll('path.leaflet-interactive').forEach(function (p) { if (p.getAttribute('tabindex') !== '-1') p.setAttribute('tabindex', '-1'); }); };
+    new MutationObserver(uit).observe(m, { childList: true, subtree: true, attributes: true, attributeFilter: ['tabindex'] });
+    uit();
+    if (m.getAttribute('aria-label')) m.setAttribute('aria-label', m.getAttribute('aria-label') + '; dezelfde gegevens staan in de tabel');
+  }
+})();
+</script>
+</body>
+</html>
