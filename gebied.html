@@ -226,6 +226,11 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
 .opv .card p { margin: 0; font-size: .92rem; }
 .opv .card .kant { font-size: .82rem; color: var(--muted); }
 .duo2 { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+:root { --n0: #d3e4da; --n1: #f0cd3c; --n2: #ec8a2b; --n3: #cc3b31; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --n0: #31493d; --n1: #cfae2c; --n2: #d9772a; --n3: #d8574c; } }
+:root[data-theme="dark"] { --n0: #31493d; --n1: #cfae2c; --n2: #d9772a; --n3: #d8574c; }
+.netleg { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: .82rem; color: var(--muted); margin: 4px 0; }
+.netsw { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -1px; margin-right: 6px; border: 1px solid var(--line); }
 @media (min-width: 900px) { .duo2 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .balk { display: flex; height: 22px; border-radius: 3px; overflow: hidden; background: var(--sunk); gap: 2px; }
 .balk i { display: block; height: 100%; min-width: 2px; }
@@ -361,6 +366,7 @@ td.nrs { max-width: 60ch; overflow-wrap: anywhere; }
   <section class="intro" id="intro">
     <p>Een gebiedsontwikkeling, een bedrijventerrein of een campus houdt zich niet aan de grenzen van één wijk. Kies een gemeente en stel zelf een gebied samen: uit bedrijventerreinen van het landelijke register, uit buurten, of open een van de innovatiedistricten, gebieden waar een stad wonen, werken, leren en onderzoek bij elkaar brengt.</p>
     <p>Je ziet in zeven thema's wat open data over dat gebied zeggen: het gebruik en de menging van functies, wie er woont, groen en hitte, bereikbaarheid en verkeersveiligheid, voorzieningen, het economisch profiel met het erfgoed, en de ruimte om te ontwikkelen met de energie. Elk deel van je gebied krijgt een eigen regel; klik een deel aan en de kaart en alle cijfers gaan mee. De hele gemeente staat er steeds naast. Het gebied zit in de link: wie de link opent, ziet hetzelfde gebied.</p>
+    <p>De pagina is bedoeld voor datageïnformeerde gebiedsontwikkeling: ze laat zien hoe een gebied er nu voor staat, als feitelijke basis onder een afweging. Scenario's doorrekenen of keuzes tegen elkaar afwegen doet ze niet.</p>
     <p class="muted small">Adressen en gebouwen uit de BAG (maandstand), bedrijventerreinen uit IBIS van de provincies, energielabels van het RIVM, ongevallen uit BRON, dienstregeling van OVapi, rijksmonumenten van de RCE, warmtenetten in ontwikkeling van RVO. Cijfers die alleen per buurt bestaan (inwoners, bedrijven, groen, afstand tot voorzieningen, stroom) staan er als het gebied uit hele buurten bestaat. Banen per gebied staan niet in open data en dus niet op deze pagina.</p>
     <p class="snel"><span class="muted">Innovatiedistricten</span><span id="distIntro" style="display:contents"></span></p>
     <p class="muted small">De lijst van innovatiedistricten is die van Buck Consultants International (2025, vijftien gebieden). Een officiële grens hebben ze niet: elk district is hier benaderd met bedrijventerreinen en buurten, en de pagina zegt uit welke. Voor twee van de vijftien (Breda, Dordrecht) is nog geen afbakening te maken.</p>
@@ -502,7 +508,7 @@ td.nrs { max-width: 60ch; overflow-wrap: anywhere; }
 
       <div class="sectiekop">
         <div><span class="eyebrow">Thema 7</span><h2 id="bouwKop">Ontwikkelruimte en energie</h2></div>
-        <p class="small muted">Wat er gebouwd en gesloopt wordt, welke bedrijfsruimte erbij komt, hoe de gebouwen er energetisch voor staan, wat het stroomnet laat zien en waar een warmtenet in voorbereiding is.</p>
+        <p class="small muted">Wat er gebouwd en gesloopt wordt, welke bedrijfsruimte erbij komt, hoe de gebouwen er energetisch voor staan, wat het stroomnet laat zien, hoeveel ruimte erop is en waar een warmtenet in voorbereiding is.</p>
       </div>
       <h3 class="subkop">Bouwen en slopen</h3>
       <p class="small muted submuted">Panden en adressen die volgens de BAG vergund, in aanbouw, pas opgeleverd of voor sloop vergund zijn. Op de kaart bovenaan: de laag Bouwen en slopen.</p>
@@ -517,6 +523,9 @@ td.nrs { max-width: 60ch; overflow-wrap: anywhere; }
       <div class="chart" id="labels"></div>
       <h3 class="subkop">Warmte, stroom en subsidie</h3>
       <div id="energie"></div>
+      <h3 class="subkop" id="netKop">Ruimte op het net voor grote aansluitingen</h3>
+      <p class="small muted submuted">De kleur die de netbeheerders aan elk voedingsgebied geven: is er plek voor een bedrijf dat wil uitbreiden, een laadplein of een zonnepark?</p>
+      <div id="netG" class="stapel"></div>
       <h3 class="subkop" id="wnKop">Warmtenetten in ontwikkeling</h3>
       <p class="small muted submuted">Projecten voor een warmtenet die RVO kent en die dit gebied raken, ook als het gebied uit bedrijventerreinen bestaat. De grenzen zijn bij benadering.</p>
       <div id="wn" class="stapel"></div>
@@ -589,8 +598,8 @@ td.nrs { max-width: 60ch; overflow-wrap: anywhere; }
   <section class="verantwoording" aria-labelledby="vh">
     <h2 id="vh">Verantwoording</h2>
     <p><b>Bron en peildatum.</b> Adressen en gebouwen: Basisregistratie Adressen en Gebouwen (Kadaster, via PDOK), maandstand zoals in de BAG-werkbank en Bouwstroom; de stand staat na de gemeentekeuze onder de cijfers. Bedrijventerreinen: IBIS, het Integraal Bedrijventerreinen Informatie Systeem van de provincies (Interprovinciaal Overleg), opgevraagd bij de kaartdienst van de WarmteAtlas van RVO op het moment dat je de gemeente kiest; het peiljaar staat per terrein in de tabel. Warmtenetten in ontwikkeling: RVO, <a href="https://data.overheid.nl/dataset/78166-warmtenetten-in-ontwikkeling">WarmteAtlas</a>, live opgevraagd bij dezelfde kaartdienst; de standdatum verschilt per project. Buurtgrenzen: Wijk- en buurtkaart van het CBS, via PDOK. Lijst van innovatiedistricten: Buck Consultants International, "Innovatiedistricten: dit zijn de ontwikkelingen in Nederland" (2025); alleen de namen, plaatsen en fasen zijn overgenomen. Energielabels: RIVM, laag <i>rvo_energielabels</i> (afgeleid uit EP-Online van RVO), opgevraagd op het moment dat het gebied verandert. Openbaar vervoer: dienstregeling van OVapi (GTFS), per adres en per halte vooraf berekend in de BAG-werkbank (mappen <code>ov/adres/</code> en <code>ov/</code>); de dag van de ritten en de versie staan onder het blok. Verkeersongevallen: Bestand geRegistreerde Ongevallen Nederland (BRON) van Rijkswaterstaat, de jaarbestanden van de laatste drie jaren, vooraf verwerkt in de BAG-werkbank (map <code>vo/</code>); het laatste jaar is voorlopig zolang Rijkswaterstaat dat zo noemt. Rijksmonumenten: Rijksdienst voor het Cultureel Erfgoed, via PDOK (Beschermde gebieden cultuurhistorie), opgevraagd op het moment dat het gebied verandert. Bomen op de kaart: RIVM, Atlas Natuurlijk Kapitaal, bomenkaart 2022.</p>
-    <p><b>Cijfers per buurt</b> (alleen bij een gebied uit hele buurten). CBS, Kerncijfers wijken en buurten, via PDOK: bevolking en huishoudens 2025; bedrijfsvestigingen, studenten, auto's, stadsverwarming en afstanden tot voorzieningen 2024. RIVM, Atlas Leefomgeving: schattingen per buurt uit de Gezondheidsmonitor Volwassenen en Ouderen 2024 (tevredenheid met groen en woonomgeving, verkoeling bij hitte, hinder van wegverkeer). Klimaateffectatlas (Stichting Climate Adaptation Services), tabel van het Buurtdashboard en de kaart Gevoelstemperatuur buurtniveau 2022, op de buurtindeling van 2024: boomkroonbedekking in drie luchtopnamen, groen, verharding en bebouwing 2024, schaduw op fiets- en wandelpaden en de gemiddelde gevoelstemperatuur; op aanvraag verkregen en vooraf verwerkt in de BAG-werkbank (map <code>kea/</code>). Stroom: Energiegebiedsprofielen van de gezamenlijke netbeheerders, vooraf samengevat in de BAG-werkbank (map <code>egp/</code>), zoals in Elektriciteit per buurt. ISDE: het downloadbestand van RVO, vooraf verwerkt in de BAG-werkbank (map <code>isde/</code>), zoals in Gas en warmte per buurt. De cijfers van 2024 en de gevoelstemperatuur (situatie 2022) zijn ouder dan het vorige jaar; nieuwere heeft de bron niet. Ze staan er als achtergrond bij de tellingen uit de BAG, die van deze maand zijn.</p>
-    <p><b>Licentie.</b> BAG: zonder gebruiksbeperkingen. IBIS bedrijventerreinen: CC0. Warmtenetten in ontwikkeling (RVO): publiek domein. Wijk- en buurtkaart en Kerncijfers wijken en buurten van het CBS: CC BY 4.0. De lijst van innovatiedistricten: geen licentie vermeld; overgenomen als feitelijke opsomming met bronvermelding. Energielabels RIVM: Public Domain Mark 1.0. Atlas Leefomgeving en bomenkaart van het RIVM: publiek domein. Klimaateffectatlas: CC BY 4.0, bronvermelding "Klimaateffectatlas, 2026". BRON (Rijkswaterstaat): publiek domein. Rijksmonumenten (RCE): CC BY 4.0. Dienstregeling OVapi: CC0 (alleen de CC0-bestanden gebruikt). Energiegebiedsprofielen: hergebruik toegestaan met bronvermelding. ISDE-downloadbestand: hergebruik bevestigd door RVO. Achtergrondkaart (BRT, Kadaster): CC BY 4.0.</p>
+    <p><b>Cijfers per buurt</b> (alleen bij een gebied uit hele buurten). CBS, Kerncijfers wijken en buurten, via PDOK: bevolking en huishoudens 2025; bedrijfsvestigingen, studenten, auto's, stadsverwarming en afstanden tot voorzieningen 2024. RIVM, Atlas Leefomgeving: schattingen per buurt uit de Gezondheidsmonitor Volwassenen en Ouderen 2024 (tevredenheid met groen en woonomgeving, verkoeling bij hitte, hinder van wegverkeer). Klimaateffectatlas (Stichting Climate Adaptation Services), tabel van het Buurtdashboard en de kaart Gevoelstemperatuur buurtniveau 2022, op de buurtindeling van 2024: boomkroonbedekking in drie luchtopnamen, groen, verharding en bebouwing 2024, schaduw op fiets- en wandelpaden en de gemiddelde gevoelstemperatuur; op aanvraag verkregen en vooraf verwerkt in de BAG-werkbank (map <code>kea/</code>). Stroom: Energiegebiedsprofielen van de gezamenlijke netbeheerders, vooraf samengevat in de BAG-werkbank (map <code>egp/</code>), zoals in Elektriciteit per buurt. ISDE: het downloadbestand van RVO, vooraf verwerkt in de BAG-werkbank (map <code>isde/</code>), zoals in Gas en warmte per buurt. Ruimte op het net: capaciteitskaart elektriciteitsnet van de gezamenlijke regionale netbeheerders (Energie Dataportaal), kleur per postcode en gegevens per voedingsgebied, per adres gekoppeld en per buurt geteld in de BAG-werkbank (map <code>net/</code>), zoals in Elektriciteit per buurt; de gegevens van TenneT (hoogspanning) zijn niet gebruikt. De cijfers van 2024 en de gevoelstemperatuur (situatie 2022) zijn ouder dan het vorige jaar; nieuwere heeft de bron niet. Ze staan er als achtergrond bij de tellingen uit de BAG, die van deze maand zijn.</p>
+    <p><b>Licentie.</b> BAG: zonder gebruiksbeperkingen. IBIS bedrijventerreinen: CC0. Warmtenetten in ontwikkeling (RVO): publiek domein. Wijk- en buurtkaart en Kerncijfers wijken en buurten van het CBS: CC BY 4.0. De lijst van innovatiedistricten: geen licentie vermeld; overgenomen als feitelijke opsomming met bronvermelding. Energielabels RIVM: Public Domain Mark 1.0. Atlas Leefomgeving en bomenkaart van het RIVM: publiek domein. Klimaateffectatlas: CC BY 4.0, bronvermelding "Klimaateffectatlas, 2026". BRON (Rijkswaterstaat): publiek domein. Rijksmonumenten (RCE): CC BY 4.0. Dienstregeling OVapi: CC0 (alleen de CC0-bestanden gebruikt). Energiegebiedsprofielen en capaciteitskaart: hergebruik toegestaan met bronvermelding (gezamenlijke netbeheerders). ISDE-downloadbestand: hergebruik bevestigd door RVO. Achtergrondkaart (BRT, Kadaster): CC BY 4.0.</p>
     <p><b>Methode.</b> Alles wat een punt heeft en binnen het gekozen gebied ligt, telt mee: adressen en gebouwen uit de BAG, ongevallen, haltes en rijksmonumenten. Dezelfde telling staat er per deel van het gebied en, waar dat kan, voor de hele gemeente. Cijfers die de bron alleen per buurt geeft, staan er alleen als het gebied uit hele buurten bestaat; ze worden niet omgerekend naar een terrein. De volledige uitleg staat na de gemeentekeuze onder "Zo is gerekend".</p>
     <p><b>Wat dit niet is.</b> Geen monitor van een gebiedsontwikkeling of programma, geen toets aan een plan, geen telling van banen, geen telling van reizigers, geen vaststelling van leegstand en geen vergelijking of ranglijst van gebieden of gemeenten. De grens van een terrein is de opgave in het register, geen juridische begrenzing. De afbakening van een innovatiedistrict is een eigen benadering van de maker van deze pagina, niet die van de gemeente, het samenwerkingsverband of het bureau dat de lijst maakte.</p>
     <p><b>Bekende beperkingen.</b> Gebouwen zonder adres tellen niet mee. Gebruiksdoel en oppervlakte zijn zo goed als de registratie. Objecten, ongevallen en haltes op de rand van het gebied kunnen er net binnen of buiten vallen. De bedrijventerreinen komen van een kaartdienst die niet van de bronhouder zelf is; valt die weg, dan zijn er geen terreinen te kiezen en meldt de pagina dat. Labels ontbreken bij veel utiliteitspanden. De buurtcijfers van 2024 en 2025 staan op de buurtindeling van dat jaar; is een buurt sindsdien anders ingedeeld, dan ontbreekt het cijfer.</p>
@@ -606,7 +615,7 @@ td.nrs { max-width: 60ch; overflow-wrap: anywhere; }
 <script>
 (function () {
   'use strict';
-  const VERSIE = '2.2.2';
+  const VERSIE = '2.3';
   const PRODUCT = 'Gebied in beeld';
   // BAG-maandstand per gemeente uit de data van de BAG-werkbank (gm/) en Bouwstroom (bouw/).
   const WB = '/bag-werkbank/gm/';
@@ -620,7 +629,16 @@ td.nrs { max-width: 60ch; overflow-wrap: anywhere; }
   const WNDEEL = 0.05; // een project telt mee als het minstens 5% van een deel van het gebied raakt, of voor minstens 5% in het gebied ligt
   const RIVM = 'https://data.rivm.nl/geo/nl/wfs';
   // Per gemeente vooraf verwerkt in de BAG-werkbank: ongevallen (BRON), haltes met vertrekken (OVapi), stroom per buurt, ISDE per buurt
-  const VO = '/bag-werkbank/vo/', OVB = '/bag-werkbank/ov/', EGP = '/bag-werkbank/egp/', ISDE = '/bag-werkbank/isde/', KEA = '/bag-werkbank/kea/';
+  const VO = '/bag-werkbank/vo/', OVB = '/bag-werkbank/ov/', EGP = '/bag-werkbank/egp/', ISDE = '/bag-werkbank/isde/', KEA = '/bag-werkbank/kea/', NETW = '/bag-werkbank/net/';
+  // Ruimte op het net (sinds 2.3), zelfde kleuren en omschrijvingen als Elektriciteit per buurt (informatiemodel Capaciteitskaart 2.1).
+  // Volgorde in de data: [transparant, geel, oranje, rood, niet in de kaart].
+  const NETK = [
+    { k: 'Transparant', u: 'transportcapaciteit beschikbaar, zonder wachtrij' },
+    { k: 'Geel', u: 'transportcapaciteit beperkt beschikbaar, zonder wachtrij' },
+    { k: 'Oranje', u: 'voedingsgebied in onderzoek, met wachtrij' },
+    { k: 'Rood', u: 'tekort aan transportcapaciteit, met wachtrij' },
+    { k: 'Niet in de kaart', u: 'nieuwe postcode, meestal nieuwbouw; geen kleur' }
+  ];
   // Cijfers per buurt, alleen voor een gebied uit hele buurten: CBS Kerncijfers wijken en buurten (PDOK), RIVM Atlas Leefomgeving en groenkaart
   const KWB = (j, c) => `https://api.pdok.nl/cbs/wijken-en-buurten-${j}/ogc/v1/collections/${c}/items?f=json&limit=100&`;
   const KWB_BEV = 2025, KWB_REST = 2024;
@@ -922,7 +940,7 @@ td.nrs { max-width: 60ch; overflow-wrap: anywhere; }
     $('#gmInput').value = g.n;
     document.title = `${PRODUCT} ${g.n} · Open Data Atelier`;
     try { localStorage.setItem('jl-gemeente', g.c); } catch (e) {}
-    S = { g, wb: null, bouw: null, ibis: null, gmTel: null, ov: null, bu: new Map(), bd: new Map(), bdGm: null, bdFout: false, voP: null, ovhP: null, egp: null, isde: null, kea: null };
+    S = { g, wb: null, bouw: null, ibis: null, gmTel: null, ov: null, bu: new Map(), bd: new Map(), bdGm: null, bdFout: false, voP: null, ovhP: null, egp: null, isde: null, kea: null, net: null };
     focus = null;
     const wens = uitLink ? leesHash() : { t: [], b: [], naam: '' };
     gekozen = new Set(wens.t); gekozenBu = new Set(wens.b); naam = wens.naam; $('#naamInput').value = naam;
@@ -946,6 +964,7 @@ td.nrs { max-width: 60ch; overflow-wrap: anywhere; }
     later(haalGzTekst(EGP + g.c + '.json.gz').then(JSON.parse), d => { S.egp = d ? { kop: d, m: new Map(d.bu.filter(b => b.c).map(b => [b.c, b])) } : false; });
     later(haalGzTekst(ISDE + g.c + '.json.gz').then(JSON.parse), d => { S.isde = d ? { kop: d, m: new Map(d.bu.map(b => [b.c, b])) } : false; });
     later(haalGzTekst(KEA + g.c + '.json.gz').then(JSON.parse), d => { S.kea = d && d.formaat === 1 ? { kop: d, m: new Map(d.bu.map(b => [b.c, b])) } : false; });
+    later(haalGzTekst(NETW + g.c + '.json.gz').then(JSON.parse), d => { S.net = d && d.bu ? { kop: d, m: new Map(d.bu.map(b => [b.c, b])) } : false; });
     voortgang(1, 3, 'Bedrijventerreinen ophalen (IBIS)…');
     const gj = await pIbis;
     if (S.g !== g) return;
@@ -1506,7 +1525,7 @@ td.nrs { max-width: 60ch; overflow-wrap: anywhere; }
   function renderThemas() {
     if (!R) return;
     renderMix(); renderLeeftijd(); renderTabel(); renderWie(); renderGroen(); renderOv(); renderOvh(); renderBereik(); renderOng();
-    renderVoorz(); renderEco(); renderRm(); renderIbis(); renderBouw(); renderMaak(); renderLabels(); renderEnergie(); renderWn();
+    renderVoorz(); renderEco(); renderRm(); renderIbis(); renderBouw(); renderMaak(); renderLabels(); renderEnergie(); renderNetG(); renderWn();
   }
   const fm = k => W().t.f[FIX.get(k)], gf = k => S.gmTel.f[FIX.get(k)];
   const unit = (kop, val, sub) => `<div class="unit"><span class="eyebrow">${kop}</span><span class="u-val">${val}</span>${sub ? `<span class="u-sub">${sub}</span>` : ''}</div>`;
@@ -1910,6 +1929,47 @@ td.nrs { max-width: 60ch; overflow-wrap: anywhere; }
     el.innerHTML = `<div class="stapel">${h}</div>`;
   }
 
+  // ---------- ruimte op het net (sinds 2.3; capaciteitskaart, per buurt uit bag-werkbank net/) ----------
+  // Kleur met de meeste adressen; "niet in de kaart" alleen als er niets anders is. Gelijk: de zwaarste. Zelfde regel als Elektriciteit per buurt.
+  function netDominant(t) {
+    if (!t) return null;
+    let best = -1; for (let i = 0; i < 4; i++) if (t[i] > 0 && (best < 0 || t[i] >= t[best])) best = i;
+    return best >= 0 ? best : (t[4] > 0 ? 4 : null);
+  }
+  const netKl = i => i === 4 ? '--sunk' : '--n' + i;
+  const netSw = i => `<i class="netsw" style="background:${css(netKl(i))}"></i>`;
+  function netSom(bs, k) { const t = [0, 0, 0, 0, 0]; bs.forEach(b => (b[k] || []).forEach((v, i) => { t[i] += v; })); return t; }
+  const netDelen = t => NETK.map((x, i) => ({ n: x.k, v: t[i], kl: netKl(i) }));
+  function renderNetG() {
+    const el = $('#netG'); if (!el || !R) return;
+    const link = `<a href="energie.html#gm=${S.g.c}&kaart=nA">Elektriciteit per buurt</a>`;
+    if (!alleBuurten()) { el.innerHTML = `<p class="noot muted buurtnoot">De kaart van de netbeheerders gaat per postcode; de BAG-werkbank telt de kleuren per buurt. Ruimte op het net staat hier daarom alleen als het gebied uit hele buurten bestaat. Stel het gebied samen uit buurten (lijst naast de kaart) om het te zien.</p><p class="noot muted">Per buurt en per voedingsgebied staat het in ${link}.</p>`; return; }
+    if (!S.net) { el.innerHTML = `<p class="noot${S.net === false ? '' : ' muted'}">${S.net === false ? 'De gegevens over ruimte op het net konden niet worden opgehaald.' : 'Ruimte op het net ophalen…'}</p>`; return; }
+    const N = S.net, G = N.kop.tot;
+    const bsVan = Ds => Ds.map(d => N.m.get(d.id)).filter(Boolean);
+    const rood = (r, k) => { const t = netSom(bsVan(r.D), k), n = t.reduce((a, b) => a + b, 0); return !n ? '–' : t[3] ? fP0(pct(t[3], n)) + ' rood' : 'geen rood'; };
+    const paneel = (titel, k) => `<div class="chart"><div class="chart-kop"><h3>${titel}</h3><span class="noemer">adressen naar de kleur van hun voedingsgebied</span></div>${rijen(r => { const t = netSom(bsVan(r.D), k), n = t.reduce((a, b) => a + b, 0); return n ? stapel(netDelen(t), n, 'adressen') : ''; }, r => rood(r, k), { gm: [stapel(netDelen(G[k]), G.a, 'adressen'), (G[k][3] ? fP0(pct(G[k][3], G.a)) + ' rood' : 'geen rood')] })}</div>`;
+    const Dw = W().D, bs = bsVan(Dw), zonder = Dw.filter(d => !N.m.has(d.id)).map(d => kort(d.naam));
+    const af = netSom(bs, 'af'), inv = netSom(bs, 'in'), A = af.reduce((a, b) => a + b, 0), nieuw = af[4];
+    if (!A) { el.innerHTML = '<p class="noot">In deze buurten staan geen adressen in de capaciteitskaart.</p>'; return; }
+    // voedingsgebieden die het gebied raken
+    const vgTel = new Map(); bs.forEach(b => (b.vg || []).forEach(([id, n]) => vgTel.set(id, (vgTel.get(id) || 0) + n)));
+    const kol = k => { const i = netDominant(k); return i == null ? '–' : `${netSw(i)}${NETK[i].k}${k.filter((x, j) => x && j < 4).length > 1 ? ' <span class="muted small">(deels)</span>' : ''}`; };
+    const jr = v => v == null ? '<span class="muted">–</span>' : esc(String(v));
+    const vgs = [...vgTel.entries()].filter(([id]) => N.kop.vg && N.kop.vg[id]).sort((a, b) => b[1] - a[1]);
+    const tabel = vgs.length ? `<div class="scroll" tabindex="0" role="region" aria-label="Voedingsgebieden in dit gebied"><table><thead><tr><th>Voedingsgebied</th><th>Netbeheerder</th><th class="r">Adressen hier</th><th>Afnemen</th><th class="r">Opgelost verwacht</th><th>Terugleveren</th><th class="r">Opgelost verwacht</th></tr></thead><tbody>` +
+      vgs.map(([id, n]) => { const v = N.kop.vg[id]; return `<tr><td>${esc(v.n)}</td><td>${esc(v.rnb)}</td><td class="r">${fmt(n)}</td><td>${kol(v.ka)}</td><td class="r">${jr(v.oa)}</td><td>${kol(v.ki)}</td><td class="r">${jr(v.oi)}</td></tr>`; }).join('') + '</tbody></table></div>' : '';
+    el.innerHTML = `<p>Van de <b>${fmt(A)}</b> adressen in ${esc(beeldNaam())} ligt <b>${fP0(pct(af[3], A))}</b> in een voedingsgebied waar het net vol is om <b>stroom af te nemen</b> (rood: tekort aan transportcapaciteit, met een wachtrij). Om <b>stroom terug te leveren</b> is dat <b>${fP0(pct(inv[3], A))}</b>. In heel ${esc(S.g.n)}: ${fP0(pct(G.af[3], G.a))} en ${fP0(pct(G.in[3], G.a))}.</p>
+      <div class="duo2">${paneel('Stroom afnemen', 'af')}${paneel('Stroom terugleveren', 'in')}</div>
+      <div class="netleg">${NETK.map((x, i) => (i < 4 || nieuw) ? `<span>${netSw(i)}<b>${x.k}</b>: ${esc(x.u)}</span>` : '').join('')}</div>
+      <p class="noot"><b>Zo lees je dit.</b> De netbeheerders verdelen het net in voedingsgebieden en geven elk gebied een kleur, apart voor stroom afnemen en stroom terugleveren. Die kleuren gaan over grote aansluitingen, zwaarder dan 3×80 ampère: een bedrijf dat wil uitbreiden, een laadplein, een zonnepark. Een gewone huisaansluiting valt erbuiten; of daar plaatselijk een wachttijd is, staat niet op deze kaart. Een voedingsgebied is veel groter dan dit gebied en loopt vaak over de gemeentegrens.</p>
+      ${nieuw ? `<p class="noot">${fmt(nieuw)} adressen hebben een postcode die nog niet in de capaciteitskaart staat, meestal nieuwbouw. Die staan grijs in de balken; er wordt niets voor ingevuld.</p>` : ''}
+      ${zonder.length ? `<p class="noot">Niet in de telling: ${esc(zonder.join(', '))} (geen adressen in de capaciteitskaart).</p>` : ''}
+      ${vgs.length ? `<p class="noot muted" style="margin-top:6px">Per voedingsgebied dat dit gebied raakt: hoeveel adressen hier erin vallen, de kleur, en het jaar vanaf wanneer de netbeheerder verwacht dat het tekort is opgelost (een schatting, geen toezegging).</p>${tabel}` : ''}
+      <p class="noot muted">Capaciteitskaart elektriciteitsnet van de gezamenlijke regionale netbeheerders, stand ${datum(N.kop.stand)}. De wachtrij en de geplande netuitbreidingen per voedingsgebied, en de kaart per buurt, staan in ${link}.</p>`;
+    bindTips(el);
+  }
+
   // ---------- export ----------
   function csvDownload(bestand, kop, rows) {
     const q = v => { const s = v == null ? '' : String(v); return /[;"\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
@@ -1954,7 +2014,7 @@ td.nrs { max-width: 60ch; overflow-wrap: anywhere; }
     document.querySelectorAll('a.naarBouw, a.naarLabelC, a.naarKal, a.naarBedr, a.naarWerkbank, a.naarOv, a.naarGm').forEach(a => { if (S) a.href = a.getAttribute('href').split('#')[0] + '#gm=' + S.g.c; });
     const wb = S && S.wb;
     const jaren = S && S.ibis && S.ibis.length ? [...new Set(S.ibis.map(t => t.jaar))].sort().join(' en ') : '';
-    $('#foot').innerHTML = wb ? `Bronnen: BAG (Kadaster, via PDOK), stand ${datum(wb.kop.peil)}${S.bouw ? '; bouwen en slopen uit dezelfde maandstand' : ''}. Bedrijventerreinen: IBIS (Interprovinciaal Overleg, CC0), via de kaartdienst van de WarmteAtlas (RVO)${jaren ? ', peiljaar ' + jaren : ''}. Energielabels: RIVM, laag rvo_energielabels (afgeleid uit EP-Online van RVO), live opgevraagd.${S.ov && S.ov.kop ? ' Ov: dienstregeling OVapi (CC0), versie ' + esc(S.ov.kop.versie) + ', vooraf per adres en per halte berekend.' : ''}${S.voP ? ` Verkeersongevallen: BRON (Rijkswaterstaat), ${S.voJ[0]}–${S.voJ[S.voJ.length - 1]}.` : ''} Rijksmonumenten: Rijksdienst voor het Cultureel Erfgoed (via PDOK, CC BY 4.0). Warmtenetten in ontwikkeling: RVO, WarmteAtlas (publiek domein), stand per project. Buurtgrenzen: CBS Wijk- en buurtkaart (via PDOK, CC BY 4.0).${alleBuurten() ? ` Cijfers per buurt: CBS Kerncijfers wijken en buurten ${KWB_BEV} (bevolking) en ${KWB_REST} (overig), via PDOK; RIVM Atlas Leefomgeving ${ALO_JAAR}${S.kea ? '; Klimaateffectatlas, 2026 (boomkroon, groen, schaduw en gevoelstemperatuur per buurt, CC BY 4.0)' : ''}${S.egp ? '; Energiegebiedsprofielen van de gezamenlijke netbeheerders' : ''}${S.isde ? '; ISDE-downloadbestand van RVO' : ''}.` : ''} Lijst van innovatiedistricten: Buck Consultants International, 2025; afbakening eigen benadering. Achtergrondkaart: BRT (Kadaster, CC BY 4.0). Opgehaald op ${new Date().toLocaleString('nl-NL', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' })}. Josephine Linders · ${PRODUCT} · versie ${VERSIE}`
+    $('#foot').innerHTML = wb ? `Bronnen: BAG (Kadaster, via PDOK), stand ${datum(wb.kop.peil)}${S.bouw ? '; bouwen en slopen uit dezelfde maandstand' : ''}. Bedrijventerreinen: IBIS (Interprovinciaal Overleg, CC0), via de kaartdienst van de WarmteAtlas (RVO)${jaren ? ', peiljaar ' + jaren : ''}. Energielabels: RIVM, laag rvo_energielabels (afgeleid uit EP-Online van RVO), live opgevraagd.${S.ov && S.ov.kop ? ' Ov: dienstregeling OVapi (CC0), versie ' + esc(S.ov.kop.versie) + ', vooraf per adres en per halte berekend.' : ''}${S.voP ? ` Verkeersongevallen: BRON (Rijkswaterstaat), ${S.voJ[0]}–${S.voJ[S.voJ.length - 1]}.` : ''} Rijksmonumenten: Rijksdienst voor het Cultureel Erfgoed (via PDOK, CC BY 4.0). Warmtenetten in ontwikkeling: RVO, WarmteAtlas (publiek domein), stand per project. Buurtgrenzen: CBS Wijk- en buurtkaart (via PDOK, CC BY 4.0).${alleBuurten() ? ` Cijfers per buurt: CBS Kerncijfers wijken en buurten ${KWB_BEV} (bevolking) en ${KWB_REST} (overig), via PDOK; RIVM Atlas Leefomgeving ${ALO_JAAR}${S.kea ? '; Klimaateffectatlas, 2026 (boomkroon, groen, schaduw en gevoelstemperatuur per buurt, CC BY 4.0)' : ''}${S.egp ? '; Energiegebiedsprofielen van de gezamenlijke netbeheerders' : ''}${S.isde ? '; ISDE-downloadbestand van RVO' : ''}${S.net ? '; capaciteitskaart elektriciteitsnet van de gezamenlijke regionale netbeheerders, stand ' + datum(S.net.kop.stand) : ''}.` : ''} Lijst van innovatiedistricten: Buck Consultants International, 2025; afbakening eigen benadering. Achtergrondkaart: BRT (Kadaster, CC BY 4.0). Opgehaald op ${new Date().toLocaleString('nl-NL', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' })}. Josephine Linders · ${PRODUCT} · versie ${VERSIE}`
       : `Josephine Linders · ${PRODUCT} · versie ${VERSIE}`;
   }
   // een rij of tabelregel van een deel aanklikken: de hele pagina gaat naar dat deel
