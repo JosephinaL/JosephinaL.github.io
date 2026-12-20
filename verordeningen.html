@@ -355,7 +355,7 @@ table.vk .gr { font-size: .8rem; color: var(--muted); }
             <li><b>Van de raad</b>: regelingen waarvan minstens één versie door de gemeenteraad is vastgesteld gaan voor. Staat een verordening met de juiste titel alleen als vastgesteld door het college in het CVDR, dan telt ze ook, met die opmerking erbij. Mandaatbesluiten, beleidsregels, nadere regels, wijzigingsbesluiten en belastingverordeningen vallen af.</li>
             <li><b>Herkennen</b>: aan woorden in de titel (zoals "archiefverordening" of "leerlingenvervoer"), of aan het wetsartikel dat de gemeente als grondslag noemt (zoals artikel 2.9 van de Jeugdwet). Een titel weegt zwaarder dan alleen een grondslag. Een verzamelverordening voor werk en inkomen telt voor de verordeningen van de Participatiewet die erin staan.</li>
             <li><b>Meer kandidaten</b>: de nieuwste regeling telt; de andere staan eronder als "ook als geldend vermeld".</li>
-            <li><b>Urgentie</b>: in de tekst van de huisvestingsverordening telt de pagina hoe vaak het woord urgentie (of urgent) voorkomt, en zoekt ze het hoofdstuk erover.</li>
+            <li><b>Urgentie</b>: in de tekst van de huisvestingsverordening kijkt de pagina of het woord urgentie (of urgent) voorkomt, en in welke kop: een hoofdstuk, paragraaf of bijlage gaat voor een artikel. Hoe vaak het woord voorkomt, staat alleen in de CSV; het aantal zegt iets over de lengte van de tekst, niet over de regeling.</li>
             <li><b>Oude of nieuwe wet</b>: aan het wetsartikel in de grondslag (de Archiefwet 1995 of de Archiefwet 2026) en aan de datum waarop de verordening inging.</li>
           </ul>
         </div>
@@ -399,7 +399,7 @@ table.vk .gr { font-size: .8rem; color: var(--muted); }
 <script>
 (function () {
   'use strict';
-  const VERSIE = '1.2.1';
+  const VERSIE = '1.2.2';
   const PRODUCT = 'Verordeningenkalender';
   const SRU = 'https://zoekservice.overheid.nl/sru/Search?x-connection=cvdr&operation=searchRetrieve&version=1.2&maximumRecords=1000&startRecord=';
   const SRU1 = 'https://zoekservice.overheid.nl/sru/Search?x-connection=cvdr&operation=searchRetrieve&version=1.2&maximumRecords=1&startRecord=';
@@ -698,7 +698,7 @@ table.vk .gr { font-size: .8rem; color: var(--muted); }
         const u = S.urg;
         const ut = S.urgFout ? 'De tekst kon niet worden gelezen.'
           : !u ? 'De tekst staat niet in de gegevens.'
-          : u.n ? `Het woord urgentie komt ${nf.format(u.n)} keer in de verordening voor${u.kop ? `, onder meer in ${esc(u.kop)}` : ''}.`
+          : u.n ? (u.kop ? `Urgentie staat in de verordening: ${esc(u.kop)}.` : 'Het woord urgentie staat in de verordening, maar niet in een kop van een hoofdstuk, paragraaf of artikel.')
           : 'Het woord urgentie komt in de verordening niet voor.';
         nu = `${link(h.r)}, ${sinds(h.r)}. ${ut}${h.r.doorRaad ? '' : ' In het CVDR staat de verordening als vastgesteld door het college, niet door de raad.'}`;
       }
@@ -787,7 +787,7 @@ table.vk .gr { font-size: .8rem; color: var(--muted); }
     if (!S || !S.B) return;
     const bron = `CVDR (KOOP) via zoekservice.overheid.nl, CC0, opgehaald ${S.opgehaald.toISOString().slice(0, 16).replace('T', ' ')}; bewerking Josephine Linders, ${PRODUCT} ${VERSIE}`;
     csvDownload(`open-data-atelier-verordeningen-${slug(S.g.n)}.csv`,
-      ['gemeentecode', 'gemeente', 'verordening', 'grondslag', 'gevonden', 'titel', 'cvdr', 'geldt_sinds', 'laatste_versie_sinds', 'vastgesteld_door', 'in_verzamelverordening', 'ook_als_geldend', 'link', 'urgentie_in_tekst', 'bron'],
+      ['gemeentecode', 'gemeente', 'verordening', 'grondslag', 'gevonden', 'titel', 'cvdr', 'geldt_sinds', 'laatste_versie_sinds', 'vastgesteld_door', 'in_verzamelverordening', 'ook_als_geldend', 'link', 'urgentie_aantal_keer_in_tekst', 'bron'],
       VERPLICHT.map(o => {
         const f = S.B[o.k];
         const u = o.k === 'hvv' && f && S.urg ? S.urg.n : '';
