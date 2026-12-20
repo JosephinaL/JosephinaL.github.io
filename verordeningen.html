@@ -399,7 +399,7 @@ table.vk .gr { font-size: .8rem; color: var(--muted); }
 <script>
 (function () {
   'use strict';
-  const VERSIE = '1.2';
+  const VERSIE = '1.2.1';
   const PRODUCT = 'Verordeningenkalender';
   const SRU = 'https://zoekservice.overheid.nl/sru/Search?x-connection=cvdr&operation=searchRetrieve&version=1.2&maximumRecords=1000&startRecord=';
   const SRU1 = 'https://zoekservice.overheid.nl/sru/Search?x-connection=cvdr&operation=searchRetrieve&version=1.2&maximumRecords=1&startRecord=';
@@ -553,9 +553,21 @@ table.vk .gr { font-size: .8rem; color: var(--muted); }
 
   async function urgentie(r) {
     if (!r || !r.xml) return null;
-    const t = (await haal(r.xml)).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+    const xml = await haal(r.xml);
+    const t = xml.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
     const n = (t.match(/urgent/gi) || []).length;
-    const kop = (t.match(/\b(Hoofdstuk|Paragraaf|Afdeling|§)\s*[0-9A-Za-z.]+\s+[^.;:]{0,30}?urgent[a-z]{0,6}/i) || [''])[0].trim();
+    // Koppen uit de opbouw van de tekst (sinds 1.2.1): een hoofdstuk, paragraaf of bijlage over urgentie gaat voor een artikel.
+    const d = dp.parseFromString(xml, 'text/xml');
+    const zin = x => /[a-zà-ÿ]/.test(x) ? x : x.charAt(0) + x.slice(1).toLowerCase();   // HOOFDSTUK 4 URGENTIE → Hoofdstuk 4 urgentie
+    const kopTekst = k => {
+      const deel = n => { const e = k.getElementsByTagNameNS('*', n)[0]; return e ? e.textContent.replace(/\s+/g, ' ').trim() : ''; };
+      let label = zin(deel('label')), nr = deel('nr').replace(/[.:]$/, ''), titel = zin(deel('titel'));
+      if (!label && nr) { const p = (k.parentNode && k.parentNode.localName) || ''; if (/^(hoofdstuk|paragraaf|afdeling|bijlage|artikel)$/i.test(p)) label = p; }
+      const s = [label, nr, titel].filter(Boolean).join(' ') || k.textContent.replace(/\s+/g, ' ').trim();
+      return s.charAt(0).toUpperCase() + s.slice(1);
+    };
+    const koppen = [...d.getElementsByTagNameNS('*', 'kop')].map(kopTekst).filter(k => /urgent/i.test(k));
+    const kop = (koppen.find(k => !/^artikel/i.test(k)) || koppen[0] || '').slice(0, 120);
     return { n, kop };
   }
 
@@ -686,7 +698,7 @@ table.vk .gr { font-size: .8rem; color: var(--muted); }
         const u = S.urg;
         const ut = S.urgFout ? 'De tekst kon niet worden gelezen.'
           : !u ? 'De tekst staat niet in de gegevens.'
-          : u.n ? `Het woord urgentie komt ${nf.format(u.n)} keer in de verordening voor${u.kop ? ` (${esc(u.kop)})` : ''}.`
+          : u.n ? `Het woord urgentie komt ${nf.format(u.n)} keer in de verordening voor${u.kop ? `, onder meer in ${esc(u.kop)}` : ''}.`
           : 'Het woord urgentie komt in de verordening niet voor.';
         nu = `${link(h.r)}, ${sinds(h.r)}. ${ut}${h.r.doorRaad ? '' : ' In het CVDR staat de verordening als vastgesteld door het college, niet door de raad.'}`;
       }
