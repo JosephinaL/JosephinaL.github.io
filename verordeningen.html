@@ -228,15 +228,11 @@ table.vk .ok { color: var(--accent); font-weight: 800; }
 table.vk .niet { color: var(--muted); }
 table.vk .ook { display: block; font-size: .8rem; color: var(--muted); margin-top: 4px; }
 table.vk .gr { font-size: .8rem; color: var(--muted); }
-.akomt { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
-@media (min-width: 900px) { .akomt { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-.opdr { background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: var(--r); padding: 12px 16px; display: grid; gap: 6px; align-content: start; }
-.opdr.leeg { border-left-color: var(--warn); }
-.opdr h3 { font-size: 1rem; }
-.opdr .wet { font-size: .82rem; color: var(--muted); margin: 0; }
-.opdr .term { font-family: var(--f-display); font-stretch: 85%; font-weight: 700; font-size: 1.05rem; color: var(--fg); }
-.opdr p { margin: 0; }
-.opdr .nu { border-top: 1px solid var(--line); padding-top: 6px; }
+.kal-meer { grid-column: 1 / -1; display: grid; gap: 4px; font-size: .9rem; }
+.kal-meer p { margin: 0; max-width: 92ch; }
+.kal-meer details summary { cursor: pointer; color: var(--accent); font-size: .85rem; }
+.kal-meer details p { color: var(--muted); font-size: .85rem; margin-top: 4px; }
+.kal-baan.geen { display: flex; align-items: center; height: 34px; font-size: .82rem; color: var(--muted); }
 /* Kalender (1.1) */
 .kal { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 14px 16px; display: grid; gap: 10px; }
 .kal-rij { display: grid; grid-template-columns: minmax(180px, 30%) minmax(0, 1fr); gap: 4px 16px; align-items: center; }
@@ -246,7 +242,7 @@ table.vk .gr { font-size: .8rem; color: var(--muted); }
 .kal-naam .st i { font-style: normal; font-weight: 700; }
 .kal-naam .st i.klaar { color: var(--accent); }
 .kal-naam .st i.open { color: var(--warn); }
-.kal-baan { position: relative; height: 34px; }
+.kal-baan { position: relative; height: 42px; }
 .kal-baan .lijn { position: absolute; left: 0; right: 0; top: 16px; height: 2px; background: var(--line); }
 .kal-baan .band { position: absolute; top: 11px; height: 12px; border-radius: 3px; background: color-mix(in srgb, var(--accent) 22%, transparent); border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent); }
 .kal-baan .band.open { background: color-mix(in srgb, var(--warn) 14%, transparent); border-color: color-mix(in srgb, var(--warn) 45%, transparent); }
@@ -316,15 +312,9 @@ table.vk .gr { font-size: .8rem; color: var(--muted); }
 
       <div class="sectiekop" id="kopK" hidden>
         <div><span class="eyebrow">Kalender</span><h2 id="kopKtitel">Wat wanneer moet</h2></div>
-        <p class="small muted">De datums uit de nieuwe wetten, met per opdracht wat er nu in de gemeente geldt. Een punt is de dag dat een wet ingaat, een ruit de uiterste datum, een balk de periode waarin de raad aan zet is.</p>
+        <p class="small muted">De datums uit de nieuwe wetten, met per opdracht wat er nu in de gemeente geldt en, uitklapbaar, wat de wet vraagt. Een punt is de dag dat een wet ingaat, een ruit de uiterste datum, een balk de periode waarin de raad aan zet is. Of een verordening aan de wet voldoet, toetst deze pagina niet.</p>
       </div>
       <div class="kal" id="kal" hidden></div>
-
-      <div class="sectiekop" id="kopA" hidden>
-        <div><span class="eyebrow">Wat er aankomt</span><h2>Nieuwe wetten, nieuwe verordeningen</h2></div>
-        <p class="small muted">Per wettelijke opdracht: wat de wet vraagt, wanneer, en wat er nu in de gemeente geldt. Of een nieuwe verordening aan de nieuwe wet voldoet, toetst deze pagina niet.</p>
-      </div>
-      <div class="akomt" id="blokA"></div>
 
       <details class="herken" id="herken" hidden>
         <summary>Herken je je gemeente niet in deze lijst? <span class="muted">Vier mogelijke oorzaken, en waar je een fout meldt</span></summary>
@@ -409,7 +399,7 @@ table.vk .gr { font-size: .8rem; color: var(--muted); }
 <script>
 (function () {
   'use strict';
-  const VERSIE = '1.1';
+  const VERSIE = '1.2';
   const PRODUCT = 'Verordeningenkalender';
   const SRU = 'https://zoekservice.overheid.nl/sru/Search?x-connection=cvdr&operation=searchRetrieve&version=1.2&maximumRecords=1000&startRecord=';
   const SRU1 = 'https://zoekservice.overheid.nl/sru/Search?x-connection=cvdr&operation=searchRetrieve&version=1.2&maximumRecords=1&startRecord=';
@@ -588,8 +578,8 @@ table.vk .gr { font-size: .8rem; color: var(--muted); }
     history.replaceState(null, '', '#gm=' + g.c);
     zetLinks();
     $('#intro').hidden = true; $('#result').hidden = false; $('#melding').hidden = true;
-    toon('#lead, #kopK, #kal, #kopA, #kopB, #panelB, #herken, #uitleg', false);
-    $('#blokA').innerHTML = ''; $('#foot').innerHTML = '';
+    toon('#lead, #kopK, #kal, #kopB, #panelB, #herken, #uitleg', false);
+    $('#foot').innerHTML = '';
     $('#laden').hidden = false; $('#ladenBar').style.width = '5%';
     $('#ladenTekst').textContent = `Regelgeving van ${g.n} ophalen bij overheid.nl…`;
     try {
@@ -632,7 +622,7 @@ table.vk .gr { font-size: .8rem; color: var(--muted); }
   const pos = d => Math.max(0, Math.min(100, 100 * (Date.parse(d + 'T00:00:00Z') - K0) / (K1 - K0)));
   const kort = d => new Date(d + 'T12:00:00').toLocaleDateString('nl-NL', { day: 'numeric', month: 'short', year: 'numeric' });
   function kalender() {
-    const B = S.B, g = S.g;
+    const B = S.B, g = S.g, A = blokA();
     const jaar = r => r.sinds.slice(0, 4);
     const rijen = [];
     // status: [klaar?, tekst]
@@ -653,9 +643,9 @@ table.vk .gr { font-size: .8rem; color: var(--muted); }
     {
       const m = B.afs; let st;
       if (!m) st = [false, 'niets gevonden'];
-      else if (/maatregelen/i.test(m.r.titel) && m.r.sinds >= NA) st = [true, `verordening maatregelen sinds ${kort(m.r.sinds)}`];
+      else if (/maatregel/i.test(m.r.titel) && m.r.sinds >= NA) st = [true, `verordening maatregelen sinds ${kort(m.r.sinds)}`];
       else if (m.V) st = [false, `verzamelverordening van ${jaar(m.r)}`];
-      else st = [false, `${/maatregelen/i.test(m.r.titel) ? 'verordening maatregelen' : 'afstemmingsverordening'} van ${jaar(m.r)}`];
+      else st = [false, `${/maatregel/i.test(m.r.titel) ? 'verordening maatregelen' : 'afstemmingsverordening'} van ${jaar(m.r)}`];
       rijen.push({ n: 'Verordening maatregelen', st, pt: [['2027-01-01', 'wet in werking']], gm: m && m.r.sinds });
     }
     {
@@ -663,25 +653,30 @@ table.vk .gr { font-size: .8rem; color: var(--muted); }
       st = !r ? [false, 'niets gevonden'] : r.r.sinds >= NA ? [true, `vastgesteld ${kort(r.r.sinds)}`] : [false, `${r.V ? 'verzamelverordening' : 'verordening'} van ${jaar(r.r)}`];
       rijen.push({ n: 'Re-integratieverordening', st, pt: [['2027-01-01', 'wet in werking']], gm: r && r.r.sinds });
     }
+    rijen.forEach((x, i) => { x.d = A[i]; });
+    rijen.push({ n: 'Ondersteuning bij maatschappelijke participatie', st: [!A[4].leeg, ''], geen: true, d: A[4] });
     const nu = pos(VANDAAG);
     const rij = x => {
+      const meer = `<div class="kal-meer"><p>${x.d.nu}</p><details><summary>Wat de wet vraagt</summary><p>${x.d.wet}</p></details></div>`;
+      const naam = `<div class="kal-naam"><b>${esc(x.n)}</b><span class="st"><i class="${x.st[0] ? 'klaar' : 'open'}">${x.st[0] ? 'Gedaan' : 'Nog te doen'}</i></span></div>`;
+      if (x.geen) return `<div class="kal-rij">${naam}<div class="kal-baan geen">Geen datum gevonden</div>${meer}</div>`;
       const band = x.band ? `<i class="band${x.st[0] ? '' : ' open'}" style="left:${pos(x.band[0])}%;width:${pos(x.band[1]) - pos(x.band[0])}%" title="${esc(x.bandLbl || '')}"></i>` : '';
       const pts = x.pt.map(([d, t]) => `<i class="pt" style="left:${pos(d)}%" title="${esc(kort(d) + ': ' + t)}"></i>`).join('');
       const eind = x.eind ? `<i class="pt eind${x.st[0] ? ' klaar' : ''}" style="left:${pos(x.eind[0])}%" title="${esc(x.eind[1] + ' ' + kort(x.eind[0]))}"></i><span class="lbl" style="left:${pos(x.eind[0])}%">${esc(x.eind[1] + ' ' + kort(x.eind[0]))}</span>` : '';
       const bl = x.bandLbl ? `<span class="lbl" style="left:${(pos(x.band[0]) + pos(x.band[1])) / 2}%">${esc(x.bandLbl)}</span>` : (!x.eind ? `<span class="lbl" style="left:${pos(x.pt[0][0])}%">${esc(x.pt[0][1] + ' ' + kort(x.pt[0][0]))}</span>` : '');
       const gm = x.gm && x.gm >= '2026-07-01' ? `<i class="gm" style="left:${pos(x.gm)}%" title="${esc(g.n + ': vastgesteld ' + kort(x.gm))}"></i>` : '';
-      return `<div class="kal-rij"><div class="kal-naam"><b>${esc(x.n)}</b><span class="st"><i class="${x.st[0] ? 'klaar' : 'open'}">${x.st[0] ? 'Gedaan' : 'Nog te doen'}</i>: ${esc(x.st[1])}</span></div><div class="kal-baan"><i class="lijn"></i>${band}${pts}${eind}${gm}<i class="kal-nu" style="left:${nu}%"></i>${bl}</div></div>`;
+      return `<div class="kal-rij">${naam}<div class="kal-baan"><i class="lijn"></i>${band}${pts}${eind}${gm}<i class="kal-nu" style="left:${nu}%"></i>${bl}</div>${meer}</div>`;
     };
     const as = ['2026-07-01', '2027-01-01', '2027-07-01', '2028-01-01'].map(d => `<span style="left:${pos(d)}%">${d.slice(5, 7) === '01' ? d.slice(0, 4) : 'jul ' + d.slice(2, 4)}</span>`).join('');
     $('#kopKtitel').textContent = `Wat wanneer moet in ${g.n}`;
     $('#kal').innerHTML = `<div class="kal-rij asrij" aria-hidden="true"><div></div><div class="kal-as">${as}</div></div>${rijen.map(rij).join('')}
       <div class="kal-leg"><span><i class="sw pt"></i>wet in werking</span><span><i class="sw eind"></i>uiterste datum</span><span><i class="sw gm"></i>vastgesteld door ${esc(g.n)} (sinds juli 2026)</span><span><i class="sw nu"></i>vandaag</span></div>
-      <p class="kal-zonder muted">Zonder datum: ondersteuning bij maatschappelijke participatie (Participatiewet in balans). "Gedaan" zegt dat er een verordening van na de nieuwe wet is gevonden, niet dat die aan de wet voldoet.</p>`;
+      <p class="kal-zonder muted">"Gedaan" zegt dat er een verordening van na de nieuwe wet is gevonden (bij de huisvestingsverordening: dat urgentie in de tekst staat), niet dat die aan de wet voldoet.</p>`;
   }
 
   function blokA() {
     const B = S.B, g = S.g;
-    const kaart = (titel, wet, term, nu, leeg) => `<article class="opdr${leeg ? ' leeg' : ''}"><h3>${titel}</h3><p class="wet">${wet}</p><span class="term">${term}</span><p class="nu">${nu}</p></article>`;
+    const kaart = (titel, wet, term, nu, leeg) => ({ titel, wet, term, nu, leeg });
     const uit = [];
     // 1. Huisvestingsverordening met urgentieregeling
     {
@@ -714,7 +709,7 @@ table.vk .gr { font-size: .8rem; color: var(--muted); }
       if (!m) nu = 'Geen afstemmingsverordening of verordening maatregelen gevonden in de lokale regelgeving.';
       else if (m.V) nu = `Geregeld in ${link(m.r)}, ${sinds(m.r)}. Welk deel van de verzamelverordening de maatregelen regelt, staat niet in de gegevens.`;
       else {
-        const nieuw = /maatregelen/i.test(m.r.titel);
+        const nieuw = /maatregel/i.test(m.r.titel);
         nu = `${link(m.r)}, ${sinds(m.r)}. ${nieuw ? (m.r.sinds >= NA ? 'Een verordening maatregelen van na 1 januari 2027.' : 'Een verordening maatregelen, vastgesteld vóór 1 januari 2027.') : 'Een afstemmingsverordening: de vorm van vóór de Wet handhaving sociale zekerheid.'}`;
       }
       uit.push(kaart('Verordening maatregelen', 'Wet handhaving sociale zekerheid, in werking op 1 januari 2027. De verordening maatregelen Participatiewet, IOAW en IOAZ vervangt de afstemmingsverordening (VNG-model).', 'Vanaf 1 januari 2027', nu, !m));
@@ -737,7 +732,7 @@ table.vk .gr { font-size: .8rem; color: var(--muted); }
       else nu = 'Geen verordening maatschappelijke participatie of tegenprestatie gevonden. Een verzamelverordening werk en inkomen kan het regelen; dat staat niet in de gegevens.';
       uit.push(kaart('Ondersteuning bij maatschappelijke participatie', 'Participatiewet in balans. De tegenprestatie vervalt; de raad stelt bij verordening regels voor ondersteuning bij maatschappelijke participatie (VNG).', 'Geen datum gevonden', nu, !mp));
     }
-    $('#blokA').innerHTML = uit.join('');
+    return uit;
   }
 
   function blokB() {
@@ -763,8 +758,7 @@ table.vk .gr { font-size: .8rem; color: var(--muted); }
     $('#leadSub').textContent = `in ${nf.format(S.regs.filter(r => r.doorRaad).length)} geldende regelingen van de raad in de lokale regelgeving, opgehaald op ${S.opgehaald.toLocaleString('nl-NL', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' })}`;
     $('#kopBtitel').textContent = `Verplichte verordeningen in ${g.n}`;
     kalender();
-    blokA();
-    toon('#lead, #kopK, #kal, #kopA, #kopB, #panelB, #herken, #uitleg', true);
+    toon('#lead, #kopK, #kal, #kopB, #panelB, #herken, #uitleg', true);
     renderVoet();
   }
 
