@@ -51,7 +51,8 @@
     const los = i => { const v = na(i); return lijst && v != null && !NUM.test(r[i]) && !PUNT.test(r[i]) && nr(v) > 0 && isKop(r[i]) && (i === 0 || !r[i - 1].trim() || /[?.;]\s*$/.test(r[i - 1])) && !(i < eerste && /:\s*$|^\s*(gemeente|geachte|onderwerp|betreft|aan)\b/i.test(r[i])); };
     for (const i of vol) {
       if (los(i)) { kop = r[i].replace(/:\s*$/, '').trim(); onder = 'nummer'; vorig = nr(na(i)) - 1; continue; }
-      if (lijst && i < eerste && !vol.filter(k => k < eerste).some(k => /\?/.test(r[k]))) continue;
+      // ook bij één genummerde vraag is de tekst erboven de inleiding
+      if ((lijst || eerste != null && NUM.test(r[eerste])) && i < eerste && !vol.filter(k => k < eerste).some(k => /\?/.test(r[k]))) continue;
       const v = na(i);
       // een kopje heeft een rij streepjes onder zich, of een nummering die opnieuw bij 1 (of a) begint
       if (lijst && !PUNT.test(r[i]) && v != null && (PUNT.test(r[v]) || nr(v) === 1) && isKop(r[i])) { kop = r[i].replace(NUM, '').replace(/:\s*$/, '').trim(); onder = PUNT.test(r[v]) ? 'punt' : 'nummer'; vorig = 0; continue; }
