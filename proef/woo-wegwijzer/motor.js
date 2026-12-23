@@ -35,7 +35,13 @@
   };
   const vorm = tekst => delen(tekst).find(s => RE.vorm.test(s)) || '';
   const deel = tekst => delen(tekst).filter(s => !RE.vorm.test(s));
+  // Zijn de vragen genummerd, dan is de tekst ervoor de aanhef. Een vraagteken in de aanhef maakt het toch een vraag.
   function delen(tekst) {
+    const t = tekst.replace(/\r/g, ''), n = t.search(/(^|\n)\s*1[.)]\s/);
+    const kop = n > 0 && /\n\s*2[.)]\s/.test(t) ? t.slice(0, n) : '';
+    return kop && !/\?/.test(kop) ? snij(t.slice(n)) : snij(t);
+  }
+  function snij(tekst) {
     return tekst.replace(/\r/g, '').split(/\n+|(?<=[?;])\s+|(?<=[a-z)]\.)\s+(?=[A-Z])/).map(s => s.replace(/^\s*(\d+[.)]|[a-z][.)]|[-•*–])\s*/, '').trim()).filter(s => s.length > 8 && !RE.beleefd.test(s) && !/:$/.test(s));
   }
   function beoordeel(s) {
