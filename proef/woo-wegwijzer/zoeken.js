@@ -37,5 +37,20 @@
     }
     return { n: 0, r: [] };
   }
-  g.WOOZ = { termen, bekend, regels };
+  // Handhavingsbeleid voor het omgevingsrecht: vaste woorden in de titel, ook wat na `van` nog gold.
+  async function beleid(gem, van, past) {
+    const nu = new Date().toISOString().slice(0, 10), uit = [], grens = van && van < nu ? van : nu; let fout = 0;
+    for (const naam of namen(gem)) {
+      const [c, b] = await Promise.all([
+        haal('https://zoekservice.overheid.nl/sru/Search?x-connection=cvdr&operation=searchRetrieve&version=1.2&maximumRecords=200&startRecord=1&query=' + encodeURIComponent(`dcterms.creator="${schoon(naam)}" and dcterms.title any "handhavingsbeleid handhavingsstrategie handhavingstrategie handhavingsplan handhavingsprogramma uitvoeringsstrategie VTH VTH-beleid VTH-beleidsplan"`)).catch(() => (fout++, null)),
+        haal('https://repository.overheid.nl/sru?operation=searchRetrieve&version=2.0&maximumRecords=100&startRecord=1&query=' + encodeURIComponent(`c.product-area==officielepublicaties and dt.creator=="${schoon(naam)}" and (${['handhavingsbeleid', 'handhavingsstrategie', 'handhavingstrategie', 'handhavingsprogramma', 'uitvoeringsstrategie', 'VTH', 'VTH-beleid', 'VTH-beleidsplan'].map(w => `dt.title="${w}"`).join(' or ')}) sortBy dt.available/sort.descending`)).catch(() => (fout++, null))]);
+      if (c) for (const e of c.getElementsByTagNameNS('*', 'record')) uit.push({ t: T(e, 'title'), d: T(e, 'inwerkingtredingDatum'), e: T(e, 'uitwerkingtredingDatum'), u: veilig(T(e, 'preferred_url')), regel: 1 });
+      if (b) for (const e of b.getElementsByTagNameNS('*', 'record')) uit.push({ t: T(e, 'title'), d: T(e, 'available') || T(e, 'modified'), u: veilig(T(e, 'preferredUrl') || T(e, 'preferred_url') || T(e, 'identifier')) });
+    }
+    if (fout && !uit.length) throw Error('geen antwoord');
+    const k = t => t.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim(), gezien = new Set();
+    return uit.filter(x => x.d && x.u && past(x.t) && (x.regel ? !x.e || x.e > grens : x.d >= grens)).sort((a, b) => (b.regel || 0) - (a.regel || 0) || (a.d < b.d ? 1 : -1))
+      .filter(x => !gezien.has(k(x.t)) && gezien.add(k(x.t))).sort((a, b) => a.d < b.d ? 1 : -1).map(x => ({ ...x, oud: !!(x.e && x.e <= nu) }));
+  }
+  g.WOOZ = { termen, bekend, regels, beleid };
 })(typeof window === 'undefined' ? globalThis : window);

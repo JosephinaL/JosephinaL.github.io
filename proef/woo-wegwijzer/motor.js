@@ -30,9 +30,12 @@
     prive: /personeelsdossier|salaris van|namen? van (de )?(medewerkers|ambtenaren)|telefoonnummers?|priv[eé]adres|persoonsgegevens van/i,
     eigen: /\bmijn (eigen )?(uitkering|aanslag|zaak|dossier|aanvraag|bezwaar|schuld|boete|gegevens|woning)/i,
     ruim: /^\W*\d*\W*(alles|alle informatie|alle documenten|informatie)\b/i,
-    beleefd: /^(geacht|beste|met vriendelijke|hoogachtend|bij voorbaat|alvast|dank|graag verneem|ik zie uw|met een beroep|op grond van de wet open|hierbij (doe|verzoek))/i
+    beleefd: /^(geacht|beste|met vriendelijke|hoogachtend|bij voorbaat|alvast|dank|graag verneem|ik zie uw|met een beroep|op grond van de wet open|hierbij (doe|verzoek))/i,
+    vorm: /^(ik (ontvang|krijg|zie)|graag (ontvang|digitaal|in )|bij voorkeur|(de|deze) (informatie|gegevens|stukken|documenten) (graag|ontvang))(?!.*(hoeveel|aantal)).*(digitaal|excel|csv|pdf|machineleesbaar|per e-?mail)/i
   };
-  function deel(tekst) {
+  const vorm = tekst => delen(tekst).find(s => RE.vorm.test(s)) || '';
+  const deel = tekst => delen(tekst).filter(s => !RE.vorm.test(s));
+  function delen(tekst) {
     return tekst.replace(/\r/g, '').split(/\n+|(?<=[?;])\s+|(?<=[a-z)]\.)\s+(?=[A-Z])/).map(s => s.replace(/^\s*(\d+[.)]|[a-z][.)]|[-•*–])\s*/, '').trim()).filter(s => s.length > 8 && !RE.beleefd.test(s) && !/:$/.test(s));
   }
   function beoordeel(s) {
@@ -60,5 +63,5 @@
     if (o.r === 'dossier') o.m = [];
     return o;
   }
-  g.WOO = { laad, deel, beoordeel, zoek };
+  g.WOO = { laad, deel, vorm, beoordeel, zoek };
 })(typeof window === 'undefined' ? globalThis : window);
