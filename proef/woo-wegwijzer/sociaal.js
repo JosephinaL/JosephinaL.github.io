@@ -5,11 +5,11 @@
   const kop = v => v.split(/(?:^|\n)\s*(?:1[.)]|[-•*])\s/)[0];
   const VAST = [
     ['wacht', /^(?!.*(bezwa(ar|ren)|beroep|betaal)).*(termijn\b.*(overschr|gehaald|verstreken)|overschr\w*.*termijn\b|(binnen|buiten) de (wettelijke )?termijn)/i],
-    ['contact', /correspondentie|e-?mails?\b|brie(f|ven)\b|appberichten|whatsapp|notulen|gespreksverslag/i],
+    ['contact', /correspondentie|e-?mails?\b|brie(f|ven)\b|appberichten|whatsapp|notulen|gespreksverslag|verslag(en)? van (de |het |alle )?(overleg|gesprek|vergadering|bijeenkomst)|\bmemo('?s|randum|randa)?\b|^\W*(de |het |alle )?agenda/i],
     ['regel', /verordening|beleidsregel|nadere regel/i],
     ['ervaring', /cli[eë]ntervaring|ervaringsonderzoek|tevredenheid/i],
-    ['rapport', /rapportage|rapport\b|evaluatie|beleidsdocument|beleidsplan|beleidsnota|managementinformatie|onderzoek(en|srapport\w*|sresultaten)?\b|analyse|knelpunt/i],
-    ['bezwaar', /bezwa(ar|ren)|beroepszaken|beroepschrift|\bberoep\b|klacht/i]
+    ['rapport', /rapportage|rapport(en)?\b|evaluatie|beleidsdocument|beleidsplan|beleidsnota|managementinformatie|onderzoek(en|srapport\w*|sresultaten)?\b|analyse|knelpunt/i],
+    ['bezwaar', /bezwa(ar|ren)|beroepszaken|beroepschrift|\bberoep\b|klacht|uitspra(ak|ken)\b|\brechters?\b/i]
   ];
   const O = {
     wmo: {

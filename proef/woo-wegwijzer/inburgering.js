@@ -3,10 +3,10 @@
 (function (g) {
   const BASIS = g.WOO_BASIS || '../../';
   const SOORT = [
-    ['contact', /correspondentie|e-?mails?\b|brie(f|ven)\b|appberichten|whatsapp|notulen|gespreksverslag/i],
+    ['contact', /correspondentie|e-?mails?\b|brie(f|ven)\b|appberichten|whatsapp|notulen|gespreksverslag|verslag(en)? van (de |het |alle )?(overleg|gesprek|vergadering|bijeenkomst)|\bmemo('?s|randum|randa)?\b|^\W*(de |het |alle )?agenda/i],
     ['contract', /contract|overeenkomst|aanbieders|taalaanbieder|aanbested|inkoop/i],
     ['evaluatie', /evaluatie|onderzoek|effectiviteit/i],
-    ['rapport', /rapportage|rapport\b|managementinformatie/i],
+    ['rapport', /rapportage|rapport(en)?\b|managementinformatie/i],
     ['kosten', /kosten|uitgaven|budget|bedrag|\blasten\b|financi/i],
     ['duur', /doorlooptijd|hoe lang|gemiddelde (duur|tijd)|tijdsduur/i],
     ['termijn', /termijn|te laat|niet (op )?tijd/i],

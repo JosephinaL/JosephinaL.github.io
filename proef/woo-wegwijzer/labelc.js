@@ -24,7 +24,7 @@
     const s = SOORT.find(([, re]) => re.test(zin));
     return s ? s[0] : null;
   }
-  const vanaf = t => { const m = String(t).match(/\b(20[0-3]\d)\b/); return m ? m[1] + '-01-01' : ''; };
+  const vanaf = t => { const m = String(t).replace(/(wmo|maatschappelijke ondersteuning) 2015|(wet|besluit|regeling) inburgering 20(13|21)/gi, '').match(/\b(20[0-3]\d)\b/); return m ? m[1] + '-01-01' : ''; };
 
   let kern = null, lijst = null; const bak = new Map();
   async function laad() {

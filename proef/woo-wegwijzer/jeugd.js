@@ -3,10 +3,10 @@
   const API = 'https://opendata.cbs.nl/ODataApi/OData/', T = { gebruik: '85099NED', verloop: '85097NED', kosten: '83454NED' };
   const JEUGD = /jeugdhulp|jeugdzorg|jeugdwet|jeugdig|jeugdbescherm|jeugdreclass|pleegzorg/i;
   const SOORT = [
-    ['contact', /correspondentie|e-?mails?\b|brie(f|ven)\b|appberichten|whatsapp|notulen|gespreksverslag/i],
-    ['rapport', /rapportage|rapport\b|evaluatie|beleidsdocument|managementinformatie|onderzoek(en|srapport\w*|sresultaten)?\b|kwaliteitsonderzoek|analyse|knelpunt/i],
+    ['contact', /correspondentie|e-?mails?\b|brie(f|ven)\b|appberichten|whatsapp|notulen|gespreksverslag|verslag(en)? van (de |het |alle )?(overleg|gesprek|vergadering|bijeenkomst)|\bmemo('?s|randum|randa)?\b|^\W*(de |het |alle )?agenda/i],
+    ['rapport', /rapportage|rapport(en)?\b|evaluatie|beleidsdocument|managementinformatie|onderzoek(en|srapport\w*|sresultaten)?\b|kwaliteitsonderzoek|analyse|knelpunt/i],
     ['kwaliteit', /(melding|signal)\w*.*(kwaliteit|veiligheid|tekortschiet|tekortkoming|misstand)|calamiteit|incident/i],
-    ['klacht', /klacht|bezwa(ar|ren)|beroep(schrift|szaak|szaken|sprocedure)/i],
+    ['klacht', /klacht|bezwa(ar|ren)|beroep(schrift|szaak|szaken|sprocedure)|uitspra(ak|ken)\b|\brechters?\b/i],
     ['declaratie', /declarati|gedeclareerd.*(afgewezen|gecorrigeerd)|factu(ur|ren)/i],
     ['overdracht', /overgedragen|overdracht|gewisseld|overgestapt|^(?!.*be[eë]indig).*onderbr(eking|oken)/i],
     ['peraanbieder', /(aantal|hoeveel) (jeugdigen|jongeren|kinderen|cli[eë]nten|trajecten)\b.*(per|bij (elke|iedere|welke)) (zorg|jeugdhulp)?aanbieder/i],
