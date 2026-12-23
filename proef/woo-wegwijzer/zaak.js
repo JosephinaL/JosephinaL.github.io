@@ -150,7 +150,7 @@
 
   function signalen(t, z, o) {
     const s = [], zet = (kop, tekst, zwaar) => s.push({ kop, tekst, zwaar: !!zwaar });
-    if (o.zwak && !o.eigen) zet('Dit lijkt een uitdraai van een webformulier', 'Vragen en antwoorden lopen daarin door elkaar. Plak alleen het verzoek zelf, dan klopt de kaart beter. Of vul hierboven zelf in waar het over gaat.', 1);
+    if (o.zwak && !o.eigen) zet('Dit lijkt een uitdraai van een webformulier', 'Vragen en antwoorden lopen daarin door elkaar. Plak alleen het verzoek zelf, dan klopt de kaart beter. Of vul zelf in waar het over gaat.', 1);
     if (o.bijlage) zet('Er is een bijlage', 'De tekst verwijst ernaar. Staat het verzoek daarin, plak dan die tekst.', 1);
     if (!/wet open|\bwoo\b|openbaarmaking/i.test(t) && /\b(ik|mijn|mij)\b/i.test(t) && /\b(vordering|debiteur|uitkering|aanslag|schuld|toeslag|beschikking meer|mijn dossier|mijn gegevens)/i.test(t) && !/alle documenten|openbaarmaking|naheffingsaanslag vastgesteld/i.test(t)) zet('Waarschijnlijk geen Woo-verzoek', 'De vrager wil iets weten over de eigen zaak. De Woo maakt openbaar voor iedereen. Laat de vakafdeling antwoorden, of behandel het als verzoek om inzage in de eigen gegevens (AVG).', 1);
     if (/\b(namen?|leeftijd|opleiding\w*|salaris\w*|telefoonnummers?)\b[^.]{0,90}\b(medewerkers?|ambtenaren|mensen|personeel|adviseurs|vrijwilligers)\b/i.test(t) && /leeftijd|opleiding|salaris|volledige namen|telefoonnummer/i.test(t)) zet('Vraagt om persoonsgegevens van medewerkers', 'Leg dit eerst voor aan de jurist. De Woo beschermt de persoonlijke levenssfeer (artikel 5.1, tweede lid, onder e).', 1);
