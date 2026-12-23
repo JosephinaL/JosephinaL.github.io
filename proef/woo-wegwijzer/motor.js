@@ -20,7 +20,7 @@
   }
   const RE = {
     contact: /e-?mails?\b|correspondentie|whatsapp|sms|appberichten|brie(f|ven)\b|communicatie|gespreksverslag|notulen|memo|contacten tussen/i,
-    dossier: /dossier|advie(s|zen)\b|rapport|contract|overeenkomst|offerte|handhaving|bezwaar|klacht|zienswijze|onderliggende|besluitvorming|onderzoek naar|stukken|documenten/i,
+    dossier: /dossier|advie(s|zen)\b|rapport|contract|overeenkomst|offerte|handhaving|bezwaar|klacht|zienswijze|onderliggende|besluitvorming|onderzoek naar|onderzoeken|evaluatie|stukken|documenten/i,
     besluit: /vergunning|verkeersbesluit|ontheffing|bestemmingsplan|omgevingsplan|bekendmaking/i,
     regel: /verordening|beleidsregel|subsidieregeling|mandaat|aanwijzingsbesluit/i,
     raad: /raadsbesluit|raadsvoorstel|raadsvragen|moties?\b|amendement|raadsbrief|collegebesluit|besluitenlijst/i,
