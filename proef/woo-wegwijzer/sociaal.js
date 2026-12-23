@@ -4,11 +4,12 @@
   const BASIS = g.WOO_BASIS || '../../', API = 'https://opendata.cbs.nl/ODataApi/OData/';
   const kop = v => v.split(/(?:^|\n)\s*(?:1[.)]|[-•*])\s/)[0];
   const VAST = [
+    ['wacht', /^(?!.*(bezwa(ar|ren)|beroep|betaal)).*(termijn\b.*(overschr|gehaald|verstreken)|overschr\w*.*termijn\b|(binnen|buiten) de (wettelijke )?termijn)/i],
     ['contact', /correspondentie|e-?mails?\b|brie(f|ven)\b|appberichten|whatsapp|notulen|gespreksverslag/i],
     ['regel', /verordening|beleidsregel|nadere regel/i],
     ['ervaring', /cli[eë]ntervaring|ervaringsonderzoek|tevredenheid/i],
     ['rapport', /rapportage|rapport\b|evaluatie|beleidsdocument|beleidsplan|beleidsnota|managementinformatie|onderzoek(en|srapport\w*|sresultaten)?\b|analyse|knelpunt/i],
-    ['bezwaar', /bezwaar|beroepszaken|beroepschrift|\bberoep\b|klacht/i]
+    ['bezwaar', /bezwa(ar|ren)|beroepszaken|beroepschrift|\bberoep\b|klacht/i]
   ];
   const O = {
     wmo: {

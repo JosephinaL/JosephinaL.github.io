@@ -12,7 +12,7 @@
   const S = [
     ['contact', /e-?mails?\b|correspondentie|whatsapp|appberichten|notulen/i],
     ['rapport', /rapportage|\brapport|evaluatie|onderzoek|analyse|jaarverslag|\b(gemeente)?raad\b(?! van state)/i],
-    ['tarief', /tarie(f|ven)|legesverordening/i], ['legestel', /(aantal|hoeveel|hoe vaak).*leges|leges.*(terugbetaald|teruggegeven|teruggave|kwijtgescholden|in rekening)/i], ['leges', /leges/i], ['geld', /kosten|opbrengst|budget|uitgaven|inkomsten|\bformatie|\bfte\b/i],
+    ['tarief', /tarie(f|ven)|legesverordening/i], ['leges', /^(?!.*(gemiddeld|per (aanvraag|vergunning|besluit)|terug)).*(leges.*(ontvangen|ontving|ontvangt|opgeleverd|opbrengst|inkomsten)|(opbrengst|inkomsten).*leges)/i], ['legestel', /(aantal|hoeveel|hoe vaak).*leges|gemiddeld\w*.*leges|leges\w*.*per (aanvraag|vergunning|besluit)|leges.*(terugbetaald|teruggegeven|teruggave|kwijtgescholden|in rekening)/i], ['leges', /leges/i], ['geld', /kosten|opbrengst|budget|uitgaven|inkomsten|\bformatie|\bfte\b/i],
     ['uitspraak', /(uitkomst|uitspra|afloop).*(procedure|bezwa|beroep)|uitspra(ak|ken)\b/i], ['bezwaar', /klacht|bezwa(ar|ren)|niet-ontvankelijk|ongegrond/i], ['beroep', /beroep|rechtbank|raad van state/i], ['dwangsom', /dwangsom|bestuursdwang|\bboetes?\b/i],
     ['bijzonder', /afwijking(en)? van (de )?(reguliere|normale|gewone|standaard|vaste)/i], ['adviezen', /advie(s|zen)\b/i],
     ['regels', /criteria|criterium|instructie|werkwijze|(wijze|manier) waarop|protocol|richtlijn|beleidsregel|toetsingskader|beoordelingskader|afwegingskader|procesbeschrijving|werkproces|beoordelingsprocedure|\bbeleid\b/i],
