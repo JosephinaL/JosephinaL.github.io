@@ -12,6 +12,10 @@
     [W('over welke? (type\\/soort|type|soort|soorten)? ?documenten gaat uw verzoek ?\\?'), ''], [W('(waarover|waar) gaat uw (woo-?)?verzoek( over)? ?\\??'), 'Verzoek: '], [W('uw (informatie|woo-?)verzoek(?= (geachte?|beste)\\b)'), 'Verzoek: '],
     [W('welke (informatie|documenten|stukken) (wilt|vraagt|zoekt) u[^.?:]{0,120}[?:]'), 'Verzoek: '], [W('wilt u verder nog iets toelichten ?\\??'), ''], [W('(voeg eventueel|upload)[^.?:]{0,60}(bijlagen?|bestand(en)?)( toe)?'), 'Bijlagen: ']
   ];
+  // namen van invulvelden, in welk formulier dan ook. Staan er veel, dan is de tekst een uitdraai van een formulier
+  const INVUL = /^\s*((voor|achter)naam|voorletters?(\(s\))?|voornamen|tussenvoegsel(s|\(s\))?|naam( organisatie)?|bedrijfsnaam|straat(naam)?|huis(nummer|letter|nummertoevoeging)|toevoeging|post(code|adres)|postcode \+ huisnummer|(woon)?plaats|land( nederland)?|telefoon(nummer)?|mobiel( nummer)?|e-?mail(adres)?( bevestigen)?|(registratie|ontvangst|indien)datum|zaak(nummer)?|referentie|kenmerk|eigen kenmerk|contactgegevens|persoonsgegevens|uw gegevens|(benodigde )?gegevens|registratieoverzicht|contactformulier|algemeen contactformulier|contactmogelijkheid|aanhef|geslacht)\b\s*:?(?!\s+(van|over|en|die|dat|in|op|met|is|de|het)\b)[^.?!]{0,40}$/i;
+  // zinnen waarin het formulier de invuller aanspreekt
+  const AANUW = /\b(onderwerp|beschrijving|omschrijving)\b.{0,90}\b(van )?uw (woo-? ?(ver-? ?zoek)|verzoek|vraag)|document dat u wenst|\bheeft u (over|al) .{0,40}(eerder|onderwerp)|graag zo nauwkeurig|bijlagen? toe(voegen)?\b|als u wilt kunt u hier|omschrijf hier uw/i;
   // losse cijfers en snippers uit een briefhoofd of barcode: alleen als ze op zichzelf staan, anders zijn ze het eind van een zin
   const snipper = (r, i) => /^\s*(\S{1,4}|[-\d\s/.,]{1,12}|\/\w+|[A-Z]{3,5}\d{3})\s*$/.test(r[i]) && (!r[i - 1]?.trim() || /^\s*\S{1,8}\s*$/.test(r[i - 1])) && (!r[i + 1]?.trim() || /^\s*\S{1,8}\s*$/.test(r[i + 1])) && !/[-•–]/.test(r[i].trim()[0] + (r[i].trim().length > 1 ? 'x' : ''));
   const HALLO = /^\s*(geachte?|beste|goede(?:n)?\s?(dag|morgen|middag|avond)|l\.?\s?s\.?,|dear)\b/i;
@@ -79,7 +83,9 @@
     const zoekVeld = re => { const i = r.findIndex(x => { const m = x.match(VELD); return m && re.test(m[1]) && m[2].trim() && !/^organisatie/i.test(m[2]); }); if (i < 0) return ''; let v = r[i].match(VELD)[2].trim(); if (r[i + 1]?.trim() && !VELD.test(r[i + 1]) && !HALLO.test(r[i + 1]) && !eind(v) && (v.length > 40 || smal && r[i].trim().length > .6 * smal) && !MARK.test(r[i + 1])) v += ' ' + r[i + 1].trim(); return v.replace(/\s+/g, ' ').replace(/- (?=[a-z])/g, ''); };
     uit.onderwerp = zoekVeld(/^(onderwerp|betreft|subject)$/i).replace(/^((tweede |aanvullend |nieuw )?(woo|wob)[- ]?verzoek|verzoek (om openbaarmaking )?(op grond van de )?(wet open overheid|woo)?)\s*[-–:]*\s*(inzake|over|betreffende|om openbaarmaking)?\s*/i, '').replace(/^[\s,.;:–-]+|[\s,;:–-]+$/g, '').trim(); if (uit.onderwerp.length < 9) uit.onderwerp = '';
     uit.periode = zoekVeld(/^periode$/i);
-    if (kn < 2 && !velden) return uit;
+    const invul = new Set(r.filter(x => INVUL.test(x)).map(x => x.trim().toLowerCase().split(/[\s:]/)[0])).size; uit.formulier = invul >= 5;
+    if (kn < 2 && !velden && !uit.formulier) return uit;
+    if (uit.formulier) for (let i = 0; i < r.length; i++) if (INVUL.test(r[i])) { uit.weg.push(r[i].trim()); r[i] = ''; }
     uit.geplakt = true;
     const bd = bundel(t); if (bd) { uit.bundel = bd.map(x => x.onderwerp); uit.verzoeken = bd.map(x => plak(x.tekst.split('\n')).join('\n')); uit.tekst = uit.verzoeken[0]; return uit; }
     // een los streepje hoort bij de regel eronder
@@ -100,8 +106,9 @@
     if (!B.length) { const e = r.findIndex(x => SLOT.test(x)), alles = (e > 3 ? r.slice(0, e) : r).filter(x => !ROMMEL.test(x) && !(VELD.test(x) && !/^\s*verzoek/i.test(x))), l = plak(alles), a = l.findIndex(x => x.length > 60 && VRAAGT.test(x)); B = [{ s: 'brief', l: a > 0 ? l.slice(a) : l }]; kopweg = r.filter(x => x.trim() && !alles.includes(x)).map(x => x.trim()).concat(a > 0 ? l.slice(0, a) : []); }
     const brieven = B.filter(b => b.s === 'brief' || b.l.join(' ').length > 350 || b.l.some(x => MARK.test(x))); if (brieven.length && brieven.length < B.length) { if (!uit.onderwerp) uit.onderwerp = B.find(b => !brieven.includes(b)).l.join(' ').slice(0, 160); B = brieven; }
     const eigen = B.filter(b => /wet open|\bwoo\b|\bwob\b/i.test(b.l.join(' ')) || b.l.some(x => MARK.test(x)));
+    if (uit.formulier) { uit.zwak = !S.length; [B, eigen].forEach(q => q.forEach(b => { const l = b.l.flatMap(x => AANUW.test(x) && x.length > 160 ? x.split(/(?<=[.?!:])\s+/) : [x]).filter(x => !(AANUW.test(x) && !/wet open overheid/i.test(x) && x.length < 260)); if (l.join('').trim().length > 20) b.l = l; })); }
     uit.verzoeken = (eigen.length ? eigen : B).map(b => b.l.join('\n'));
-    uit.tekst = uit.verzoeken[0]; uit.weg = [...new Set(kopweg)].filter(x => x.length > 2);
+    uit.tekst = uit.verzoeken[0]; uit.weg = [...new Set(uit.weg.concat(kopweg))].filter(x => x.length > 2);
     return uit;
   }
   g.WOOR = { lees, MARK, HALLO, SLOT, zonder };
