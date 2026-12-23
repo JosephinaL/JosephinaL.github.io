@@ -8,7 +8,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="beeldmerk/favicon-32.png">
 <link rel="apple-touch-icon" href="beeldmerk/apple-touch-icon.png">
 <meta name="author" content="Josephine Linders">
-<meta name="description" content="Hoeveel restafval een gemeente per inwoner ophaalt, wat er na scheiding achteraf van overblijft en of dat meer of minder is dan gebruikelijk bij vergelijkbare gemeenten. Live uit CBS-open data.">
+<meta name="description" content="Hoeveel restafval een gemeente per inwoner ophaalt, wat er na scheiding achteraf van overblijft en waar het verschil met Nederland zit. Live uit CBS-open data.">
 <link rel="stylesheet" href="fonts/fonts.css">
 <style>
 .focusbar { position: sticky; top: 0; z-index: 1001; display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: var(--r); padding: 8px 12px; font-size: .9rem; box-shadow: 0 2px 10px rgba(0,0,0,.06); }
@@ -227,11 +227,9 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
 .afrij .t i { display: block; height: 22px; border-radius: 0 4px 4px 0; }
 .afrij .t em { font-style: normal; font-size: .88rem; color: var(--muted); border: 1px dashed var(--muted); border-radius: 4px; padding: 2px 8px; }
 .afrij .v { text-align: right; font-family: var(--f-mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
-.vsr { display: grid; grid-template-columns: 270px minmax(0, 1fr) 130px; gap: 14px; align-items: center; padding: 8px 0; border-top: 1px solid var(--line); max-width: 900px; } .vsr.kop { border: 0; padding: 6px 0 2px; }
-.vsr small { display: block; color: var(--muted); font-size: .88rem; } .vsr .as { position: relative; display: block; height: 22px; } .vsr:not(.kop):not(.tot) .as::before { content: ""; position: absolute; left: 50%; top: -9px; bottom: -9px; border-left: 1.5px solid var(--muted); }
-.vsr .as i { position: absolute; top: 2px; height: 18px; background: var(--seq-4); } .vsr.kop em { position: absolute; font-style: normal; font-size: .88rem; color: var(--muted); } .vsr.kop em:nth-child(1) { left: 0; } .vsr.kop em:nth-child(2) { left: 50%; transform: translateX(-50%); } .vsr.kop em:nth-child(3) { right: 0; }
-.vsr .w { text-align: right; white-space: nowrap; } .vsr.tot { font-weight: 700; }
-@media (max-width: 640px) { .afrij { grid-template-columns: 84px minmax(0, 1fr) 58px; gap: 6px; font-size: .88rem; } .vsr { grid-template-columns: minmax(0, 1fr) auto; gap: 4px 10px; } .vsr .as { grid-column: 1 / -1; grid-row: 2; } .vsr.kop .as { grid-row: 1; } .vsr.tot .as { display: none; } .vsr:not(.kop):not(.tot) .as::before { top: 0; bottom: 0; } }
+.nr { display: grid; grid-template-columns: 270px minmax(0, 1fr); gap: 14px; align-items: center; padding: 9px 0; border-top: 1px solid var(--line); max-width: 900px; } .nb { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 8px; align-items: center; font-size: .92rem; line-height: 1.5; } .nb.nl { color: var(--muted); } .nb .wie { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .nb .t { display: flex; align-items: center; gap: 8px; } .nb i { height: 14px; border-radius: 0 3px 3px 0; min-width: 2px; flex: none; } .nb b { font-family: var(--f-mono); font-weight: 600; } .nb.nl b { font-weight: 400; } .nr.tot { font-weight: 700; }
+@media (max-width: 640px) { .nr { grid-template-columns: minmax(0, 1fr); gap: 4px; } .nb { grid-template-columns: 82px minmax(0, 1fr); } }
+@media (max-width: 640px) { .afrij { grid-template-columns: 84px minmax(0, 1fr) 58px; gap: 6px; font-size: .88rem; } }
 </style>
 <script data-goatcounter="https://josephinel.goatcounter.com/count"
         async src="https://gc.zgo.at/count.js"></script>
@@ -261,7 +259,7 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
 <span id="inhoud" tabindex="-1"></span>
 
   <section class="intro" id="intro">
-    <p>Hoeveel restafval haalt je gemeente per inwoner op? Wat wordt daar achteraf nog uit gehaald? En is dat meer of minder dan gebruikelijk bij gemeenten met een vergelijkbaar aandeel flats? Kies een gemeente.</p>
+    <p>Hoeveel restafval haalt je gemeente per inwoner op? Wat wordt daar achteraf nog uit gehaald? En waar zit het verschil met Nederland? Kies een gemeente.</p>
     <p class="muted small">Sommige gemeenten laten inwoners scheiden, andere laten een installatie het restafval achteraf scheiden. Wie alleen naar het opgehaalde restafval kijkt, vergelijkt die twee niet eerlijk. De cijfers komen live van het CBS.</p>
     <p class="snel" id="snel"><span class="muted">Of begin met</span><button class="btn linkish" type="button" data-gm="0622">Vlaardingen</button><button class="btn linkish" type="button" data-gm="0513">Gouda</button><button class="btn linkish" type="button" data-gm="1783">Westland</button></p>
   </section>
@@ -285,7 +283,7 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
         <div class="card" id="nasUitleg"></div>
       </div>
 
-      <div class="sectiekop"><div><span class="eyebrow">Meer of minder dan gebruikelijk?</span><h2 id="vglKop">Naast vergelijkbare gemeenten</h2></div></div>
+      <div class="sectiekop"><div><span class="eyebrow">Waar zit het verschil?</span><h2 id="vglKop">Naast Nederland</h2></div></div>
       <p class="zin" id="vglZin"></p>
       <div class="chart" id="vglTabel"></div>
 
@@ -326,9 +324,8 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
             <li><b>Opgehaald restafval</b>: gewoon restafval, grof restafval en verbouwingsrestafval samen, in kilo per inwoner. Zo telt het CBS het ook in zijn berichten.</li>
             <li><b>Blijft over</b>: wat het CBS "eindverwerkt afval" noemt: het opgehaalde restafval min de stoffen die een installatie er achteraf uit haalt.</li>
             <li><b>Wanneer staat er geen cijfer bij "blijft over"?</b> Als een soort restafval ontbreekt. Als van meer dan 10% van al het opgehaalde restafval niet bekend is wat ermee gebeurde. Als opgehaald min alles wat eruit kwam (ook het onbekende deel) meer dan 10% van het opgehaalde restafval afwijkt van wat overblijft. Of als er precies evenveel nat afval of papier uit zou komen als inwoners apart inleveren: dat lijkt een dubbeltelling. Die grenzen zijn gekozen voor deze pagina.</li>
-            <li><b>Gebruikelijk, en de groep van vergelijkbare gemeenten</b>: alle gemeenten staan op volgorde van het aandeel woningen in flats en andere gebouwen met meer woningen, en zijn verdeeld in vijf ongeveer even grote groepen. Gemeenten met hetzelfde percentage komen altijd in dezelfde groep: tellen we de gemeenten met minder flats, dan bepaalt dat aantal in welk vijfde deel ze vallen. Per soort afval is gebruikelijk wat de middelste gemeente van de groep ophaalt, de eigen gemeente meegeteld. Een gemeente zonder cijfer voor een soort telt daar niet mee. Is het aantal even, dan is het het gemiddelde van de middelste twee.</li>
-            <li><b>Nederland</b> bij het opgehaalde restafval: het gemiddelde van alle gemeenten met een cijfer, waarbij elke inwoner even zwaar telt. In de grafieken door de jaren is het het cijfer dat het CBS zelf voor Nederland geeft.</li>
-            <li><b>Overig</b>: al het huishoudelijk afval min het restafval en de soorten die apart in de tabel staan. Denk aan puin, hout en apparaten.</li>
+            <li><b>Naast Nederland</b>: elk cijfer is afgerond op hele kilo's, dus de rijen van een gemeente kunnen een kilo afwijken van het totaal. Het grootste verschil is het verschil met de meeste kilo's. Nederland bij het restafval is het gemiddelde van alle gemeenten met een cijfer voor alle drie de soorten restafval, waarbij elke inwoner even zwaar telt. Bij de andere soorten en bij al het huishoudelijk afval is het het cijfer dat het CBS zelf voor Nederland geeft, ook in de grafieken door de jaren.</li>
+            <li><b>Overig</b>: al het huishoudelijk afval min het restafval en de soorten die er apart staan. Voor Nederland gerekend met de afgeronde cijfers. Denk aan puin, hout en apparaten.</li>
             <li><b>Samengevoegde gemeenten</b>: de reeks begint in het eerste hele jaar in de huidige vorm. Bij een samenvoeging op 1 januari is dat dat jaar zelf. Hetzelfde geldt na een grenswijziging of een opgedeelde buurgemeente waardoor meer dan 2% van de inwoners verschoof.</li>
           </ul>
         </div>
@@ -336,7 +333,7 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
           <h2>Let op bij het lezen</h2>
           <ul class="small">
             <li><b>Teruggewonnen is niet hetzelfde als gerecycled.</b> Wat uit de installatie komt, wordt daarna nog verwerkt. Hoeveel er echt een nieuw product wordt, staat niet in deze cijfers.</li>
-            <li><b>Meer flats gaat vaak samen met meer restafval, maar verklaart weinig.</b> Het gaat om ongeveer een zesde van de verschillen tussen gemeenten.</li>
+            <li><b>Flats maken verschil.</b> Gemeenten met veel flats halen vaak minder gft en meer restafval op. Het aandeel flats hangt samen met ongeveer twee vijfde van de verschillen tussen gemeenten in gft, en met een zesde van die in restafval. Elke gemeente telt daarbij even zwaar.</li>
             <li><b>Betalen per zak of lediging</b> kan ook verschil maken. Er is geen open lijst gevonden van gemeenten die dat doen.</li>
             <li><b>Zeeland.</b> De Zeeuwse gemeenten verdelen het afval van de milieustraten sinds 2021 anders, en in 2024 veranderde de berekening nog een keer. Vergelijk hun jaren daarom voorzichtig.</li>
             <li><b>Weinig kilo's is geen rapportcijfer.</b> Deze pagina maakt daarom geen ranglijst.</li>
@@ -356,7 +353,7 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
 
   <section class="verantwoording" aria-labelledby="vh">
     <h2 id="vh">Verantwoording</h2>
-    <p><b>Bron en peildatum.</b> CBS: Huishoudelijk afval per gemeente per inwoner (<a href="https://opendata.cbs.nl/statline/#/CBS/nl/dataset/83452NED/table">83452NED</a>), 2001 tot en met 2025; Huishoudelijk restafval, nascheiding per gemeente (<a href="https://opendata.cbs.nl/statline/#/CBS/nl/dataset/86053NED/table">86053NED</a>), 2023 tot en met 2025; Gemeentelijke afvalstoffen (<a href="https://opendata.cbs.nl/statline/#/CBS/nl/dataset/83558NED/table">83558NED</a>), voor Nederland door de jaren; Kerncijfers wijken en buurten 2025 (<a href="https://opendata.cbs.nl/statline/#/CBS/nl/dataset/86165NED/table">86165NED</a>), voor het aandeel flats. De afvalcijfers over 2023 tot en met 2025 zijn voorlopig.</p>
+    <p><b>Bron en peildatum.</b> CBS: Huishoudelijk afval per gemeente per inwoner (<a href="https://opendata.cbs.nl/statline/#/CBS/nl/dataset/83452NED/table">83452NED</a>), 2001 tot en met 2025; Huishoudelijk restafval, nascheiding per gemeente (<a href="https://opendata.cbs.nl/statline/#/CBS/nl/dataset/86053NED/table">86053NED</a>), 2023 tot en met 2025; Gemeentelijke afvalstoffen (<a href="https://opendata.cbs.nl/statline/#/CBS/nl/dataset/83558NED/table">83558NED</a>), voor Nederland per soort afval en door de jaren; Kerncijfers wijken en buurten 2025 (<a href="https://opendata.cbs.nl/statline/#/CBS/nl/dataset/86165NED/table">86165NED</a>), voor het aandeel flats. De afvalcijfers over 2023 tot en met 2025 zijn voorlopig.</p>
     <p><b>Licentie.</b> CBS: CC BY 4.0.</p>
     <p><b>Methode.</b> De volledige uitleg staat na de gemeentekeuze onder "Zo is gerekend".</p>
     <p><b>Wat dit niet is.</b> Geen oordeel over het afvalbeleid van een gemeente, geen recyclingcijfer en geen ranglijst.</p>
@@ -372,7 +369,7 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
 <script>
 (function () {
   'use strict';
-  const VERSIE = '1.1';
+  const VERSIE = '1.2';
   const PRODUCT = 'Afval per gemeente';
   const CBS = 'https://opendata.cbs.nl/ODataApi/OData/';
 
@@ -534,13 +531,12 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
 
   // ---------- afval ----------
   const REST = [['A025450', 'Gewoon restafval'], ['A025451', 'Grof restafval'], ['A025452', 'Verbouwingsrestafval']];
-  const STROOM = [['A025454', 'Groente, fruit en tuinafval (gft)'], ['A025467', 'Grof tuinafval'], ['A025455', 'Oud papier en karton'], ['A025461', 'Plastic, blik en drinkpakken (pmd)'], ['A025457', 'Glas'], ['A025456', 'Textiel']];
+  const STROOM = [['A025454', 'Groente, fruit en tuinafval (gft)', 'gft'], ['A025467', 'Grof tuinafval', 'grof tuinafval'], ['A025455', 'Oud papier en karton', 'oud papier en karton'], ['A025461', 'Plastic, blik en drinkpakken (pmd)', 'plastic, blik en drinkpakken'], ['A025457', 'Glas', 'glas'], ['A025456', 'Textiel', 'textiel']];
   const TOT = 'A025448', EIND = 'A025488', ONB = 'A053334';
   const UIT = [[['A025489', 'A025492'], 'Plastic verpakkingen en drinkpakken'], [['A052834', 'A052835'], 'Metalen'], [['A052830', 'A052831', 'A052832', 'A052833'], 'Etensresten en ander nat afval'], [['A025474'], 'Hout'], [['A025455'], 'Papier en karton'], [['A052836'], 'Puin, gips en ander steenachtig afval'], [['A052837'], 'Overige stoffen'], [[ONB], 'Niet bekend wat ermee gebeurde']];
   const KWB = '86165NED', KWBJ = 2025, GRENS = 0.10;
   const kg = v => v == null ? '–' : v > 0 && v < 1 ? 'minder dan 1' : fmt(v);
   const som = a => a.some(x => x == null) ? null : a.reduce((x, y) => x + y, 0);
-  const mediaan = a => { const b = a.filter(x => x != null).sort((x, y) => x - y), n = b.length; return !n ? null : n % 2 ? b[(n - 1) / 2] : (b[n / 2 - 1] + b[n / 2]) / 2; };
   const HUIDIG = new Set(GM.map(g => 'GM' + g.c));
   const eersteJaar = c => Math.max(VANAFJ.get(c) || 0, ...(OUDGM.get(c) || []).map(o => o.j), 2001);
 
@@ -551,17 +547,15 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
     const codes = [TOT, EIND, ...REST.map(r => r[0]), ...STROOM.map(r => r[0])];
     const [v, k, nl] = await Promise.all([
       odata('83452NED', `Perioden eq '${j}' and substringof('GM',RegioS) and (${codes.map(c => `startswith(Afvalsoort,'${c}')`).join(' or ')})`, 'RegioS,Afvalsoort,HoeveelheidHuishoudelijkAfval_1'),
-      odata(KWB, "substringof('GM',WijkenEnBuurten)", 'WijkenEnBuurten,PercentageMeergezinswoning_45,AantalInwoners_5'),
-      odata('83558NED', "startswith(Regiokenmerken,'NL01') and Perioden ge '2001JJ00'", 'Perioden,TotaalHuishoudelijkAfval_122,HuishoudelijkRestafval_123')
+      odata(KWB, "substringof('GM',WijkenEnBuurten) or startswith(WijkenEnBuurten,'NL00')", 'WijkenEnBuurten,PercentageMeergezinswoning_45,AantalInwoners_5'),
+      odata('83558NED', "startswith(Regiokenmerken,'NL01') and Perioden ge '2001JJ00'", 'Perioden,TotaalHuishoudelijkAfval_122,HuishoudelijkRestafval_123,GFTAfval_126,OudPapierEnKarton_127,Textiel_128,Verpakkingsglas_129,PMDFractie_133,GrofTuinafval_138')
     ]);
     const m = new Map(); v.forEach(r => { const g = tr(r.RegioS); if (!HUIDIG.has(g)) return; if (!m.has(g)) m.set(g, {}); m.get(g)[tr(r.Afvalsoort)] = r.HoeveelheidHuishoudelijkAfval_1; });
     k.forEach(r => { const g = m.get(tr(r.WijkenEnBuurten)); if (g) { g.flat = r.PercentageMeergezinswoning_45; g.inw = r.AantalInwoners_5; } });
-    m.forEach(g => { g.rest = som(REST.map(r => g[r[0]] == null ? null : g[r[0]])); });
-    const rij = [...m.entries()].filter(([, g]) => g.flat != null).sort((a, b) => a[1].flat - b[1].flat || (a[0] < b[0] ? -1 : 1));
-    // een gelijk aandeel flats komt altijd in dezelfde groep
-    const groepen = [[], [], [], [], []]; rij.forEach(x => groepen[Math.floor(5 * rij.findIndex(y => y[1].flat === x[1].flat) / rij.length)].push(x));
+    m.forEach(g => { g.rest = som(REST.map(r => g[r[0]] == null ? null : g[r[0]])); if (g.rest != null) g.rest = Math.round(g.rest * 10) / 10; });
+    const land = k.find(r => tr(r.WijkenEnBuurten) === 'NL00');
     const met = [...m.values()].filter(g => g.rest != null && g.inw);
-    return { j: +j.slice(0, 4), p: j, m, groepen, nl: new Map(nl.map(r => [jr(r), { rest: r.HuishoudelijkRestafval_123, tot: r.TotaalHuishoudelijkAfval_122 }])), nlRest: met.reduce((a, g) => a + g.rest * g.inw, 0) / met.reduce((a, g) => a + g.inw, 0), nlN: met.length };
+    return { j: +j.slice(0, 4), p: j, m, flatNl: land ? land.PercentageMeergezinswoning_45 : null, nl: new Map(nl.map(r => [jr(r), { rest: r.HuishoudelijkRestafval_123, tot: r.TotaalHuishoudelijkAfval_122, A025454: r.GFTAfval_126, A025467: r.GrofTuinafval_138, A025455: r.OudPapierEnKarton_127, A025461: r.PMDFractie_133, A025457: r.Verpakkingsglas_129, A025456: r.Textiel_128 }])), nlRest: met.reduce((a, g) => a + g.rest * g.inw, 0) / met.reduce((a, g) => a + g.inw, 0), nlN: met.length };
   }
   const laadReeks = c => odata('83452NED', `startswith(RegioS,'GM${c}') and (startswith(Afvalsoort,'${TOT}') or startswith(Afvalsoort,'A025450') or startswith(Afvalsoort,'A025451') or startswith(Afvalsoort,'A025452'))`, 'Afvalsoort,Perioden,HoeveelheidHuishoudelijkAfval_1').then(v => {
     const m = new Map(); v.forEach(r => { const j = jr(r); if (!m.has(j)) m.set(j, { j }); m.get(j)[tr(r.Afvalsoort)] = r.HoeveelheidHuishoudelijkAfval_1; });
@@ -633,27 +627,27 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
     $('#nasUitleg').innerHTML = `<h3>Welk afval ging naar de installatie?</h3><ul class="small">${d.length ? d.map(x => `<li><b>${x.naam[0].toUpperCase() + x.naam.slice(1)}</b>: ${x.in > 1.02 * x.tot ? `${kg(x.in)} kilo, meer dan de ${kg(x.tot)} kilo die is opgehaald` : `${kg(x.in)} van de ${kg(x.tot)} kilo`}.</li>`).join('') : '<li>Volgens het CBS vrijwel niets.</li>'}</ul><p class="small muted" style="margin:0">${o.fijn < 0.02 ? 'Het gewone restafval wordt hier dus niet achteraf gescheiden, alleen het grove afval. ' : ''}Teruggewonnen stoffen worden daarna nog verwerkt. Hoeveel er echt wordt gerecycled, staat niet in deze cijfers.</p>`;
   }
 
-  function groepVan(c) { const i = S.l.groepen.findIndex(x => x.some(([k]) => k === 'GM' + c)); return i < 0 ? null : { i, leden: S.l.groepen[i] }; }
+  // per soort afval de gemeente naast Nederland, op hele kilo's; Nederland: restafval zoals bovenaan, de soorten zoals het CBS ze geeft, overig = totaal min de rest
   function vglRijen() {
-    const { l, a, g } = S, q = groepVan(g.c); if (!q) return null;
-    const overig = x => { const t = som([x[TOT] ?? null, x.rest, ...STROOM.map(s => x[s[0]] ?? null)]); return t == null ? null : Math.max(0, x[TOT] - x.rest - STROOM.reduce((s, y) => s + x[y[0]], 0)); };
-    const R = [['Restafval, opgehaald', x => x.rest], ...STROOM.map(([c, n]) => [n, x => x[c] ?? null]), ['Overig, vooral van de milieustraat', overig], ['Al het huishoudelijk afval', x => x[TOT] ?? null]];
-    return { q, rijen: R.map(([naam, f]) => ({ naam, eigen: a ? f(a) : null, groep: mediaan(q.leden.map(x => f(x[1]))) })) };
+    const { l, a } = S, N = l.nl.get(l.j); if (!a || !N || [N.tot, ...STROOM.map(x => N[x[0]])].some(x => x == null)) return null;
+    const af = x => x == null ? null : Math.round(Math.round(x * 10) / 10); // eerst op 0,1: anders wordt 138,5 soms 138
+    const overig = a[TOT] == null || a.rest == null || STROOM.some(s => a[s[0]] == null) ? null : Math.max(0, a[TOT] - a.rest - STROOM.reduce((s, y) => s + a[y[0]], 0));
+    const nr = af(l.nlRest), rij = (naam, kort, e, n) => ({ naam, kort, e: af(e), n, d: e == null ? null : af(e) - n });
+    return [rij('Restafval, opgehaald', 'restafval', a.rest, nr), ...STROOM.map(([c, n, k]) => rij(n, k, a[c] ?? null, N[c])),
+      rij('Overig, vooral van de milieustraat', 'overig afval, vooral van de milieustraat', overig, N.tot - nr - STROOM.reduce((s, y) => s + N[y[0]], 0)), rij('Al het huishoudelijk afval', '', a[TOT] ?? null, N.tot)];
   }
   function renderVgl() {
     const { l, a, g } = S; $('#vglTabel').hidden = !l || !a; if (!l || !a) return;
-    const v = S.v = vglRijen(); if (v && v.rijen.every(r => r.eigen == null)) { S.v = null; $('#vglZin').textContent = `Over ${l.j} heeft het CBS geen cijfers per soort afval voor ${g.n}.`; $('#vglTabel').hidden = true; return; } $('#vglTabel').hidden = !v; if (!v) { $('#vglZin').textContent = 'Voor deze gemeente is het aandeel flats niet bekend.'; return; }
-    const lo = v.q.leden[0][1].flat, hi = v.q.leden[v.q.leden.length - 1][1].flat, naamG = ['de minste flats', 'weinig flats', 'een gemiddeld aantal flats', 'vrij veel flats', 'de meeste flats'][v.q.i];
-    const D = v.rijen.map(x => ({ ...x, d: x.eigen == null || x.groep == null ? null : Math.round(x.eigen) - Math.round(x.groep) }));
-    const woord = d => d == null ? 'geen cijfer' : d === 0 ? 'evenveel' : `${fmt(Math.abs(d))} kilo ${d > 0 ? 'meer' : 'minder'}`;
-    $('#vglKop').textContent = `Naast gemeenten met ${naamG}`;
-    const rest = D[0], top = D.slice(1, -1).filter(x => x.d).sort((x, y) => Math.abs(y.d) - Math.abs(x.d))[0];
-    const wat = { gft: 'gft', overig: 'overig afval, vooral van de milieustraat' }, kort = n => n.includes('(gft)') ? wat.gft : n.startsWith('Overig') ? wat.overig : n.includes('(pmd)') ? 'plastic, blik en drinkpakken' : n.toLowerCase();
-    $('#vglZin').innerHTML = `${rest.d == null ? '' : `${esc(g.n)} haalt <b>${rest.d === 0 ? 'evenveel' : woord(rest.d)}</b> restafval op ${rest.d === 0 ? 'als' : 'dan'} gebruikelijk is bij gemeenten met ${naamG}. `}${top ? `${rest.d == null ? 'Het verschil is het' : 'Bij de andere soorten is het verschil het'} grootst bij ${kort(top.naam)}: <b>${woord(top.d)}</b>.` : ''}`;
-    const mx = Math.max(1, ...D.slice(0, -1).map(x => Math.abs(x.d || 0)));
-    $('#vglTabel').innerHTML = `<h3>Meer of minder dan gebruikelijk</h3><span class="noemer">Kilo per inwoner, ${l.j}</span><div class="vs"><div class="vsr kop" aria-hidden="true"><span></span><span class="as"><em>minder</em><em>gebruikelijk</em><em>meer</em></span><span></span></div>${D.map((x, i) => { const t = i === D.length - 1, b = 50 * Math.abs(x.d || 0) / mx; return `<div class="vsr${t ? ' tot' : ''}"><span class="n">${x.naam}<small>${x.eigen == null ? 'geen cijfer' : kg(x.eigen) + ' kilo'}</small></span><span class="as" aria-hidden="true">${t ? '' : `<i style="${x.d < 0 ? 'right' : 'left'}:50%;width:${b.toFixed(1)}%"></i>`}</span><span class="w">${woord(x.d)}</span></div>`; }).join('')}</div>
-      <p class="noot muted">Gebruikelijk is de middelste gemeente: de helft van de groep haalt meer op, de helft minder. De groep: ${v.q.leden.length} gemeenten waar ${nf.format(lo)} tot ${nf.format(hi)}% van de woningen in een flat of een ander gebouw met meer woningen zit; in ${esc(g.n)} is dat ${nf.format(a.flat)}%. Verschillen kunnen ook door toerisme, tuinen of de manier van inzamelen komen.</p>
-      <details class="tabelview"><summary>Toon als tabel</summary><div class="scroll"><table><thead><tr><th>Soort afval</th><th class="r">${esc(g.n)}</th><th class="r">Gebruikelijk</th><th class="r">Verschil</th></tr></thead><tbody>${D.map(x => `<tr><td>${x.naam}</td><td class="r">${kg(x.eigen)}</td><td class="r">${kg(x.groep)}</td><td class="r">${x.d == null ? '–' : fS(x.d)}</td></tr>`).join('')}</tbody></table></div><p class="noot muted">Gebruikelijk is per soort afval bepaald. Die kolom telt dus niet op tot het totaal.</p></details>`;
+    $('#vglKop').textContent = `${g.n} naast Nederland`;
+    const v = S.v = vglRijen();
+    if (!v || v.every(x => x.e == null)) { S.v = null; $('#vglTabel').hidden = true; $('#vglZin').textContent = v ? `Over ${l.j} heeft het CBS geen cijfers per soort afval voor ${g.n}.` : `Het CBS heeft over ${l.j} nog geen landelijke cijfers per soort afval.`; return; }
+    const D = v.slice(0, -1), T = v[v.length - 1], top = D.filter(x => x.d).sort((x, y) => Math.abs(y.d) - Math.abs(x.d))[0], mx = Math.max(...D.flatMap(x => [x.e || 0, x.n]));
+    $('#vglZin').innerHTML = top ? `Het grootste verschil zit bij ${top.kort}: <b>${fmt(top.e)} kilo per inwoner in ${esc(g.n)}, ${fmt(top.n)} in Nederland</b>.` : '';
+    const pmd = v[4], uitP = S.o && S.o.uit && S.o.uit.find(u => u.naam === 'Plastic verpakkingen en drinkpakken');
+    if (pmd.e === 0) $('#vglZin').innerHTML += ` Plastic, blik en drinkpakken worden hier volgens het CBS niet of nauwelijks apart opgehaald${uitP && uitP.kg >= 0.5 ? `; ${fmt(Math.round(uitP.kg))} kilo plastic en drinkpakken is achteraf uit het restafval gehaald` : ''}.`;
+    const b = (naam, w, k, c) => `<div class="nb ${c}"><span class="wie">${naam}</span><span class="t">${w == null ? '' : `<i style="width:calc((100% - 56px) * ${(w / mx).toFixed(4)});background:${k}"></i>`}<b>${w == null ? 'geen cijfer' : fmt(w)}</b></span></div>`;
+    $('#vglTabel').innerHTML = `<h3>Hoeveel wordt er per inwoner opgehaald?</h3><span class="noemer">Kilo per inwoner, ${l.j}</span><div class="ns">${D.map(x => `<div class="nr"><span class="n">${x.naam}</span><div>${b(esc(g.n), x.e, 'var(--seq-5)', 'eig')}${b('Nederland', x.n, 'var(--seq-2)', 'nl')}</div></div>`).join('')}<div class="nr tot"><span class="n">${T.naam}</span><div>${esc(g.n)} ${T.e == null ? 'geen cijfer' : fmt(T.e)}, Nederland ${fmt(T.n)}</div></div></div>
+      <p class="noot muted">${a.flat != null && l.flatNl != null ? `In ${esc(g.n)} zit ${nf.format(a.flat)}% van de woningen in een flat of een ander gebouw met meer woningen, in Nederland ${nf.format(l.flatNl)}%. ` : ''}Gemeenten met veel flats halen vaak minder gft en meer restafval op. Verschillen kunnen ook door toerisme, tuinen of de manier van inzamelen komen.</p>`;
   }
 
   function renderReeks() {
@@ -672,9 +666,9 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
     if (o && (o.soort === 'balans' || o.soort === 'dubbel')) q.push('De cijfers over scheiding achteraf lijken niet te kloppen. Welke cijfers gebruikt de gemeente zelf?');
     if (a && a.A025461 != null && a.A025461 < 1) q.push(o && o.fijn >= 0.5 ? 'Plastic, blik en drinkpakken worden hier niet apart opgehaald, maar achteraf uit het restafval gehaald. Hoeveel daarvan wordt echt gerecycled?' : 'Volgens het CBS worden plastic, blik en drinkpakken hier nauwelijks apart opgehaald. Klopt dat, en waar blijven ze dan?');
     if (v) {
-      const [rest, gft] = v.rijen;
-      if (rest.eigen > 1.2 * rest.groep && !(o && o.fijn >= 0.5)) q.push(`De gemeente haalt ${fmt(Math.round(rest.eigen) - Math.round(rest.groep))} kilo meer restafval op dan gebruikelijk is bij gemeenten in dezelfde groep. Wat zit daarin?`);
-      if (gft.eigen != null && gft.eigen < 0.7 * gft.groep) q.push(`Er wordt ${fmt(Math.round(gft.groep) - Math.round(gft.eigen))} kilo minder gft opgehaald dan gebruikelijk is bij gemeenten in dezelfde groep. Kan iedereen gft apart weggooien, ook in flats?`);
+      const [rest, gft] = v;
+      if (rest.e != null && rest.e > 1.2 * rest.n && !(o && o.fijn >= 0.5)) q.push(`De gemeente haalt ${fmt(rest.d)} kilo meer restafval per inwoner op dan Nederland. Wat zit daarin?`);
+      if (gft.e != null && gft.e < 0.7 * gft.n) q.push(`Er wordt ${fmt(-gft.d)} kilo minder gft per inwoner opgehaald dan in Nederland. Kan iedereen gft apart weggooien, ook in flats?`);
     }
     if (r && l) { const x = r.find(y => y.j === l.j), y = r.find(z => z.j === l.j - 1); if (x && y && y.A025450 && x.A025450 != null && Math.abs(x.A025450 / y.A025450 - 1) > 0.2) q.push(`Het gewone restafval ging in één jaar van ${kg(y.A025450)} naar ${kg(x.A025450)} kilo. Wat is er veranderd?`); }
     q.push('Stuurt de gemeente op minder kilo\'s restafval, of op meer recycling? En hoe meet ze dat?');
@@ -698,7 +692,7 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
     const { g, l, a, o, r, v } = S, W = [], rij = (j, w, x, t) => W.push([j, 'GM' + g.c, g.n, w, x == null ? '' : String(Math.round(x * 10) / 10).replace('.', ','), t || '', bronTekst()]);
     if (a) { REST.forEach(([c, n]) => rij(l.j, n, a[c])); rij(l.j, 'Restafval opgehaald', a.rest); rij(l.j, 'Eindverwerkt afval volgens het CBS', a[EIND], o ? { ok: 'bruikbaar', onbekend: 'niet bruikbaar: bestemming deels onbekend', balans: 'niet bruikbaar: telt niet op', dubbel: 'niet bruikbaar: waarschijnlijk dubbel geteld', ontbreekt: 'ontbreekt', geen: 'opgehaald restafval onvolledig' }[o.soort] : ''); }
     if (o && o.uit) o.uit.filter(u => u.kg > 0).forEach(u => rij(l.j, 'Achteraf uit restafval: ' + u.naam, u.kg));
-    if (v) v.rijen.slice(1).forEach(x => { rij(l.j, x.naam, x.eigen); }), v.rijen.forEach(x => rij(l.j, x.naam + ', gebruikelijk (middelste gemeente van de groep)', x.groep));
+    if (a && v) { STROOM.forEach(([c, n]) => rij(l.j, n, a[c])); v.slice(-2).forEach((x, i) => rij(l.j, x.naam, i ? a[TOT] : x.e)); v.forEach(x => rij(l.j, x.naam + ', Nederland', x.n)); }
     (r || []).forEach(x => { rij(x.j, 'Gewoon restafval (reeks)', x.A025450); rij(x.j, 'Al het huishoudelijk afval (reeks)', x[TOT]); });
     csvDownload(`open-data-atelier-afval-${slug(g.n)}.csv`, ['jaar', 'gemeentecode', 'gemeente', 'wat', 'kg_per_inwoner', 'toelichting', 'bron'], W);
   });
