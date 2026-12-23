@@ -358,7 +358,7 @@ main > * { min-width: 0; }
 <script>
 (function () {
   'use strict';
-  const VERSIE = '0.39.3';
+  const VERSIE = '0.39.4';
   const PRODUCT = 'Indicatoren belicht';
   const $ = s => document.querySelector(s);
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -1304,7 +1304,7 @@ main > * { min-width: 0; }
           niveau: 'Gemeente. Per maand.',
           norm: 'Wettelijke termijn: eerste gesprek binnen vier weken, bij een dreigende situatie binnen drie werkdagen (Wet gemeentelijke schuldhulpverlening).', vgl: 'Ja, mits de aanmelddatum overal gelijk wordt vastgelegd.',
           bron: () => 'Eigen registratie schuldhulpverlening.',
-          ggm: '<code>schuldhulptraject.startdatum</code>, <code>.toekenningsdatum</code>. De datum van aanmelding en van het eerste gesprek hebben geen eigen attribuut in het domein Schulden; hooguit via <code>aanvraagofmelding</code>. Dat is een bevinding voor de uitvraag.',
+          ggm: '<code>aanmelding.startdatum</code>, <code>.crisisinterventie</code>; <code>intake.startdatum</code> (het eerste gesprek), <code>.beschikkingsdatum</code>. Een dreigende situatie zoals huisuitzetting heeft geen eigen attribuut; <code>crisisinterventie</code> komt het dichtst in de buurt.',
           herkomst: 'Wettelijke plicht (Wet gemeentelijke schuldhulpverlening).' },
         { k: 'bereik', b: 'intern', naam: 'Trajecten schuldhulp en schuld bij de start',
           def: 'Aantal lopende en nieuwe schuldhulptrajecten, met het totale schuldbedrag en de soort schulden bij de start.',
@@ -1341,7 +1341,7 @@ main > * { min-width: 0; }
           niveau: 'Gemeente. Per kwartaal.',
           norm: 'Eigen gemeente door de jaren.', vgl: 'Beperkt tot DDAS de uitkomsten gelijk maakt.',
           bron: () => 'Eigen registratie schuldhulpverlening; later landelijk via DDAS.',
-          ggm: '<code>schuldhulptraject.einddatum</code>, <code>.omschrijving</code>. De uitkomst van een traject heeft geen eigen attribuut in GGM v2.5.1. Dat is een bevinding voor de uitvraag.',
+          ggm: '<code>uitstroom.datum</code>, <code>.reden_enum_id</code> (onder meer afgerond, ingetrokken, voldoet niet); <code>oplossing.soort_enum_id</code> (onder meer schuldbemiddeling, saneringskrediet, betalingsregeling), <code>.einddatum</code>; <code>schuldhulptraject.einddatum</code>. Schuldenvrij of stabiel heeft geen eigen attribuut: spreek af welke combinatie dat is.',
           herkomst: 'Landelijke aanpak (DDAS); voorstel atelier.' },
         { k: 'uitkomst', b: 'open', naam: 'Problematische schulden drie jaar op rij',
           def: 'Aandeel huishoudens met problematische schulden dat die al drie jaar op rij heeft.',
@@ -1482,7 +1482,7 @@ main > * { min-width: 0; }
           niveau: 'Gemeente. Per maand.',
           norm: 'Beslistermijn acht weken (Awb); is na vier weken nog niet beslist, dan een voorschot (Participatiewet).', vgl: 'Ja, mits de aanvraagdatum overal gelijk wordt vastgelegd.',
           bron: () => 'Eigen registratie werk en inkomen.',
-          ggm: '<code>inkomensvoorziening.datumtoekenning</code>, <code>.toekenningsdatum</code>, <code>.ingangsdatum</code>. Een aanvraagdatum heeft op <code>inkomensvoorziening</code> geen eigen attribuut in GGM v2.5.1; hooguit via <code>aanvraagofmelding</code>. Dat is een bevinding voor de uitvraag.',
+          ggm: '<code>aanvraag.aanvraagdatum</code>; <code>besluit.datum_beslissing</code>; bij een toekenning ook <code>inkomensvoorziening.toekenningsdatum</code>. Een afwijzing heeft geen eigen attribuut.',
           herkomst: 'Wettelijke plicht (beslistermijn en voorschot).' },
         { k: 'bereik', b: 'keten', naam: 'Doelgroepregister en banenafspraak',
           def: 'Aantal inwoners in het doelgroepregister van UWV en het aantal van hen met een baan in de banenafspraak.',
