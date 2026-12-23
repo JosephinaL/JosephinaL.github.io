@@ -1,7 +1,7 @@
 // Regels van de proef: tekst in delen, per deel een voorstel voor de route.
 (function (g) {
   const norm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
-  const STOP = new Set(('de het een en of van voor in op aan met tot bij te is zijn er die dat dit deze per om uit over naar door als dan niet wel ook alle alles ik wij u uw wat welke hoeveel aantal aantallen gemeente gemeentelijke gemeenten jaar jaren periode informatie overzicht cijfers gegevens documenten stukken graag ontvangen vraag verzoek sinds tussen onder worden werd werden wordt was waren heeft hebben kreeg kregen ons onze binnen afgelopen gemiddelde gemiddeld totaal percentage deel komt inwoners personen eigen hun zich mensen andere geldende rond').split(' '));
+  const STOP = new Set(('de het een en of van voor in op aan met tot bij te is zijn er die dat dit deze per om uit over naar door als dan niet wel ook alle alles ik wij u uw wat welke hoeveel aantal aantallen gemeente gemeentelijke gemeenten jaar jaren periode informatie overzicht cijfers gegevens documenten stukken graag ontvangen vraag verzoek sinds tussen onder worden werd werden wordt was waren heeft hebben kreeg kregen ons onze binnen afgelopen gemiddelde gemiddeld totaal percentage deel komt inwoner inwoners personen eigen hun zich mensen andere geldende rond').split(' '));
   const stam = w => { let s = w; if (s.length > 5) s = s.replace(/(en|e|s)$/, ''); return s.replace(/(.)\1$/, '$1').replace(/v$/, 'f').replace(/z$/, 's'); };
   const woorden = s => [...new Set(norm(s).split(' ').filter(w => (w.length > 2 || w === 'ww') && !STOP.has(w) && !/^\d+$/.test(w)).map(stam))];
   let K = [], df = {};
@@ -9,7 +9,7 @@
     K = kaarten.map(k => ({ k, n: woorden(k.n), f: woorden(k.f + ' ' + (k.w || '')), t: woorden(k.t) })); df = {};
     K.forEach(x => new Set([...x.n, ...x.f]).forEach(w => df[w] = (df[w] || 0) + 1));
   }
-  const raak = (w, l) => l.includes(w) ? 1 : (w.length >= 6 && l.some(x => x.length >= 6 && (x.includes(w) || w.includes(x)))) ? .6 : 0;
+  const raak = (w, l) => l.includes(w) ? 1 : (w.length >= 6 && l.some(x => x.length >= 6 && /vergun/.test(x) === /vergun/.test(w) && (x.includes(w) || w.includes(x)))) ? .6 : 0;
   function zoek(tekst) {
     const q = woorden(tekst); if (!q.length) return [];
     const gew = w => Math.log(1 + K.length / (1 + (df[w] || 0)));
@@ -34,12 +34,32 @@
     vorm: /^(ik (ontvang|krijg|zie)|graag (ontvang|digitaal|in )|bij voorkeur|(de|deze) (informatie|gegevens|stukken|documenten) (graag|ontvang))(?!.*(hoeveel|aantal)).*(digitaal|excel|csv|pdf|machineleesbaar|per e-?mail)/i
   };
   const vorm = tekst => delen(tekst).find(s => RE.vorm.test(s)) || '';
-  const deel = tekst => delen(tekst).filter(s => !RE.vorm.test(s));
-  // Zijn de vragen genummerd, dan is de tekst ervoor de aanhef. Een vraagteken in de aanhef maakt het toch een vraag.
+  const deel = tekst => { const l = delen(tekst), h = l.map(s => !RE.vorm.test(s)); KOPJE = KOPJE.filter((x, i) => h[i]); return l.filter((s, i) => h[i]); };
+  // Zijn de vragen genummerd of met streepjes, dan is de tekst ervoor de aanhef. Een vraagteken in de aanhef maakt het toch een vraag.
+  // Een regel met opsommingstekens eronder is een kopje, geen vraag; hij blijft bewaard bij de vragen die erop volgen.
+  const PUNT = /^\s*[-•*–]\s+/, NUM = /^\s*(\d+[.)]|[a-z][.)])\s+/;
+  let KOPJE = []; // zelfde volgorde als de vragen: twee vragen kunnen dezelfde tekst hebben
   function delen(tekst) {
-    const t = tekst.replace(/\r/g, ''), n = t.search(/(^|\n)\s*1[.)]\s/);
-    const kop = n > 0 && /\n\s*2[.)]\s/.test(t) ? t.slice(0, n) : '';
-    return kop && !/\?/.test(kop) ? snij(t.slice(n)) : snij(t);
+    const r = tekst.replace(/\r/g, '').split('\n'), vol = r.map((x, i) => i).filter(i => r[i].trim()), na = i => vol.find(k => k > i);
+    let kop = '', onder = '', vorig = 0; KOPJE = [];
+    const nr = i => { const m = r[i].match(/^\s*(\d+|[a-z])[.)]\s+/); return m ? (/\d/.test(m[1]) ? +m[1] : m[1].charCodeAt(0) - 96) : 0; };
+    const isKop = x => x.trim().length < 90 && !/[?.;]\s*$/.test(x);
+    const eerste = vol.find(i => NUM.test(r[i]) || PUNT.test(r[i]));
+    const lijst = vol.filter(i => NUM.test(r[i]) || PUNT.test(r[i])).length > 1;
+    const uit = [];
+    // kopje zonder nummer, met een lege regel erboven, boven een nummering die doorloopt
+    const los = i => { const v = na(i); return lijst && v != null && !NUM.test(r[i]) && !PUNT.test(r[i]) && nr(v) > 0 && isKop(r[i]) && (i === 0 || !r[i - 1].trim() || /[?.;]\s*$/.test(r[i - 1])) && !(i < eerste && /:\s*$|^\s*(gemeente|geachte|onderwerp|betreft|aan)\b/i.test(r[i])); };
+    for (const i of vol) {
+      if (los(i)) { kop = r[i].replace(/:\s*$/, '').trim(); onder = 'nummer'; vorig = nr(na(i)) - 1; continue; }
+      if (lijst && i < eerste && !vol.filter(k => k < eerste).some(k => /\?/.test(r[k]))) continue;
+      const v = na(i);
+      // een kopje heeft een rij streepjes onder zich, of een nummering die opnieuw bij 1 (of a) begint
+      if (lijst && !PUNT.test(r[i]) && v != null && (PUNT.test(r[v]) || nr(v) === 1) && isKop(r[i])) { kop = r[i].replace(NUM, '').replace(/:\s*$/, '').trim(); onder = PUNT.test(r[v]) ? 'punt' : 'nummer'; vorig = 0; continue; }
+      if (onder === 'nummer') { if (nr(i) && nr(i) === vorig + 1) vorig = nr(i); else kop = onder = ''; }
+      else if (!PUNT.test(r[i])) kop = onder = '';
+      for (const q of snij(r[i])) { uit.push(q); KOPJE.push(kop); }
+    }
+    return uit;
   }
   function snij(tekst) {
     return tekst.replace(/\r/g, '').split(/\n+|(?<=[?;])\s+|(?<=[a-z)]\.)\s+(?=[A-Z])/).map(s => s.replace(/^\s*(\d+[.)]|[a-z][.)]|[-•*–])\s*/, '').trim()).filter(s => s.length > 8 && !RE.beleefd.test(s) && !/:$/.test(s));
@@ -55,6 +75,7 @@
     else if (h.cijfer) {
       const kern = (s.match(/wacht|doorlooptijd|afgewezen|toegekend|opgelegd|afgehandeld|geholpen/i) || ['hulp'])[0].toLowerCase();
       if (m.length && h.proces && m[0].k.b !== 'intern' && !(m[0].k.n + ' ' + m[0].k.f).toLowerCase().includes(kern)) { const x = m.findIndex(r => r.k.b === 'intern'); if (x > 0) m.unshift(m.splice(x, 1)[0]); o.r = 'intern'; o.w = 'De vraag gaat over wat de gemeente zelf deed. Dat staat in eigen gegevens; het open cijfer hiernaast is hooguit achtergrond.'; }
+      else if (m.length && m[0].k.b === 'open' && m[0].rev < .5 && m[0].s < .6) { o.r = 'intern'; o.w = 'Een vraag naar een cijfer. Geen open cijfer past er precies bij.'; o.m = []; }
       else if (m.length) { const b = m[0].k.b; o.r = b === 'open' ? 'openbaar' : b === 'keten' ? 'ander' : 'intern'; o.w = 'Een vraag naar een cijfer. De best passende indicator is ' + (b === 'open' ? 'open.' : b === 'keten' ? 'bekend bij een andere organisatie.' : 'alleen met eigen gegevens te vullen.'); }
       else { o.r = 'intern'; o.w = 'Een vraag naar een cijfer, maar geen indicator past. Vraag na of het in een eigen systeem staat.'; }
     }
@@ -69,5 +90,5 @@
     if (o.r === 'dossier') o.m = [];
     return o;
   }
-  g.WOO = { laad, deel, vorm, beoordeel, zoek };
+  g.WOO = { laad, deel, vorm, kopje: i => KOPJE[i] || '', beoordeel, zoek };
 })(typeof window === 'undefined' ? globalThis : window);

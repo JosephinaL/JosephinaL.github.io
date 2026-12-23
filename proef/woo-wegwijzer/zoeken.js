@@ -37,6 +37,16 @@
     }
     return { n: 0, r: [] };
   }
+  // geldende regels met minstens een van deze woorden in de titel
+  async function regelsEen(gem, woorden, leges) {
+    const nu = new Date().toISOString().slice(0, 10);
+    for (const naam of namen(gem)) {
+      const x = await haal('https://zoekservice.overheid.nl/sru/Search?x-connection=cvdr&operation=searchRetrieve&version=1.2&maximumRecords=200&startRecord=1&query=' + encodeURIComponent(`dcterms.creator="${schoon(naam)}" and dcterms.title any "${schoon(woorden)}"`));
+      const r = [...x.getElementsByTagNameNS('*', 'record')].map(e => ({ t: T(e, 'title'), d: T(e, 'inwerkingtredingDatum'), e: T(e, 'uitwerkingtredingDatum'), u: veilig(T(e, 'preferred_url')) })).filter(a => a.d && a.d <= nu && (!a.e || a.e > nu) && !/mandaat|machtiging|aanwijzing|delegatie|volmacht|commissie/i.test(a.t) && /leges/i.test(a.t) === !!leges).sort((a, b) => a.d < b.d ? 1 : -1);
+      if (r.length) return r;
+    }
+    return [];
+  }
   // Handhavingsbeleid voor het omgevingsrecht: vaste woorden in de titel, ook wat na `van` nog gold.
   async function beleid(gem, van, past) {
     const nu = new Date().toISOString().slice(0, 10), uit = [], grens = van && van < nu ? van : nu; let fout = 0;
@@ -52,5 +62,5 @@
     return uit.filter(x => x.d && x.u && past(x.t) && (x.regel ? !x.e || x.e > grens : x.d >= grens)).sort((a, b) => (b.regel || 0) - (a.regel || 0) || (a.d < b.d ? 1 : -1))
       .filter(x => !gezien.has(k(x.t)) && gezien.add(k(x.t))).sort((a, b) => a.d < b.d ? 1 : -1).map(x => ({ ...x, oud: !!(x.e && x.e <= nu) }));
   }
-  g.WOOZ = { termen, bekend, regels, beleid };
+  g.WOOZ = { namen, termen, bekend, regels, regelsEen, beleid };
 })(typeof window === 'undefined' ? globalThis : window);
