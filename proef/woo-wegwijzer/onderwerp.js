@@ -25,5 +25,14 @@
   // eerste letters van de onderwerpwoorden, om kaarten van een ander onderwerp weg te laten
   const ALG = /^(per|gemeente|wijk|buurt|naar|voor|van|het|een|iv3|beeld|kaart|lijst|eigen|geen|nog|versus)$/;
   const stammen = l => [...new Set(l.flatMap(x => (norm(x.k.n) + x.kern.join(' ')).split(/\s+/)).filter(w => w.length > 2 && !ALG.test(w)).map(w => w.slice(0, 5)))];
-  g.WOOT = { laad, vind, hoort, stammen };
+  // Het woord waar het verzoek over gaat, ook als er geen instrument bij past ("over het nieuwe zwembad"). Alleen uit de inleiding.
+  const LEEG = /^(woo|woo-verzoek|wet|open|overheid|grond|verzoek\w*|openbaarmaking|openbaar|document\w*|stukken|informatie|gegevens|gemeente\w*|beleid|planning|financiering|uitvoering|organisatie|kwaliteit|toegang|betrekking|hebben|heeft|periode|januari|februari|maart|april|juni|juli|augustus|september|oktober|november|december|heden|vanaf|sinds|binnen|volgende|onderwerpen|vragen|graag|ontvang\w*|nieuwe?|oude|geachte|heer|mevrouw|onderwerp|beroep|alle|tussen|laatste|jaren|afgelopen|rondom|inzake|bestuur\w*|ontwikkeling|besluitvorming|met|vraag|renovatie|nieuwbouw|bouw|aanleg|sloop|verkoop|sluiting|vervanging|plaatsing|locatie)$/i;
+  function woord(verzoek, vragen) {
+    const h = kop(verzoek); if (h.trim() === verzoek.trim() || !h.trim()) return '';
+    const V = vragen.map(v => v.toLowerCase()), bij = (h.match(/([\p{L}-]{5,})\s+(binnen|in) (uw|de|onze) gemeente/iu) || [])[1], over = (h.split(/\bover\b|betrekking (?:hebben )?op/i).slice(1).join(' ') || '').match(/[\p{L}-]{5,}/gu) || [];
+    const k = [...new Set(over.map(x => x.toLowerCase()))].filter(x => !LEEG.test(x) && !/en$/.test(x + ' ') || x === bij?.toLowerCase());
+    const s = k.filter(x => !LEEG.test(x)).map((x, i) => [x, 3 * V.filter(v => v.includes(x.slice(0, 7))).length + (x === bij?.toLowerCase() ? 5 : 0) + (over.some(y => /^\p{Lu}/u.test(y) && y.toLowerCase() === x) ? .5 : 0) - i / 10]).sort((a, b) => b[1] - a[1]);
+    return s.length ? s[0][0] : '';
+  }
+  g.WOOT = { laad, vind, hoort, stammen, woord };
 })(typeof window === 'undefined' ? globalThis : window);
