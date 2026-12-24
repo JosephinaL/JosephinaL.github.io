@@ -233,6 +233,7 @@
       z.zoek = z.woorden[0] || '';
     }
     z.stap = stappen(z, vol);
+    z.eig = o.eigen?.eig ? o.eigen.eig.map(naam => ({ naam, rol: 'mee' })) : g.WOOE && z.titel !== 'Onderwerp niet herkend' ? g.WOOE.vind([[z.titel, o.eigen ? 8 : 4], [z.kernzin, 2], [vol, 1]]) : [];
     z.signalen = signalen(vol + (d.proc.length ? '\n' + d.proc.join('\n') : ''), z, o);
     return z;
   }
