@@ -148,6 +148,21 @@
     return k.map(x => [x, n(x)]).sort((a, b) => b[1] - a[1]).map(x => x[0]);
   }
 
+  // ---- zoekstappen: in woorden, zonder tekens of knoppen van één systeem
+  const SOORT = [['vergunning', /(?<!be)vergunning/gi], ['toezicht en handhaving', /handhav|inspectie|dwangsom/gi], ['bezwaar', /bezwaar/gi], ['subsidie', /subsidie/gi], ['klacht', /klacht/gi], ['melding', /\bmelding/gi], ['inkoop', /aanbested|gunning|offerte|raamovereenkomst/gi], ['evenement', /evenement|festival/gi], ['verkeersbesluit', /verkeersbesluit/gi], ['bestemmingsplan of omgevingsplan', /bestemmingsplan|omgevingsplan/gi]];
+  function stappen(z, t) {
+    const l = z.woorden, w1 = l[0]; if (!w1) return null;
+    const over = (a, b) => laag(a).includes(laag(b)) || laag(b).includes(laag(a)), straat = x => x.replace(/\s\d.*$/, ''), isPlek = x => z.plekken.includes(x) || /\s\d/.test(x), isNr = x => z.nummers.includes(x);
+    const rest = l.slice(1).filter(x => !over(x, w1) && !over(straat(x), straat(w1)));
+    // erbij: een woord dat iets anders zegt dan het eerste, dus geen tweede adres of nummer
+    const bij = rest.find(x => z.kern.includes(x)) || rest.find(x => !isPlek(x) && !isNr(x) && !z.kad.includes(x)) || '';
+    // ruimer: eerst zonder huisnummer, dan een ander aanknopingspunt
+    const ruim = isPlek(w1) && /\s\d/.test(w1) && !/^(veld|kavel|deelgebied|bouwveld|bouwblok|perceel|sectie)\s/.test(w1) ? [straat(w1)] : [];
+    for (const x of [...l.slice(1).filter(x => x.replace(/-/g, '') === w1.replace(/-/g, '')), ...rest.filter(x => !isNr(x) && !z.kern.includes(x)), ...rest.filter(isNr), ...rest.filter(x => z.kern.includes(x)).slice(0, 2)]) if (x && x !== bij && ruim.length < 2 && !ruim.some(y => over(x, y))) ruim.push(x);
+    const soort = SOORT.map(([n, re]) => [n, (t.match(re) || []).length]).filter(x => x[1]).sort((a, b) => b[1] - a[1]).filter((x, i, a) => i < 2 && x[1] >= a[0][1] / 2).map(x => x[0]);
+    return { eerst: w1, bij, ruim, periode: z.per && z.per.tekst !== 'de stand van nu' ? z.per.tekst : '', soort };
+  }
+
   function signalen(t, z, o) {
     const s = [], zet = (kop, tekst, zwaar) => s.push({ kop, tekst, zwaar: !!zwaar });
     if (o.zwak && !o.eigen) zet('Dit lijkt een uitdraai van een webformulier', 'Vragen en antwoorden lopen daarin door elkaar. Plak alleen het verzoek zelf, dan klopt de kaart beter. Of vul zelf in waar het over gaat.', 1);
@@ -217,6 +232,7 @@
       else { const t = o.eigen.onderwerp, a = adressen(t, geen).map(x => x.a), st = straten(t, geen).filter(s => !a.some(y => y.includes(s))), n = namen(t + '\n' + t, geen).map(x => x.n); z.woorden = uniek([...a, ...st, ...n, ...t.split(/[^\p{L}\d-]+/u).filter(w => w.length > 3 && !/^\d+$/.test(w) && !MND.test(w) && laag(w) !== eigen && !NIET.test(w) && !/^(over|voor|naar|door|rond|inzake|tussen|vanaf|tijdens|wegens|gemeente)$/i.test(w) && ![...a, ...st, ...n].some(y => laag(y).includes(laag(w)))), ...z.nummers, ...z.plekken.slice(0, 4), ...z.namen]).slice(0, 12); }
       z.zoek = z.woorden[0] || '';
     }
+    z.stap = stappen(z, vol);
     z.signalen = signalen(vol + (d.proc.length ? '\n' + d.proc.join('\n') : ''), z, o);
     return z;
   }
