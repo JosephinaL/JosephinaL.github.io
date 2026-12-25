@@ -137,7 +137,7 @@ details.tabelview .scroll { max-height: 420px; }
 .maten { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .split { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 12px; }
 #map { height: 540px; border: 1px solid var(--line); border-radius: var(--r); background: var(--sunk); }
-.mapwrap { display: grid; gap: 6px; }
+.mapwrap { display: grid; gap: 6px; align-content: start; }
 .dossier { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 14px 16px; display: grid; gap: 8px; align-content: start; }
 .dossier dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; font-size: .9rem; }
 .dossier dt { color: var(--muted); }
@@ -263,6 +263,7 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
 @media (max-width: 640px) { .regel { grid-template-columns: minmax(0, 1fr); } .regel .wanneer small { display: inline; margin-left: 8px; } }
 .pandinfo { border-top: 1px solid var(--line); padding-top: 8px; display: grid; gap: 4px; font-size: .9rem; }
 @media (max-width: 640px) { #chLijn { display: none; } }
+.regel { scroll-margin-top: 72px; }
 .mblok { display: grid; gap: 10px; }
 .mblok p { margin: 0; }
 .mtab { width: 100%; border-collapse: collapse; font-size: .9rem; }
@@ -349,40 +350,12 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
         </div>
       </details>
 
-      <!-- kalender -->
-      <div class="sectiekop">
-        <div><span class="eyebrow">De kalender</span><h2 id="kalKop">Vijf eisen, van 2023 tot 2040</h2></div>
-        <p class="small muted">Per eis: wat er nu aan voldoet, wat niet, en waar het label ontbreekt. De stand van de regelgeving staat erbij. Tussen de eisen staat ook één regeling, geen eis: <a href="#regel-iso">isolatiesubsidie voor eigenaar-bewoners ↓</a></p>
-      </div>
+      <!-- tijdlijn in het kort (2.2) -->
       <div class="chart" id="chLijn"></div>
-      <div class="kal" id="kal"></div>
-      <div class="legend" id="kalLegend"></div>
-
-      <!-- maatschappelijke functies -->
-      <div class="sectiekop" id="maatsch">
-        <div><span class="eyebrow">Maatschappelijke functies</span><h2 id="mKop">Scholen, zorg, sport en bijeenkomst tegenover 2030</h2></div>
-        <p class="small muted">Panden met een onderwijs-, gezondheidszorg-, sport-, bijeenkomst- of celfunctie in de BAG, en panden met een schooladres van DUO.</p>
-      </div>
-      <p class="leesregel">De eis van 2030 is een voorstel. Een gebouw met label E, F of G kan volgens dat voorstel ook voldoen met een laag gemeten energiegebruik; dat staat niet in open data. Of een gebouw van de gemeente is, staat er ook niet in.</p>
-      <div class="mblok" id="mBlok"></div>
-
-      <!-- tempo -->
-      <div class="sectiekop">
-        <div><span class="eyebrow">Tempo</span><h2 id="tempoKop">Wat er sinds juli 2022 met E, F en G gebeurde</h2></div>
-        <p class="small muted">Dezelfde panden, twee standen van de labelregistratie. Een beter label kan een verbouwing zijn, of een nieuwe opname van hetzelfde gebouw.</p>
-      </div>
-      <div class="duo2" id="tempo"></div>
-
-      <!-- opvallend -->
-      <div class="sectiekop">
-        <div><span class="eyebrow">Opvallend</span><h2>Buurten waar het samenkomt</h2></div>
-        <p class="small muted">Vaste drempels, beschrijvend. Geen oordeel over een buurt: bouwjaar en woningtype verklaren veel.</p>
-      </div>
-      <div class="opv" id="opv"></div>
 
       <!-- per buurt -->
       <div class="sectiekop">
-        <div><span class="eyebrow">Per buurt</span><h2 id="buurtKop">Per buurt</h2></div>
+        <div><span class="eyebrow">Per buurt</span><h2 id="buurtKop">Waar ze staan</h2></div>
       </div>
       <p class="leesregel">Woningen staan alleen per buurt op de kaart, niet per adres. Met de knoppen hieronder zet je utiliteitspanden met label E, F, G of D er per pand bij, of alle panden met een maatschappelijke functie. De kaart is geen vaststelling dat een eigenaar in overtreding is of zal zijn.</p>
       <div class="maten" id="maten" role="group" aria-label="Kies wat de kaart toont"></div>
@@ -412,6 +385,36 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
         </div>
         <div class="scroll" id="tblWrap" tabindex="0" role="region" aria-label="Tabel met cijfers; scroll met de pijltjestoetsen"></div>
       </div>
+
+      <!-- kalender -->
+      <div class="sectiekop">
+        <div><span class="eyebrow">De kalender</span><h2 id="kalKop">Vijf eisen, van 2023 tot 2040</h2></div>
+        <p class="small muted">Per eis: wat er nu aan voldoet, wat niet, en waar het label ontbreekt. De stand van de regelgeving staat erbij. Tussen de eisen staat ook één regeling, geen eis: <a href="#regel-iso">isolatiesubsidie voor eigenaar-bewoners ↓</a></p>
+      </div>
+      <div class="kal" id="kal"></div>
+      <div class="legend" id="kalLegend"></div>
+
+      <!-- maatschappelijke functies -->
+      <div class="sectiekop" id="maatsch">
+        <div><span class="eyebrow">Maatschappelijke functies</span><h2 id="mKop">Scholen, zorg, sport en bijeenkomst tegenover 2030</h2></div>
+        <p class="small muted">Panden met een onderwijs-, gezondheidszorg-, sport-, bijeenkomst- of celfunctie in de BAG, en panden met een schooladres van DUO.</p>
+      </div>
+      <p class="leesregel">De eis van 2030 is een voorstel. Een gebouw met label E, F of G kan volgens dat voorstel ook voldoen met een laag gemeten energiegebruik; dat staat niet in open data. Of een gebouw van de gemeente is, staat er ook niet in.</p>
+      <div class="mblok" id="mBlok"></div>
+
+      <!-- tempo -->
+      <div class="sectiekop">
+        <div><span class="eyebrow">Tempo</span><h2 id="tempoKop">Wat er sinds juli 2022 met E, F en G gebeurde</h2></div>
+        <p class="small muted">Dezelfde panden, twee standen van de labelregistratie. Een beter label kan een verbouwing zijn, of een nieuwe opname van hetzelfde gebouw.</p>
+      </div>
+      <div class="duo2" id="tempo"></div>
+
+      <!-- opvallend -->
+      <div class="sectiekop">
+        <div><span class="eyebrow">Opvallend</span><h2>Buurten waar het samenkomt</h2></div>
+        <p class="small muted">Vaste drempels, beschrijvend. Geen oordeel over een buurt: bouwjaar en woningtype verklaren veel.</p>
+      </div>
+      <div class="opv" id="opv"></div>
 
       <div class="cols">
         <div class="card">
@@ -492,7 +495,7 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
     return gj;
   }
 
-  const VERSIE = '2.1';
+  const VERSIE = '2.2';
   const PRODUCT = 'Energielabelkalender';
   // Per gemeente vooraf samengevat (BAG-maandstand, RIVM-labels nu en 1 juli 2022, rijksmonumenten, CBS-eigendom),
   // in de data van de BAG-werkbank. Recept: recepten/energielabelkalender/.
@@ -751,7 +754,7 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
       h += `<a href="#regel-${r.id}"><circle cx="${x}" cy="40" r="8" fill="${r.status === 'voornemen' ? css('--surface') : kleur}" stroke="${kleur}" stroke-width="2.5" ${r.status === 'voornemen' ? 'stroke-dasharray="3 2"' : ''} data-tip="<b>${esc(r.dag)}</b><br>${esc(r.titel)}<br><span class='muted'>${esc(r.chip)}</span>"/></a>`;
       h += `<text x="${x}" y="26" text-anchor="middle" class="dl">${wonen ? 'huur' : r.id[0] === 'k' ? 'kantoren' : 'utiliteit'}</text>`;
     });
-    $('#chLijn').innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Tijdlijn: ${REGELS.map(r => r.dag + ' ' + r.titel + ' (' + r.chip + ')').join('; ')}">${h}</svg>`;
+    $('#chLijn').innerHTML = `<span class="eyebrow">De eisen in het kort · klik op een stip voor de uitleg</span><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Tijdlijn: ${REGELS.map(r => r.dag + ' ' + r.titel + ' (' + r.chip + ')').join('; ')}">${h}</svg>`;
     bindTips($('#chLijn'));
   }
 
@@ -873,7 +876,7 @@ td .rijknop { color: var(--accent); text-decoration: underline; text-underline-o
       ${balk([['dp', 'Label D of beter', '--ok'], ['efg', 'Label E, F of G', '--niet'], ['geen', 'Geen label', '--geen']].map(([k, t, c]) => ({ t, v: tot[k], c, k, aan: mLabel === k, uit: mLabel && mLabel !== k })), 'panden')}
       <div class="scroll"><table class="mtab"><thead><tr><th>Functie</th><th class="r">Panden</th><th class="r">D of beter</th><th class="r">E, F, G</th><th class="r">Geen label</th><th class="r">% zonder label</th><th class="r" title="Aandeel zonder label in heel Nederland">Nederland, % zonder</th></tr></thead>
       <tbody>${rijen.map(([k, t]) => { const x = tel[k]; return `<tr class="klik ${mFilter === k ? 'sel' : ''}" data-rij="${k}"><td>${esc(t)}</td><td class="r">${fmt(x.n)}</td><td class="r">${fmt(x.dp)}</td><td class="r">${fmt(x.efg)}</td><td class="r">${fmt(x.geen)}</td><td class="r">${x.n ? fP0(pct(x.geen, x.n)) : '–'}</td><td class="r muted">${nlGeen(k)}</td></tr>`; }).join('')}</tbody></table></div>
-      <p class="small muted">Klik een rij, of een kleur in de balk, voor de panden op de kaart en in de lijst onderaan. * Bijeenkomst is ook horeca, theater, kinderopvang en gebedshuis; gebedshuizen zijn uitgezonderd van de eis, maar zijn in de BAG niet te herkennen.
+      <p class="small muted">Klik een rij, of een kleur in de balk, voor de panden op de kaart en in de lijst bij de kaart. * Bijeenkomst is ook horeca, theater, kinderopvang en gebedshuis; gebedshuizen zijn uitgezonderd van de eis, maar zijn in de BAG niet te herkennen.
       Niet in de tabel: ${fmt(ap('w'))} ${mv(ap('w'), 'pand', 'panden')} met ook woningen (het label van zo'n pand gaat vooral over de woningen), ${fmt(ap('mon'))} ${mv(ap('mon'), 'rijksmonument', 'rijksmonumenten')} (uitgezonderd) en ${fmt(ap('klein'))} ${mv(ap('klein'), 'pand', 'panden')} kleiner dan 50 m².${extra ? ` ${fmt(extra)} ${mv(extra, 'pand met een schooladres van DUO heeft', 'panden met een schooladres van DUO hebben')} in de BAG geen onderwijsfunctie; ze tellen hier als school.` : ''}</p>`;
     bindTips(el);
     // Balk en legenda doorklikbaar (1.3.6): kiest het label in de lijst en op de kaart; nog een keer klikken zet het filter uit.
