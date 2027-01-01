@@ -500,7 +500,7 @@ const DATA = {"peil":"2026-11-08","peil_gpkg":"2026-11-30","grens":"2026","van":
   function tekst() {
     var d = new Date().toLocaleDateString('nl-NL', { day: 'numeric', month: 'long', year: 'numeric' });
     var t = document.title.replace(/\s*[·|–-]\s*Josephine Linders\s*$/, '');
-    return 'Josephine Linders (2026). ' + t + '. ' + location.href + ' (geraadpleegd op ' + d + ').';
+    return 'Josephine Linders (' + new Date().getFullYear() + '). ' + t + '. ' + location.href + ' (geraadpleegd op ' + d + ').';
   }
   function bouw() {
     var anker = document.querySelector('footer') || document.body.lastElementChild;

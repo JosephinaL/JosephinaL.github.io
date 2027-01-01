@@ -1422,7 +1422,7 @@ th.sep, td.sep { border-left: 1px solid var(--line); }
   function tekst() {
     var d = new Date().toLocaleDateString('nl-NL', { day: 'numeric', month: 'long', year: 'numeric' });
     var t = document.title.replace(/\s*[·|–-]\s*Josephine Linders\s*$/, '');
-    return 'Josephine Linders (2026). ' + t + '. ' + location.href + ' (geraadpleegd op ' + d + ').';
+    return 'Josephine Linders (' + new Date().getFullYear() + '). ' + t + '. ' + location.href + ' (geraadpleegd op ' + d + ').';
   }
   function bouw() {
     var anker = document.querySelector('footer') || document.body.lastElementChild;

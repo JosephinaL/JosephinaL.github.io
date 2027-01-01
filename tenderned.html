@@ -538,7 +538,7 @@ const DATA = {"stand":{"2024":"2026-07-24","2025":"2026-07-24","2026":"2026-10-0
   function tekst() {
     var d = new Date().toLocaleDateString('nl-NL', { day: 'numeric', month: 'long', year: 'numeric' });
     var t = document.title.replace(/\s*[·|–-]\s*Josephine Linders\s*$/, '');
-    return 'Josephine Linders (2026). ' + t + '. ' + location.href + ' (geraadpleegd op ' + d + ').';
+    return 'Josephine Linders (' + new Date().getFullYear() + '). ' + t + '. ' + location.href + ' (geraadpleegd op ' + d + ').';
   }
   function bouw() {
     var anker = document.querySelector('footer') || document.body.lastElementChild;
