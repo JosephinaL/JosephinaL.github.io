@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Wat je nog niet kunt opzoeken · Open Data Atelier</title>
+<link rel="icon" type="image/svg+xml" href="beeldmerk/beeldmerk-stil.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="beeldmerk/favicon-32.png">
+<link rel="apple-touch-icon" href="beeldmerk/apple-touch-icon.png">
+<meta name="author" content="Josephine Linders">
+<meta name="description" content="Tien vragen over je gemeente waarvoor geen landelijk openbaar cijfer per gemeente is gevonden, met per vraag wie het antwoord wel heeft en wat je wel kunt bekijken.">
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>
+:root {
+  --bg: #f3f5f5; --surface: #ffffff; --sunk: #e8eded; --line: #d3dcdc;
+  --fg: #172426; --muted: #5a6b6e; --accent: #0f5c66; --accent-fg: #ffffff; --strook: #34494c; --warn: #d2462c;
+  --f-display: "Archivo", "Arial Narrow", system-ui, sans-serif;
+  --f-body: "Source Sans 3", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+  --r: 6px;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0f1719; --surface: #162123; --sunk: #1d2a2d; --line: #2b3b3e;
+  --fg: #e4ecec; --muted: #93a6a9; --accent: #5fb7c2; --accent-fg: #0b1416; --strook: #3a5256; --warn: #ef6a4f;
+  color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #0f1719; --surface: #162123; --sunk: #1d2a2d; --line: #2b3b3e;
+  --fg: #e4ecec; --muted: #93a6a9; --accent: #5fb7c2; --accent-fg: #0b1416; --strook: #3a5256; --warn: #ef6a4f;
+  color-scheme: dark; }
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; }
+body { background: var(--bg); color: var(--fg); font: 15px/1.5 var(--f-body);
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 0 48px; }
+.wrap { max-width: 1440px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+.wrap > * { min-width: 0; }
+h1, h2, h3 { font-family: var(--f-display); font-stretch: 85%; text-wrap: balance; margin: 0; letter-spacing: .005em; }
+h1 { font-size: 1.6rem; font-weight: 800; }
+h2 { font-size: 1.15rem; font-weight: 700; }
+h3 { font-size: 1rem; font-weight: 700; }
+.muted { color: var(--muted); }
+.small { font-size: .85rem; }
+.eyebrow { font-family: var(--f-display); font-stretch: 80%; font-size: .72rem; font-weight: 600; letter-spacing: .09em; text-transform: uppercase; color: var(--muted); }
+a { color: var(--accent); }
+button, input, select { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+header.top { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px; padding-top: 20px; padding-bottom: 16px; border-bottom: 1px solid var(--line); }
+.brand { display: grid; gap: 4px; min-width: 0; }
+.byline { font-size: .82rem; color: var(--muted); }
+.picker { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-end; }
+.btn { border: 1px solid var(--line); background: var(--surface); padding: 8px 14px; border-radius: var(--r); cursor: pointer; text-decoration: none; color: inherit; display: inline-block; }
+.btn:hover { border-color: var(--accent); }
+
+.intro { display: grid; gap: 8px; max-width: 62ch; padding: 8px 0 4px; }
+.intro .groot { font-size: clamp(1.45rem, 2.6vw, 1.9rem); font-stretch: 100%; line-height: 1.15; font-weight: 700; }
+.intro p { margin: 0; }
+.intro .lead { color: var(--muted); font-size: 1.05rem; }
+
+/* de vragen */
+.vragen { padding-top: 16px; }
+.intro .lead { font-size: 1.2rem; color: var(--fg); }
+.vragen h2 { font-size: 1.3rem; padding-bottom: 10px; }
+.vragen article { border-top: 1px solid var(--line); padding-block: 22px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 8px 40px; max-width: 1120px; }
+.vragen h3 { font-size: 1.4rem; font-stretch: 100%; line-height: 1.2; color: var(--fg); }
+.vragen p { margin: 0 0 8px; font-size: 1.08rem; }
+.vragen .bron { font-size: .9rem; color: var(--muted); margin: 10px 0 0; }
+.vragen .bron a { color: inherit; }
+@media (max-width: 720px) { .vragen article { grid-template-columns: minmax(0, 1fr); } .vragen h3 { font-size: 1.25rem; } }
+
+footer { font-size: .8rem; color: var(--muted); border-top: 1px solid var(--line); padding-top: 12px; }
+footer p { margin: 0 0 6px; }
+#citeer { overflow-wrap: anywhere; }
+
+.terug { justify-self: start; font-size: .85rem; color: var(--muted); text-decoration: none; }
+.terug:hover, .terug:focus-visible { color: var(--fg); text-decoration: underline; }
+.terug-onder { margin: 16px 0 0; }
+
+.verantwoording { font-size: .82rem; color: var(--muted); display: grid; gap: 7px; margin: 28px 0 0; padding-top: 14px; border-top: 1px solid var(--line); max-width: 92ch; }
+.verantwoording h2 { font-size: .95rem; margin: 0 0 2px; }
+.verantwoording p { margin: 0; overflow-wrap: anywhere; }
+.verantwoording a { color: inherit; }
+
+/* Koppen in de accentkleur (eenheid met de visietekst op de homepage) */
+:where(h1, h2, h3, h4) { color: var(--accent); }
+
+.skip { position: absolute; left: -9999px; top: 8px; z-index: 3000; padding: 8px 14px; background: #0f5c66; color: #fff; border-radius: 4px; }
+.skip:focus { left: 12px; }
+main { display: contents; }
+main > * { min-width: 0; }
+#inhoud { position: absolute; }
+#inhoud:focus { outline: none; }
+</style>
+<script data-goatcounter="https://josephinel.goatcounter.com/count"
+        async src="https://gc.zgo.at/count.js"></script>
+<script src="zoeken/zoeken.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#inhoud" onclick="document.getElementById('inhoud').focus();return false">Naar de inhoud</a>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <a class="terug" href="indicatoren.html">← Open Data Atelier · Indicatoren belicht</a>
+      <h1>Wat je nog niet kunt opzoeken</h1>
+      <span class="byline"><a href="./">Josephine Linders</a> · open data voor gemeentelijke vraagstukken</span>
+    </div>
+    <div class="picker"><button class="btn" id="themeBtn" type="button" title="Licht of donker" aria-label="Wissel tussen licht en donker">◐</button></div>
+  </header>
+<main>
+<span id="inhoud" tabindex="-1"></span>
+
+  <section class="intro">
+    <p class="lead">Tien vragen over je gemeente waarvoor geen landelijk openbaar cijfer per gemeente is gevonden. Bij elke vraag staat wie het antwoord wel heeft.</p>
+  </section>
+
+  <section class="vragen">
+    <h2>Wonen</h2>
+    <article><h3>Hoe lang wacht je op een sociale huurwoning?</h3><div class="a"><p>Dat weten de corporaties.</p><p>Wel te zien: hoeveel sociale huur er is, in <a href="sociale-huur.html">Sociale huur per gemeente</a>.</p><p class="bron">De <a href="https://nos.nl/l/2377995">NOS</a> vroeg het in 2021 zelf op en kreeg cijfers voor 212 gemeenten.</p></div></article>
+    <article><h3>Hoeveel huurders worden uit huis gezet?</h3><div class="a"><p>Dat weten de corporaties.</p><p>Per gemeente is er niets te zien.</p><p class="bron">Landelijk waren het er in 2025 ongeveer 1.400, volgens <a href="https://aedes.nl/schulden-en-armoede/minder-huurders-met-een-huurachterstand">Aedes</a>. Bij 7 op de 10 speelde huurschuld mee.</p></div></article></section>
+  <section class="vragen">
+    <h2>Zorg en hulp</h2>
+    <article><h3>Hoe lang wacht een kind op jeugdhulp?</h3><div class="a"><p>Dat weten de gemeente en de aanbieders.</p><p>Wel te zien: hoeveel jongeren hulp krijgen, in <a href="jeugdzorg.html">Jeugdzorg per wijk</a>.</p><p class="bron">In september 2026 verscheen een <a href="https://www.tweedekamer.nl/downloads/document?id=2026D60455">rapport</a> over één landelijke manier om wachttijd te meten.</p></div></article>
+    <article><h3>Hoe lang duurt het tot de hulp thuis begint?</h3><div class="a"><p>Dat weten de gemeente en de aanbieders.</p><p>Wel te zien: hoeveel mensen hulp krijgen, in <a href="wmo.html">Wmo per wijk</a>.</p><p class="bron">In 2023 schreef het kabinet dat er <a href="https://zoek.officielebekendmakingen.nl/ah-tk-20222023-3423.pdf">geen landelijke cijfers</a> over de wachttijd zijn. Nieuwere zijn niet gevonden.</p></div></article>
+    <article><h3>Hoe snel krijgt iemand zonder huis een plek in de opvang?</h3><div class="a"><p>Dat weet de centrumgemeente, die de opvang voor de regio regelt.</p><p>Wel te zien: hoeveel mensen in de opvang zitten, per regio, in <a href="indicatoren.html#domein=opvang">Indicatoren belicht</a>.</p><p class="bron">Het <a href="https://www.cbs.nl/nl-nl/longread/aanvullende-statistische-diensten/2026/geregistreerde-dakloze-personen-in-noodopvang-en-tijdelijke-opvang-per-regio-in-2025?onepage=true">CBS</a> heeft over 2025 cijfers voor 38 van de 44 regio's, niet over het wachten.</p></div></article></section>
+  <section class="vragen">
+    <h2>Rondkomen</h2>
+    <article><h3>Hoeveel mensen met schulden krijgen hulp van de gemeente?</h3><div class="a"><p>Dat weet de gemeente.</p><p>Wel te zien: hoeveel huishoudens problematische schulden hebben, in <a href="schulden.html">Schulden per wijk</a>.</p><p class="bron">Hier komt verandering in: gemeenten gaan deze cijfers aan het CBS leveren. De <a href="https://www.nvvk.nl/l/library/download/urn:uuid:6a7a98d1-0853-476e-b62f-3669bb536dbb/nvvk-jaarverslag-2025.pdf">NVVK</a> verwacht dat de meeste dat in 2027 doen.</p></div></article>
+    <article><h3>Hoeveel mensen gebruiken de regelingen voor lage inkomens?</h3><div class="a"><p>Dat weet de gemeente.</p><p>Wel te zien: welke regelingen er zijn, in <a href="minimaregelingen.html">Minimaregelingen per gemeente</a>.</p><p class="bron">Het <a href="https://www.cbs.nl/nl-nl/longread/aanvullende-statistische-diensten/2025/extra-uitvraag-bijzondere-bijstand-2024?onepage=true">CBS</a> publiceert over de bijzondere bijstand alleen landelijke uitgaven.</p></div></article></section>
+  <section class="vragen">
+    <h2>Straat en gemeentehuis</h2>
+    <article><h3>Hoeveel wegen en bruggen hebben achterstallig onderhoud?</h3><div class="a"><p>Dat weet de gemeente.</p><p>Wel te zien: wat de gemeente aan verkeer en wegen uitgeeft, in de <a href="iv3spiegel.html">Iv3-spiegel</a>.</p><p class="bron"><a href="https://publications.tno.nl/publication/34641584/8AVcEq/rasker-2023-vernieuwingsopgave.pdf">TNO</a> maakte in 2023 een landelijke raming. Een overzicht per gemeente is niet gevonden.</p></div></article>
+    <article><h3>Hoeveel handhavers lopen er op straat?</h3><div class="a"><p>Dat weet de gemeente.</p><p>Wel te zien: misdrijven en overlast, in <a href="misdrijven.html">Misdrijven en overlast per wijk</a>.</p><p class="bron">Een recent landelijk overzicht per gemeente is niet gevonden.</p></div></article>
+    <article><h3>Hoe lang wacht je op een afspraak bij de balie?</h3><div class="a"><p>Dat weet de gemeente.</p><p>Wel te zien: hoeveel paspoorten en rijbewijzen er naar verwachting aankomen, in <a href="balie.html">Burgerzaken per gemeente</a>.</p><p class="bron">In 2022 schreef het kabinet dat dit <a href="https://zoek.officielebekendmakingen.nl/ah-tk-20212022-2670.pdf">niet centraal wordt bijgehouden</a>. Iets nieuwers is niet gevonden.</p></div></article></section>
+
+  <footer>
+    <p>Josephine Linders · Wat je nog niet kunt opzoeken · versie 1.0</p>
+  </footer>
+
+  <section class="verantwoording" aria-labelledby="vh">
+    <h2 id="vh">Verantwoording</h2>
+    <p><b>Bron en peildatum.</b> Nagezocht op 1 januari 2027. De bron staat bij de vraag. De vragen komen uit de indicatoren die op <a href="indicatoren.html">Indicatoren belicht</a> bij een ketenpartner of bij de gemeente zelf liggen. Twee keer per jaar opnieuw nagezocht.</p>
+    <p><b>Licentie.</b> De pagina neemt geen databestanden over en linkt naar de bronnen.</p>
+    <p><b>Methode.</b> Per vraag gezocht naar een openbaar bestand met een cijfer voor elke gemeente: in de tabellen van het CBS, in de eerdere bronrondes van het atelier en op het web.</p>
+    <p><b>Wat dit niet is.</b> Geen volledige lijst, en geen oordeel over een gemeente. De lijst is voor elke gemeente gelijk.</p>
+    <p><b>Bekende beperkingen.</b> "Niet gevonden" is niet hetzelfde als "bestaat niet". Een gemeente kan het cijfer zelf noemen, bijvoorbeeld in een jaarverslag. Tabellen die het CBS op verzoek maakt, zijn niet allemaal doorzocht.</p>
+    <p><b>Maker en status.</b> Gemaakt door Josephine Linders, op eigen titel. Geen officiële publicatie van een gemeente.</p>
+    <p><b>Gebruik.</b> © Josephine Linders. Linken, citeren en screenshots gebruiken mag, met vermelding van de pagina en de bron van de cijfers. De pagina kopiëren, aanpassen of elders publiceren alleen na overleg, via <a href="./#samenwerken">Samenwerken</a>.</p>
+    <p><b>Contact en correcties.</b> Ken je een bron die hier ontbreekt? Meld het via <a href="./#samenwerken">Samenwerken</a> of openbaar via een <a href="https://github.com/josephinal/josephinal.github.io/issues/new">GitHub-issue</a> (gratis account nodig, geen persoonsgegevens) of bekijk <a href="https://github.com/josephinal/josephinal.github.io/issues">eerdere meldingen</a>. <a href="colofon.html">Colofon en privacy</a>.</p>
+    <p class="terug-onder"><a class="terug" href="indicatoren.html">← Terug naar Indicatoren belicht</a></p>
+  </section>
+</main>
+</div>
+<script>
+(function () {
+  try { const t = localStorage.getItem('jl-theme'); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+  document.getElementById('themeBtn').addEventListener('click', () => {
+    const r = document.documentElement;
+    const dark = r.dataset.theme ? r.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+    r.dataset.theme = dark ? 'light' : 'dark';
+    try { localStorage.setItem('jl-theme', r.dataset.theme); } catch (e) {}
+  });
+})();
+</script>
+<script>
+(function () {
+  function tekst() {
+    var d = new Date().toLocaleDateString('nl-NL', { day: 'numeric', month: 'long', year: 'numeric' });
+    var t = document.title.replace(/\s*[·|–-]\s*Josephine Linders\s*$/, '');
+    return 'Josephine Linders (' + new Date().getFullYear() + '). ' + t + '. ' + location.href + ' (geraadpleegd op ' + d + ').';
+  }
+  function bouw() {
+    var anker = document.querySelector('footer') || document.body.lastElementChild;
+    if (!anker || document.getElementById('citeer')) return;
+    var p = document.createElement('p'); p.id = 'citeer';
+    p.style.cssText = 'font-size:.82em;opacity:.8;margin:1.2em 0 2em;line-height:1.5;overflow-wrap:anywhere';
+    var s = document.createElement('span'); var k = document.createElement('button');
+    k.type = 'button'; k.textContent = 'Kopieer bronvermelding';
+    k.style.cssText = 'margin-left:.6em;font:inherit;font-size:.95em;padding:.15em .6em;cursor:pointer;border:1px solid currentColor;border-radius:4px;background:transparent;color:inherit';
+    function vul() { s.textContent = 'Citeer deze pagina: ' + tekst(); }
+    k.addEventListener('click', function () { var v = tekst();
+      try { if (navigator.clipboard) { navigator.clipboard.writeText(v).then(function () { k.textContent = 'Gekopieerd'; setTimeout(function () { k.textContent = 'Kopieer bronvermelding'; }, 1800); }, function () { window.prompt('Kopieer de bronvermelding:', v); }); } else { window.prompt('Kopieer de bronvermelding:', v); } } catch (e) { window.prompt('Kopieer de bronvermelding:', v); } });
+    vul(); p.appendChild(s); p.appendChild(k); anker.after(p);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bouw); else bouw();
+})();
+</script>
+</body>
+</html>

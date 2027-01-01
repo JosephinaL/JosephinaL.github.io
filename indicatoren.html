@@ -290,6 +290,7 @@ main > * { min-width: 0; }
     <p class="lead">Per indicator: wat hij meet, wat hij níet zegt, en of hij in open data staat, bij een ketenpartner ligt of intern opgevraagd moet worden. Bij Publieke dienstverlening, Veiligheid, Verkeer en parkeren, Economie, Energietransitie, Sport, cultuur en groen, Jeugd, Jongeren in een kwetsbare positie, Schulden en armoede, Werk en inkomen, en Opvang en beschermd wonen zie je met een gekozen gemeente ook de uitkomst, als die open beschikbaar is.</p>
     <p class="gmregel" id="gmRegel"></p>
     <p class="legenda"><span><i class="open"></i>staat in open data</span><span><i class="keten"></i>ligt bij een ketenpartner</span><span><i class="intern"></i>intern opvragen</span></p>
+    <p class="lead">Liever gewone vragen? <a href="nogniet.html">Tien dingen die je over je gemeente nog niet kunt opzoeken</a>.</p>
   </section>
 
   <section id="overzicht" aria-label="Thema's per domein">
@@ -358,7 +359,7 @@ main > * { min-width: 0; }
 <script>
 (function () {
   'use strict';
-  const VERSIE = '0.39.5';
+  const VERSIE = '0.39.6';
   const PRODUCT = 'Indicatoren belicht';
   const $ = s => document.querySelector(s);
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
